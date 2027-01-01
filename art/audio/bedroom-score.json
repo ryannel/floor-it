@@ -1,0 +1,62 @@
+{
+  "minutes": {
+    "seconds": 61,
+    "caption": {
+      "description": "Original instrumental, 120 BPM. Make the menu of a late nineties console racing game sound effortlessly cool. The pit lane at sunrise. A laid-back but very confident, upbeat head-nodding instrumental alternative hip hop and big beat groove. Dry crunchy sampled live breakbeats with solid backbeat snare, a deeply satisfying playful picked electric bass riff, muted electric guitar chops with a little tape grit, and wide hazy analog synth chords like late afternoon in a childhood bedroom. Short sparkling upper register guitar phrase in answer to the bass. A subtle build from that bass and drum loop into a warm nostalgic instrumental chorus with added guitar layers then strip it back to the original pocket. Strong, spacious stereo mix with clean transients. Steady 4/4 from the very first beat to last bar for a seamless loop. No voices, no horns, no latin percussion, no novelty sound effects or kitsch.",
+      "genres": [
+        "big beat",
+        "instrumental hip hop",
+        "indie rock"
+      ]
+    }
+  },
+  "pocket": {
+    "seconds": 111,
+    "caption": {
+      "description": "Original instrumental soundtrack, a thrilling late-90s big beat and alternative rock racing record. 150 BPM, driving straight 4/4. It feels like the freedom of a Saturday morning on the starting grid, anticipation then a flat-out chase, a wild overtake then a euphoric run home. A huge live kit playing chopped, syncopated breakbeats, a powerful rolling electric bass line with a little fuzz, choppy palm-muted electric guitar in wide stereo, an atmospheric filtered analog synth and one soaring, memorable, bright original guitar motif. Hard hitting, optimistic, irreverent and very cool, the energy of a real alternative band. Clean, punchy professional production with plenty of space in the middle for a game. No vocals at all, no sound effects or engine noises, no horns or novelty instruments.",
+      "genres": [
+        "big beat",
+        "alternative rock",
+        "breakbeat"
+      ],
+      "instruments": [
+        "electric bass",
+        "live drum kit",
+        "electric guitars",
+        "analog synthesizer"
+      ]
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 12.8,
+        "description": "Hit on the first beat with a dirty bass riff and full breakbeat. Filter opens, clipped guitar answers the bass. Snare fill."
+      },
+      {
+        "start": 12.8,
+        "end": 38.4,
+        "description": "On full throttle, electric guitar octaves play a joyful soaring hook, open cymbals and crisp driving snare, bass and chopped backbeat underneath."
+      },
+      {
+        "start": 38.4,
+        "end": 51.2,
+        "description": "Let the bass and drums take the corner with a half-time filtered variation, climbing synth rush and pick scrape."
+      },
+      {
+        "start": 51.2,
+        "end": 76.8,
+        "description": "Explode back into the fast break, layered new guitar countermelody, close call then release, distinctive melodic variation."
+      },
+      {
+        "start": 76.8,
+        "end": 102.4,
+        "description": "Anthemic last lap, big return to the original high guitar hook, a resolving shift into major and lively drum fills."
+      },
+      {
+        "start": 102.4,
+        "end": 111,
+        "description": "Same tempo play out on that low bass riff and breakbeat again ready to join the top. No fade."
+      }
+    ]
+  }
+}

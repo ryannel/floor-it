@@ -116,8 +116,8 @@ The tape deck opens from the toy box with the Xbox Menu button or P. During a ra
 
 | Tape | Location | BPM | What to listen for |
 | --- | --- | ---: | --- |
-| 01 · Two More Minutes | Toy box | 112 | The marimba starts the conversation. The guitar answers in almost the same voice. |
-| 02 · Pocket Rockets | Pillow Fort | 150 | A tiny wooden pickup brings in the horns. A dry bass riff underneath keeps the wheels turning. |
+| 01 · No School Today | Toy box | 120 | Picked bass and a dry backbeat. A quick snare fill brings in the guitar. |
+| 02 · Carpet Burn | Pillow Fort | 150 | Filtered drums open up on the straight. The bass and drums take a half-time break before the guitar comes tearing back. |
 | 03 · Toast to Go | Breakfast Dash | 162 | Twangy guitar, slap bass, low sax replies and a stolen piano solo. |
 | 04 · Saturday Socks | Dandelion Downs | 138 | Organ and clean guitar hand the tune to each other over a springy bass line and claps. |
 | 05 · Top Shelf | Up & Away | 172 | A swing band with a climbing horn figure and a break for the snare. |

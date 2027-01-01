@@ -1,69 +1,67 @@
 [
   {
-    "name": "Two More Minutes",
+    "name": "No School Today",
     "cue": "minutes",
     "course": "Toy box",
-    "description": "An upright bass, two little mallets and a jazz guitar taking turns.",
-    "bpm": 112,
+    "description": "A picked bass riff, dry breakbeat and the guitar sound of a morning with no plans.",
+    "bpm": 120,
     "assets": [
       {
         "asset": "music/minutes_rhythm.wav",
-        "sha256": "91effbb5c4f3ab741c36efd9615d5b2d5f8e319430875ae999024c9dffffe3a8",
+        "sha256": "817358fcb6688700e4080bba99cb409486a2577d4596927cde9a2e2a6b4a72ba",
         "part": "rhythm",
-        "k_db": -25.83,
-        "join": 0.117
+        "k_db": -20.27,
+        "join": 0.3
       },
       {
         "asset": "music/minutes_tune.wav",
-        "sha256": "9b59210d1b952a18a040078dc6b6d72e40786a84445a1b037d390f8826af6137",
+        "sha256": "df356d57e00c2ef06c9afc81f7ae97c749d72a09592c289e1da233dc3a39efd7",
         "part": "tune",
-        "k_db": -19.73,
+        "k_db": -27.34,
         "join": 0.0
       }
     ],
-    "frames": 3291428,
+    "frames": 2304000,
     "loop_from": 0,
     "joins": [
-      3291428
+      2304000
     ],
-    "reconstruction_db": -98.0867,
-    "duration": 68.57142,
+    "reconstruction_db": -98.0912,
+    "duration": 48.0,
     "k_db": -18.3,
-    "peak_db": -2.48
+    "peak_db": -6.6
   },
   {
-    "name": "Pocket Rockets",
+    "name": "Carpet Burn",
     "cue": "pocket",
     "course": "Pillow Fort",
-    "description": "A bright two-horn answer to a tiny wooden pickup. The guitar sneaks around behind them.",
+    "description": "A filtered break opens into a full kit and racing guitar octaves. The drums drop to half time before the home stretch.",
     "bpm": 150,
     "assets": [
       {
         "asset": "music/pocket_rhythm.wav",
-        "sha256": "b5c3af2441c05b53928ad389ddda03e553b607f62499f5acd9b9011a83560b08",
+        "sha256": "ce231be5863eeb8af73e6afc14f97e99d0ae019fe10960afe320862b7b65d112",
         "part": "rhythm",
-        "k_db": -19.49,
-        "join": 0.213
+        "k_db": -20.22,
+        "join": 0.907
       },
       {
         "asset": "music/pocket_tune.wav",
-        "sha256": "0b2d3c97cf3e9b22cfa77875ff44bb8522d4374595949addff486bea009d3004",
+        "sha256": "88d6c86cfcb31db92b973752b3705ccb197d2cb1ffb1a31f5905268a5928f075",
         "part": "tune",
-        "k_db": -23.78,
+        "k_db": -23.21,
         "join": 0.0
       }
     ],
-    "frames": 3148800,
-    "loop_from": 0,
+    "frames": 5218848,
+    "loop_from": 303648,
     "joins": [
-      768000,
-      1228800,
-      3148800
+      5218848
     ],
-    "reconstruction_db": -98.0907,
-    "duration": 65.6,
+    "reconstruction_db": -98.0884,
+    "duration": 108.726,
     "k_db": -17.15,
-    "peak_db": -2.69
+    "peak_db": -6.39
   },
   {
     "name": "Toast to Go",

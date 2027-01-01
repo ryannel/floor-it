@@ -3,8 +3,8 @@
 use super::{Input, Phase, Race, STEP};
 
 pub const SONGS: [&str; 6] = [
-    "Two More Minutes",
-    "Pocket Rockets",
+    "No School Today",
+    "Carpet Burn",
     "Toast to Go",
     "Saturday Socks",
     "Top Shelf",

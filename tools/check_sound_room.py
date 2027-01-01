@@ -134,7 +134,7 @@ def visit(file, folder, stage=False):
         began()
         shot("album")
         assert digest(save("pocket.mp3")) == digest(
-            ROOT / "captures/audio/Saturday Morning/02 Pocket Rockets.mp3"
+            ROOT / "captures/audio/Saturday Morning/02 Carpet Burn.mp3"
         )
         p.keyboard.press("Escape")
         for i, width in enumerate([1440, 1280, 1024, 960, 880, 786, 610, 390, 320]):

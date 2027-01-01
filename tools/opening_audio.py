@@ -155,7 +155,7 @@ def main():
         and info[1]["channels"] == 2
     )
     source.update(
-        music="Two More Minutes", master=digest(OUT), audio=digest(track), cues=cues
+        music="No School Today", master=digest(OUT), audio=digest(track), cues=cues
     )
     e.write_text(json.dumps(source, indent=2) + "\n")
     print(OUT, len(cues), round(db(np.max(abs(master))), 1), "dBFS")

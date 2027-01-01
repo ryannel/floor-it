@@ -53,23 +53,23 @@ class Tune:
 SCORE = (
     Tune(
         "minutes",
-        "Two More Minutes",
+        "No School Today",
         "Toy box",
-        112,
-        1.963,
-        ((0.45, 32.45),),
-        0.178,
-        "An upright bass, two little mallets and a jazz guitar taking turns.",
+        120,
+        1.971,
+        ((5, 29),),
+        0.,
+        "A picked bass riff, dry breakbeat and the guitar sound of a morning with no plans.",
     ),
     Tune(
         "pocket",
-        "Pocket Rockets",
+        "Carpet Burn",
         "Pillow Fort",
         150,
-        0.559,
-        ((2, 12), (20, 26), (34, 59)),
-        0.075,
-        "A bright two-horn answer to a tiny wooden pickup. The guitar sneaks around behind them.",
+        6.395,
+        ((None, 64),),
+        0.,
+        "A filtered break opens into a full kit and racing guitar octaves. The drums drop to half time before the home stretch.",
     ),
     Tune(
         "breakfast",
@@ -127,6 +127,9 @@ def load(t):
 
 
 def bars(t, x):
+    # Some takes have a pickup cut directly against the first sample.
+    if x is None:
+        return 0
     return round(SR * (t.downbeat + x * 240 / t.bpm - 0.069))
 
 
@@ -134,8 +137,8 @@ def assemble(t, x):
     """Use one unbroken final crossfade around the loop. No per-lap fade out."""
     sections = [(bars(t, a), bars(t, b)) for a, b in t.sections]
     loop = 0
-    # These four start with a drum pickup or a melody pickup heard once.
-    if t.key in ("socks", "wings", "breakfast", "bubble"):
+    # A pickup belongs to the first play only. Cut back into the groove.
+    if sections[0][0] < bars(t, 0):
         loop = bars(t, 0) - sections[0][0]
     parts = []
     joins = []
@@ -217,10 +220,8 @@ def parts(x, loop):
 
 def release(t, x):
     """Longer listening edition. Keep the written stop or mix a short out."""
-    if t.key == "socks":
+    if t.key in ("minutes", "pocket", "socks"):
         return fade(x, 0.003, 0.48)
-    if t.key == "minutes":
-        return fade(x[round(t.lead * SR) :], 0.02, 4.1)
     return fade(
         x[round(t.lead * SR) :], 0.008, 240.0 * (4 if t.key != "wings" else 5) / t.bpm
     )

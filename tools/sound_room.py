@@ -57,7 +57,7 @@ MIX = (
     "Bedroom ambience",
     "Items, cat and race cues",
     "Countdown and ramp air",
-    "Two More Minutes into Pocket Rockets",
+    "No School Today into Carpet Burn",
 )
 
 
@@ -270,7 +270,7 @@ def studio(folder):
         "",
     ]
     album["Liner notes.txt"] = "\n".join(lines)
-    album["Sleeves/Two More Minutes.png"] = ROOT / "captures/toybox.png"
+    album["Sleeves/No School Today.png"] = ROOT / "captures/toybox.png"
     album["Saturday Morning.m3u8"] = (
         "\n".join(["#EXTM3U"] + [k for k in album if k.startswith("MP3/")]) + "\n"
     )
