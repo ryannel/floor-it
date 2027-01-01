@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floor It! · Toy workshop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: blob: data:; connect-src 'self' blob: data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="captures/compare/ui/kit.css">
+<script defer src="captures/compare/ui/data.js"></script>
+<script defer src="captures/compare/ui/rig.js"></script>
+<script defer src="captures/compare/ui/plate.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><strong>Floor<span> It!</span></strong><span>TOY WORKSHOP</span></div>
+  <nav id="modes" aria-label="View">
+    <button data-key="pair">Compare</button><button data-key="wipe">Overlay</button><button data-key="bench">3D test</button><button data-key="film">Film</button>
+  </nav>
+  <select id="theme" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</header>
+<main>
+  <nav id="cars" aria-label="Choose a toy"></nav>
+  <section id="plate">
+    <div class="heading">
+      <h1 id="name"></h1>
+      <nav id="views" aria-label="Camera">
+        <button data-key="left">Side</button><button data-key="front">Front</button><button data-key="back">Rear</button><button data-key="top">Top</button>
+      </nav>
+      <span id="small" hidden></span>
+      <div id="bench-controls" hidden>
+        <button id="open" aria-controls="panels" aria-pressed="false">Open all</button>
+        <button id="dusk" aria-pressed="false">Dusk</button>
+        <button id="pose" aria-controls="levers" aria-expanded="false">Pose by hand</button>
+      </div>
+    </div>
+    <div id="pictures">
+      <figure><img id="old" alt=""><figcaption>Tripo</figcaption></figure>
+      <figure><img id="new" alt=""><figcaption>Rebuild</figcaption></figure>
+      <label id="mask" hidden><span aria-hidden="true">↔</span><input id="wipe" aria-label="Compare the two versions" type="range" min="0" max="100" step="1" value="50"></label>
+    </div>
+    <div id="motion" hidden>
+      <canvas id="model" tabindex="0" aria-label="Interactive toy. Drag or use arrow keys to rotate, Shift and drag to pan, plus and minus to zoom. Press zero to reset."></canvas>
+      <div id="notice" role="status" hidden></div>
+      <div id="inspect">
+        <button id="suspension" aria-pressed="false" aria-label="Suspension only">Suspension<span> only</span></button>
+        <button id="cutaway" aria-pressed="false" aria-controls="section-settings">Cutaway</button>
+        <button id="wire" aria-pressed="false">Wireframe</button>
+      </div>
+      <div id="zoom">
+        <button id="less" aria-label="Zoom out">−</button><button id="home">Reset</button><button id="more" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div id="section-settings" hidden>
+      <label for="depth">Cut depth</label>
+      <input id="depth" type="range" min="0" max="96" step="1" value="28">
+      <output for="depth" id="percent">28%</output>
+      <button id="flip" aria-label="Cut from the other side" aria-pressed="false">Flip</button>
+    </div>
+    <div id="cinema" hidden><video id="film" controls muted playsinline aria-label="Blender rolling-road test"></video></div>
+    <div class="controls" id="timeline" hidden>
+      <button id="play">Play</button>
+      <input id="frame" aria-label="Animation frame" type="range" min="1" max="97" step="1" value="1">
+      <output for="frame" id="count">1 / 97</output>
+    </div>
+    <div id="levers" hidden>
+      <div id="panels" role="group" aria-label="Opening panels"></div>
+      <div id="spring-grid">
+        <label>Front left<input type="range" min="-100" max="100" step="1" value="0" id="FL"></label>
+        <label>Front right<input type="range" min="-100" max="100" step="1" value="0" id="FR"></label>
+        <label>Rear left<input type="range" min="-100" max="100" step="1" value="0" id="RL"></label>
+        <label>Rear right<input type="range" min="-100" max="100" step="1" value="0" id="RR"></label>
+      </div>
+      <div id="steering">
+        <label>Steer<input type="range" min="-100" max="100" step="1" value="0" id="steer"></label>
+        <label>Roll<input type="range" min="0" max="100" step="1" value="0" id="roll"></label>
+      </div>
+      <div id="switches">
+        <button id="lamp" aria-pressed="false">Headlights</button>
+        <button id="stop" aria-pressed="false">Brake lights</button>
+        <button id="neutral">Reset pose</button>
+      </div>
+    </div>
+    <div class="readout">
+      <span id="budget"></span><span id="saving"></span>
+      <div id="source"><a id="portrait" target="_blank" rel="noopener">Portrait ↗</a><a id="details" target="_blank" rel="noopener" title="A closer look at the working parts">Details ↗</a><a id="sheet">Turnaround ↗</a><a id="garage" href="art/blender/Floor It - Garage.blend" download title="Six editable Blender rigs in one file">Blender rigs ↓</a><a id="blend" title="This car on its rolling road in Blender">Animated scene ↓</a><a id="glb">GLB ↓</a></div>
+    </div>
+    <p id="hint" aria-live="polite"></p>
+  </section>
+</main>
+<noscript>Enable JavaScript to use the workshop. The pictures and films can also be opened from the captures folder.</noscript>
+</body></html>
