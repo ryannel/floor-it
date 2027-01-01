@@ -5,7 +5,7 @@ use crate::track::*;
 mod bench;
 pub use bench::Bench;
 #[path = "charge.rs"]
-mod charge;
+pub mod charge;
 #[path = "driving.rs"]
 pub mod driving;
 #[path = "motor.rs"]

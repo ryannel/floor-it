@@ -582,7 +582,7 @@ impl Brain {
         // Give the pack a spread of pedal habits. Easy leaves room to
         // learn, Club rewards a clean pass and Quick fights for the apex.
         let base = if w.id == 0 {
-            r.pace.pick([0.562, 0.682, 0.875]) + 0.093 * self.focus + 0.045 * self.roll
+            r.pace.pick([0.556, 0.632, 0.837]) + 0.117 * self.focus + 0.055 * self.roll
         } else {
             r.pace.pick([0.688, 0.799, 0.966]) + 0.053 * self.focus + 0.014 * self.roll
         };

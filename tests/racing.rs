@@ -177,7 +177,8 @@ fn pause_freezes_inputs_and_holding_boost_does_not_repeat() {
     }
     assert_eq!((r.clock, r.players[0].d), (before, pos));
     once(&mut r, Input { b: true, ..z });
-    for _ in 0..1720 {
+    let full_cycle = r.kit[0].burn_time() + race::charge::REST + 0.5;
+    for _ in 0..(full_cycle / STEP).ceil() as usize {
         r.tick([Input { a: true, ..z }, z]);
         let p = r.players[0];
         assert!((0.0..=1.).contains(&p.fuel));
@@ -331,7 +332,7 @@ fn menu_confirm_is_consumed_and_only_a_nearly_ready_tap_is_buffered() {
     r.players[0].fuel = 0.98;
     r.players[1].fuel = 0.88;
     r.tick([a; 2]);
-    for _ in 0..162 {
+    for _ in 0..(race::charge::REST * 0.13 / STEP).ceil() as usize {
         r.tick([z; 2]);
     }
     assert_eq!(r.players[0].bursts, 1);

@@ -2,7 +2,9 @@
 //! The ten segments show stored charge at rest and remaining burn while lit.
 use super::{Driver, Kit, STEP};
 
-pub const REST: f32 = 10.8;
+// Roughly two chances per lap for a leader who misses every line.
+// A held draft, a clean drift and the room's toys create the extra ones.
+pub const REST: f32 = 17.4;
 
 impl Kit {
     pub fn burn_time(self) -> f32 {
@@ -36,7 +38,7 @@ impl Driver {
                 self.boost_age = 0.;
             }
         } else if !finished {
-            let gain = 1. / REST + 0.071 * self.tow + 0.019 * self.draft;
+            let gain = 1. / REST + 0.037 * self.tow + 0.022 * self.draft;
             self.charge(STEP * gain);
         }
         // Remember a slightly early press near the end of recharge. Holding
@@ -46,6 +48,10 @@ impl Driver {
             // A charged press during a short knock waits for steering to return.
             self.ask_timer = if self.charged() {
                 0.25_f32.max(self.stun + 0.03)
+            } else if self.fuel >= 0.98 {
+                // Both the last sliver of the meter and a quick tap
+                // just before it fills read as ready on the couch.
+                0.02 * REST + STEP
             } else {
                 0.25
             };

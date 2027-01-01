@@ -316,7 +316,7 @@ pub fn interact(toys: &CourseToys, p: &mut Driver, kit: Kit, w: &Track, previous
             _ => None,
         };
         if let Some(label) = label {
-            p.charge(0.135);
+            p.charge(0.235);
             p.pickup = 0.643;
             p.message(label);
         }

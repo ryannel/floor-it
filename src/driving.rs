@@ -123,7 +123,7 @@ impl Driver {
                 if clean && ground && v > 10. && d.earned > 0.60 {
                     d.caught += 1;
                     d.flash = 0.51;
-                    prize = 0.056 + 0.172 * smooth((d.earned - 0.60) / 1.68);
+                    prize = 0.117 + 0.249 * smooth((d.earned - 0.60) / 1.68);
                 }
                 d.side = 0.;
                 d.flick = 0.;
