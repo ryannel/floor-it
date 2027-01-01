@@ -206,7 +206,7 @@ fn the_ruler_stays_ordered_across_both_curves_and_meets_the_floor() {
     let (a, b) = w.cut_limits();
     for x in [0.424, 3.8, 7.176] {
         let mut f = w.route(a, x, true);
-        for i in 1..=1140 {
+        for i in 1..=((b - a) * 20.).round() as usize {
             let next = w.route((a + i as f32 * 0.05).min(b), x, true);
             assert!(
                 (next.at - f.at).dot(f.forward) > 0.008,

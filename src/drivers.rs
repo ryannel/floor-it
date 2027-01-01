@@ -124,8 +124,26 @@ pub fn aim_stick(p: &Driver, kit: Kit, w: &crate::track::Track, lane: f32, limit
     let v = p.speed.max(7.);
     let setup = kit.setup();
     let turn = setup.authority(v, 0.) * (1. - 0.162 * smooth((v - 19.) / 17.));
-    let road = if p.shortcut {
-        0.
+    let road = if w.id == 0 {
+        // Read the two tangents of the actual plank ahead. The moon ramp,
+        // table top, straight ruler and their exits curve independently of
+        // the centreline. Use real road metres, including on an inside line.
+        let delay = v * 0.173;
+        let span = (v * 0.181).clamp(2.42, 5.63);
+        let path = |d: f32| {
+            let x = if w.inside(w.wrap(d)) && p.route != 0 && lane * (p.route as f32) <= 0. {
+                (p.route as f32) * 1.58
+            } else {
+                lane
+            };
+            w.route(d, x, p.shortcut)
+        };
+        let a = path(p.d + delay - span);
+        let b = path(p.d + delay + span);
+        let length = b.at.distance(a.at).max(span * 0.57);
+        let fa = a.forward.with_y(0.).normalize_or_zero();
+        let fb = b.forward.with_y(0.).normalize_or_zero();
+        fb.cross(fa).y * v / length
     } else {
         let arc = w.bend(p.d + v * 0.187);
         arc * v / (1. - arc * lane).clamp(0.65, 1.56)

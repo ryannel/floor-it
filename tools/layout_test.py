@@ -74,8 +74,8 @@ def cook(key):
     a.bake("bedroom")
     cut.bake(w)
     b = surface.Course("Cut")
-    for start, end in ((21, 38), (60, 78), (38, 60)):
-        cut.board(b, w, w.bridge + start, w.bridge + end, end == 60)
+    for start, end in ((21, 32), (48, 86), (32, 48)):
+        cut.board(b, w, w.bridge + start, w.bridge + end, end == 48)
     b.bake("shortcut")
     if key == "saturday":
         for name in ("bedroom.road","shortcut.road","routes.rs","routes.bin","shortcut.bin"):

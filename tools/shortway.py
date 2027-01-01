@@ -20,14 +20,19 @@ AXIS_STEP = 0.025
 @lru_cache(maxsize=1)
 def chord(w):
     a = w.bridge + 21.0
-    b = w.bridge + 78.0
+    b = w.bridge + 86.0
     l = w.point(a, 3.8)
     r = w.point(b, 3.8)
     d0 = (w.point(a + 0.39, 3.8) - w.point(a - 0.39, 3.8)) / 0.78
     d1 = (w.point(b + 0.39, 3.8) - w.point(b - 0.39, 3.8)) / 0.78
-    sl = l + np.array([0.0, 1.17, 1.5])
-    sr = r + np.array([-2.0, 1.17, 5.0])
-    return a, b, l, r, d0, d1, sl, sr, (sr - sl) / (b - a)
+    # Measure the route in the room. A straight, hinged middle and two
+    # tangent approaches leave a radius a racing tyre can actually hold.
+    # Speeds below are derivatives per scoring station, not speed boosts.
+    # l, r and both directions come from the same horizontal gate.
+    start = np.array([36., 1.17, 43.093])
+    axis = np.array([-np.cos(-0.057), 0., -np.sin(-0.057)])
+    stop = start + axis * 12.425
+    return (a, b, l, r, d0*10.019, d1*36.829, start, stop, axis*7.735,axis*33.164)
 
 
 def arc(start, end, start_v, end_v, u):
@@ -42,15 +47,16 @@ def arc(start, end, start_v, end_v, u):
 
 
 def line_at(w, s, x=3.8):
-    a, b, l, r, d0, d1, sl, sr, d = chord(w)
-    if s < a or s > b:
-        point = w.point(s, 3.8)
-    elif s < a + 17.0:
-        point = arc(l, sl + d * 17.0, d0 * 17.0, d * 17.0, (s - a) / 17.0)
-    elif s > b - 18.0:
-        point = arc(sr - d * 18.0, r, d * 18.0, d1 * 18.0, (s - b + 18.0) / 18.0)
+    a,b,l,r,d0,d1,start,stop,enter,leave=chord(w)
+    first, last = w.bridge+32., w.bridge+48.
+    if s<a or s>b:
+        point=w.point(s,3.8)
+    elif s<first:
+        point=arc(l,start,d0,enter,(s-a)/(first-a))
+    elif s>last:
+        point=arc(stop,r,leave,d1,(s-last)/(b-last))
     else:
-        point = sl + d * (s - a)
+        point=start+(stop-start)*((s-first)/(last-first))
     if x == 3.8:
         return point
     right = unit(np.cross(line_at(w, s + AXIS_STEP) - line_at(w, s - AXIS_STEP), Y))
@@ -59,7 +65,7 @@ def line_at(w, s, x=3.8):
 
 def bake(w):
     a, b, *_ = chord(w)
-    row = np.linspace(a, b, 1141)
+    row = np.linspace(a, b, round((b-a)*20)+1)
     center = np.array([line_at(w, s) for s in row])
     tangent = np.array([unit(line_at(w, s + AXIS_STEP) - line_at(w, s - AXIS_STEP)) for s in row])
     right = np.cross(tangent, Y)
@@ -108,7 +114,7 @@ def board(a, w, begin, end, cover=False):
                 -q[2] * 1.12,
             )
     if cover:
-        for j in [8, 17, 26, 35]:
+        for j in [5, 12, 19, 26]:
             u = s[j]
             q = basis(line_at(w, u + AXIS_STEP) - line_at(w, u - AXIS_STEP))
             chevron(a, teal, line_at(w, u) + Y * 0.072, -q[2] * 2.0, -q[0] * 3.0)
@@ -151,11 +157,11 @@ def make():
     bake(w)
     a = Course("Stationery cut")
     b = Course("Bridge")
-    board(a, w, w.bridge + 21.0, w.bridge + 38.0)
-    board(a, w, w.bridge + 60.0, w.bridge + 78.0)
-    board(b, w, w.bridge + 38.0, w.bridge + 60.0, True)
-    at = line_at(w, w.bridge + 38.0)
-    right = basis(line_at(w, w.bridge + 60.0) - at)
+    board(a, w, w.bridge + 21.0, w.bridge + 32.0)
+    board(a, w, w.bridge + 48.0, w.bridge + 86.0)
+    board(b, w, w.bridge + 32.0, w.bridge + 48.0, True)
+    at = line_at(w, w.bridge + 32.0)
+    right = basis(line_at(w, w.bridge + 48.0) - at)
     # Convert the middle piece into hinge-local space.
     part0 = Assembly("Hinged ruler")
     part0.join(b, -at @ right.T, right.T)

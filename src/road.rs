@@ -108,7 +108,7 @@ pub fn mesh(w: &Track) -> Option<&'static RoadMesh> {
 impl Driver {
     pub fn chassis(&self, w: &Track, t: f32) -> (V, Q) {
         let p = self;
-        let base = w.route(p.d, p.x, p.shortcut);
+        let base = p.frame(w);
         let slip = if w.id < 3 {
             0.
         } else {

@@ -254,7 +254,11 @@ impl Driver {
                 slow += (at_rail - slow) * smooth(c.side / 0.18);
             }
         }
-        let rack = (slow + (moving - slow) * active).clamp(-1., 1.);
+        let rack = if c.back > 0. {
+            -steer
+        } else {
+            (slow + (moving - slow) * active).clamp(-1., 1.)
+        };
         Steering {
             rack,
             curvature: curve,

@@ -20,7 +20,7 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
     // In a high jump the short sweep deliberately misses the floor. Keep
     // a diffuse landing cue on the lower route, never attached to the car.
     if known == 0 {
-        let f = w.route(p.d, p.x, p.shortcut);
+        let f = p.frame(w);
         let fade = 0.516 / (1. + 0.34 * p.height);
         spot(
             g,

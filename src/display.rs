@@ -1708,11 +1708,9 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let cue: String;
     let below = if p.finish.is_some() {
         Some("Finished!")
-    } else if p.contact.retracing {
-        Some("Rewinding!")
-    } else if w.id < 3
-        && (p.x.abs() > 9.5 || p.yaw.abs() > 1.05 || (p.speed < 2. && p.contact.recent > 0.))
-    {
+    } else if p.contact.back > 0. {
+        Some("Reverse")
+    } else if w.id < 3 && (p.yaw.abs() > 1.86 || (p.speed < 1.7 && p.contact.recent > 0.)) {
         Some(if pad {
             "LB  Reset"
         } else if i == 0 {

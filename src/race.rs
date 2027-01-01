@@ -8,6 +8,8 @@ pub use bench::Bench;
 pub mod charge;
 #[path = "driving.rs"]
 pub mod driving;
+#[path = "floor.rs"]
+pub mod floor;
 #[path = "motor.rs"]
 pub mod motor;
 #[path = "playthings.rs"]
@@ -251,6 +253,7 @@ impl Skirt {
 }
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Driver {
+    pub floor: Option<floor::Floor>,
     pub skirt: Skirt,
     pub d: f32,
     pub speed: f32,
@@ -372,7 +375,6 @@ pub struct Race {
     pub kit: [Kit; SLOTS],
     pub saved_second: Option<Kit>,
     pub players: [Driver; SLOTS],
-    pub trails: [scenery::Trail; SLOTS],
     pub cpu: bool,
     pub extras: bool,
     pub field: usize,
@@ -417,7 +419,6 @@ impl Default for Race {
             kit: std::array::from_fn(|i| Kit::new([0, 1, 3, 5].get(i).copied().unwrap_or(0))),
             saved_second: None,
             players: [Driver::default(); SLOTS],
-            trails: [scenery::Trail::default(); SLOTS],
             cpu: false,
             extras: true,
             field: STANDARD,
@@ -487,13 +488,13 @@ impl Race {
         let r = self;
         let w = self.track();
         let p = self.players[i];
-        let base = w.route(p.d, p.x, p.shortcut);
+        let base = p.frame(w);
         0.58 * r.players[..r.active()]
             .iter()
             .enumerate()
             .filter(|(j, _)| *j != i)
             .map(|(_, q)| {
-                let separation = base.at - w.route(q.d, q.x, q.shortcut).at;
+                let separation = base.at - q.frame(w).at;
                 let rear = separation.dot(base.forward);
                 band(rear, 0.82, 7.44, 2.526)
                     * (1. - smooth(separation.dot(base.right).abs() / 3.04))
@@ -640,7 +641,6 @@ impl Race {
                     i + 1,
                 )
             };
-            self.trails[i] = scenery::Trail::default();
             self.players[i] = Driver {
                 d,
                 x,
@@ -1175,7 +1175,7 @@ impl Race {
                 1.
             };
             p.tow += (chase * smooth((gap - 3.) / 20.) - p.tow) * STEP * 2.58;
-            if self.trails[i].tick(p, w, kit, a, tap.previous) {
+            if p.recover(w, kit, tap.previous) {
                 roads[i].braking = 1.;
                 continue;
             }
@@ -1208,7 +1208,10 @@ impl Race {
             if w.id == 0 && p.route > 0 && self.paw_lap == (p.d / w.length).floor() as i32 {
                 // The innermost tape is always passable. The edge of the
                 // moving paw and the collision boundary travel together.
-                let near = swiping && p.x > paw_edge(extent) && (s - w.paw).abs() < 3.68;
+                let near = swiping
+                    && p.floor.is_none()
+                    && p.x > paw_edge(extent)
+                    && (s - w.paw).abs() < 3.68;
                 if near {
                     self.paw_release = self.paw_clock;
                     // A soft paw bats a car sideways, it cannot pin it to
@@ -1314,8 +1317,6 @@ impl Race {
                     let (p, q) = (&mut a[i], &mut b[0]);
                     if p.finish.is_some()
                         || q.finish.is_some()
-                        || p.contact.retracing
-                        || q.contact.retracing
                         || p.route != q.route
                         || p.shortcut != q.shortcut
                         || (p.rise(w) - q.rise(w)).abs() > 1.14
@@ -1469,7 +1470,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
     if w.id >= 3 && p.burn && !prior.burn {
         p.speed = (p.speed + k.setup().kick).min(MAX_SPEED);
     }
-    let bend = w.bend(p.d);
+    let bend = if p.floor.is_some() { 0. } else { w.bend(p.d) };
     let lean = p.springs.grip();
     let grip = if was_grounded {
         0.74 + 0.26 * lean
@@ -1521,7 +1522,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
     let distance;
     if w.id < 3 {
         // The pedal drives the motor. The booster applies its own force.
-        p.escape(w, k, gas, brake);
+        p.pedals(gas, brake);
         let wheel = p.steering_input(a.x, a.digital);
         let turn = p.steer_car(k, wheel, brake, bend);
         rack = turn.rack;
@@ -1533,7 +1534,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
                 brake: turn.brake,
                 rough,
                 tempo: bonus,
-                bend: turn.curvature,
+                bend: if w.id == 0 { 0. } else { turn.curvature },
                 rack,
             },
         );
@@ -1557,38 +1558,38 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
             (p.speed + (desired - p.speed).clamp(-stop * dt, accel * dt)).clamp(0., MAX_SPEED);
         distance = p.speed * dt;
     }
-    let mut rate = if w.id < 3 {
-        1.
+    if w.id == 0 {
+        p.travel(w, &prior, distance);
     } else {
-        1. + (bend * p.x * 0.69).clamp(-0.116, 0.138)
-    };
-    if p.route != 0 {
-        // The narrow line saves time while the wide one avoids the hazard.
-        // Gold is earned in the air. No line silently fires a boost.
-        rate *= match (w.id, p.route) {
-            // The low express tube saves roughly three tenths. The loft
-            // above it pays out charge instead, especially for a clean pair.
-            (0, 1) if w.moon(s0) => 1.128,
-            (0, -1) if w.moon(s0) => 1.,
-            (0, 1) => 1.068,
-            (1, -1) => 1.074,
-            (2, 1) => 1.063,
-            (3, _) if p.gold => 1.223,
-            (4, 1) => 1.089,
-            _ => 0.993,
+        let mut rate = if w.id < 3 {
+            1.
+        } else {
+            1. + (bend * p.x * 0.69).clamp(-0.116, 0.138)
         };
+        if p.route != 0 {
+            rate *= match (w.id, p.route) {
+                (1, -1) => 1.074,
+                (2, 1) => 1.063,
+                (3, _) if p.gold => 1.223,
+                (4, 1) => 1.089,
+                _ => 0.993,
+            };
+        }
+        p.d += distance * rate;
     }
-    if p.shortcut {
-        rate = 1.279;
-    }
-    p.d += distance * rate;
     if w.id < 3 {
         p.scenery(w, k, &prior);
     }
     let s = w.wrap(p.d);
     let (begin, end) = w.cut_limits();
-    if w.id == 0 && s0 < begin && s >= begin && can_cut && (0.53..7.14).contains(&p.x) {
-        p.shortcut = true;
+    if w.id == 0
+        && s0 < begin
+        && s >= begin
+        && can_cut
+        && p.floor.is_none()
+        && (0.53..7.14).contains(&p.x)
+    {
+        p.take_ruler(w);
         p.charge(0.134);
         p.message("Ruler run!");
         p.pads += 1;

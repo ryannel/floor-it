@@ -62,12 +62,15 @@ fn drive(r: &Race, seat: usize, manner: usize, swap: bool) -> Input {
             } else {
                 1.
             };
+            let hold = p.burn && p.boost_age < 1.34 && p.dx.abs() < 6.3;
+            let press =
+                p.can_boost() && p.fuel >= 0.69 && p.grounded() && w.bend(p.d + 16.).abs() < 0.033;
             if swap {
-                a.a = manner >= 2 && p.charged() && p.grounded() && t > 1.12;
+                a.a = manner >= 2 && (press || hold) && t > 1.12;
             } else if manner == 1 {
                 a.a = (t - [0.40, 1.26][seat]).abs() < 0.108;
             } else if manner == 2 || manner == 3 && seat == 0 || manner == 4 {
-                a.a = p.charged() && p.grounded() && t > 0.65 + 0.38 * seat as f32;
+                a.a = (press || hold) && t > 0.65 + 0.38 * seat as f32;
             }
         }
         _ => {}
@@ -158,8 +161,8 @@ fn race_one(heat: usize, mode: usize, pace: Pace, swap: bool) -> String {
         b.bursts,
         a.hits,
         b.hits,
-        a.contact.rewinds,
-        b.contact.rewinds
+        a.contact.resets,
+        b.contact.resets
     );
     for _ in 0..72 {
         r.tick(idle);
@@ -188,7 +191,7 @@ fn main() {
         vec![Pace::Club]
     };
     println!(
-        "pace,heat,run,left,right,t1,t2,p1,p2,near,passes,max_gap,lap_gap,boost1,boost2,hits1,hits2,rewind1,rewind2,finishers"
+        "pace,heat,run,left,right,t1,t2,p1,p2,near,passes,max_gap,lap_gap,boost1,boost2,hits1,hits2,reset1,reset2,finishers"
     );
     for pace in list {
         let runs: Vec<_> = (0..if swap { 4 } else { 5 })

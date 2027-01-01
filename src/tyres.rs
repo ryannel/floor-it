@@ -111,7 +111,7 @@ impl Driver {
         {
             self.repose(w, k);
         }
-        let motor = k.motor();
+        let motor = k.geared_for(w.id == 0);
         let s = k.spec();
         let car = k.setup();
         let mass = motor.body.mass;
@@ -230,12 +230,18 @@ impl Driver {
         warm.drag += (drag - warm.drag) * 0.17;
         let power = &mut self.power;
         let finished = self.finish.is_some();
+        // A reverse idler changes the sign at the differential. The clutch,
+        // tyre load and friction limits still apply to every driven wheel.
+        let reverse = self.contact.back > 0. && !finished;
+        let direction = if reverse { -1. } else { 1. };
         let gas = if finished {
             0.
+        } else if reverse {
+            self.contact.back * 0.53 * (1. - smooth((ground_speed - 4.1) / 2.2))
         } else {
             ask.gas * (1. - smooth(ask.brake / 0.28)) * if self.stun > 0. { 0.21 } else { 1. }
         };
-        let mut brake = ask.brake;
+        let mut brake = if reverse { 0. } else { ask.brake };
         if finished {
             brake = smooth((self.speed - 1.1) / 3.) * 0.52;
         }
@@ -292,7 +298,24 @@ impl Driver {
                     + 2.35 * smooth((cross.abs() - u.abs() * 0.44) / 1.41)
                     + if rolling { 0. } else { 2.7 });
             let side = -fin * cross;
-            let moment = -side * arm
+            // When drive is pressing a front bumper into a solid and the driver
+            // winds on lock, the reaction at the stopped nose lets the
+            // powered axle scrub sideways. Allow the driver to pivot out
+            // without a three-point turn. Never choose a direction for them.
+            let pivot = if w.id == 0 && rolling && !reverse && self.contact.recent > 0. {
+                let pressure = gas
+                    * smooth((2.9 - ground_speed) / 2.2)
+                    * smooth(self.contact.recent / 0.145)
+                    * smooth((self.steer.abs() - 0.15) / 0.38);
+                let motion_wanted = 3.27 * self.steer;
+                motor.body.yaw_inertia
+                    * ((motion_wanted - motion.yaw_rate) * 64.).clamp(-68., 68.)
+                    * pressure
+            } else {
+                0.
+            };
+            let moment = pivot
+                - side * arm
                 - wind * speed * arm * arm * motion.yaw_rate * (if rolling { 0.55 } else { 6.5 });
             let applied = [
                 mass * (hill[0] + METRE * power.thrust) - u * drag,
@@ -307,7 +330,7 @@ impl Driver {
                 let rolling = t.velocity(motion.velocity, motion.yaw_rate)[0];
                 let slip = (motion.spin[i] * t.radius - rolling) / (rolling.abs() + 0.61);
                 if k.powered(i) > 0.04 {
-                    lost = lost.max(slip);
+                    lost = lost.max(slip * direction);
                 }
                 locks[i] = 1. - 0.933 * smooth((-slip - 0.13) / 0.24);
             }
@@ -318,12 +341,14 @@ impl Driver {
                 } else {
                     0.075
                 };
-            power.pedal = gas * (1. - 0.947 * esc) * (1. - 0.942 * power.intervention);
+            power.pedal = gas
+                * (1. - 0.947 * if reverse { 0. } else { esc })
+                * (1. - 0.942 * power.intervention);
             let drive = power.shaft.step(
                 &engine,
                 &gears,
                 &wheels,
-                motion.spin,
+                motion.spin.map(|spin| spin * direction),
                 Pedals {
                     throttle: power.pedal,
                     // Release the clutch as the engine settles into idle.
@@ -344,12 +369,12 @@ impl Driver {
                 } else {
                     0.
                 };
-                let control = if i == outside {
+                let control = if i == outside && !reverse {
                     esc * wheel.normal * wheel.friction * 1.14
                 } else {
                     0.
                 };
-                wheel.torque = [drive[i], wheel.radius * (stop + hand + control)];
+                wheel.torque = [direction * drive[i], wheel.radius * (stop + hand + control)];
             }
             let result = motion.step(motor.body, &wheels, applied, moment, SUB);
             turn += result.turn;

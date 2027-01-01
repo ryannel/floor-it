@@ -48,6 +48,11 @@ const TUNE:[[f32;10];20]=[
 
 impl Kit {
     pub fn motor(self) -> Motor {
+        self.geared_for(true)
+    }
+    // Pillow Fort has room to pull longer through third and fourth. Preserve
+    // the short stack and its original final drive on the other surfaces.
+    pub(super) fn geared_for(self, bedroom: bool) -> Motor {
         let [kg, idle, redline, pull, low, rise, time, bottom, top, yaw] = TUNE[self.model()];
         let setup = self.setup();
         let spec = self.spec();
@@ -78,7 +83,12 @@ impl Kit {
         // propshaft speed even on staggered wheels.
         let parts: [f32; 4] = std::array::from_fn(|i| self.powered(i) * spec.radius(i) / spec.r);
         let total = parts.iter().sum::<f32>();
-        let gearing = [low, 17.42 + (low - 11.) * 0.511, 23.36, 29.8, 42.68];
+        let [third, fourth, terminal] = if bedroom {
+            [23.86, 31.56, 26.63]
+        } else {
+            [23.36, 29.8, 24.34]
+        };
+        let gearing = [low, 17.42 + (low - 11.) * 0.511, third, fourth, 42.68];
         let gears = Transmission {
             ratios: gearing.map(|v| ratio * total * low / v),
             driven: parts.map(|p| p / total),
@@ -96,7 +106,7 @@ impl Kit {
         let rolling = 0.0111 + 0.00124 * setup.coast;
         // Match the straight-line drag at the design point in fourth.
         // On the road terminal speed is the balance of drag and wheel force.
-        let design = (24.34 + setup.trim) * METRE;
+        let design = (terminal + setup.trim) * METRE;
         let pull =
             engine.at(redline * design / (METRE * gearing[3])) * gears.ratios[3] / (total * radius);
         let resistance = (pull - kg * 9.80665 * rolling) / (design * design);

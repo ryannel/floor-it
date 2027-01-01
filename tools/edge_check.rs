@@ -13,7 +13,7 @@ use std::io::Write;
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let mut out = std::io::BufWriter::new(std::io::stdout());
-    writeln!(out,"room,heat,mode,seat,name,finish,d,peakx,at,slow,paused,stuck,dx,roll,air,walls,sliding,switch,hits,place,speed,x,rest,clock,pin,ground,back,gas,rewinds").unwrap();
+    writeln!(out,"room,heat,mode,seat,name,finish,d,peakx,at,slow,paused,stuck,dx,roll,air,walls,sliding,switch,hits,place,speed,x,rest,clock,pin,ground,back,gas,resets").unwrap();
     let which = |s: &str| {
         args.iter()
             .find_map(|a| a.strip_prefix(s)?.parse::<usize>().ok())
@@ -126,13 +126,13 @@ fn main() {
                         {
                             trace_last = t;
                             eprintln!(
-                                "t={t:5.2} d={:7.2} x={:6.2} dx={:5.1} v={:4.1} wall={} side={:0.1} hit={:2} y={:4.2} route={} cut={} heading={:4.0} stick={:5.2} aim={:5.2} contact={:2} stuck={:4.2} jam={:.2} rev={:.2} guide={:.2} ang={:.2} back={:.2} n={} ",
+                                "t={t:5.2} d={:7.2} x={:6.2} dx={:5.1} v={:4.1} wall={} side={:0.1} hit={:2} y={:4.2} route={} cut={} heading={:4.0} stick={:5.2} aim={:5.2} contact={:2} stuck={:4.2} hold={:.2} rev={:.2} grind={:.2} tangent={:.2} spark={:.2} n={} ",
                                 w.wrap(p.d),
                                 p.x,
                                 p.dx,
                                 p.speed,
                                 p.rubbing as u8,
-                                p.contact.push,
+                                p.contact.normal,
                                 p.contact.tag,
                                 p.height,
                                 p.route,
@@ -142,11 +142,11 @@ fn main() {
                                 r.brains[i].aim,
                                 p.springs.contacts,
                                 q[3],
-                                p.contact.jam,
+                                p.contact.hold,
                                 p.contact.back,
-                                p.contact.guide,
-                                p.contact.angle,
-                                p.contact.back_angle,
+                                p.contact.grind,
+                                p.contact.tangent,
+                                p.contact.flare,
                                 p.contact.reversals
                             );
                         }
@@ -158,7 +158,7 @@ fn main() {
                 for i in 0..r.active() {
                     let p = r.players[i];
                     let q = peaks[i];
-                    writeln!(out,"{id},{seed},{mode},{i},{},{:0.2},{:0.1},{:0.2},{:0.1},{:0.2},{:0.2},{:0.1},{:0.2},{:0.1},{:0.2},{:0.2},{:0.2},{:0.2},{},{},{:0.2},{:0.2},{:0.2},{:0.2},{},{:0.2},{:0.2},{:0.3},{}",r.kit[i].name(),p.finish.unwrap_or(0.),p.d,q[0],q[1],q[2],q[4],q[5],q[6],q[7],q[8],q[9],q[10],q[11],p.hits,p.place,p.speed,p.x,p.draft,r.elapsed,p.contact.tag,q[12],q[13],q[14]/q[15].max(1.),p.contact.rewinds).unwrap();
+                    writeln!(out,"{id},{seed},{mode},{i},{},{:0.2},{:0.1},{:0.2},{:0.1},{:0.2},{:0.2},{:0.1},{:0.2},{:0.1},{:0.2},{:0.2},{:0.2},{:0.2},{},{},{:0.2},{:0.2},{:0.2},{:0.2},{},{:0.2},{:0.2},{:0.3},{}",r.kit[i].name(),p.finish.unwrap_or(0.),p.d,q[0],q[1],q[2],q[4],q[5],q[6],q[7],q[8],q[9],q[10],q[11],p.hits,p.place,p.speed,p.x,p.draft,r.elapsed,p.contact.tag,q[12],q[13],q[14]/q[15].max(1.),p.contact.resets).unwrap();
                 }
                 out.flush().unwrap();
             }

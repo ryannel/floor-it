@@ -51,7 +51,7 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
             let mut exit = 0.;
             let mut caught = false;
             for frame in 0..390 {
-                let jet = burn && frame == 60;
+                let jet = burn && (60..258).contains(&frame);
                 let corner = |r: &Race| aim_stick(&r.players[0], k, r.track(), 0., 1.);
                 let x = corner(&rolling);
                 let clean = tick(&mut rolling, x, 0., jet);
@@ -72,7 +72,7 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
                     sideways += STEP;
                 }
                 assert!(
-                    !p.rubbing && p.contact.rewinds == 0,
+                    !p.rubbing && p.contact.resets == 0,
                     "{} at {}",
                     k.name(),
                     p.d
@@ -177,7 +177,7 @@ fn the_bumper_yields_when_a_standing_start_leans_on_either_ramp_rail() {
                 }
                 let p = tick(&mut r, stick, 0., false);
                 touched |= p.rubbing && p.climbing;
-                assert_eq!(p.contact.rewinds + p.contact.reversals, 0);
+                assert_eq!(p.contact.resets + p.contact.reversals, 0);
                 if p.d > jump.lip + 1. {
                     break;
                 }
@@ -255,8 +255,8 @@ fn a_long_stop_does_not_trigger_a_rescue() {
         tick(&mut r, 1., 1., false);
     }
     let p = r.players[0];
-    assert_eq!(p.contact.rewinds + p.contact.reversals, 0);
-    assert!(!p.contact.retracing && (p.d - 8.).abs() < 0.1);
+    assert_eq!(p.contact.resets + p.contact.reversals, 0);
+    assert!((p.d - 8.).abs() < 0.1);
 }
 #[test]
 fn the_floor_remains_open_across_the_tape() {
@@ -297,7 +297,7 @@ fn no_road_heading_is_written_into_the_stick_or_the_rack() {
     assert!(lifted.players[0].power.pedal == 0. && lifted.players[0].speed + 0.81 < p.speed);
 }
 #[test]
-fn reset_only_returns_the_driver_who_asked_to_the_last_stable_sample() {
+fn reset_uses_current_station_without_rewinding_or_changing_the_other_car() {
     let mut r = solo(Kit::new(0), 754., 0., 21.);
     for _ in 0..120 {
         tick(&mut r, 0., 0., false);
@@ -319,9 +319,69 @@ fn reset_only_returns_the_driver_who_asked_to_the_last_stable_sample() {
         r.tick(buttons);
     }
     let p = r.players[0];
-    assert_eq!(p.contact.rewinds, 1);
-    assert!(!p.contact.retracing && p.d <= before.d && p.x.abs() < 5.4);
+    assert_eq!(p.contact.resets, 1);
+    assert!(p.d <= before.d && p.x.abs() < 5.4);
     assert_eq!(p.speed, 0.);
-    assert_eq!(r.players[1].contact.rewinds, 0);
-    assert!((r.players[1].d - other).abs() < 0.025);
+    assert_eq!(r.players[1].contact.resets, 0);
+    assert!(
+        (r.players[1].d - other).abs() < 0.025,
+        "before {other} after {} speed {} hits {}",
+        r.players[1].d,
+        r.players[1].speed,
+        r.players[1].hits
+    );
+}
+#[test]
+fn braking_to_rest_then_releasing_and_pressing_engages_reverse_on_purpose() {
+    for car in 0..6 {
+        let mut r = solo(Kit::new(car), 48., 0., 8.);
+        let w = r.track();
+        let pedal = |gas, brake| {
+            [
+                Input {
+                    gas,
+                    brake,
+                    ..Default::default()
+                },
+                Input::default(),
+            ]
+        };
+        for _ in 0..150 {
+            r.tick(pedal(0., 1.));
+        }
+        let stopped = r.players[0];
+        assert!(
+            stopped.speed < 0.20 && stopped.contact.reversals == 0,
+            "{car} {}",
+            stopped.speed
+        );
+        r.tick(pedal(0., 0.));
+        for _ in 0..27 {
+            r.tick(pedal(0., 1.));
+        }
+        assert_eq!(r.players[0].contact.reversals, 0);
+        for _ in 0..100 {
+            r.tick(pedal(0., 1.));
+        }
+        let back = r.players[0];
+        assert_eq!(back.contact.reversals, 1);
+        assert!(
+            back.d < stopped.d - 0.8 && back.velocity().components()[0] < -1.,
+            "{car} at {}, {}",
+            back.d,
+            back.speed
+        );
+        for _ in 0..150 {
+            r.tick(pedal(1., 0.));
+        }
+        let out = r.players[0];
+        assert_eq!(out.contact.back, 0.);
+        assert!(
+            out.velocity().components()[0] > 4. && out.d > back.d && out.frame(w).at.is_finite(),
+            "{car} {} {} {}",
+            out.d,
+            out.speed,
+            out.yaw
+        );
+    }
 }

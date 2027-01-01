@@ -6,6 +6,8 @@ use glam::{Vec2 as V, Vec3};
 use std::sync::OnceLock;
 use thrum::ride::{Barriers, BumperHit};
 
+#[path = "grind.rs"]
+mod grind;
 const BOARD: u32 = 1;
 const LIP: u32 = 2;
 const CUT: u32 = 3;
@@ -46,7 +48,7 @@ impl Body {
     fn new(p: &Driver, w: &Track, k: Kit) -> Self {
         let Frame3 {
             at, right, forward, ..
-        } = w.route(p.d, p.x, p.shortcut);
+        } = p.frame(w);
         let right = xz(right);
         let forward = xz(forward).normalize_or_zero();
         let nose = forward * p.yaw.cos() - right * p.yaw.sin();
@@ -84,141 +86,144 @@ impl Body {
 }
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Contact {
-    pub push: f32,
-    pub cooldown: f32,
     pub speed: f32,
     pub tag: u32,
     pub count: u32,
-    pub jam: f32,
+    pub grind: f32,
+    pub flare: f32,
+    pub wall_side: f32,
+    pub strikes: u32,
+    pub hold: f32,
+    pub moved: bool,
+    pub braking: bool,
+    pub fall: f32,
     pub back: f32,
     pub reversals: u32,
-    pub rewinds: u32,
-    pub retracing: bool,
+    pub resets: u32,
     pub recent: f32,
     pub side: f32,
     pub tangent: f32,
     pub normal: f32,
-    pub guide: f32,
-    pub angle: f32,
-    pub back_angle: f32,
-    pub back_length: f32,
 }
 
 impl Driver {
-    // When the bumper has already hit something, try the actual free space.
-    // A pencil has two sides. Steering straight for the tape on its OUTSIDE
-    // wedges the toy there. A short fan of bumper sweeps finds the open end.
-    fn clear_heading(&self, w: &Track, k: Kit, reverse: bool) -> (f32, f32) {
-        let body = Body::new(self, w, k);
-        let field = map(w);
-        let sign = if reverse { -1. } else { 1. };
-        let aim = if self.x.abs() > 5.7 {
-            -self.x.signum()
-        } else if self.steer.abs() > 0.34 {
-            self.steer.signum()
-        } else {
-            self.contact.push
-        };
-        let mut best = (0., 0.);
-        let mut score = -1e9;
-        let length = if reverse { 4.36 } else { 6.5 };
-        for n in -7..=7 {
-            let angle = n as f32 * if reverse { 0.142 } else { 0.135 };
-            let (s, c) = angle.sin_cos();
-            let delta = (body.forward * (sign * c) + body.right * s) * length;
-            let mut room = length;
-            for a in body.axis() {
-                if let Some(hit) = field.sweep(
-                    a.to_array(),
-                    (a + delta).to_array(),
-                    body.margin[0] * 0.984,
-                    |tag| body.faces(tag),
-                ) {
-                    if V::from_array(hit.normal).dot(delta) > 0.001 {
-                        room = room.min(length * hit.time);
-                    }
-                }
-            }
-            let weight = room * (1. + 0.32 * aim * s + 0.15 * c);
-            if weight > score {
-                best = (angle, room);
-                score = weight;
-            }
-        }
-        best
-    }
-    pub fn escape(&mut self, w: &Track, k: Kit, gas: f32, brake: f32) {
+    // Only the driver can select reverse. Braking on a bend cannot select
+    // it and neither can holding both pedals on the starting line.
+    pub fn pedals(&mut self, gas: f32, brake: f32) {
         let c = &mut self.contact;
-        c.cooldown = (c.cooldown - STEP).max(0.);
-        c.guide = (c.guide - STEP).max(0.);
         c.side = (c.side - STEP).max(0.);
-        c.back = (c.back - STEP).max(0.);
-        if self.rubbing {
-            c.recent = 0.27;
+        c.grind = (c.grind - STEP).max(0.);
+        c.flare = (c.flare - STEP * 4.8).max(0.);
+        c.recent = if self.rubbing {
+            0.30
         } else {
-            c.recent = (c.recent - STEP).max(0.);
-        }
-        if gas <= 0.01 || brake >= 0.25 || self.finish.is_some() {
-            c.jam = 0.;
-            c.back = 0.;
-            c.guide = 0.;
-            return;
-        }
-        if c.recent > 0. && self.speed < 5.24 && c.back == 0. {
-            c.jam += STEP;
-        } else {
-            c.jam = 0.;
-        }
-        if c.jam > 0.215
-            && self.height <= 0.002
-            && self.vy.abs() < 0.05
-            && !self.climbing
-            && !self.shortcut
+            (c.recent - STEP).max(0.)
+        };
+        c.moved |= self.speed > 2. || self.rubbing;
+        let select = c.moved && !c.braking && self.speed < 0.55;
+        c.braking = brake >= 0.26;
+        if gas < 0.05
+            && brake >= 0.42
+            && (select || c.hold > 0.)
+            && !self.burn
+            && self.finish.is_none()
+            && (self.speed < 0.55 || c.back > 0.)
         {
-            let (angle, space) = self.clear_heading(w, k, false);
-            let (rear, reverse) = self.clear_heading(w, k, true);
-            let c = &mut self.contact;
-            c.jam = 0.;
-            if (space < 1.88 || c.guide > 0. && space < 3.) && reverse > 0.32 {
-                c.reversals += 1;
-                c.back = 0.56;
-                c.back_angle = rear;
-                c.back_length = (reverse - 0.18).clamp(0.3, 3.8);
-                c.guide = 0.;
-                c.side = 0.;
-                c.cooldown = 0.;
-            } else {
-                c.angle = angle;
-                c.guide = 0.71;
+            c.hold += STEP;
+            if c.hold >= 0.33 {
+                c.reversals += u32::from(c.back == 0.);
+                c.back = brake;
             }
+        } else {
+            c.hold = 0.;
+            c.back = 0.;
         }
-        let c = &mut self.contact;
-        if c.back == 0. && c.back_length > 0. {
-            c.back_length = 0.;
-            let (angle, _) = self.clear_heading(w, k, false);
-            self.contact.angle = angle;
-            self.contact.guide = 0.83;
+    }
+
+    /// The bedroom floor extends past the tape. Only actual loss of the
+    /// drivable surface can force a return. A normal launch never qualifies.
+    pub fn recover(&mut self, w: &Track, k: Kit, asked: bool) -> bool {
+        if w.id > 2 || self.finish.is_some() {
+            return false;
         }
-        let c = &mut self.contact;
-        if c.guide > 0. && self.speed < 7. && c.back == 0. {
-            // A nose leaning on a rail can scrub off all forward speed.
-            // When the rack alone has no authority, let the wind-up
-            // recovery turn the toy out of its contact at walking speed.
-            if c.recent > 0. && self.speed < 2.8 {
-                let unwind = super::driving::wrap_angle(-c.angle - self.yaw);
-                let rate = 1.9 * STEP * smooth((2.8 - self.speed) / 1.4);
-                self.yaw += unwind.clamp(-rate, rate);
-            }
-            let delta = self.speed * c.angle.sin() - self.dx;
-            self.dx += delta.clamp(-23. * STEP, 23. * STEP);
+        let no_floor = self.grounded()
+            && !self.climbing
+            && self
+                .ground
+                .iter()
+                .all(|f| f.material == super::road::Surface::Air);
+        self.contact.fall = if no_floor {
+            self.contact.fall + STEP
+        } else {
+            0.
+        };
+        if self.contact.fall < 0.46
+            && !(asked
+                && self.grounded()
+                && (self.x.abs() > 5.45
+                    || self.rubbing
+                    || self.contact.recent > 0.
+                    || self.yaw.abs() > 0.54
+                    || self.tyres.reversed))
+        {
+            return false;
         }
+        // Place on the adjacent racing surface. Never credit progress, change
+        // sides at a split, replay an earlier input, or top up the tank.
+        let s = w.wrap(self.d);
+        self.floor = None;
+        self.x = if self.shortcut {
+            3.8
+        } else if w.inside(s) {
+            if self.x < 0. { -3.6 } else { 3.6 }
+        } else {
+            self.x.clamp(-2.8, 2.8)
+        };
+        if let Some(j) = w
+            .jumps
+            .iter()
+            .find(|j| (j.lip - j.ramp..=j.lip).contains(&s))
+        {
+            self.x = j.x;
+        }
+        self.speed = 0.;
+        self.dx = 0.;
+        self.air = 0.;
+        self.vy = 0.;
+        self.yaw = 0.;
+        self.angle = 0.;
+        self.bank = 0.;
+        self.steer = 0.;
+        self.key_time = 0.;
+        self.height = w.ramp(s, self.x);
+        self.climbing = self.height > 0.;
+        self.burn = false;
+        self.surge = 0.;
+        self.boost_lock = true;
+        self.cool = 0.16;
+        self.drift = Default::default();
+        self.tyres = Default::default();
+        self.stun = 0.;
+        self.skid = 0.;
+        self.wall = 0.;
+        self.rubbing = false;
+        self.power = Default::default();
+        self.follow = Default::default();
+        self.contact = Contact {
+            count: self.contact.count,
+            strikes: self.contact.strikes,
+            reversals: self.contact.reversals,
+            resets: self.contact.resets + 1,
+            ..Default::default()
+        };
+        self.immunity = 0.68;
+        self.approach_ramp(w);
+        self.repose(w, k);
+        self.message("Back on track");
+        true
     }
     pub fn glance(&self, rate: f32, heading: f32) -> f32 {
         let c = self.contact;
-        if c.guide > 0. {
-            let t = smooth(c.guide / 0.24);
-            return rate * (1. - t) + ((c.angle - heading) * 4.37).clamp(-1.85, 1.85) * t;
-        }
         if c.side > 0. && (rate + heading * 3.) * c.normal > c.tangent * 3. * c.normal {
             let t = smooth(c.side / 0.145);
             return rate * (1. - t) + (c.tangent - heading) * 4.55 * t;
@@ -250,20 +255,8 @@ impl Driver {
 
     pub fn scenery(&mut self, w: &Track, k: Kit, before: &Self) {
         self.rubbing = false;
-        // A wind-up toy stuck nose first against a block backs up under its
-        // own power. Check the rear bumper, too. Never advance on a rescue.
-        let backing = self.contact.back > 0. && self.finish.is_none();
-        if backing {
-            let c = self.contact;
-            let turn = 1. - c.back / 0.56;
-            let load = (turn * std::f32::consts::PI).sin();
-            let dist = c.back_length * STEP * 0.5 * std::f32::consts::PI / 0.56 * load;
-            self.d = before.d - dist * c.back_angle.cos();
-            self.x = before.x + dist * c.back_angle.sin();
-            self.speed = 0.;
-            self.dx = 0.;
-            self.tyres.yaw_rate = 0.;
-            self.yaw += (c.back_angle * 0.44 * load - self.yaw) * 0.12;
+        if w.id == 0 {
+            self.rails(w, k, before);
         }
         let field = map(w);
         let old = Body::new(before, w, k);
@@ -275,9 +268,9 @@ impl Driver {
             let end = body.axis();
             for (a, b) in start.into_iter().zip(end) {
                 let radius = body.margin[0];
-                if let Some(hit) =
-                    field.sweep(a.to_array(), b.to_array(), radius, |tag| body.faces(tag))
-                {
+                if let Some(hit) = field.sweep(a.to_array(), b.to_array(), radius, |tag| {
+                    (w.id != 0 || tag > CUT) && body.faces(tag)
+                }) {
                     let n = V::from_array(hit.normal);
                     let amount = hit.depth + (1. - hit.time) * (b - a).dot(n);
                     if amount > deepest {
@@ -293,7 +286,7 @@ impl Driver {
             let into = V::from_array(hit.normal);
             let cross = body.right.dot(into);
             let along = body.forward.dot(into);
-            let scale = if self.shortcut {
+            let scale = if self.shortcut || self.floor.is_some() {
                 1.
             } else {
                 (1. - w.bend(self.d) * self.x).clamp(0.55, 1.52)
@@ -316,251 +309,66 @@ impl Driver {
                 let transfer = smooth((8. - self.speed) / 5.);
                 self.tyres.yaw_rate += impulse.clamp(-0.45, 0.45) * transfer;
             }
-            if !backing && cross.abs() > 0.73 {
+            if cross.abs() > 0.73 && !self.tyres.reversed && self.yaw.abs() < 1.15 {
                 let c = &mut self.contact;
                 c.tangent = (-along * cross.signum()).atan2(cross.abs()) - 0.035 * cross.signum();
-                c.side = 0.29;
+                c.side = 0.115;
                 c.normal = cross;
-            }
-            if along > 0.49 && self.speed < 9. {
-                // A tiny steering moment from the bumper round-over. Pick
-                // the open side of a fork from the approaching centre.
-                let side = if hit.tag == LIP {
-                    let s = w.wrap(self.d);
-                    w.jumps
-                        .iter()
-                        .find(|j| (j.lip - j.ramp - s).abs() < 4.)
-                        .map_or(-self.x.signum(), |j| (j.x - self.x).signum())
-                } else if hit.tag == BOARD || hit.tag == CUT {
-                    if self.x.abs() > 4.5 {
-                        -self.x.signum()
-                    } else {
-                        self.x.signum()
-                    }
-                } else {
-                    -self.x.signum()
-                };
-                if self.contact.cooldown < 0.18 {
-                    self.contact.push = side;
-                    self.contact.cooldown = 0.48;
-                }
             }
         }
     }
     fn deflect(&mut self, k: Kit, hit: BumperHit, normal: [f32; 2]) -> f32 {
         let mut velocity = self.velocity();
         let rubber = k.setup().style == super::handling::Style::Dodgem;
-        let restitution = if rubber { 0.39 } else { 0.115 };
-        let incoming = velocity.deflect(normal, restitution, if rubber { 0.044 } else { 0.086 });
+        let [a, b] = velocity.components();
+        let [u, v] = normal;
+        let tangent = b * u - a * v;
+        let speed = self.speed;
+        let along_surface = (tangent.abs() / speed.max(0.01)).min(1.);
+        let square = 1. - smooth((along_surface - 0.032) / 0.31);
+        let restitution = (if rubber { 0.17 } else { 0.028 }) * square;
+        let incoming = velocity.deflect(normal, restitution, if rubber { 0.018 } else { 0.042 });
         self.rubbing = true;
         if incoming <= 0.001 {
             return 0.;
         }
-        let [forward, across] = velocity.components();
-        self.speed = across.hypot(forward.max(0.));
-        self.dx = across;
+        let incidence = (incoming / speed.max(0.01)).min(1.);
+        // Deflect the leading shoulder of the body around the object. Only
+        // some normal energy can be redirected. A square hit still costs a
+        // stop. A rub along the side may never add energy or flip direction.
+        let glance = (1. - square) * smooth((speed - 1.) / 5.);
+        let retain = speed * (1. - (if rubber { 0.242 } else { 0.44 }) * incidence * incidence);
+        let mut out = velocity.components();
+        let redirect = (retain - velocity.speed).max(0.) * glance;
+        out[0] -= v * tangent.signum() * redirect;
+        out[1] += u * tangent.signum() * redirect;
+        self.speed = out[0].hypot(out[1]).min(speed);
+        self.dx = out[1].clamp(-self.speed, self.speed);
+        self.tyres.reversed = out[0] < 0.;
+        let across = v * self.yaw.cos() + u * self.yaw.sin();
+        if glance > 0.1 && self.speed > 3. {
+            let aim = out[1].atan2(out[0]);
+            let correction = super::driving::wrap_angle(-aim - self.yaw);
+            if self.contact.back <= 0. && correction.abs() < 1.74 {
+                let transfer = (0.25 + 0.46 * incidence) * glance;
+                let align = (correction * transfer).clamp(-0.042, 0.042);
+                self.yaw = super::driving::wrap_angle(self.yaw + align);
+                self.tyres.yaw_rate += ((correction - align) * 5.7 - self.tyres.yaw_rate)
+                    .clamp(-2.87, 2.87)
+                    * transfer;
+            }
+            self.grinding(hit.tag, across, incoming);
+        }
         let c = &mut self.contact;
-        if self.wall <= 0. && incoming > 3.1 {
+        if self.wall <= 0. && incoming > 3.1 && (glance < 0.52 || incidence > 0.82) {
             c.tag = hit.tag;
             c.speed = incoming;
             c.count += 1;
             self.wall = 0.327;
             self.grit = self.grit.max(0.16 + 0.09 * smooth(incoming / 16.));
             self.clean = 0.;
-            self.tyres.yaw_rate += normal[1] * 0.58 * smooth(incoming / 9.);
+            self.tyres.yaw_rate += across * 0.34 * smooth(incoming / 9.);
         }
         incoming
-    }
-}
-
-// A toy can get behind a row of blocks, then turn into a second row.
-// If steering and a little reverse still cannot get it moving, wind it
-// back along its own tyre tracks. No jump across a wall and no free distance.
-#[derive(Clone, Copy, Debug, Default)]
-struct Sample {
-    d: f32,
-    x: f32,
-    yaw: f32,
-    height: f32,
-}
-impl Sample {
-    fn at(p: &Driver) -> Self {
-        Self {
-            d: p.d,
-            x: p.x,
-            yaw: p.yaw,
-            height: p.height,
-        }
-    }
-    fn gap(self, p: &Driver) -> f32 {
-        (self.d - p.d).hypot(self.x - p.x)
-    }
-}
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Trail {
-    points: [Sample; 32],
-    n: usize,
-    front: f32,
-    waiting: f32,
-    blocked: f32,
-    length: f32,
-}
-impl Trail {
-    pub fn tick(
-        &mut self,
-        p: &mut Driver,
-        w: &Track,
-        k: Kit,
-        key: super::Input,
-        reset: bool,
-    ) -> bool {
-        if w.id > 2 || p.finish.is_some() || p.shortcut {
-            return false;
-        }
-        if !p.contact.retracing {
-            let at = Sample::at(p);
-            let sideways = p.yaw.abs() > 1.14 || p.tyres.reversed;
-            let stranded = sideways
-                || p.speed < 2.4
-                    && p.x.abs() > 4.5
-                    && (p.yaw.abs() > 0.68 || p.x.abs() > 12.5 || p.springs.contacts == 0);
-            let rescuing = stranded && key.gas > 0.18 && key.brake < 0.24;
-            // The first sample is the last safe place on the floor. Never
-            // discard it because a driver travelled a long way off course.
-            let safe = p.x.abs() < 5.4
-                && p.grounded()
-                && p.yaw.abs() < 0.41
-                && p.dx.abs() < 6.
-                && !p.rubbing
-                && p.contact.back <= 0.
-                && !p.climbing
-                && p.height < 0.12
-                && !stranded;
-            if self.n == 0 || (safe && !reset) {
-                self.points[0] = at;
-                self.n = 1;
-                self.front = p.d;
-                self.waiting = 0.;
-                self.blocked = 0.;
-                return false;
-            }
-            if p.d > self.front + 1.5 {
-                self.front = p.d;
-                self.waiting = 0.;
-            }
-            if p.rubbing || p.contact.back > 0. {
-                self.blocked = 1.86;
-            } else {
-                self.blocked = (self.blocked - STEP).max(0.);
-            }
-            // Stopping intentionally on an open floor never activates this.
-            if rescuing
-                || key.gas > 0.18 && key.brake < 0.24 && p.x.abs() > 5.5 && self.blocked > 0.
-            {
-                self.waiting += STEP;
-            } else {
-                self.waiting = 0.;
-            }
-            let delay = if rescuing { 0.72 } else { 1.46 };
-            // Running out of floor winds the toy back. There is no
-            // invisible steering or impulse at the edge of a marked lane.
-            let lost = p.x.abs() >= 16.8;
-            let asked = reset
-                && (p.x.abs() > 5.45
-                    || stranded
-                    || p.rubbing
-                    || p.yaw.abs() > 0.54
-                    || p.contact.recent > 0.);
-            if !lost
-                && (!p.grounded() || (!asked && (self.waiting < delay || self.n < 2 && !rescuing)))
-            {
-                let last = self.points[self.n - 1];
-                if at.d > last.d + 1.08 || (at.d >= last.d && last.gap(p) > 1.24) {
-                    if self.n == self.points.len() {
-                        self.points[1..].rotate_left(1);
-                        self.n -= 1;
-                    }
-                    self.points[self.n] = at;
-                    self.n += 1;
-                }
-                return false;
-            }
-            while self.n > 1 && self.points[self.n - 1].d > p.d {
-                self.n -= 1;
-            }
-            // A spin can take a car backwards past its last clean sample.
-            // Never credit forward distance in that case.
-            if self.points[0].d > p.d || self.points[0].x.abs() > 6. {
-                let x = if w.inside(w.wrap(p.d)) {
-                    p.x.signum() * 3.65
-                } else {
-                    p.x.clamp(-3.45, 3.45)
-                };
-                self.points[0] = Sample {
-                    d: p.d,
-                    x,
-                    yaw: 0.,
-                    height: 0.,
-                };
-                self.n = 1;
-            }
-            p.contact.retracing = true;
-            let path: f32 = self.points[..self.n]
-                .windows(2)
-                .map(|pair| (pair[0].d - pair[1].d).hypot(pair[0].x - pair[1].x))
-                .sum();
-            self.length = (path + self.points[self.n - 1].gap(p)).clamp(3., 56.);
-            p.message("Rewind!");
-            p.burn = false;
-            p.surge = 0.;
-            p.boost_lock = true;
-            p.drift = Default::default();
-            p.stun = 0.;
-            p.skid = 0.;
-            p.wall = 0.;
-            p.climbing = false;
-            p.rubbing = false;
-            p.vy = 0.;
-        }
-        let mut left = self.length * STEP * 1.12;
-        p.speed = 0.;
-        p.dx = 0.;
-        while self.n > 0 && left > 0. {
-            let s = self.points[self.n - 1];
-            let delta_yaw = super::driving::wrap_angle(s.yaw - p.yaw);
-            let gap = s.gap(p).max(delta_yaw.abs() * 1.36);
-            let u = (left / gap.max(0.001)).min(1.);
-            p.d += (s.d - p.d) * u;
-            p.x += (s.x - p.x) * u;
-            p.height += (s.height - p.height) * u;
-            p.yaw = super::driving::wrap_angle(p.yaw + delta_yaw * u);
-            if u >= 1. {
-                self.n -= 1;
-            }
-            left -= gap.max(0.001);
-        }
-        p.route = if w.inside(w.wrap(p.d)) {
-            if p.x < 0. { -1 } else { 1 }
-        } else {
-            0
-        };
-        if self.n == 0 {
-            p.speed = 0.;
-            p.air = 0.;
-            p.yaw = 0.;
-            p.height = 0.;
-            p.tyres = Default::default();
-            p.power = Default::default();
-            p.steer = 0.;
-            p.say = 0.;
-            p.contact = Contact {
-                count: p.contact.count,
-                reversals: p.contact.reversals,
-                rewinds: p.contact.rewinds + 1,
-                ..Default::default()
-            };
-            p.repose(w, k);
-        }
-        true
     }
 }

@@ -268,7 +268,7 @@ pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown
             606 if r.course == 0 => {}
             607 if r.course == 0 => {
                 let w = r.track();
-                let f = w.route(w.bridge + 38., 3.8, true);
+                let f = w.route(w.bridge + 32., 3.8, true);
                 let progress = if r.players[..r.active()].iter().any(|p| p.shortcut) {
                     1.
                 } else {
@@ -581,7 +581,7 @@ pub fn camera(
         None
     };
     let (eye, target, angle, roll, ev, reach, lens) = if let Some([x, y, z, angle, h, t, f]) = rig {
-        let mut frame = w.route(p.d, p.x, p.shortcut);
+        let mut frame = p.frame(w);
         frame.at += frame.up * p.rise(w);
         let point = frame.p(x, y, z);
         let aim = frame.p(h, t, f);
@@ -597,7 +597,7 @@ pub fn camera(
     } else if rear {
         // A brief look back also shows what the other driver sees of our toy.
         // Follow the track frame so icy steering, a ramp or a bank never flips the view.
-        let f = w.route(p.d, p.x, p.shortcut);
+        let f = p.frame(w);
         let at = cars[i].root.at;
         // Keep the reverse lens clear when the nose of a book ramp comes
         // between the car and the camera.
@@ -761,7 +761,7 @@ pub fn camera(
         );
         (eye, base.p(3.008, 1.084, 0.617), 45., 0., -0.371, 74., 10.)
     } else {
-        let base = w.route(p.d, p.x, p.shortcut);
+        let base = p.frame(w);
         let road = w.id < 3;
         let cam = p.follow;
         let speed = (if road && cam.ready {

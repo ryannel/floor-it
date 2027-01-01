@@ -1,6 +1,8 @@
 use glam::{Vec3 as V, vec3 as v};
 #[path = "routes.rs"]
 mod routes;
+#[path = "section.rs"]
+mod section;
 use routes::SAMPLES;
 #[allow(unused_imports)]
 pub use routes::{MOON, RAIL, REWIND, SNOOZE, TOWN, TRACKS, TV};
@@ -103,6 +105,9 @@ impl Track {
         self.inside(s) && lane.abs() >= edge - 0.058 && (lane > 0.) == (self.id == 1)
     }
     pub fn road(&self, d: f32, lane: f32) -> V {
+        if self.id == 0 {
+            return self.frame(d, lane).at;
+        }
         let [x, y, z, offset, left, right] = self.values(d);
         let side = (self.base(d + 0.39) - self.base(d - 0.39))
             .cross(V::Y)
@@ -116,6 +121,9 @@ impl Track {
         v(x, y + h, z) + side * (lane + shift)
     }
     pub fn frame(&self, d: f32, x: f32) -> Frame3 {
+        if self.id == 0 {
+            return self.section(d).road(x, self.beside_plank(d, x));
+        }
         Frame3::new(
             self.road(d, x),
             self.road(d + 0.54, x) - self.road(d - 0.54, x),
@@ -137,7 +145,7 @@ impl Track {
 }
 impl Track {
     pub fn cut_limits(&self) -> (f32, f32) {
-        (self.bridge + 21., self.bridge + 78.)
+        (self.bridge + 21., self.bridge + 86.)
     }
     pub fn route(&self, d: f32, x: f32, cut: bool) -> Frame3 {
         if !cut || self.id != 0 {
@@ -150,9 +158,9 @@ impl Track {
         }
         // Centre and tangent are sampled on the same cubics which built
         // the two approaches and the hinge-local board in shortway.py.
-        const DATA: &[u8; 1141 * 24] = include_bytes!("shortcut.bin");
-        let u = ((s - a) * 20.).clamp(0., 1140.);
-        let i = (u as usize).min(1139);
+        const DATA: &[u8; 1301 * 24] = include_bytes!("shortcut.bin");
+        let u = ((s - a) * 20.).clamp(0., 1300.);
+        let i = (u as usize).min(1299);
         let sample = |row: usize, col: usize| {
             let scalar = |k: usize| {
                 let p = (row * 6 + k) * 4;
