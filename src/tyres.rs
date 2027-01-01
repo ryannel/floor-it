@@ -269,8 +269,7 @@ impl Driver {
         // works in the air. No velocity is awarded for pressing a button.
         let burst = if self.burn {
             let time = self.boost_age;
-            (car.jet * 0.287 + car.kick * 7.31 * (-time * 6.8).exp() + 2.4 * self.tow)
-                * smooth((time + 0.032) / 0.088)
+            (car.jet * 0.271 + car.kick * 0.67 + 2.4 * self.tow) * smooth((time + 0.023) / 0.062)
         } else {
             0.
         };

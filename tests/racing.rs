@@ -231,15 +231,16 @@ fn pause_freezes_inputs_and_holding_boost_does_not_repeat() {
     // Do not rely on the current apple position to exercise this edge case.
     r.players[0].stun = 0.342;
     r.tick([Input { a: true, ..z }, z]);
-    assert!(!r.players[0].burn && r.players[0].ask_timer > 0.);
+    assert!(!r.players[0].burn);
     for _ in 0..44 {
         r.tick([z; 2]);
     }
     assert!(
-        r.players[0].burn,
-        "speed {} s {} stun {} on {}",
-        r.players[0].speed, r.players[0].d, r.players[0].stun, r.players[0].toast
+        !r.players[0].burn,
+        "no delayed launch after the driver let go"
     );
+    r.tick([Input { a: true, ..z }, z]);
+    assert!(r.players[0].burn);
     assert_eq!(r.players[0].bursts, 2);
 }
 #[test]
@@ -328,64 +329,76 @@ fn a_ramp_lip_is_the_only_launch_source_and_landing_is_single() {
     assert_eq!((p.height, p.vy, p.launches), (0., 0., 0));
 }
 #[test]
-fn one_frame_and_long_press_commit_the_same_burst() {
-    let z = Input::default();
-    for toy in 0..6 {
-        let mut r = go(0, false);
-        r.kit[0] = Kit::new(toy);
-        r.players[0].speed = 22.;
-        let mut held = r.clone();
-        let mut free = r.clone();
-        let mut duration = 0;
-        for t in 0..300 {
-            r.tick([Input { a: t == 0, ..z }, z]);
-            held.tick([Input { a: true, ..z }, z]);
-            free.tick([z; 2]);
-            let p = r.players[0];
-            let h = held.players[0];
-            assert_eq!(
-                (p.d, p.speed, p.bursts, p.fuel),
-                (h.d, h.speed, h.bursts, h.fuel)
-            );
-            assert_eq!(p.bursts, 1);
-            if p.burn {
-                duration += 1;
-            }
-            assert!((0.0..=1.).contains(&p.meter(r.kit[0])));
+fn continuously_metered_boost_reserves_the_unused_part_and_resumes_on_hold() {
+    for toy in 0..20 {
+        let k = if toy < 6 {
+            Kit::new(toy)
+        } else {
+            Kit::guest(toy - 6)
+        };
+        let mut p = Driver {
+            fuel: 1.,
+            ..Default::default()
+        };
+        for _ in 0..48 {
+            p.powering(k, true, 0.);
         }
-        assert!((duration as f32 * STEP - r.kit[0].burn_time()).abs() < STEP * 1.1);
-        assert!(r.players[0].d - free.players[0].d > 14.);
-        assert!(!r.players[0].burn);
+        let saved = p.fuel;
+        assert!(p.burn && (saved - (1. - 0.4 / k.burn_time())).abs() < 0.00002);
+        p.powering(k, false, 0.);
+        assert!(!p.burn && p.fuel == saved);
+        for _ in 0..14 {
+            p.powering(k, true, 0.);
+            assert!(!p.burn);
+        }
+        for _ in 0..12 {
+            p.powering(k, true, 0.);
+        }
+        assert!(p.burn && p.fuel < saved && p.bursts == 2);
+        p.powering(k, true, 0.74);
+        assert!(!p.burn);
+        let stopped = p.fuel;
+        for _ in 0..61 {
+            p.powering(k, false, 0.);
+        }
+        assert!(p.fuel > stopped && p.fuel < 1.);
+        let full = p.fuel;
+        let mut ticks = 0;
+        while p.fuel > 0. && ticks < 450 {
+            p.powering(k, true, 0.);
+            assert!(p.burn && (0.0..=1.).contains(&p.meter(k)));
+            ticks += 1;
+        }
+        assert!((STEP * ticks as f32 - full * k.burn_time()).abs() < 1.01 * STEP);
+        for _ in 0..120 {
+            p.powering(k, true, 0.);
+        }
+        assert!(!p.burn && p.fuel > 0.09 && p.bursts == 3);
+        p.powering(k, false, 0.);
+        p.powering(k, true, 0.);
+        assert!(p.burn && p.bursts == 4);
     }
 }
 #[test]
-fn a_fresh_press_on_one_arms_exactly_one_boost_when_the_flag_drops() {
+fn hold_through_green_to_launch_and_lift_to_cancel() {
     let z = Input::default();
     let a = Input { a: true, ..z };
     let mut r = Race::default();
     r.start(true);
-    while r.countdown > 1.08 {
+    while !r.launch_window() {
         r.tick([z; 2]);
     }
-    // A held confirm or an early tap on "2" cannot spend a charge.
-    r.tick([z, a]);
-    while r.countdown > 1. {
-        r.tick([z, a]);
-    }
-    assert!(r.launch_window());
     r.tick([a; 2]);
-    assert!(r.players[0].ask_timer > 0.);
-    assert_eq!(r.players[1].ask_timer, 0.);
     while r.stage == Phase::Grid {
         assert!(r.players[..2].iter().all(|p| p.charged() && p.bursts == 0));
-        r.tick([z, a]);
+        r.tick([a, z]);
     }
-    r.tick([z, a]);
+    r.tick([a, z]);
     assert!(r.players[0].burn && r.players[0].bursts == 1);
     assert!(!r.players[1].burn && r.players[1].bursts == 0);
 }
 #[test]
-fn menu_confirm_is_consumed_and_only_a_nearly_ready_tap_is_buffered() {
+fn menu_confirm_is_consumed_and_partial_tanks_can_fire() {
     let z = Input::default();
     let a = Input { a: true, ..z };
     let mut r = Race::default();
@@ -396,14 +409,12 @@ fn menu_confirm_is_consumed_and_only_a_nearly_ready_tap_is_buffered() {
     assert_eq!(r.stage, Phase::Run);
     assert!(r.players[..2].iter().all(|p| p.bursts == 0 && p.charged()));
     r.tick([z; 2]);
-    r.players[0].fuel = 0.98;
-    r.players[1].fuel = 0.88;
+    r.players[0].fuel = 0.18;
+    r.players[1].fuel = 0.68;
     r.tick([a; 2]);
-    for _ in 0..(race::charge::REST * 0.13 / STEP).ceil() as usize {
-        r.tick([z; 2]);
-    }
-    assert_eq!(r.players[0].bursts, 1);
-    assert!(r.players[1].charged() && r.players[1].bursts == 0);
+    assert!(r.players[..2].iter().all(|p| p.burn && p.bursts == 1));
+    r.tick([z; 2]);
+    assert!(r.players[..2].iter().all(|p| !p.burn && p.fuel > 0.16));
 }
 #[test]
 fn recovery_prevents_a_single_impact_from_counting_twice() {

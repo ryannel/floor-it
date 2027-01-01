@@ -66,6 +66,21 @@ impl Setup {
 }
 
 impl Driver {
+    // On/off keys need a useful interval between a lane correction and
+    // full lock. The rack still governs return, so changing direction is
+    // responsive without reversing a digital velocity.
+    pub fn steering_input(&mut self, raw: f32, digital: bool) -> f32 {
+        if !digital || raw.abs() < 0.5 {
+            self.key_time = 0.;
+            return raw.clamp(-1., 1.);
+        }
+        let dir = raw.signum();
+        self.key_time = dir * ((self.key_time * dir).max(0.) + STEP).min(1.);
+        let precision = smooth((self.speed - 6.) / 14.);
+        let start = 0.75 - 0.24 * precision;
+        let lock = smooth(self.key_time.abs() / (0.25 + 0.24 * precision));
+        dir * (start + (1. - start) * lock)
+    }
     pub fn velocity(&self) -> PathVelocity {
         let mut v = PathVelocity::from_cross(self.speed, self.dx);
         if self.tyres.reversed && self.speed > 0.01 {

@@ -80,6 +80,8 @@ struct KeysHere {
     back: Button,
     #[bind(Key::P)]
     pause: Button,
+    #[bind(Key::Shift)]
+    brake: Button,
     #[bind(Key::T)]
     left_previous: Button,
     #[bind(Key::K)]
@@ -116,6 +118,8 @@ struct Session {
     voices: [powertrain::Voice; 2],
     horns: powertrain::horns::Horns,
     ids: [Option<PadId>; 2],
+    // A connected controller may be lying on the table.
+    keyboard: [bool; 2],
     canvas: paint::Canvas,
     remainder: f32,
     marks: marks::Marks,
@@ -138,6 +142,7 @@ fn sample(
     // Stick and arrows control altitude. A dive must not also brake.
     let flying = session.race.course == 3
         && matches!(session.race.stage, Phase::Grid | Phase::Run | Phase::Pause);
+    let racing = matches!(session.race.stage, Phase::Grid | Phase::Run);
     // Honking has no effect on a car's handling.
     let mut horns = [held(k.first_horn), held(k.second_horn)];
     let mut input = [
@@ -148,12 +153,13 @@ fn sample(
             ],
             view: held(k.first_view),
             rear: held(k.first_rear),
-            inspect: held(k.first_look),
+            inspect: !racing && held(k.first_look),
             gear: !flying && held(k.left_gear),
             lights: held(k.left_lamps),
             x: axis(k.d) - axis(k.a),
+            digital: held(k.d) || held(k.a),
             y: axis(k.w) - axis(k.s),
-            a: held(k.go),
+            a: held(k.go) || racing && held(k.first_look),
             b: held(k.cancel),
             setup: held(k.first_mode),
             springs: held(k.first_springs),
@@ -164,7 +170,7 @@ fn sample(
             brake: if flying {
                 axis(k.first_mode)
             } else {
-                axis(k.s)
+                axis(k.s).max(if racing { axis(k.brake) } else { 0. })
             },
         },
         Input {
@@ -175,6 +181,7 @@ fn sample(
             gear: !flying && held(k.right_gear),
             lights: held(k.right_lamps),
             x: axis(k.right) - axis(k.left),
+            digital: held(k.right) || held(k.left),
             y: axis(k.up) - axis(k.down),
             a: held(k.enter),
             b: held(k.back),
@@ -186,20 +193,63 @@ fn sample(
             } else {
                 axis(k.up)
             },
-            brake: if flying { axis(k.second) } else { axis(k.down) },
+            brake: if flying {
+                axis(k.second)
+            } else {
+                axis(k.down).max(if racing { axis(k.second) } else { 0. })
+            },
             ..Default::default()
         },
     ];
+    let typed = std::array::from_fn::<_, 2, _>(|i| {
+        let a = input[i];
+        a.x != 0.
+            || a.y != 0.
+            || a.gas > 0.
+            || a.brake > 0.
+            || a.a
+            || a.b
+            || a.lights
+            || a.inspect
+            || a.setup
+            || a.pause
+            || a.solo
+            || a.view
+            || a.gear
+            || a.previous
+            || a.springs
+            || a.rear
+            || horns[i]
+    });
     for i in 0..2 {
+        if typed[i] {
+            session.keyboard[i] = true;
+        }
         if let Some(old) = session.ids[i] {
             if !seats.pads().any(|(id, _)| id == old) {
                 session.ids[i] = None;
-                if i == 0 || !session.race.cpu {
+                if !session.keyboard[i] && (i == 0 || !session.race.cpu) {
                     session.race.pause();
                     session.missing = true;
                     session.race.kit[i].ready = false;
                 }
             }
+        }
+    }
+    // Lock seats at the grid. In the box a single pad takes P1 by default.
+    // Choosing P1 on WASD first leaves the other toy for the pad.
+    if session.race.stage == Phase::Box
+        && seats.pads().count() == 1
+        && !session.race.kit[1].ready
+        && !session.race.kit[0].ready
+        && let Some((id, _)) = seats.pads().next()
+    {
+        if typed[0] && !typed[1] && !input[0].solo {
+            session.ids = [None, Some(id)];
+            session.keyboard[1] = false;
+        } else if typed[1] || input[0].solo {
+            session.ids = [Some(id), None];
+            session.keyboard[0] = typed[0];
         }
     }
     for (id, p) in seats.pads() {
@@ -223,10 +273,30 @@ fn sample(
         }
         let x = p.travel(Pad::LEFT_STICK_X) + if bench { 0. } else { dx };
         let y = p.travel(Pad::LEFT_STICK_Y) + if bench { 0. } else { dy };
-        if x.abs() > 0.05 {
-            a.x = x.clamp(-1., 1.);
+        let used = x.abs() > 0.16
+            || y.abs() > 0.24
+            || p.travel(Pad::RIGHT_TRIGGER) > 0.08
+            || p.travel(Pad::LEFT_TRIGGER) > 0.08
+            || [
+                Pad::SOUTH,
+                Pad::EAST,
+                Pad::WEST,
+                Pad::NORTH,
+                Pad::START,
+                Pad::LEFT_SHOULDER,
+                Pad::RIGHT_SHOULDER,
+                Pad::SELECT,
+            ]
+            .into_iter()
+            .any(button);
+        if used && !typed[i] {
+            session.keyboard[i] = false;
         }
-        if y.abs() > 0.05 {
+        if x.abs() > 0.05 && !a.digital {
+            a.x = x.clamp(-1., 1.);
+            a.digital = !bench && dx != 0.;
+        }
+        if y.abs() > 0.05 && a.y == 0. {
             a.y = y.clamp(-1., 1.);
         }
         a.rear |= button(Pad::RIGHT_STICK_CLICK) || p.travel(Pad::RIGHT_STICK_Y) < -0.68;
@@ -338,7 +408,7 @@ fn show(
     for i in 0..r.humans() {
         let p = r.players[i];
         let b = before.players[i];
-        if let Some(id) = s.ids[i] {
+        if let Some(id) = s.ids[i].filter(|_| !s.keyboard[i]) {
             if p.hits > b.hits {
                 seats.pulse(id, 0.766, 0.215);
             } else if p.land > b.land {
@@ -431,7 +501,14 @@ fn show(
         );
         effects::draw(g, frame_race, &s.cars, i, s.coverage[i], &s.marks);
         if !s.clean {
-            display::view(g, r, &s.cars, i, s.ids.map(|id| id.is_some()), s.missing);
+            display::view(
+                g,
+                r,
+                &s.cars,
+                i,
+                std::array::from_fn(|j| s.ids[j].is_some() && !s.keyboard[j]),
+                s.missing,
+            );
         }
         if !g.data.is_empty() {
             let ok = d.view_layer(area, &g.data);

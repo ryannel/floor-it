@@ -74,6 +74,7 @@ pub const TALENT: [&str; 6] = [
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Input {
+    pub digital: bool,
     pub x: f32,
     pub y: f32,
     pub gas: f32,
@@ -113,7 +114,8 @@ impl Input {
         self.solo |= old.solo;
         self.pause |= old.pause;
         if old.x.abs() > self.x.abs() {
-            self.x = old.x
+            self.x = old.x;
+            self.digital = old.digital;
         }
         if old.y.abs() > self.y.abs() {
             self.y = old.y
@@ -277,7 +279,9 @@ pub struct Driver {
     pub bank: f32,
     pub fuel: f32,
     pub burn: bool,
-    pub ask_timer: f32,
+    pub key_time: f32,
+    pub cool: f32,
+    pub boost_lock: bool,
     pub surge: f32,
     pub bursts: u32,
     pub tow: f32,
@@ -496,8 +500,7 @@ impl Race {
             })
             .fold(0., f32::max)
     }
-    /// A fresh press on the last visible count arms one burst for green.
-    /// Use the same threshold for the prompt and the input queue.
+    /// The last count is the cue to hold boost for green.
     pub fn launch_window(&self) -> bool {
         self.stage == Phase::Grid && self.countdown <= 1.
     }
@@ -643,6 +646,8 @@ impl Race {
                 x,
                 place,
                 fuel: 1.,
+                // A held confirm must never start the car by accident.
+                boost_lock: i < seats,
                 ..Driver::default()
             };
             self.players[i].repose(&TRACKS[self.course], self.kit[i]);
@@ -822,8 +827,8 @@ impl Race {
                 }
                 if self.stage == Phase::Grid {
                     for i in 0..self.humans() {
-                        if self.launch_window() && edge[i].a {
-                            self.players[i].ask_timer = 0.16;
+                        if !input[i].a {
+                            self.players[i].boost_lock = false;
                         }
                     }
                     let humans = self.humans();
@@ -1174,7 +1179,7 @@ impl Race {
                 roads[i].braking = 1.;
                 continue;
             }
-            roads[i] = advance(p, w, kit, a, tap, shortcut);
+            roads[i] = advance(p, w, kit, a, shortcut);
             if p.finish.is_some() {
                 continue;
             }
@@ -1435,7 +1440,7 @@ impl Race {
 fn decay(t: &mut f32) {
     *t = (*t - STEP).max(0.);
 }
-fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut: bool) -> Road {
+fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Road {
     let prior = *p;
     let before = p.d;
     let s0 = w.wrap(before);
@@ -1460,7 +1465,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
     }
     let gas = a.gas.clamp(0., 1.);
     let brake = a.brake.clamp(0., 1.);
-    p.powering(k, tap.a, brake);
+    p.powering(k, a.a, brake);
     if w.id >= 3 && p.burn && !prior.burn {
         p.speed = (p.speed + k.setup().kick).min(MAX_SPEED);
     }
@@ -1517,7 +1522,8 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
     if w.id < 3 {
         // The pedal drives the motor. The booster applies its own force.
         p.escape(w, k, gas, brake);
-        let turn = p.steer_car(k, a.x.clamp(-1., 1.), brake, bend);
+        let wheel = p.steering_input(a.x, a.digital);
+        let turn = p.steer_car(k, wheel, brake, bend);
         rack = turn.rack;
         distance = p.traction(
             w,

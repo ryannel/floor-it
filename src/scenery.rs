@@ -513,7 +513,7 @@ impl Trail {
             p.message("Rewind!");
             p.burn = false;
             p.surge = 0.;
-            p.ask_timer = 0.;
+            p.boost_lock = true;
             p.drift = Default::default();
             p.stun = 0.;
             p.skid = 0.;

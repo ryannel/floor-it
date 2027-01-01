@@ -241,13 +241,14 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
     pads.cpu = false;
     assert_eq!(pads.kit[1], solo.kit[1]);
     let mut presses = [0; 2];
+    let mut seconds = [0.; SLOTS];
     let mut braking = 0;
     let mut edge = Input::default();
     let mut frames = 0;
     let mut driver = Brain::start(1, 0, solo.kit[0]);
     for _ in 0..(120 * 118) {
         let player = Input {
-            a: solo.elapsed > 1.3 && (solo.elapsed % 7.21) < 0.14,
+            a: solo.elapsed > 1.3 && (solo.elapsed % 7.21) < 1.08,
             b: solo.elapsed > 4. && (solo.elapsed % 8.23) < 0.129,
             ..if solo.stage == Phase::Grid {
                 Input {
@@ -259,6 +260,11 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
             }
         };
         solo.tick([player, Input::default()]);
+        for (total, car) in seconds.iter_mut().zip(&solo.players) {
+            if car.burn {
+                *total += STEP;
+            }
+        }
         let pad = solo.brains[1].pad;
         assert!(
             pad.x.abs() <= 1. && (0.0..=1.).contains(&pad.brake) && (0.0..=1.).contains(&pad.gas)
@@ -305,11 +311,20 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
             .all(|p| p.finish.is_some())
     );
     assert_eq!(pads.results_order(), solo.results_order());
-    for (ai, p) in solo.brains[1..solo.active()]
+    for (i, (ai, p)) in solo.brains[1..solo.active()]
         .iter()
         .zip(&solo.players[1..solo.active()])
+        .enumerate()
     {
-        assert!(ai.decisions > 160 && p.bursts >= 5 && p.bursts < 16);
+        let spent = seconds[i + 1];
+        eprintln!("{} starts in {:.1}s boost", p.bursts, spent);
+        assert!(spent > 3. && spent / p.bursts as f32 > 0.39);
+        assert!(
+            ai.decisions > 160 && p.bursts >= 5 && p.bursts < 16,
+            "decisions={} boosts={}",
+            ai.decisions,
+            p.bursts
+        );
     }
 }
 

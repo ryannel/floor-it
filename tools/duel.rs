@@ -36,7 +36,7 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
             } else if (1.45..1.74).contains(&r.countdown) && i == 0 {
                 a.gas = 0.70;
             }
-            a.a = i == 1 && (0.34..0.47).contains(&r.countdown);
+            a.a = i == 1 && r.countdown < 0.43;
         }
         Phase::Run => {
             let p = r.players[i];
@@ -128,18 +128,20 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
                 0.
             };
             a.gas = 1.;
-            // Commit a burst on an open section or when the other toy has pulled away.
-            a.a = p.charged()
-                && (if i == 1 {
-                    r.elapsed > 0.65
-                } else {
-                    r.elapsed > 1.38
-                })
-                && (s < 58.
-                    || (w.id == 0 && (w.bend(p.d + 9.).abs() < 0.029 || p.tow > 0.41))
-                    || (w.id != 0 && ((198.0..248.).contains(&s) || (278.0..351.).contains(&s)))
-                    || s > w.length - 64.
-                    || q.d - p.d > 10.);
+            // Hold through an exit and lift ahead of a bend. A first
+            // squeeze off the grid leaves some fuel for the next straight.
+            let launch = i == 1 && r.elapsed < 0.92;
+            let exit = r.elapsed > 1.34
+                && (p.fuel > 0.58 || w.length * 2. - p.d < 35.)
+                && p.grounded()
+                && p.dx.abs() < 5.
+                && w.bend(p.d + 15.).abs() < 0.031;
+            a.a = launch
+                || (p.burn
+                    && p.boost_age < 1.15
+                    && p.dx.abs() < 6.
+                    && w.bend(p.d + 11.).abs() < 0.043)
+                || (p.can_boost() && exit && (p.fuel > 0.91 || p.tow > 0.2 || q.d > p.d + 3.));
             a.solo = i == 0 && r.elapsed > 5. && r.elapsed < 5.12;
         }
         _ => {}

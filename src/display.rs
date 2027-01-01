@@ -221,23 +221,23 @@ fn coach(g: &mut Canvas, i: usize, pad: bool, course: usize) {
     let on_left = i == 0;
     let cx = g.span * 0.5;
     let txt = if flying && pad {
-        "Stick to fly    Tap A to boost    LT brake"
+        "Stick to fly    Hold A to boost    LT brake"
     } else if flying && on_left {
-        "WASD fly    Tap F to boost    G brake"
+        "WASD fly    Hold Space to boost    G brake"
     } else if flying {
-        "Arrows fly    Tap Enter to boost    M brake"
+        "Arrows fly    Hold Enter to boost    M brake"
     } else if course < 3 && pad {
-        "Turn + tap LT to drift    A boost    X horn"
+        "Turn + tap LT to drift    Hold A to boost    X horn"
     } else if course < 3 && on_left {
-        "A / D + tap S to drift    F boost    Z horn"
+        "A/D steer   Shift drift   Hold Space to boost"
     } else if course < 3 {
-        "Turn + tap Down to drift    Enter boost    X horn"
+        "Arrows steer   M drift   Hold Enter to boost"
     } else if pad {
-        "Stick steer    RT gas    LT brake    Tap A to boost"
+        "Stick steer    RT gas    LT brake    Hold A to boost"
     } else if on_left {
-        "WASD drive    Tap F to boost    P pause"
+        "WASD drive    Hold Space to boost    P pause"
     } else {
-        "Arrows drive    Tap Enter to boost    P pause"
+        "Arrows drive    Hold Enter to boost    P pause"
     };
     let c = if on_left { SKY } else { SIGNAL[1] };
     let sz = ((g.span - 102.) / g.width(txt, 1.)).min(21.3);
@@ -366,6 +366,8 @@ fn toybox(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
         "Use the sticks to choose"
     } else if pads[0] {
         "Stick  /  Arrow keys"
+    } else if pads[1] {
+        "WASD  /  Stick"
     } else {
         "WASD  /  Arrow keys"
     };
@@ -690,7 +692,7 @@ fn track_ink(g: &mut Canvas, w: &Track, r: &Race, origin: [f32; 2], size: f32, m
     if marker {
         for i in (0..r.active()).rev() {
             let p = r.players[i];
-            let at = w.route(p.d.min(r.distance()), p.x, p.shortcut).at;
+            let at = p.frame(w).at;
             let [x, y] = map(at.x, at.z);
             let c = if i < r.humans() { SIGNAL[i] } else { PAPER };
             let scale = if i < r.humans() { 0.079 } else { 0.049 };
@@ -836,11 +838,11 @@ fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool) {
     let controls = if missing {
         "Plug it back in or use the keyboard."
     } else if pad {
-        "A boost    X horn    Y lights"
+        "Hold A to boost    X horn    Y lights"
     } else if i == 0 {
-        "F boost    Z horn    H lights"
+        "Hold Space to boost    Z horn    H lights"
     } else {
-        "Enter boost    X horn    J lights"
+        "Hold Enter to boost    X horn    J lights"
     };
     let f = (w * 0.881 / g.width(controls, 1.)).min(21.);
     mid(g, cx, 301., f, controls, LIGHT);
@@ -1391,33 +1393,25 @@ fn power_bar(g: &mut Canvas, meter: f32, boost: C, start: f32, y: f32, width: f3
 fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
     let p = r.players[i];
     let kit = r.kit[i];
-    let ready = p.charged();
+    let ready = p.can_boost();
     let grid = r.stage == Phase::Grid;
     let waiting = grid && !r.launch_window();
     let label = if waiting {
-        "Boost on 1"
-    } else if grid && p.ask_timer > 0. {
-        "Launch set!"
+        "Hold on 1"
+    } else if grid && r.prev[i].a && !p.boost_lock {
+        "Keep held!"
     } else if grid {
-        "Boost now"
+        "Hold to launch"
     } else if p.burn {
         "Boosting!"
+    } else if p.boost_lock && r.prev[i].a {
+        "Release"
     } else if ready {
-        if p.ask_timer > 0. && p.stun > 0. {
-            "Queued!"
-        } else if r.prev[i].a && r.stage == Phase::Run && p.ask_timer <= 0. {
-            "Tap again"
-        } else {
-            "Boost"
-        }
-    } else if p.drift.flash > 0. {
-        "Drift refill"
-    } else if p.tow > 0.54 {
-        "Fast refill"
-    } else if p.draft > 0.61 {
-        "Slipstream"
+        "Hold to boost"
+    } else if p.cool > 0. {
+        "Cooling"
     } else {
-        "Charging"
+        "Refilling"
     };
     let tint = if waiting {
         PAPER
@@ -1437,7 +1431,8 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
     let centre = if compact { 952. } else { 931. };
     let height = if compact { 55. } else { 83. };
     let scale = (span / 490.).min(1.);
-    let key = if keys[0] == "Enter" { 43. } else { 29. } * scale;
+    let button = if keys[0] == "F" { "Space" } else { keys[0] };
+    let key = if button.len() > 1 { 43. } else { 29. } * scale;
     let dx = key * 2.;
     let row = centre - if compact { 0. } else { 14. };
     tag(g, x, centre - height * 0.5, width, height, NAVY);
@@ -1446,7 +1441,7 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
         x + key,
         row,
         36. * scale,
-        keys[0],
+        button,
         if ready && !waiting { LIME } else { DARK },
     );
     let bar = width * 0.413;

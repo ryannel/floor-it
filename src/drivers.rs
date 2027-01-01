@@ -174,11 +174,12 @@ impl Brain {
                 (r.pace.pick([17., 12., 8.]) - self.focus * 3. + 4. * draw(&mut self.state)) as u8;
             self.decisions += 1;
             self.plan(r, i, &mut cmd);
-            if cmd.a {
+            if cmd.a && !before.a {
                 self.last_boost = r.elapsed
             }
         } else {
-            self.cooldown -= 1
+            self.cooldown -= 1;
+            cmd.a = before.a && !p.boost_lock;
         }
         // Reaction delay lives in plan(). Steering feedback can still relax
         // the stick between decisions without inspecting any new hazards.
@@ -423,6 +424,14 @@ impl Brain {
         // evolving footprint, and the next energy or route opportunity.
         let mut best = f32::INFINITY;
         let mut lane = target;
+        // Look for the gap *before* opening the throttle. A burst closes
+        // several lengths during the time a toy normally changes lanes.
+        let setting_up = w.id == 0
+            && p.fuel > 0.42
+            && !p.burn
+            && !danger
+            && r.elapsed - self.last_boost > r.pace.pick([6.7, 5.2, 4.2]) - 0.83;
+        let overtaking = w.id == 0 && (setting_up || p.burn);
         for x in LANES {
             if x < limits[0] || x > limits[1] {
                 continue;
@@ -432,14 +441,17 @@ impl Brain {
                     + (x - p.x).clamp(-10.2 * t, 10.2 * t) * (1. - (-3.9 * t).exp())
             };
             let mut cost = (target - x).abs() * strength
-                + 0.27 * (self.aim - x).abs()
+                + (if overtaking { 0.51 } else { 0.27 }) * (self.aim - x).abs()
                 + 0.26 * (x - p.x).abs()
                 + 0.63 * (x.abs() - 4.76).max(0.);
             let mut why = hint;
             for q in traffic {
                 // Closing speed decides when to leave a slipstream to pass.
-                let draft =
-                    (q.ahead - 8.5).abs() < 6.7 && q.closing < 3.86 && !p.burn && !p.charged();
+                let draft = (q.ahead - 8.5).abs() < 6.7
+                    && q.closing < 3.86
+                    && !p.burn
+                    && !p.charged()
+                    && !setting_up;
                 if draft {
                     let pull = (2.22 * k.setup().slipstream() / 3.64)
                         * (1. - smooth((q.x - x).abs() / 3.57));
@@ -451,7 +463,12 @@ impl Brain {
                 let mut risk = 0_f32;
                 for t in [0.14_f32, 0.37, 0.67, 0.91] {
                     let dx = (q.x + q.dx * t.min(0.26) - projected(t)).abs();
-                    let gap = (q.ahead - q.closing * t).abs();
+                    let exit = if overtaking {
+                        (if p.burn { 4.7 } else { 3.8 }) * t * t
+                    } else {
+                        0.
+                    };
+                    let gap = (q.ahead - q.closing * t - exit).abs();
                     if gap > 5.6 || dx > q.width + 1.68 {
                         continue;
                     }
@@ -485,6 +502,7 @@ impl Brain {
         self.steering = w.bend(p.d + 3.) * 0.075 * p.speed * p.speed;
         let mut brake = 0_f32;
         let mut blocked = false;
+        let mut brake_soon = false;
         let mut opportunity = false;
         for q in traffic {
             if q.roof > 1.4 {
@@ -492,6 +510,11 @@ impl Brain {
             }
             let lateral = (p.x - q.x + (p.dx - q.dx) * 0.17).abs();
             let pass = (q.x - lane).abs() > q.width && lateral > q.width * 0.68;
+            // Traffic on another racing line is a reason to commit to a
+            // pass. Interrupt an attempt only for a car we would run into.
+            let crossing = (p.x - q.x + (p.dx - q.dx) * 0.15).abs() < q.width * 0.91;
+            brake_soon |=
+                crossing && q.ahead > 0. && q.ahead < (3.15 + q.closing.max(0.) * 0.39) && !pass;
             if q.ahead > 0. && q.ahead < 15. && lateral < 2.01 && !pass {
                 if q.ahead < 6.67 || q.closing > -0.37 {
                     blocked = true
@@ -529,7 +552,7 @@ impl Brain {
         let risk = (1. - self.caution) * 0.36 + self.focus * 0.64;
         let warmed = r.elapsed > self.launch + r.pace.pick([1.98, 0.83, 0.03]);
         let patience =
-            (r.elapsed - self.last_boost) > r.pace.pick([19., 13.4, 8.6]) + self.twist * 3.1;
+            (r.elapsed - self.last_boost) > r.pace.pick([13., 9.1, 6.1]) + self.twist * 1.7;
         let launch = p.bursts == 0 && warmed;
         let bank_late =
             remaining > 65. && remaining < 114. && !desperate && !opportunity && self.focus > 0.63;
@@ -548,11 +571,17 @@ impl Brain {
                     (0. ..at_speed * 1.14).contains(&dist) && (p.x - j.x).abs() < j.half + 0.76
                 })
         };
-        cmd.a = warmed
+        // Keep a thumb down between decisions. Bank some for the next exit
+        // and lift early if traffic, the tyres or a bend need the grip.
+        let opening = warmed
+            && (p.bursts == 0
+                || remaining < 24.
+                || r.elapsed - self.last_boost > r.pace.pick([6.7, 5.2, 4.2]))
             && !loaded
             && (room_to_pass || p.tow > 0.66 && peak < 0.039)
             && !bank_late
-            && p.charged()
+            && p.can_boost()
+            && (p.fuel >= 0.32 || desperate)
             && p.stun <= 0.
             && brake < 0.1
             && (w.id >= 3 || p.x.abs() < 7.5 && p.dx.abs() < 6.6 && !run_up && p.grounded())
@@ -560,6 +589,30 @@ impl Brain {
                 && (launch || patience || opportunity && risk > r.pace.pick([0.96, 0.65, 0.35])))
                 || desperate && !blocked
                 || remaining < 28.);
+        let stretch = r.pace.pick([0.86, 1.28, 1.67]) + self.focus * 0.34;
+        // Once clear, commit to the pass. Do not cancel a squeeze every
+        // time a future bend enters the brake horizon. A car in the way,
+        // a real slide or leaving the road can still call it off immediately.
+        let commit = w.id == 0
+            && p.boost_age < 0.76
+            && p.speed < 34.4
+            && !brake_soon
+            && p.x.abs() < 6.78
+            && !p.rubbing;
+        let hold = p.burn
+            && p.fuel > 0.
+            && p.stun <= 0.
+            && brake < 0.19
+            && (remaining < 14.
+                || commit && (p.x + p.dx * 0.26).abs() < 7.32
+                || !blocked
+                    && !danger
+                    && (remaining < 41.
+                        || !loaded
+                            && p.boost_age < stretch
+                            && p.x.abs() < 7.3
+                            && (p.x + 0.45 * p.dx).abs() < 7.6));
+        cmd.a = opening || hold;
         // Give the pack a spread of pedal habits. Easy leaves room to
         // learn, Club rewards a clean pass and Quick fights for the apex.
         let base = if w.id == 0 {
