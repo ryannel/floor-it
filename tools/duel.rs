@@ -59,11 +59,13 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
             if (w.fork - 31.0..w.merge).contains(&s) {
                 target = if (i == 0) == (lap == 0) { -3.59 } else { 3.59 };
             }
-            if w.id == 0 && (w.bridge - 15.0..w.bridge + 47.).contains(&s) {
-                target = if r.crossing(p) || p.d < q.d - 3. || p.shortcut {
-                    3.69
+            if w.id == 0 && (w.bridge - 20.0..w.bridge + 82.).contains(&s) {
+                target = if p.shortcut {
+                    3.68
+                } else if (i == 1) == (lap == 0) && s < w.cut_limits().0 {
+                    5.06
                 } else {
-                    -2.95
+                    -2.15
                 };
             }
             if w.id == 0 {
@@ -193,6 +195,7 @@ fn main() {
         .map(|s| s.parse::<usize>().unwrap())
         .unwrap_or(0);
     assert!(course < 5);
+    let gate = std::env::args().nth(3).as_deref() == Some("letters");
     let ride = std::env::args().nth(3).as_deref() == Some("tour");
     fs::create_dir_all(&out).unwrap();
     let mut r = Race::default();
@@ -210,6 +213,22 @@ fn main() {
     while f < end {
         let mut input = std::array::from_fn(|i| {
             let mut a = performance(&r, i, f, course);
+            if gate && r.stage == Phase::Run && r.course == 0 && i == 0 {
+                let w = r.track();
+                let p = r.players[i];
+                let lane = if (w.length - 48.0..w.length + 2.).contains(&p.d) {
+                    Some(-10.)
+                } else if (w.length + 2.0..w.length + 25.0).contains(&p.d) {
+                    Some(-1.5)
+                } else {
+                    None
+                };
+                if let Some(target) = lane {
+                    a.x = drivers::aim_stick(&p, r.kit[i], w, target, 1.);
+                    a.gas = 1.;
+                    a.a = false;
+                }
+            }
             if ride {
                 tour(&r, i, f, course, &mut a);
             }

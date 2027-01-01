@@ -12,6 +12,8 @@ pub mod charge;
 pub mod driving;
 #[path = "floor.rs"]
 pub mod floor;
+#[path = "letters.rs"]
+pub mod letters;
 #[path = "motor.rs"]
 pub mod motor;
 #[path = "playthings.rs"]
@@ -402,6 +404,7 @@ pub struct Race {
     pub paw_release: f32,
     pub paw_lap: i32,
     pub returning: bool,
+    pub letters: letters::Letters,
     pub cards: [cards::Card; cards::FOLDS.len()],
     pub deflected: [f32; playthings::COUNT],
     pub bridge_clock: f32,
@@ -447,6 +450,7 @@ impl Default for Race {
             paw_release: -1.,
             paw_lap: -1,
             returning: false,
+            letters: Default::default(),
             cards: [cards::Card::default(); cards::FOLDS.len()],
             deflected: [-9.; playthings::COUNT],
             bridge_clock: -1.,
@@ -665,6 +669,7 @@ impl Race {
         self.returning = false;
         self.deflected.fill(-9.);
         self.cards.fill(cards::Card::default());
+        self.letters = Default::default();
         self.bridge_clock = -1.;
         self.bridge_lap = -1;
         self.stage = Phase::Grid;
@@ -1275,6 +1280,7 @@ impl Race {
             }
         }
         self.turn_cards(w);
+        self.turn_letters(w);
         self.contacts();
         for (i, road) in roads[..n].iter().enumerate() {
             let kit = self.kit[i];

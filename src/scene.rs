@@ -94,6 +94,67 @@ pub fn paw_pose(r: &Race) -> Pose {
     }
 }
 
+/// Shared objects pass close to one lens while staying clearly in view from
+/// the other one. Fade only the obstructing pane, only as the geometry
+/// crosses the segment from the lens to the player's own roof.
+#[derive(Clone, Copy, Default)]
+pub struct Sight {
+    eye: V,
+    to: V,
+}
+impl Sight {
+    pub fn from_camera(g: &Canvas, car: Car, inside: bool) -> Self {
+        let own = if inside {
+            g.eye + g.forward * 0.22
+        } else {
+            car.root.p(v(0., 0.78, 0.))
+        };
+        Self {
+            eye: g.eye,
+            to: own,
+        }
+    }
+
+    fn amount(self, pose: Pose, half: V) -> f32 {
+        if self.eye == self.to {
+            return 1.;
+        }
+        let a = pose.q.conjugate() * (self.eye - pose.at);
+        let b = pose.q.conjugate() * (self.to - pose.at);
+        // Distance to the segment is bounded by the sphere of the box.
+        let delta = b - a;
+        let t = (-a.dot(delta) / delta.length_squared().max(0.0001)).clamp(0., 1.);
+        if (a + delta * t).length() > half.length() + 1.56 {
+            return 1.;
+        }
+        // Minimise the gap along the segment, including the end points.
+        // Clamping each trial to the box keeps thin signs from disappearing
+        // while they're still flat on the floor.
+        let gap = |t: f32| ((a + delta * t).abs() - half).max(V::ZERO).length_squared();
+        let mut lo = 0.;
+        let mut hi = 1.;
+        for _ in 0..8 {
+            let third = (hi - lo) * (1. / 3.);
+            if gap(lo + third) < gap(hi - third) {
+                hi -= third;
+            } else {
+                lo += third;
+            }
+        }
+        let d = gap((hi + lo) * 0.5).min(gap(t)).sqrt();
+        smooth((d - 0.155) / 1.31)
+    }
+}
+fn clear_lens(model: &mut thrum::ShownModel, pose: Pose, half: V, lines: &[Sight; 2]) {
+    for (i, sight) in lines.iter().enumerate() {
+        let amount = sight.amount(pose, half);
+        if amount < 1. {
+            let ok = model.pane_coverage(i, amount);
+            debug_assert!(ok);
+        }
+    }
+}
+
 pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown<Model>) {
     let r = if s.race.shared_finish() {
         s.snap.as_deref().unwrap_or(&s.race)
@@ -154,15 +215,31 @@ pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown
                 Pose { at, q, size: 1. }.apply(&mut b, V::ONE);
             }
             _ if tray || r.stage == Phase::Bench => b.hide(),
+            860..866 if r.course == 0 => {
+                let base = r.track().frame(0., 0.);
+                let e = r.letters.0[id - 860];
+                let piece = Pose {
+                    at: base.p(e.at.x, e.at.y, e.at.z),
+                    q: Q::from_rotation_y(base.yaw()) * e.q,
+                    size: 1.,
+                };
+                clear_lens(&mut b, piece, V::splat(1.527), &s.sight);
+                piece.apply(&mut b, V::ONE);
+            }
             760..800 if r.course == 0 && !tray && r.stage != Phase::Bench => {
                 let j = id - 760;
                 let [x, z, yaw, _, _] = crate::race::cards::FOLDS[j];
-                Pose {
+                let card = Pose {
                     at: v(x, 0.109, z),
                     q: Q::from_rotation_y(yaw) * Q::from_rotation_x(r.cards[j].angle),
                     size: 1.,
-                }
-                .apply(&mut b, V::ONE);
+                };
+                let head = Pose {
+                    at: card.p(V::Y * 3.65),
+                    ..card
+                };
+                clear_lens(&mut b, head, v(1.72, 1.82, 0.058), &s.sight);
+                card.apply(&mut b, V::ONE);
             }
             700..=723 if r.course == 3 + (id - 700) / 12 => {
                 let k = (id - 700) % 12 / 2;

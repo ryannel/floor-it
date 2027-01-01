@@ -129,6 +129,7 @@ struct Session {
     pending: Option<[Input; 2]>,
     cars: [Car; crate::race::SLOTS],
     coverage: [[f32; crate::race::SLOTS]; 2],
+    sight: [scene::Sight; 2],
     clearance: [Spring; 2],
     clean: bool,
 }
@@ -479,6 +480,7 @@ fn show(
         r.humans()
     };
     s.coverage = [[1.; crate::race::SLOTS]; 2];
+    s.sight = Default::default();
     for i in 0..views {
         let g = &mut s.canvas;
         let size = 1. / views as f32;
@@ -507,6 +509,7 @@ fn show(
             s.clean,
             lift.value(),
         );
+        s.sight[i] = scene::Sight::from_camera(g, s.cars[i], frame_race.cockpit(i));
         effects::draw(g, frame_race, &s.cars, i, s.coverage[i], &s.marks);
         if !s.clean {
             display::view(

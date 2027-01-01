@@ -962,6 +962,15 @@ pub mod r#moving {
     /// moving/cradle.
     pub const CRADLE: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/cradle", [-0.4915, -0.6765, -0.379], [0.4915, 0.079, 0.379]);
+    /// moving/cubei.
+    pub const CUBEI: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/cubei", [-1.533, -1.5, -1.533], [1.533, 1.5, 1.533]);
+    /// moving/cuben.
+    pub const CUBEN: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/cuben", [-1.533, -1.5, -1.533], [1.533, 1.5, 1.533]);
+    /// moving/cubew.
+    pub const CUBEW: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/cubew", [-1.533, -1.5, -1.533], [1.533, 1.5, 1.533]);
     /// moving/domino.
     pub const DOMINO: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/domino", [-0.815, 0.0, -0.2595], [0.815, 3.24, 0.282]);
@@ -1105,7 +1114,7 @@ pub mod r#places {
         ::thrum::ModelAsset::new("places/moon", [42.47, -0.3466, -40.095], [151.1542, 21.04, 3.9757]);
     /// places/shortcut.
     pub const SHORTCUT: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/shortcut", [0.1545, -0.294, 23.8446], [43.9903, 1.8843, 47.3564]);
+        ::thrum::ModelAsset::new("places/shortcut", [0.1545, -0.294, 23.8446], [43.4434, 1.8843, 47.3564]);
     /// places/skyroom.
     pub const SKYROOM: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/skyroom", [-232.6745, -37.3745, -287.9466], [309.08, 154.604, 302.6745]);

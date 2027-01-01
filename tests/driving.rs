@@ -428,3 +428,47 @@ fn a_taped_sign_folds_instead_of_stopping_the_car() {
     }
     assert!(r.cards[0].angle.abs() < 0.01);
 }
+
+#[test]
+fn the_win_blocks_tumble_but_never_stop_a_finishing_toy() {
+    let line = go(0, false).track().length;
+    for toy in 0..6 {
+        for (stack, side) in [(0, -1.), (3, 1.)] {
+            let k = Kit::new(toy);
+            let mut r = solo(k, line - 10., side * 10., 31.);
+            let w = r.track();
+            for _ in 0..58 {
+                tick(&mut r, 0., 0., false);
+            }
+            let p = r.players[0];
+            assert!(
+                p.d > line && p.speed > 22. && p.contact.count == 0,
+                "{toy} d={}, x={}, v={}",
+                p.d,
+                p.x,
+                p.speed
+            );
+            let group = &r.letters.0[stack..stack + 3];
+            assert_eq!(group[0].knocks, 1);
+            assert!(group[0].at.z < -1.5 && group[2].at.y < 7.45);
+            assert_eq!(r.letters.0[3 - stack].knocks, 0);
+            r.players[0].speed = 0.;
+            r.players[0].x = 0.;
+            r.players[0].floor = None;
+            r.players[0].d = 80.;
+            r.players[0].repose(w, k);
+            for _ in 0..840 {
+                r.tick([Input::default(); 2]);
+            }
+            for e in &r.letters.0[stack..stack + 3] {
+                assert!(
+                    (e.at.y - 1.531).abs() < 0.02 && e.q.is_normalized(),
+                    "{e:?}"
+                );
+            }
+            r.start(true);
+            assert_eq!(r.letters.0[stack].knocks, 0);
+            assert_eq!(r.letters.0[stack].at.z, 0.);
+        }
+    }
+}

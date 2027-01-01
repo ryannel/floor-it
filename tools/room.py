@@ -254,7 +254,9 @@ def bedroom():
     rug(a,(28.32,.0,-12.1),18.95)
     props(a,w)
     street(a,w)
-    part(a,gate,w.point(0.),w.frame(0.))
+    import finish_line
+    finish_line.blocks()
+    part(a,finish_line.gate,w.point(0.),w.frame(0.))
     from after_school import bake_scene
     bake_scene(a,w)
     save(a,'places','bedroom')

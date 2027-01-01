@@ -102,6 +102,25 @@ fn light_switch(a: &mut Audio, toy: usize, on: bool, x: f32) {
 }
 
 pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last: &[Voice; 2]) {
+    if r.course == 0 && r.stage == Phase::Run {
+        let w = r.track();
+        let distance = (0..r.humans())
+            .map(|i| w.delta(r.players[i].d, 0.).abs())
+            .fold(f32::INFINITY, f32::min);
+        let near = 1. - crate::track::smooth((distance - 4.) / 28.);
+        for (i, e) in r.letters.0.iter().enumerate() {
+            if e.knocks > prior.letters.0[i].knocks && near > 0.01 {
+                let clip = if e.knocks == 1 { c::THUD } else { c::SOFT_TAP };
+                one(
+                    audio,
+                    clip,
+                    e.at.x * 0.105,
+                    near * (0.16 + 0.25 * e.energy),
+                    0.97 + 0.135 * (i % 3) as f32,
+                );
+            }
+        }
+    }
     house::shared(audio, r, prior);
     if r.stage == Phase::Run && prior.stage == Phase::Run {
         house::overtake(audio, r, voices, last);

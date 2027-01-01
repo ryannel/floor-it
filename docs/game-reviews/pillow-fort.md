@@ -82,3 +82,15 @@ In the first 576 deliberate ramp approaches, 337 lost at least half the approach
 ### Where the floor moves under you
 
 A steady lap with no contact in `tools/inertia.rs` compared both seats' movement through the bedroom against the rolling speed and angular velocity from the chassis. At the end of the shortcut one driver's actual travel differed by 48 percent. The visual rotation without steering was even worse through the split approaches. This would make it hard to learn when to turn. Test again with wheel travel governing the distance down every branch.
+
+### A choice you can see before the last bend
+
+The first 96 paired performances in `tools/homestretch.rs` swapped the two toys, the two starting slots, the two lane preferences and time of the first squeeze independently. Six pairs of race settings cover the six starter toys and two different visiting fields. The left grid slot won 44 times but the left lane won only 22 times. The loss built up right at the end. One driver could see an open ruler but be denied the route because they had arrived first. A driver could also take the ruler by accident just by keeping right.
+
+Now the driver who trips the dominoes can use the ruler too. The orange nose marks the choice. Keep to its left for a wide, fast exit or turn right onto the narrower deck. Both faces of the rim come from the same world positions in `tools/shortway.py`. A waiting car holds it down, even for a driver well behind. The 96 re-runs at this point gave 42 wins to the left grid slot and 42 to the left lane. The average difference was 0.044 seconds. Every car in all 96 races finished. These are comparison laps with programmed controller input. A family on the couch will make different choices.
+
+`tools/finish.rs` isolates the approach from 54 metres before the lip to the flag. Six cars × five lines × five boost choices. At this tuning the ordinary line averaged 5.27 seconds, the ruler 5.01, and the ordinary line with boost saved for the middle of the bend 4.79. A missed lip once cut Button from 25 to 1.33. It now skates round the cap. Grape Stomper could still hit a heavy gate support just before the line.
+
+### Take the alphabet with you
+
+Two pencils anchored in putty hold up the banner. The two towers of three letters beneath it can come tumbling down. All 150 approach runs finished after the change. The first lettering trial hid Button behind a block in one pane. Each camera now checks the segment from its lens to its own car before drawing moving letters and paper arrows. The other driver can still see the whole incident. `tools/duel.rs <output> 0 letters` is the recorded control performance. The twelve impact cases in `tests/driving.rs` require progress across the line, all three pieces to land flat, the other tower to stay put, and a fresh stack for the rematch.
