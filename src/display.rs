@@ -3,6 +3,7 @@
 use crate::{car::Car, paint::*, race::*, track::*};
 use glam::{Vec3 as V, vec3 as v};
 use std::f32::consts::TAU;
+mod arrival;
 const PAPER: C = V::new(1.863, 1.553, 1.132);
 const BUTTER: C = V::new(2.06, 1.12, 0.025);
 const TANGERINE: C = V::new(1.75, 0.142, 0.006);
@@ -651,7 +652,18 @@ pub fn view(g: &mut Canvas, r: &Race, cars: &[Car], i: usize, pads: [bool; 2], m
         paper_map(g, r, pads.iter().any(|a| *a));
         return;
     }
+    if r.flagged() {
+        arrival::replay(g, r);
+        return;
+    }
+    if r.stage == Phase::Run && r.course == 0 && r.players[i].finish.is_some() {
+        arrival::watch(g, r, i);
+        return;
+    }
     if r.shared_finish() && g.span >= 1180. {
+        if r.flag_time > 0. {
+            arrival::paper_bits(g, r.hold + flag::DURATION - flag::FREEZE);
+        }
         finish_photo(g, r, cars);
         results(g, r, i, pads.contains(&true));
         return;
@@ -1047,7 +1059,7 @@ fn tape_deck(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     );
 }
 fn clock(t: f32) -> String {
-    let n = (t * 1000.).round() as u32;
+    let n = flag::ms(t);
     format!("{}:{:02}.{:03}", n / 60000, n / 1000 % 60, n % 1000)
 }
 
@@ -1057,22 +1069,11 @@ pub fn finish_width(span: f32) -> f32 {
 }
 
 fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
-    let winner = r.duel_winner();
     let space = g.span - finish_width(g.span) - 47.;
     let cx = space * 0.5;
-    let gap = r.players[0]
-        .finish
-        .zip(r.players[1].finish)
-        .map(|(a, b)| (a - b).abs());
-    let title = match winner {
-        None => "Dead heat!",
-        Some(0) if r.winner == Some(0) => "P1 wins it all!",
-        Some(1) if r.winner == Some(1) => "P2 wins it all!",
-        Some(0) => "P1 takes the duel!",
-        Some(_) => "P2 takes the duel!",
-    };
+    let gap = r.margin();
+    let (title, col) = arrival::heading(r);
     let fs = ((space - 85.) / g.width(title, 1.)).min(73.);
-    let col = winner.map_or(BUTTER, |i| SIGNAL[i]);
     sticker(g, cx, 52., fs, title, col);
     if let Some(gap) = gap
         && gap >= 0.0005
@@ -1088,6 +1089,14 @@ fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
         for side in [-1., 1.] {
             checkers(g, cx + side * (m / 2. - 31.) - 14., 165., 10., 3, PAPER);
         }
+    }
+    if r.humans() == 1 {
+        if let Some(time) = r.players[0].finish {
+            tag(g, cx - 124., 146., 248., 58., NAVY);
+            mid(g, cx, 160., 29., &clock(time), BUTTER);
+        }
+        arrival::solo(g, r, cx, space);
+        return;
     }
     let mut previous: Option<[f32; 2]> = None;
     for i in [0, 1] {
@@ -1137,17 +1146,17 @@ fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
             y + 20.,
             24.,
             rank,
-            if p.place == 1 { BUTTER } else { LIGHT },
+            if r.result_rank(i) == 1 { BUTTER } else { LIGHT },
         );
         let wins = format!("{} win{}", r.wins[i], if r.wins[i] == 1 { "" } else { "s" });
         fit(g, x + 17., y + 82., 22., width * 0.32, &wins, NAVY);
-        let stats = format!(
-            "{} boost{}   {} drift{}",
-            p.bursts,
-            if p.bursts == 1 { "" } else { "s" },
-            p.drift.caught,
-            if p.drift.caught == 1 { "" } else { "s" }
-        );
+        let stats = if let Some(t) = p.finish.filter(|_| p.last_lap > 0.) {
+            let lap = flag::ms(p.last_lap);
+            let best = lap.min(flag::ms(t).saturating_sub(lap));
+            format!("Best lap   {}.{:03}", best / 1000, best % 1000)
+        } else {
+            p.finish.map(clock).unwrap_or_default()
+        };
         let fs = ((width * 0.54) / g.width(&stats, 1.)).min(18.9);
         g.right_text(x + width - 16., y + 93. - fs * 0.5, fs, &stats, NAVY);
     }
@@ -1230,7 +1239,7 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         && r.humans() == 2
         && let (Some(a), Some(b)) = (r.players[0].finish, r.players[1].finish)
     {
-        let gap = (a - b).abs();
+        let gap = r.margin().unwrap_or_default();
         let msg = if gap < 0.0005 {
             "Dead heat!".to_string()
         } else {

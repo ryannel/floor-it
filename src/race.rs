@@ -14,6 +14,8 @@ pub mod charge;
 pub mod chase;
 #[path = "driving.rs"]
 pub mod driving;
+#[path = "flag.rs"]
+pub mod flag;
 #[path = "floor.rs"]
 pub mod floor;
 #[path = "letters.rs"]
@@ -402,6 +404,7 @@ pub struct Race {
     pub hold: f32,
     pub winner: Option<usize>,
     pub first_finish: f32,
+    pub flag_time: f32,
     pub started: bool,
     pub paw_clock: f32,
     pub train: railway::Railway,
@@ -448,6 +451,7 @@ impl Default for Race {
             hold: 0.,
             winner: None,
             first_finish: 0.,
+            flag_time: 0.,
             started: false,
             paw_clock: -1.,
             train: Default::default(),
@@ -522,6 +526,7 @@ impl Race {
     pub fn looking_back(&self, view: usize) -> bool {
         matches!(self.stage, Phase::Grid | Phase::Run)
             && view < self.humans()
+            && !self.spectating(view)
             && self.prev[view].rear
     }
     pub fn seated(&self, view: usize) -> bool {
@@ -530,6 +535,7 @@ impl Race {
         } else {
             matches!(self.stage, Phase::Grid | Phase::Run | Phase::Pause)
                 && view < self.humans()
+                && !self.spectating(view)
                 && self.onboard[view]
                 && !self.looking_back(view)
         }
@@ -577,7 +583,7 @@ impl Race {
         self.cup && self.course < 4
     }
     pub fn pause(&mut self) {
-        if matches!(self.stage, Phase::Grid | Phase::Run) {
+        if matches!(self.stage, Phase::Grid | Phase::Run) && !self.flagged() {
             self.paused = self.stage;
             self.stage = Phase::Pause;
             self.pause_choice = 0;
@@ -680,6 +686,7 @@ impl Race {
         self.stage = Phase::Grid;
         self.elapsed = 0.;
         self.first_finish = 0.;
+        self.flag_time = 0.;
         self.countdown = 3.12;
         self.winner = None;
         self.hold = 0.;
@@ -829,7 +836,7 @@ impl Race {
                 }
             }
             Phase::Grid | Phase::Run => {
-                if menu {
+                if menu && !self.flagged() {
                     self.pause();
                     return;
                 }
@@ -875,7 +882,7 @@ impl Race {
                     }
                     return;
                 }
-                self.drive(input, edge);
+                self.play_through(input, edge);
             }
         }
     }
@@ -936,14 +943,14 @@ impl Race {
     }
     /// The two people have their own score even when a guest wins the race.
     pub fn shared_finish(&self) -> bool {
-        self.stage == Phase::Results && self.humans() == 2 && !self.cup
+        self.stage == Phase::Results && !self.cup && (self.humans() == 2 || self.course == 0)
     }
     pub fn duel_winner(&self) -> Option<usize> {
         if self.humans() != 2 {
             return None;
         }
         match (self.players[0].finish, self.players[1].finish) {
-            (Some(a), Some(b)) if (a - b).abs() >= 0.0005 => Some(usize::from(b < a)),
+            (Some(a), Some(b)) if flag::ms(a) != flag::ms(b) => Some(usize::from(b < a)),
             (Some(_), None) => Some(0),
             (None, Some(_)) => Some(1),
             _ => None,
@@ -1039,12 +1046,17 @@ impl Race {
                 .iter()
                 .filter(|&&other| other > self.total[seat])
                 .count()
+        } else if let Some(time) = self.players[seat].finish {
+            1 + self.players[..self.active()]
+                .iter()
+                .filter(|p| p.finish.is_some_and(|t| flag::ms(t) < flag::ms(time)))
+                .count()
         } else {
             self.players[seat].place
         }
     }
     pub fn headline_rank(&self, seat: usize) -> usize {
-        if self.cup_final() {
+        if self.cup_final() || !self.cup {
             self.result_rank(seat)
         } else {
             self.players[seat].place
@@ -1095,14 +1107,17 @@ impl Race {
     }
     pub fn sorted(&self) -> [usize; SLOTS] {
         let mut ids: [usize; SLOTS] = std::array::from_fn(|i| i);
-        let place = |i: usize| {
-            let p = self.players[i];
-            if i >= self.active() {
-                return f32::INFINITY;
+        // Even a long detour must leave someone with a recorded time
+        // ahead of all the racers who are still on the road.
+        ids[..self.active()].sort_by(|&a, &b| {
+            let (a, b) = (&self.players[a], &self.players[b]);
+            match (a.finish, b.finish) {
+                (Some(t), Some(u)) => t.total_cmp(&u),
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (None, None) => b.d.total_cmp(&a.d),
             }
-            p.finish.unwrap_or(4096. - p.d)
-        };
-        ids.sort_by(|a, b| place(*a).total_cmp(&place(*b)));
+        });
         ids
     }
     // Offline probes can invite a controller to try a human slot without
@@ -1240,13 +1255,14 @@ impl Race {
                 p.finish = Some(time);
                 p.burn = false;
                 p.message("Across the line!");
-                if self.first_finish == 0. {
+                if self.first_finish == 0. || time < self.first_finish {
                     self.first_finish = time;
                 }
                 continue;
             }
             if p.d >= w.length && old[i].d < w.length {
-                p.last_lap = self.elapsed;
+                p.last_lap = self.elapsed
+                    - STEP * ((p.d - w.length) / (p.d - old[i].d).max(0.001)).clamp(0., 1.);
                 p.contacted = 0;
                 p.gold = false;
                 p.trip.checked = false;
@@ -1325,9 +1341,24 @@ impl Race {
         if self.winner.is_none() && self.players[order[0]].finish.is_some() {
             self.winner = Some(order[0]);
         }
+        self.flag_crossing(&old);
+        if self.flagged() && self.flag_time < flag::DURATION {
+            return;
+        }
         let finished = self.players[..n].iter().all(|p| p.finish.is_some());
         if self.winner.is_some() {
-            let both = self.players[..2].iter().all(|p| p.finish.is_some());
+            let both = self.players[..if self.course == 0 && !self.cup {
+                humans
+            } else {
+                2
+            }]
+                .iter()
+                .all(|p| p.finish.is_some());
+            // No countdown to a DNF in the bedroom. A new driver can
+            // finish that first lap, take a wrong turn, or take a break.
+            if self.course == 0 && !self.cup && !both {
+                return;
+            }
             let remaining = self.elapsed - self.first_finish;
             let approaching = self.players[..humans].iter().any(|p| {
                 p.finish.is_none()

@@ -112,6 +112,39 @@ impl Driver {
     }
 }
 impl Race {
+    pub fn from_the_rail(&self, i: usize, at: V, aspect: f32) -> View {
+        let r = self;
+        let p = self.players[i];
+        let w = self.track();
+        // Run alongside the remaining car. The person still steering keeps
+        // their ordinary camera. Their friend gets to see the tyres work.
+        let j = 1 - i;
+        let q = r.players[j];
+        let axis = q.camera_frame(w);
+        let t = (r.elapsed - p.finish.unwrap_or_default() - 0.71).max(0.);
+        let rise = r.chase_room(j);
+        let ramp = q.follow.rig.ramp;
+        let narrow = smooth((q.x.abs() - 3.2) / 4.2);
+        let open = 1. - 0.55 * ramp;
+        let swing = (0.66 * t + 0.12).cos();
+        let pan = open * (swing * (1. - narrow) - q.x.signum() * narrow * 0.56);
+        let side = 4.74 * pan;
+        let back = 6.32 - 2.43 * pan.abs() + 0.59 * ramp;
+        let lift = 1.84 + 1.81 * (1. - pan.abs()) + 1.46 * ramp + rise;
+        let floor = at.y * 0.63 + q.follow.rig.heave * 0.37;
+        let roof = r.kit[j].roof(r.course);
+        let car = at.with_y(floor + roof * 0.47);
+        let eye = car - axis.forward * back + axis.right * side + V::Y * lift;
+        let aim = car + axis.forward * (0.90 - 0.44 * pan.abs());
+        let field = (44. + 2.7 * (roof - 1.) + 12. * (1. - aspect / 1.1).max(0.)).clamp(42., 56.);
+        View {
+            eye,
+            target: aim,
+            field,
+            roll: 0.,
+            focus: eye.distance(car),
+        }
+    }
     pub fn bedroom_view(&self, seat: usize, aspect: f32, clearance: f32) -> View {
         let p = &self.players[seat];
         let w = self.track();

@@ -112,9 +112,7 @@ struct KeysHere {
 #[derive(Default)]
 struct Session {
     race: Race,
-    // Preserve the actual instant a player takes the tape. Finish
-    // order, scores and rematches keep running on the live state.
-    snap: Option<Box<Race>>,
+    film: race::flag::Film,
     voices: [powertrain::Voice; 2],
     horns: powertrain::horns::Horns,
     ids: [Option<PadId>; 2],
@@ -365,18 +363,7 @@ fn show(
         }
         while s.remainder >= race::STEP {
             s.race.tick(input);
-            if s.race.stage == Phase::Grid {
-                s.snap = None;
-            } else if matches!(s.race.stage, Phase::Run | Phase::Results)
-                && s.snap.is_none()
-                && s.race.humans() == 2
-                && !s.race.cup
-                && s.race.players[..2].iter().any(|p| p.finish.is_some())
-            {
-                let mut photo = Box::new(s.race);
-                photo.stage = Phase::Results;
-                s.snap = Some(photo);
-            }
+            s.film.record(&s.race);
             s.marks.tick(&s.race);
             for (i, voice) in s.voices.iter_mut().enumerate() {
                 voice.tick(&s.race, i);
@@ -410,7 +397,9 @@ fn show(
         let p = r.players[i];
         let b = before.players[i];
         if let Some(id) = s.ids[i].filter(|_| !s.keyboard[i]) {
-            if p.rub.count > b.rub.count {
+            if p.finish.is_some() && b.finish.is_none() && r.stage == Phase::Run {
+                seats.pulse(id, 0.478, 0.097);
+            } else if p.rub.count > b.rub.count {
                 seats.pulse(
                     id,
                     0.154 + 0.407 * p.rub.intensity,
@@ -472,15 +461,14 @@ fn show(
             }
         }
     }
-    let frame_race = if r.shared_finish() {
-        s.snap.as_deref().unwrap_or(r)
-    } else {
-        r
-    };
+    let frame_race = s.film.showing(r);
     s.cars = scene::cars(frame_race, s.clean);
     scene::illuminate(&mut d, frame_race, &s.cars);
     let [width, height] = d.picture_size().unwrap_or([1600., 900.]);
-    let views = if r.shared_finish() || matches!(r.stage, Phase::Map | Phase::Box | Phase::Bench) {
+    let views = if r.flagged()
+        || r.shared_finish()
+        || matches!(r.stage, Phase::Map | Phase::Box | Phase::Bench)
+    {
         1
     } else {
         r.humans()
@@ -514,8 +502,10 @@ fn show(
             area,
             s.clean,
             lift.value(),
+            s.film.angle(r),
         );
-        s.sight[i] = scene::Sight::from_camera(g, s.cars[i], frame_race.cockpit(i));
+        let watched = if frame_race.spectating(i) { 1 - i } else { i };
+        s.sight[i] = scene::Sight::from_camera(g, s.cars[watched], frame_race.cockpit(i));
         effects::draw(g, frame_race, &s.cars, i, s.coverage[i], &s.marks);
         if !s.clean {
             display::view(

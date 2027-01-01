@@ -156,11 +156,7 @@ fn clear_lens(model: &mut thrum::ShownModel, pose: Pose, half: V, lines: &[Sight
 }
 
 pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown<Model>) {
-    let r = if s.race.shared_finish() {
-        s.snap.as_deref().unwrap_or(&s.race)
-    } else {
-        &s.race
-    };
+    let r = s.film.showing(&s.race);
     let cars = &s.cars;
     let tray = r.stage == Phase::Box;
     let props = r.course_toys();
@@ -647,6 +643,7 @@ pub fn camera(
     area: [f32; 4],
     clean: bool,
     clearance: f32,
+    finish: Option<(&Race, f32)>,
 ) -> [f32; crate::race::SLOTS] {
     let w = r.track();
     let p = r.players[i];
@@ -763,25 +760,46 @@ pub fn camera(
         // Compose a still of the real winning instant. Use both vehicles'
         // swept dimensions in lens space so even the van's rocket and
         // the truck's tyres clear the caption and score strips.
-        let first = r
-            .duel_winner()
-            .unwrap_or_else(|| usize::from(r.players[1].d > p.d));
+        let (last, age) = finish.unwrap_or((r, crate::race::flag::DURATION));
+        let freeze = crate::race::flag::FREEZE;
+        let slide = smooth((age - freeze) / (crate::race::flag::DURATION - freeze));
+        let reveal = smooth(age / freeze);
+        let first = if last.humans() == 1 {
+            0
+        } else {
+            last.duel_winner().unwrap_or(0)
+        };
+        let other = if last.humans() == 2 {
+            1 - first
+        } else {
+            (1..last.active())
+                .min_by(|&a, &b| {
+                    let separation = |j: usize| (last.players[first].d - last.players[j].d).abs();
+                    separation(a).total_cmp(&separation(b))
+                })
+                .unwrap_or(1)
+        };
         let near = cars[first].root.at;
-        let far = cars[1 - first].root.at;
-        let both = near.distance(far) < 8.6;
+        let far = cars[other].root.at;
+        let a = last.players[first].frame(w);
+        let b = last.players[other].frame(w);
+        let both = a.at.distance(b.at) < 8.6;
         let origin = if both { (near + far) * 0.5 } else { near };
-        let line = w.frame(r.players[first].d, 0.);
-        let side = if (if both { near - far } else { near - line.at }).dot(line.right) > 0. {
+        let line = w.frame(last.players[first].d, 0.);
+        let side = if (if both { a.at - b.at } else { a.at - line.at }).dot(line.right) > 0. {
             -1.
         } else {
             1.
         };
-        let arm = (line.right * (side * 5.2) + V::Y * 4.86 + line.forward * 6.66).normalize();
+        let arm = (line.right * (side * (6.14 - 0.94 * reveal))
+            + V::Y * (3.3 + 1.56 * reveal)
+            + line.forward * (3.56 + 3.1 * reveal))
+            .normalize();
         let right = (-arm).cross(V::Y).normalize();
         let up = arm.cross(right);
         let focal = 500. / (19.0f32.to_radians()).tan();
         let space = if g.span >= 1180. {
-            g.span - crate::display::finish_width(g.span) - 47.
+            g.span - slide * (crate::display::finish_width(g.span) + 47.)
         } else {
             g.span
         };
@@ -791,7 +809,7 @@ pub fn camera(
         let low = (500. - 801.) / focal;
         let mut points = [V::ZERO; 16];
         let mut n = 0;
-        for i in [first, 1 - first] {
+        for i in [first, other] {
             if i != first && !both {
                 break;
             }
@@ -847,6 +865,19 @@ pub fn camera(
             -10.72 * theta.sin(),
         );
         (eye, base.p(3.008, 1.084, 0.617), 45., 0., -0.371, 74., 10.)
+    } else if r.spectating(i) {
+        // The driver over the line can watch their opponent, who still
+        // has their own unobstructed view and normal controls.
+        let view = r.from_the_rail(i, cars[1 - i].root.at, g.span * 0.001);
+        (
+            view.eye,
+            view.target,
+            view.field,
+            0.,
+            -0.02,
+            89.,
+            view.focus,
+        )
     } else if w.id == 0 {
         let view = r.bedroom_view(i, g.span * 0.001, clearance);
         let tunnel = if p.x > 0. {
@@ -1042,7 +1073,7 @@ pub fn camera(
             },
         )
         .mist([0.56, 0.355, 0.167], if tray { 0.0 } else { 0.00052 });
-    if !inside && !tray && r.stage != Phase::Map && !r.shared_finish() {
+    if !inside && !tray && r.stage != Phase::Map && !r.shared_finish() && !r.spectating(i) {
         let k = p.speed / 41.;
         camera = camera.zoom_blur((0.152 + smooth(p.surge) * 0.641) * k * k);
     }
@@ -1058,7 +1089,13 @@ pub fn camera(
     {
         [1.; crate::race::SLOTS]
     } else {
-        traffic_coverage(g, cars, i, w.id, inside)
+        traffic_coverage(
+            g,
+            cars,
+            if r.spectating(i) { 1 - i } else { i },
+            w.id,
+            inside,
+        )
     };
     car::glass_in_view(
         d,

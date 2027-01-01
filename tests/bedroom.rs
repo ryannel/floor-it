@@ -610,3 +610,116 @@ fn coming_down_on_another_toy_rolls_over_the_roof_and_lands_without_a_second_jum
         assert!(car.grounded() && car.launches == 0);
     }
 }
+
+fn at_the_line(space: [f32; 2]) -> Race {
+    let mut r = go(0, false);
+    let w = r.track();
+    r.elapsed = 74.;
+    for (i, gap) in space.into_iter().enumerate() {
+        let mut p = Driver {
+            d: r.distance() - gap,
+            x: if i == 0 { -2. } else { 2. },
+            speed: 22.,
+            fuel: 1.,
+            last_lap: 37.,
+            ..Driver::default()
+        };
+        p.repose(w, r.kit[i]);
+        r.players[i] = p;
+    }
+    r
+}
+
+#[test]
+fn the_clock_observes_the_crossing_instead_of_the_pad_order() {
+    let mut r = at_the_line([0.150, 0.045]);
+    r.tick([Input::default(); 2]);
+    assert!(r.flagged());
+    assert_eq!(r.winner, Some(1));
+    assert_eq!(r.duel_winner(), Some(1));
+    assert_eq!(r.players[1].finish, Some(r.first_finish));
+    assert!(matches!(flag::ms(r.margin().unwrap()), 4..=6));
+    let mut tie = at_the_line([0.066, 0.064]);
+    for _ in 0..400 {
+        tie.tick([Input::default(); 2]);
+    }
+    assert_eq!(tie.stage, Phase::Results);
+    assert_eq!(tie.duel_winner(), None);
+    assert_eq!(tie.margin(), Some(0.));
+    assert_eq!(tie.wins, [0, 0]);
+    assert_eq!([tie.result_rank(0), tie.result_rank(1)], [1, 1]);
+}
+
+#[test]
+fn the_first_player_can_watch_the_last_player_finish_at_their_own_pace() {
+    let mut r = at_the_line([0.045, 760.]);
+    r.players[1].speed = 0.;
+    let idle = [Input::default(); 2];
+    let begin = r.elapsed;
+    for _ in 0..120 * 71 {
+        r.tick(idle);
+    }
+    assert!(r.players[0].finish.is_some());
+    assert!(r.players[1].finish.is_none());
+    assert!(r.spectating(0));
+    assert!(!r.spectating(1));
+    assert!(!r.flagged());
+    assert_eq!(r.stage, Phase::Run);
+    assert!((r.elapsed - begin - 71.).abs() < 0.03);
+    let mut next = idle;
+    next[1].gas = 1.;
+    let at = r.players[1].d;
+    for _ in 0..120 {
+        r.tick(next);
+    }
+    assert!(r.players[1].d > at + 1.);
+    // A long elapsed time cannot sort a parked car ahead of the winner.
+    r.players[0].finish = Some(2804.);
+    r.players[1].d = r.distance() - 0.2;
+    assert_eq!(r.sorted()[0], 0);
+}
+
+#[test]
+fn a_real_strip_of_the_last_half_second_survives_until_the_rematch() {
+    let mut r = at_the_line([17.1, 17.4]);
+    let mut film = flag::Film::default();
+    let mut beam = None;
+    let idle = [Input::default(); 2];
+    for _ in 0..240 {
+        r.tick(idle);
+        film.record(&r);
+        if r.players[0].finish.is_some() && beam.is_none() {
+            beam = Some(r.players[0].d);
+        }
+        if r.flagged() {
+            break;
+        }
+    }
+    let beam = beam.unwrap();
+    let frame = film.showing(&r);
+    let mut d = frame.players[0].d;
+    assert!(d + 8. < beam);
+    assert_eq!(frame.stage, Phase::Results);
+    assert_ne!(frame.elapsed, r.elapsed);
+    assert!(film.angle(&r).is_some());
+    while r.stage == Phase::Run {
+        r.tick(idle);
+        film.record(&r);
+        let x = film.showing(&r).players[0].d;
+        assert!(x >= d && x <= beam);
+        d = x;
+        if r.flag_time >= flag::FREEZE {
+            assert_eq!(x, beam);
+        }
+    }
+    assert_eq!(r.stage, Phase::Results);
+    for _ in 0..70 {
+        r.tick(idle);
+    }
+    r.tick([Input { a: true, ..idle[0] }, idle[1]]);
+    film.record(&r);
+    assert_eq!(r.stage, Phase::Grid);
+    assert_eq!(film.showing(&r).stage, Phase::Grid);
+    assert!(film.angle(&r).is_none());
+    assert_eq!(r.flag_time, 0.);
+}

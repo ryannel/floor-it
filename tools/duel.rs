@@ -196,6 +196,9 @@ fn main() {
         .map(|s| s.parse::<usize>().unwrap())
         .unwrap_or(0);
     assert!(course < 5);
+    let mode = std::env::args().nth(3);
+    let late = mode.as_deref() == Some("late");
+    let solo = mode.as_deref() == Some("one");
     let gate = std::env::args().nth(3).as_deref() == Some("letters");
     let ride = std::env::args().nth(3).as_deref() == Some("tour");
     fs::create_dir_all(&out).unwrap();
@@ -262,6 +265,17 @@ fn main() {
                 if let Some(target) = lane {
                     a.x = drivers::aim_stick(&p, r.kit[i], w, target, 1.);
                     a.gas = 1.;
+                    a.a = false;
+                }
+            }
+            if late && i == 1 && r.stage == Phase::Run && r.elapsed < 18. {
+                a = Input::default();
+            }
+            if solo {
+                if i == 1 {
+                    a = Input::default();
+                } else if r.stage == Phase::Box {
+                    a.solo = a.a;
                     a.a = false;
                 }
             }
@@ -339,7 +353,8 @@ fn main() {
             }
             end = f + 95;
             assert_eq!(r.course, course);
-            assert!(r.players[..2].iter().all(|p| p.finish.is_some()));
+            assert_eq!(r.humans(), if solo { 1 } else { 2 });
+            assert!(r.players[..r.humans()].iter().all(|p| p.finish.is_some()));
             println!(
                 "Results at frame {f}: {:?}, ramp launches {:?}, hits {:?}",
                 r.players.map(|p| p.finish),

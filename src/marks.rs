@@ -75,7 +75,7 @@ const MAX_STRIPS: usize = 1600;
 impl Marks {
     pub fn tick(&mut self, r: &Race) {
         use Surface::*;
-        if r.stage == Phase::Pause {
+        if r.stage == Phase::Pause || r.flagged() {
             return;
         }
         if r.course >= 3 || r.stage != Phase::Run || r.elapsed < self.previous {
