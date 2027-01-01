@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floor It! · Sound room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; base-uri 'none'">
+<style>/*THEME*/</style>
+</head>
+<body>
+<header>
+  <div id="brand"><b>Floor <em>It!</em></b><small>Sound room</small></div>
+  <nav aria-label="Recordings">
+    <a href="#race">Race mix</a><a href="#cars">Cars</a><a href="#house">House</a><a href="#album">Music</a>
+  </nav>
+  <select id="theme" aria-label="Appearance"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</header>
+<main>
+  <section id="deck" aria-label="Player">
+    <div id="art"><img id="photo" alt=""><div aria-hidden="true" id="corner"><i></i><i></i><i></i></div></div>
+    <div id="plate">
+      <div id="top"><small id="source"></small><span id="format"></span></div>
+      <h1 id="title"></h1>
+      <p id="desc"></p>
+      <label id="track"><canvas id="wave" aria-hidden="true" width="1024" height="100"></canvas>
+        <input id="seek" type="range" min="0" max="1" value="0" step=".001" aria-label="Playback position"><span id="line" aria-hidden="true"></span>
+      </label>
+      <div id="time"><output id="clock" aria-live="off" aria-label="Position">0:00</output><span id="duration"></span></div>
+      <div id="transport">
+        <button id="play" aria-keyshortcuts="Space"><span aria-hidden="true"></span><strong>Play</strong></button>
+        <button id="start" type="button">Restart</button>
+        <button id="repeat" aria-pressed="false">Loop</button>
+        <button id="save">Save WAV</button>
+      </div>
+      <div id="message" role="status" aria-live="polite"></div>
+    </div>
+    <footer><span><kbd>Space</kbd> Play / pause</span><span><kbd>Esc</kbd> Stop</span></footer>
+  </section>
+  <section id="library" aria-label="Available recordings">
+    <div id="caption"><div><small id="kicker"></small><h2 id="heading"></h2></div>
+      <button id="reset">Reset mix</button>
+      <select id="toys" aria-label="Choose a car"></select>
+      <select id="rooms" aria-label="Choose a sound bank"></select>
+    </div>
+    <p id="instruction"></p>
+    <input id="search" type="search" placeholder="Find a sound…" aria-label="Filter this collection">
+    <div id="list"></div>
+    <p id="footnote"></p>
+  </section>
+</main>
+<script type="application/json" id="manifest"><!--INFO--></script>
+<!--DATA-->
+<script>/*PLAYER*/</script>
+</body>
+</html>
