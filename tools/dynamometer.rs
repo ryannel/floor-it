@@ -24,8 +24,8 @@ pub fn roll(p: &mut Driver, k: Kit, set: f32, sides: f32) {
     let target = Demand {
         gas: if set > 0. { 1. } else { 0. },
         brake: if set > 0. { 0. } else { 1. },
-        drive: ((set - p.speed) / STEP).clamp(-46., if k.toy == 0 { 23.42 } else { 18.624 }),
-        corner: (sides - p.dx) * 10.798,
+        rough: 0.,
+        tempo: 0.,
         bend: 0.,
         rack: -sides / 12.,
     };

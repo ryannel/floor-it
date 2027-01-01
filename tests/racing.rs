@@ -119,7 +119,25 @@ fn two_people_pick_the_same_car_then_have_independent_glass_lights_and_wheels() 
             && q.springs.brake > 0.91
             && p.springs.brake < 0.1
     );
-    assert!(p.springs.rack > 0.8 && p.springs.spin[1] != q.springs.spin[1]);
+    assert!(
+        // Full thumb travel at speed is no longer full steering lock. Test
+        // the actual turn, axle motion and stationary car independently.
+        p.springs.rack > 0.15
+            && p.yaw > 0.11
+            && p.x < -2.72
+            && q.springs.rack.abs() < 0.03
+            && q.speed < 0.1
+            && p.springs.spin[1] != q.springs.spin[1],
+        "{:?}",
+        (
+            p.springs.rack,
+            p.springs.spin[1],
+            q.springs.spin[1],
+            p.x,
+            p.speed,
+            p.yaw
+        )
+    );
 }
 #[test]
 fn catchup_offers_a_real_way_back_and_just_braking_stops() {
@@ -187,7 +205,9 @@ fn setup_button_never_changes_a_race_even_in_the_air() {
         let mut r = go(course, true);
         let mut plain = r.clone();
         let z = Input::default();
-        for t in 0..11200 {
+        // Include the full two-lap field. Faster or slower guests
+        // change when the last car arrives, never which buttons launch it.
+        for t in 0..120 * 128 {
             r.tick([
                 Input {
                     setup: t % 11 == 0,
@@ -611,11 +631,19 @@ fn the_paw_retracts_before_it_reaches_the_chase_camera() {
                     let mut r = go(0, false);
                     let paw = r.track().paw;
                     r.kit[0] = Kit::new(toy);
-                    r.players[0].x = 3.92;
-                    r.players[0].d = paw - 28.;
-                    r.players[0].speed = speed;
+                    // Boot a rolling start at the gate. Retaining first
+                    // gear and the grid's stationary wheels was a brake test.
+                    r.players[0] = Driver {
+                        x: 3.92,
+                        d: paw - 28.,
+                        speed,
+                        fuel: 1.,
+                        clean: 1.,
+                        ..Default::default()
+                    };
+                    r.players[0].repose(r.track(), r.kit[0]);
                     let mut clear = false;
-                    for _ in 0..420 {
+                    for _ in 0..660 {
                         let p = r.players[0];
                         let x = if dodge && r.paw_warning(p) { -0.79 } else { 0. };
                         r.tick([
@@ -641,7 +669,16 @@ fn the_paw_retracts_before_it_reaches_the_chase_camera() {
                             break;
                         }
                     }
-                    assert!(clear);
+                    assert!(
+                        clear,
+                        "car={toy} entry={speed} steer={dodge} boost={boost} end={:?}",
+                        (
+                            r.players[0].d - paw,
+                            r.players[0].x,
+                            r.players[0].speed,
+                            r.players[0].yaw
+                        )
+                    );
                 }
             }
         }

@@ -11,6 +11,7 @@ pub struct Drift {
     pub side: f32,
     /// Rear breakaway (zero to one), retained while the tyres hook up.
     pub loose: f32,
+    pub pull: f32,
     pub angle: f32,
     pub earned: f32,
     pub caught: u32,
@@ -18,14 +19,20 @@ pub struct Drift {
     trail: f32,
     flick: f32,
     release: f32,
-    poised: f32,
     previous_brake: f32,
 }
 pub struct Steering {
-    pub force: f32,
     pub rack: f32,
     pub curvature: f32,
     pub brake: f32,
+}
+pub(super) fn wrap_angle(x: f32) -> f32 {
+    use std::f32::consts::{PI, TAU};
+    if x.abs() <= PI {
+        x
+    } else {
+        (x + PI).rem_euclid(TAU) - PI
+    }
 }
 pub fn stick(raw: f32) -> f32 {
     let t = ((raw.abs() - 0.11) / 0.89).clamp(0., 1.);
@@ -44,8 +51,8 @@ impl Setup {
     // wheels pull themselves straight when the driver goes back on the gas.
     fn slide(self) -> f32 {
         let degrees =
-            31. + (1. - self.front) * 4.5 + (21. - self.yaw) * 0.54 - (self.settle - 10.) * 0.24;
-        degrees.clamp(26., 42.).to_radians()
+            25. + (1. - self.front) * 1.8 + (21. - self.yaw) * 0.24 - (self.settle - 10.) * 0.16;
+        degrees.clamp(23., 28.).to_radians()
     }
     fn steering_time(self) -> f32 {
         0.068 + 0.062 * ((32. - self.steer) / 22.).clamp(0., 1.)
@@ -60,41 +67,41 @@ impl Setup {
 
 impl Driver {
     pub fn velocity(&self) -> PathVelocity {
-        PathVelocity::from_cross(self.speed, self.dx)
+        let mut v = PathVelocity::from_cross(self.speed, self.dx);
+        if self.tyres.reversed && self.speed > 0.01 {
+            v.angle = std::f32::consts::PI.copysign(self.dx) - v.angle;
+        }
+        v
     }
     pub fn slip_angle(&self) -> f32 {
-        -self.yaw - self.velocity().angle
+        wrap_angle(-self.yaw - self.velocity().angle)
     }
     fn breakaway(&mut self, car: Setup, raw: f32, brake: f32, bend: f32) -> f32 {
         let v = self.speed;
-        let leaning = self.steer;
         let ground = self.grounded();
         let angle = self.slip_angle();
         let clean = self.stun <= 0.
             && self.wall <= 0.
             && self.finish.is_none()
             && !self.rubbing
-            && self.clean > 0.04;
+            // Skimming the dusty edge on the way out of a bend costs
+            // grip, but doesn't void a slide. A collision still does.
+            && (self.clean > 0.04 || (self.drift.side != 0. && self.x.abs() < 10.1));
         let d = &mut self.drift;
         d.flash = (d.flash - STEP).max(0.);
         d.flick = (d.flick - STEP).max(0.);
-        if brake >= 0.21 && d.previous_brake < 0.21 && ground && v > 10. && clean {
+        if brake >= 0.36 && d.previous_brake < 0.36 && ground && v > 10. && clean {
             d.flick = 0.194;
         }
         d.previous_brake = brake;
-        let much = raw.abs() > 0.72 && leaning * bend > 0.011 && v > 16.;
-        d.poised = if much && clean && ground {
-            d.poised + STEP
-        } else {
-            0.
-        };
+        // A held steering input is an ordinary corner. Break the rear
+        // away only on a deliberate brake-and-turn, not a lane change.
         let flick = d.flick > 0. && raw.abs() > 0.32;
-        if d.side == 0. && ground && clean && v > 10. && (flick || d.poised > 0.38) {
+        if d.side == 0. && ground && clean && v > 10. && flick {
             d.side = raw.signum();
             d.release = 0.;
             d.trail = 0.;
             d.earned = 0.;
-            d.poised = 0.;
         }
         let mut prize = 0.;
         if d.side != 0. {
@@ -120,7 +127,6 @@ impl Driver {
                 }
                 d.side = 0.;
                 d.flick = 0.;
-                d.poised = 0.;
             }
         }
         let intended = if d.side != 0. {
@@ -131,10 +137,17 @@ impl Driver {
         let response = if d.side == 0. {
             7.8 + car.front * 2.7
         } else {
-            6.1 + car.steer * 0.044
+            6.45 + car.steer * 0.044
         };
         let gain = 1. - (-response * STEP).exp();
         d.angle += (intended - d.angle) * gain;
+        // A short parking-brake pull takes load off the rear contact
+        // patches. Countersteer below can only act through the front tyres.
+        d.pull = if d.side != 0. {
+            16.8 * (1. - smooth((d.trail - 0.071) / 0.121))
+        } else {
+            0.
+        };
         d.loose += ((d.side.abs()) - d.loose) * gain;
         // A brief tap lets the rear go. A sustained squeeze always stops.
         let brake_scale = if d.side == 0. {
@@ -150,7 +163,7 @@ impl Driver {
     pub fn steer_car(&mut self, w: &Track, k: Kit, raw: f32, brake: f32, bend: f32) -> Steering {
         let car = k.setup();
         let speed = self.speed;
-        let active = smooth(speed / 5.8);
+        let active = smooth((speed - 1.) / 5.8);
         let turn = stick(raw);
         let unwind = if turn * self.steer < 0. || turn.abs() < self.steer.abs() {
             1.38
@@ -167,13 +180,18 @@ impl Driver {
         let d = self.drift;
         let track_speed = vel.components()[0];
         let curve = if self.shortcut { 0. } else { bend };
-        let circling = curve * track_speed / (1. - curve * self.x).clamp(0.65, 1.56);
-        // Apply turning effort, then share it between the four contact patches.
-        // Centre stick follows the arc underfoot. With the wheel held over,
-        // responsibility for following that arc passes to the driver.
+        let ahead = if self.shortcut {
+            0.
+        } else {
+            w.bend(self.d + speed * 0.128)
+        };
+        let anticipation = curve + (ahead - curve) * 0.855;
+        let circling = anticipation * track_speed / (1. - curve * self.x).clamp(0.65, 1.56);
+        // The assist has exactly one actuator, the steering rack.
         let steer = self.steer;
         let turn_rate = car.authority(speed, stop);
-        let ordinary = steer * turn_rate - circling * free;
+        let ordinary = steer * turn_rate * (0.96 - 0.23 * smooth((speed - 19.) / 17.))
+            - circling * free * 0.32;
         let along = d.side * curve;
         // During a slide you can modulate the turn without chasing the tail
         // with opposite lock. A little over half travel follows the bend.
@@ -224,10 +242,16 @@ impl Driver {
         let recover = error.signum() * (error.abs() - on_line).clamp(0., 6.44);
         let guide =
             recover * (if k.auto { 0.259 } else { 0.194 }) * (1. + attention * 0.54) * release;
-        let stabilise = vel.angle * heading_drag;
+        let push = if self.steer * vel.angle > 0. {
+            free
+        } else {
+            0.
+        };
+        let stabilise = vel.angle * heading_drag * (1. - 0.38 * push * (1. - d.loose));
         // A broad soft shoulder leads back toward clear ground. It changes
         // the steering torque progressively and never edits position.
-        let margin = smooth((self.x.abs() - 8.29) / 5.18);
+        let outward = (self.dx * self.x.signum()).max(0.);
+        let margin = smooth((self.x.abs() + outward * 0.36 - 8.55) / 4.59);
         let inward = -self.x.signum();
         let recovery = inward * (0.62 + speed * 0.027) - vel.angle * 3.1;
         let relative = if self.stun > 0. {
@@ -236,48 +260,54 @@ impl Driver {
             (driver - stabilise + guide) * (1. - margin) + recovery * margin
         };
         let relative = self.glance(relative, vel.angle);
-        let yaw_rate = (circling + relative).clamp(-2.12, 2.12);
-        let force = speed * yaw_rate * active;
-        let s = k.spec();
-        let lock = car.authority(speed.max(4.), stop).max(0.1);
-        let desired = -(circling + driver + guide + margin * (recovery - driver - guide)) / lock;
-        let counter = d.angle / s.steer.max(0.1) * 0.86;
-        let rack = (desired * (0.86 - 0.48 * d.loose) + counter).clamp(-1., 1.);
+        let spec = k.spec();
+        let kinematic = (spec.b - spec.f) / speed.max(5.4);
+        let limit = (2.25f32).min(43.6 / speed.max(4.));
+        let want = (circling + relative).clamp(-limit, limit);
+        let yaw = -self.tyres.yaw_rate;
+        let slip = self.slip_angle();
+        let right = self.tyres.side_force;
+        let target = want * speed;
+        // Front/rear slip compliances for a small steering input. At speed
+        // the front tyres need a little more angle as load transfers.
+        let stiffness = crate::suspension::GRAVITY * 0.714 * car.grip;
+        let rear = target / (10.64 * stiffness) - want * spec.b / speed.max(5.4);
+        let front = target / (8.26 * stiffness);
+        let steady = (kinematic * want).atan() + front - target / (10.64 * stiffness);
+        let error = want - yaw;
+        let catch = (rear - slip) * (0.28 + 0.155 * smooth(slip.abs() / 0.24));
+        let lock = spec.lock();
+        let ordinary = steady + 0.045 * error + catch + (target - right) * 0.00057;
+        // Work from the velocity of the front contact. A driver unwinding
+        // the wheel asks the countersteer assist to settle the car. Aiming
+        // the rack never imposes a chassis or travel angle.
+        let entering = (-slip + yaw * (-spec.f) / speed.max(5.4)).clamp(-0.81, 0.81);
+        let angle = (d.angle * 1.068).clamp(-lock - 0.18, lock + 0.18);
+        let inertial = (spec.b - spec.f) * 0.28;
+        let outer = self.tyres.wheel;
+        let at_front = outer[0].forward + outer[1].forward;
+        let at_rear = outer[2].lateral + outer[3].lateral;
+        let load = (outer[0].capacity + outer[1].capacity).max(17.);
+        let baseline = (-spec.b * at_rear / spec.f + 0.258 * at_front * d.side) / (load * 8.26);
+        let expected = baseline
+            + (angle - slip) * 0.733
+            + error * (0.098 + 0.023 * inertial)
+            + (0.049 - 0.023 * d.loose) * (right / speed.max(4.) - yaw);
+        let opposite = entering + expected;
+        let help = d.loose.max(smooth((slip.abs() - 0.047) / 0.125));
+        let delta = ordinary + (opposite - ordinary) * help;
+        let through = if spec.id == 15 {
+            0.51 + 0.49 * help
+        } else {
+            1.
+        };
+        let moving = -delta * through / lock.max(0.01);
+        let slow = -steer * car.swing(speed, brake);
+        let rack = (slow + (moving - slow) * active).clamp(-1., 1.);
         Steering {
-            force,
             rack,
             curvature: curve,
             brake: stop,
-        }
-    }
-    pub fn throttle(&self, car: Setup, nominal: f32, gas: f32, brake: f32, rough: f32) -> f32 {
-        let v = self.speed;
-        let traction = car.pull(v) * 0.466;
-        let pedal = gas * (1. - smooth(brake / 0.32));
-        let coast = (0.65 + car.coast * 0.295) * smooth(v / 3.5) + v * v * 0.0026;
-        let mut cruise = nominal.max(1.);
-        if self.stun > 0. {
-            cruise *= 0.53;
-        }
-        let ratio = v / cruise;
-        let load = self.tyres.drag * 1.42 + rough;
-        let braking = car.brake * brake;
-        let resistance = load * smooth(v / 8.) + (ratio - 1.).max(0.) * 4.8;
-        let thrust = if self.burn {
-            // Taper into the boost instead of entering a second speed band.
-            car.jet * 0.695 * (1. - ratio).clamp(0., 1.)
-        } else if self.magnet > 0. {
-            22. * (1. - ratio.powi(3)).clamp(0., 1.)
-        } else {
-            traction * (1. - ratio.powi(3)).clamp(-1.3, 1.)
-        };
-        // Steering a rolling wheel is free here. The real cost is calculated
-        // at its loaded contact in traction(), using the direction of travel.
-        let drive = pedal * thrust - (1. - pedal) * coast - braking - resistance;
-        if self.finish.is_some() {
-            ((1.28 - v) * 8.).clamp(-15.21, 3.)
-        } else {
-            drive.max(-v / STEP)
         }
     }
 }

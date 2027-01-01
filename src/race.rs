@@ -8,6 +8,8 @@ pub use bench::Bench;
 mod charge;
 #[path = "driving.rs"]
 pub mod driving;
+#[path = "motor.rs"]
+pub mod motor;
 #[path = "playthings.rs"]
 mod playthings;
 #[path = "scenery.rs"]
@@ -268,6 +270,7 @@ pub struct Driver {
     pub ground: [road::Foot; 4],
     pub yaw: f32,
     pub tyres: tyres::Running,
+    pub power: motor::Power,
     pub drift: driving::Drift,
     pub contact: scenery::Contact,
     pub follow: driving::Follow,
@@ -366,8 +369,13 @@ impl Driver {
         let hard = if self.padded { hard * 0.55 } else { hard };
         self.hits += 1;
         self.struck = Impact::Body;
-        self.dx = (self.dx * 0.25 + towards * hard).clamp(-18., 18.);
-        self.speed *= 1. - 0.26 * hard;
+        // A swat transfers lateral momentum. Keep the remaining forward
+        // component instead of rotating a fixed, reduced speed through 90°
+        // when the lateral impulse exceeds it at low speed.
+        let forward = self.velocity().components()[0] * (1. - 0.26 * hard);
+        let side_limit = (forward.abs() * 0.38 + 1.6).min(14.);
+        self.dx = (self.dx * 0.25 + towards * hard).clamp(-side_limit, side_limit);
+        self.speed = forward.hypot(self.dx);
         self.stun = 0.38 * hard;
         self.immunity = 1.31;
         self.charge(0.06);
@@ -924,8 +932,16 @@ impl Race {
                             self.players[i].ask_timer = 0.16;
                         }
                     }
+                    let humans = self.humans();
                     for i in 0..self.active() {
                         let p = &mut self.players[i];
+                        if self.course < 3 {
+                            let trigger = if i < humans { Some(input[i].gas) } else { None };
+                            p.stage_motor(self.kit[i], i, self.heat, self.countdown, trigger);
+                            if i >= humans {
+                                self.brains[i].pad.gas = p.power.pedal;
+                            }
+                        }
                         p.set_down(
                             &TRACKS[self.course],
                             self.kit[i],
@@ -999,6 +1015,18 @@ impl Race {
             && s > self.track().paw - 39.
             && ((self.paw_release < 0. && self.paw_clock < 1.17)
                 || self.paw_lap < (p.d / self.track().length) as i32)
+    }
+    /// The two people have their own score even when a guest wins the race.
+    pub fn duel_winner(&self) -> Option<usize> {
+        if self.humans() != 2 {
+            return None;
+        }
+        match (self.players[0].finish, self.players[1].finish) {
+            (Some(a), Some(b)) if (a - b).abs() >= 0.0005 => Some(usize::from(b < a)),
+            (Some(_), None) => Some(0),
+            (None, Some(_)) => Some(1),
+            _ => None,
+        }
     }
     /// A tapered gap remains at the inside of the cat lane. The sign
     /// stays ahead of the fastest car long enough to make one steering input.
@@ -1369,7 +1397,11 @@ impl Race {
                 let near = swiping && p.x > paw_edge(extent) && (s - w.paw).abs() < 3.68;
                 if near {
                     self.paw_release = self.paw_clock;
-                    if p.bump(-14., 1.12 * kit.setup().armour()) {
+                    // A soft paw bats a car sideways, it cannot pin it to
+                    // the ruler. Spend the whole impulse only in open space.
+                    let room = p.side_room(w, kit, -1., 4.5);
+                    let swat = (2. * 9.6 * (room - 0.32).max(0.)).sqrt();
+                    if p.bump(-swat, 1.12 * kit.setup().armour()) {
                         p.struck = Impact::Paw;
                         p.message("Swatted!");
                     }
@@ -1454,8 +1486,8 @@ impl Race {
             self.winner = Some(order[0]);
         }
         let finished = self.players[..n].iter().all(|p| p.finish.is_some());
-        if let Some(winner) = self.winner {
-            let both = self.players[..humans].iter().all(|p| p.finish.is_some());
+        if self.winner.is_some() {
+            let both = self.players[..2].iter().all(|p| p.finish.is_some());
             let remaining = self.elapsed - self.first_finish;
             let approaching = self.players[..humans].iter().any(|p| {
                 p.finish.is_none()
@@ -1476,8 +1508,8 @@ impl Race {
                 for i in 0..n {
                     self.total[i] = self.total[i].saturating_add(self.room_points(i));
                 }
-                if winner < humans {
-                    self.wins[winner] = self.wins[winner].saturating_add(1);
+                if let Some(first) = self.duel_winner() {
+                    self.wins[first] = self.wins[first].saturating_add(1);
                 }
             }
         }
@@ -1658,6 +1690,9 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
     let gas = if k.auto { 1. } else { a.gas.clamp(0., 1.) };
     let brake = a.brake.clamp(0., 1.);
     p.powering(k, tap.a, brake);
+    if w.id >= 3 && p.burn && !prior.burn {
+        p.speed = (p.speed + k.setup().kick).min(MAX_SPEED);
+    }
     let bend = w.bend(p.d);
     let lean = p.springs.grip();
     let grip = if was_grounded {
@@ -1746,22 +1781,24 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
             a.x.clamp(-1., 1.) * (1. - smooth(p.contact.grace / 0.28))
         };
         let turn = p.steer_car(w, k, input, brake, bend);
-        let mut motor = 23.86 + car.trim + bonus + pace_help + extra;
-        if p.burn {
-            // The motor has one top end. No knowledge of the race line
-            // here. Moving over the floor and sliding across it cost power.
-            motor = motor.min(37.8 + (car.thrust - 16.7) * 0.54);
-        }
-        let drive = p.throttle(*car, motor, throttle, turn.brake, rough);
+        // Auto uses the actual pedals to shed speed before a runoff.
+        // Leave a clear floor to cross. A glancing tyre mark isn't a wall.
+        let escape = if k.auto && p.grounded() {
+            let going_out = (p.dx * p.x.signum()).max(0.);
+            let beyond = smooth((p.x.abs() + 0.38 * going_out - 9.1) / 5.8);
+            beyond * smooth((p.speed - 11.) / 10.)
+        } else {
+            0.
+        };
         rack = turn.rack;
         distance = p.traction(
             w,
             k,
             tyres::Demand {
-                gas: throttle,
-                brake: turn.brake,
-                drive,
-                corner: turn.force,
+                gas: throttle * (1. - escape),
+                brake: turn.brake.max(0.55 * escape),
+                rough,
+                tempo: bonus,
                 bend: turn.curvature,
                 rack,
             },
@@ -1965,7 +2002,8 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
             lateral
         },
         tread: (w.id < 3).then(|| p.tyres.wheel.map(|t| t.tread)),
-        turn_rate: turn + p.tyres.yaw_rate,
+        turn_rate: if w.id < 3 { p.tyres.yaw_rate } else { turn },
+        longitudinal: (w.id < 3).then_some(p.tyres.forward_force),
         braking: brake.max(if p.stun > 0. || finished { 1. } else { 0. }),
         lights: p.lights || dim,
         flying: !p.grounded() || w.id == 3,

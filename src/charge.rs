@@ -59,7 +59,6 @@ impl Driver {
             self.ask_timer = 0.;
             self.boost_age = 0.;
             self.bursts += 1;
-            self.speed = (self.speed + kit.setup().kick).min(super::MAX_SPEED);
         }
         // Ease the camera back rather than snapping it on release.
         self.surge = (self.surge + if self.burn { STEP * 6.5 } else { -STEP * 3.1 }).clamp(0., 1.);

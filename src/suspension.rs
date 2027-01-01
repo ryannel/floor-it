@@ -72,16 +72,19 @@ impl Spec {
             if corner < 2 { self.f } else { self.b },
         )
     }
+    pub fn lock(self) -> f32 {
+        self.steer.max(0.397)
+    }
     pub fn steering_angle(self, i: usize, rack: f32) -> f32 {
         // A skate deck counter-steers both trucks as the deck leans.
         if self.id == 15 {
-            return rack.clamp(-1., 1.) * self.steer * if i < 2 { 1. } else { -1. };
+            return rack.clamp(-1., 1.) * self.lock() * if i < 2 { 1. } else { -1. };
         }
         if i >= 2 {
             return 0.;
         }
         let (x, _) = self.location(i);
-        let turn = (rack.clamp(-1., 1.) * self.steer).tan();
+        let turn = (rack.clamp(-1., 1.) * self.lock()).tan();
         turn.atan2(1. + x * turn / (self.b - self.f))
     }
 }
@@ -119,6 +122,8 @@ pub struct Road {
     pub speed: f32,
     pub rack: f32,
     pub lateral_accel: f32,
+    /// Body-axis drive, including thrust, in course lengths per second squared.
+    pub longitudinal: Option<f32>,
     pub turn_rate: f32,
     pub braking: f32,
     pub lights: bool,
@@ -159,10 +164,10 @@ impl Spec {
             [3.83, 0.43, 0.604, 0.293, 0.139, 0.112, 0.123],
             [3.49, 0.55, 0.757, 0.22, 0.161, 0.209, 0.161],
         ][self.id];
-        let k = if firm { 1.38 } else { 1. };
+        let k = if firm { 1.31 } else { 0.87 };
         thrum::ride::Suspension::new(-self.f, self.b, 2. * self.x)
             .travel(self.up, self.drop)
-            .weight(GRAVITY, arm, unsprung)
+            .weight(GRAVITY, arm * 1.18, unsprung)
             .springs(hz * k, comp + 0.31 * (k - 1.), ext + 0.16 * (k - 1.))
             .anti_roll(front * k, rear * k)
     }
@@ -191,7 +196,9 @@ impl Springs {
         self.rack + (request.clamp(-1., 1.) - self.rack) * (1. - (-17. * dt).exp())
     }
     pub fn advance(&mut self, s: Spec, r: Road, dt: f32) {
-        let accel = if self.started {
+        let accel = if let Some(a) = r.longitudinal {
+            a.clamp(-64., 64.)
+        } else if self.started {
             ((r.speed - self.last_speed) / dt).clamp(-39., 39.)
         } else {
             0.

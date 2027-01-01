@@ -1,12 +1,10 @@
-//! Share acceleration and cornering between the four contact patches.
-//! Forces below are per unit of total vehicle mass.
+//! Resolve four rolling patches in body axes and express the result on the course.
+//! Observations are divided by mass and scaled back to track units for effects.
+use super::motor::{METRE, STEPS, SUB};
 use super::{Driver, Kit, MAX_SPEED, STEP, road::Surface};
-use crate::{
-    suspension::GRAVITY,
-    track::{Track, smooth},
-};
+use crate::track::{Track, smooth};
 use glam::Vec3 as V;
-use thrum::ride::TyreForce;
+use thrum::ride::{ChassisMotion, Pedals};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Tyre {
@@ -32,7 +30,10 @@ impl Tyre {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Running {
     pub wheel: [Tyre; 4],
+    /// Angular velocity in world space. Positive turns left around +Y.
     pub yaw_rate: f32,
+    pub forward_force: f32,
+    pub reversed: bool,
     pub spin: f32,
     pub scrub: f32,
     pub locking: f32,
@@ -91,269 +92,337 @@ impl Kit {
     }
 }
 
-/// Free tread speed comes from motor and brake torque. The tangential impulse
-/// to match the road shares a single friction circle with the cornering force.
-/// The unused impulse remains as wheel rotation, including in the air.
-impl Tyre {
-    fn push(
-        &mut self,
-        torque: f32,
-        inertia: f32,
-        rolling: f32,
-        side: f32,
-        corner: f32,
-        capacity: f32,
-    ) {
-        // Keep the full brake impulse in the friction request. A stopped
-        // rotor still pushes on the road until the car comes to rest.
-        let free = self.tread + STEP * torque / inertia;
-        let request = (free - rolling) * inertia / STEP;
-        let force = TyreForce::combined([request, corner], capacity, 0.836);
-        self.forward = force.forward;
-        self.lateral = force.lateral;
-        self.capacity = capacity;
-        self.used = force.used;
-        // Tread deflects a little before rubber starts sliding across the floor.
-        // Wheel rotation already accounts for longitudinal slip.
-        let sliding = (side.abs() - 0.052 * rolling.abs()).max(0.) * side.signum();
-        self.heat = force.slip_power([0., sliding]);
-        self.tread = (free - self.forward * STEP / inertia).max(0.);
-        self.rolling = rolling;
-        self.side = side;
-        self.slide = if capacity > 0. {
-            (1. - force.scale) * smooth((side.abs() + 0.038 * corner.abs() - 0.29) / 3.45)
-        } else {
-            0.
-        };
-    }
-}
-
+use super::driving::wrap_angle;
+use std::f32::consts::TAU;
 pub struct Demand {
-    /// Requested longitudinal and lateral acceleration in the velocity frame.
     pub gas: f32,
     pub brake: f32,
-    pub drive: f32,
-    pub corner: f32,
+    pub rough: f32,
+    pub tempo: f32,
     pub bend: f32,
     pub rack: f32,
 }
 
 impl Driver {
     pub fn traction(&mut self, w: &Track, k: Kit, ask: Demand) -> f32 {
-        let s = k.spec();
-        let dt = STEP;
         if !self.tyres.ready
             && self.grounded()
             && self.ground.iter().all(|f| f.material == Surface::Air)
         {
             self.repose(w, k);
         }
-        let flying = !self.grounded();
-        let (_, q) = self.chassis(w, 0.);
-        let side = q * V::X;
-        let fwd = q * (-V::Z);
-        let speed = self.speed;
-        let active = smooth(speed / 5.5);
-        let mut velocity = self.velocity();
-        let [along_track, across_track] = velocity.components();
-        let rack = self.springs.steer_next(ask.rack, dt);
+        let motor = k.motor();
+        let s = k.spec();
         let car = k.setup();
-        let inertia = car.inertia;
-        let grip = car.grip
-            + match car.style {
-                super::handling::Style::Tangerine => 0.199 * smooth((speed - 14.) / 21.),
-                super::handling::Style::Static => 0.074 * (1. - smooth(speed / 21.)),
-                _ => 0.,
-            };
-        let turn = -ask.bend * speed + self.tyres.yaw_rate;
+        let mass = motor.body.mass;
+        let mut wheels = motor.wheel;
+        let rolling = self.grounded();
+        let ground_speed = self.speed;
+        let (_, q) = self.chassis(w, 0.);
+        let forward = q * (-V::Z);
+        let right = q * V::X;
+        let rack = self.springs.steer_next(ask.rack, STEP);
+        let warm = &mut self.tyres;
+        let d = self.drift;
         let (sn, cs) = self.yaw.sin_cos();
-        let forward = (along_track * cs - across_track * sn).max(0.);
-        let across = across_track * cs + along_track * sn;
-        let mut alignment = [0.; 4];
-        let mut rolling = [0.; 4];
-        let mut scrub = [0.; 4];
-        let mut available = [0.; 4];
-        let mut share = [0.; 4];
-        let mut downhill = [0.; 2];
+        let sign = if warm.reversed && self.dx.abs() < ground_speed {
+            -1.
+        } else {
+            1.
+        };
+        let along = (ground_speed * ground_speed - self.dx * self.dx)
+            .max(0.)
+            .sqrt()
+            * sign;
+        let across = self.dx.clamp(-ground_speed, ground_speed);
+        let mut motion = ChassisMotion {
+            velocity: [
+                METRE * (cs * along - sn * across),
+                METRE * (sn * along + cs * across),
+            ],
+            yaw_rate: -warm.yaw_rate,
+            spin: [0.; 4],
+        };
+        let slip = self.drift.side * (-self.yaw - across.atan2(along));
+        let axis = (-warm.yaw_rate - warm.side_force / ground_speed.max(10.)) * self.drift.side;
+        let recovery = smooth((slip + axis * 0.132 - 0.393) / 0.136);
+        // A stability brake catches a spin when there's no more opposite
+        // lock. A dab on the loaded outside front wheel takes yaw out and
+        // unloads the driven axle so the rear tyres can recover lateral grip.
+        let beta = wrap_angle(-self.yaw - across.atan2(along));
+        let direction = beta.signum();
+        let outside = if direction > 0. { 0 } else { 1 };
+        let rotation = -warm.yaw_rate
+            - (beta.cos() * warm.side_force + beta.sin() * warm.forward_force)
+                / ground_speed.max(7.);
+        let danger = beta.abs() + 0.088 * (direction * rotation).clamp(-1.5, 1.8);
+        let limit = 0.407;
+        let esc = smooth((danger - limit) / 0.114)
+            * smooth((beta.abs() - 0.23) / 0.122)
+            * smooth((ground_speed - 4.) / 7.);
+        let mut hill = [0.; 2];
         let mut drag = 0.;
-        let mut lateral_speed = 0.;
-        for i in 0..4 {
-            let (x, z) = s.location(i);
-            let theta = s.steering_angle(i, rack);
-            let (sin, cos) = theta.sin_cos();
-            let a = forward + x * turn;
-            let b = across + z * turn;
-            alignment[i] = ((forward * cos - across * sin) / speed.max(0.1)).clamp(0., 1.);
-            rolling[i] = (a * cos - b * sin).max(0.);
-            scrub[i] = a * sin + b * cos;
-            share[i] = 0.5 * (if i < 2 { s.b } else { -s.f }) / (s.b - s.f);
-            lateral_speed += share[i] * scrub[i];
-
+        let mut weight = 0.;
+        for (i, t) in wheels.iter_mut().enumerate() {
+            t.steer = -s.steering_angle(i, rack);
             let patch = self.ground[i];
-            let tread = &mut self.tyres.wheel[i];
-            if !self.tyres.ready {
-                tread.tread = rolling[i];
-                tread.rolling = rolling[i];
+            let tread = &mut warm.wheel[i];
+            if !warm.ready {
+                tread.tread = t.velocity(motion.velocity, motion.yaw_rate)[0] / METRE;
+                tread.rolling = tread.tread;
                 tread.load = self.springs.load[i];
             }
+            motion.spin[i] = tread.tread * METRE / t.radius;
             let on =
-                !flying && self.springs.contacts & (1 << i) != 0 && patch.material != Surface::Air;
-            // Keep the response to changing load while rejecting isolated impact spikes.
-            tread.load += (self.springs.load[i].min(2.6) - tread.load) * 0.316;
+                rolling && self.springs.contacts & (1 << i) != 0 && patch.material != Surface::Air;
+            let actual = if on {
+                self.springs.load[i].min(2.84)
+            } else {
+                0.
+            };
+            tread.load += (actual - tread.load) * 0.41;
             if !on {
                 continue;
             }
             let (mut mu, mut loss) = patch.material.tyre(k);
             if let Some(other) = patch.partner {
-                let (m, d) = other.tyre(k);
+                let (m, l) = other.tyre(k);
                 mu = (mu + m) * 0.5;
-                loss = (loss + d) * 0.5;
+                loss = (loss + l) * 0.5;
             }
-            let normal = share[i] * tread.load.max(0.035);
-            // Decreasing grip per newton as weight piles onto one corner.
-            let skating = smooth((scrub[i].abs() - 0.119 * rolling[i]) / (0.32 * speed + 1.));
-            let fraction = 1.
-                - skating
-                    * if i < 2 {
-                        0.145
-                    } else {
-                        0.236 + 0.145 * car.front
-                    };
-            available[i] = GRAVITY * grip * mu * normal * fraction / (0.87 + 0.13 * tread.load);
-            drag += share[i] * loss;
-            downhill[0] += normal * GRAVITY * fwd.dot(patch.normal);
-            downhill[1] += normal * GRAVITY * side.dot(patch.normal);
+            let front = i < 2;
+            let static_load = 0.5 * (if front { s.b } else { -s.f }) / (s.b - s.f);
+            let share = static_load * tread.load;
+            weight += share;
+            // Downforce grows with the square of airspeed. It increases
+            // the supported tyre load on a straight, not in midair.
+            let aero = 0.185 * (ground_speed / 36.).powi(2) * beta.cos().powi(2);
+            t.normal = mass * 9.80665 * share * (1. + aero);
+            let slick = if front {
+                0.
+            } else {
+                (d.loose * 1.236).min(1.) * (1. - recovery)
+            };
+            let grip = car.grip * 0.714;
+            let sensitivity = 1. / (0.89 + 0.11 * tread.load);
+            t.friction = mu
+                * grip
+                * sensitivity
+                * (1.
+                    - (0.625 + 0.243 * car.front
+                        - (0.34 + 0.227 * car.front) * smooth((ground_speed - 25.4) / 16.6))
+                        * slick);
+            t.sliding = if front { 0.789 } else { 0.817 - 0.034 * slick };
+            // Lateral force is a response to actual hub slip. A dragging
+            // rear tyre retains less side bite than a freely rolling one.
+            t.stiffness = [
+                11.6,
+                if front {
+                    8.26
+                } else {
+                    10.64 - (9.43 - 1.42 * car.front) * slick
+                },
+            ];
+            drag += static_load * loss;
+            hill[0] += share * 9.80665 * forward.dot(patch.normal);
+            hill[1] += share * 9.80665 * right.dot(patch.normal);
         }
-        self.tyres.drag += (drag - self.tyres.drag) * 0.17;
-        let freewheel = car.style == super::handling::Style::Splinter && ask.brake < 0.015;
-        let request = if freewheel {
-            ask.drive.max(-car.coast)
+        warm.drag += (drag - warm.drag) * 0.17;
+        let power = &mut self.power;
+        let finished = self.finish.is_some();
+        let gas = if finished {
+            0.
         } else {
-            ask.drive
+            ask.gas * (1. - smooth(ask.brake / 0.28)) * if self.stun > 0. { 0.21 } else { 1. }
         };
-        // Jet thrust bypasses the contact patches. It still works off a lip.
-        let thrust = if self.burn {
-            (request - 26.).max(0.)
+        let mut brake = ask.brake;
+        if finished {
+            brake = smooth((self.speed - 1.1) / 3.) * 0.52;
+        }
+        let mut engine = motor.engine;
+        // An electrical reserve helps drivers who are behind. Drafting
+        // changes the drag force, never the car's speed or position.
+        let reserve = (self.tow * 0.397 + self.recovery * 0.192).min(0.56);
+        let tune = (1. + ask.tempo * 0.091).clamp(0.65, 1.31);
+        let output = tune * (1. + reserve);
+        engine.torque = engine.torque.map(|q| q * output);
+        let mut gears = motor.gears;
+        gears.capacity *= output;
+        let wake = (1. - self.draft * car.slipstream() * 0.078 - self.tow * 0.095).max(0.49);
+        let mut acceleration = [0.; 2];
+        let mut turn = 0.;
+        let mut heat = 0.;
+        let mut effects = [0.0_f32; 3];
+        // At speed the bluff little bodies shed considerably more
+        // energy broadside. The velocity component across the body also
+        // exposes the outside wheels to the air.
+        let slip_loss = smooth((beta.abs() - 0.15) / 0.31);
+        let airspeed = smooth((ground_speed - 26.) / 11.);
+        let wind = motor.resistance
+            * if self.burn {
+                1. + airspeed * (0.283 + 0.49 * slip_loss)
+            } else {
+                wake
+            };
+        // The extra thrust is a force along the body. Ignition has a fast
+        // attack, a sustained chamber pressure and a short tail. It also
+        // works in the air. No velocity is awarded for pressing a button.
+        let burst = if self.burn {
+            let time = self.boost_age;
+            (car.jet * 0.287 + car.kick * 7.31 * (-time * 6.8).exp())
+                * smooth((time + 0.032) / 0.088)
         } else if self.magnet > 0. {
-            request.max(0.) * 0.532
+            7.3 + 2.6 * self.tow
         } else {
             0.
         };
-        let drive = request - thrust;
-        // A booster fixed to the chassis points where the car points.
-        let thrust = thrust * (1. - active * (1. - self.slip_angle().cos().max(0.)));
-        let along = (request * dt).max(-speed);
-        let corner = ask.corner;
-        let mut total = [0., 0., 0.];
-        let mut heat = 0.;
-        let mut effects = [0.0_f32; 3];
-        // Differential slip consumes extra grip and adds yaw torque at the axles.
-        for i in 0..4 {
-            let (x, z) = s.location(i);
-            let tread = &mut self.tyres.wheel[i];
-            let powered = k.powered(i);
-            let front = 0.5 * if i < 2 { car.bias } else { 1. - car.bias };
-            let split = if drive >= 0. { powered } else { front };
-            let mut torque = split * (drive + 4. * inertia * request);
-            let slip = tread.slip();
-            if flying {
-                let free_rev = (speed + ask.gas * 10.4).max(0.);
-                torque = if ask.brake > 0.05 {
-                    (-ask.brake * 3.31_f32).max(-tread.tread * inertia / dt)
-                } else {
-                    (free_rev - tread.tread) * inertia * powered * 16.1
-                        - 0.184 * inertia * tread.tread
-                };
-            } else if drive > 0. {
-                // A gentle traction cut gives a novice back the steering.
-                torque *= 1. - 0.895 * smooth((slip - 0.123) / 0.252);
-            } else if drive < 0. && ask.brake > 0.01 {
-                torque *= 1. - 0.878 * smooth((-slip - 0.112) / 0.334);
+        power.thrust += (burst - power.thrust) * if burst > power.thrust { 0.452 } else { 0.18 };
+        let mut torque = 0.;
+        for _ in 0..STEPS {
+            let [u, v] = motion.velocity;
+            let speed = u.hypot(v);
+            let contact_loss =
+                (warm.drag + ask.rough) * METRE + motor.rolling * 9.80665 * weight.min(1.37);
+            let drag = wind * speed + mass * contact_loss / speed.max(0.146);
+            // The body sees crosswind at its centre of pressure, behind
+            // the mass centre. This weathercocks the car in flight without
+            // asking an airborne wheel to change its flight path.
+            let arm = s.b * METRE * 0.75;
+            let cross = v - motion.yaw_rate * arm;
+            let fin = wind
+                * speed
+                * (0.084
+                    + 2.35 * smooth((cross.abs() - u.abs() * 0.44) / 1.41)
+                    + if rolling { 0. } else { 2.7 });
+            let side = -fin * cross;
+            let moment = -side * arm
+                - wind * speed * arm * arm * motion.yaw_rate * (if rolling { 0.55 } else { 6.5 });
+            let applied = [
+                mass * (hill[0] + METRE * power.thrust) - u * drag,
+                mass * hill[1] - v * drag + side,
+            ];
+            let mut lost = 0_f32;
+            let mut locks = [1.; 4];
+            for (i, t) in wheels.iter().enumerate() {
+                if t.normal <= 0. {
+                    continue;
+                }
+                let rolling = t.velocity(motion.velocity, motion.yaw_rate)[0];
+                let slip = (motion.spin[i] * t.radius - rolling) / (rolling.abs() + 0.61);
+                if k.powered(i) > 0.04 {
+                    lost = lost.max(slip);
+                }
+                locks[i] = 1. - 0.933 * smooth((-slip - 0.13) / 0.24);
             }
-            let rigidity = 5.3 - 3.6 * self.drift.loose;
-            let side_force = share[i] * (corner - rigidity * (scrub[i] - lateral_speed));
-            tread.push(
-                torque,
-                inertia,
-                (rolling[i] + along).max(0.),
-                scrub[i],
-                side_force,
-                available[i],
+            let cut = smooth((lost - 0.124 - d.loose * (1. - car.front) * 0.344) / 0.233);
+            power.intervention += (cut - power.intervention)
+                * if cut > power.intervention {
+                    0.347
+                } else {
+                    0.075
+                };
+            power.pedal = gas * (1. - 0.947 * esc) * (1. - 0.942 * power.intervention);
+            let drive = power.shaft.step(
+                &engine,
+                &gears,
+                &wheels,
+                motion.spin,
+                Pedals {
+                    throttle: power.pedal,
+                    engage: 1.,
+                },
+                SUB,
             );
-            // Near a crest a motor can run free, but only to its mechanical limit.
-            tread.tread = tread.tread.min(MAX_SPEED * 1.35);
-            // Project propulsion onto the direction of travel. At rest
-            // there is no preferred velocity, so we use the car's nose.
-            total[0] += tread.forward * (1. - active * (1. - alignment[i]));
-            heat += tread.heat;
-            total[1] += tread.lateral;
-            total[2] += x * tread.forward + z * tread.lateral;
-            if available[i] > 0.01 {
-                let slide = tread.slip();
-                effects[0] = effects[0].max(smooth((slide - 0.041) / 0.242));
-                effects[1] = effects[1].max(smooth((-slide - 0.036) / 0.294) * ask.brake);
-                let scrub = tread.used * smooth((tread.side.abs() - 1.09) / 5.68);
-                let skate = smooth((tread.side.abs() - 2.1) / 5.7) * self.drift.loose;
-                effects[2] = effects[2].max(tread.slide.max(0.82 * scrub).max(skate));
+            torque += power.shaft.transmitted * gears.ratios[power.shaft.gear];
+            for (i, wheel) in wheels.iter_mut().enumerate() {
+                let share = 0.5 * if i < 2 { car.bias } else { 1. - car.bias };
+                let stop = mass * car.brake * METRE * share * brake * locks[i];
+                let hand = if i >= 2 && rolling {
+                    mass * METRE * d.pull
+                } else {
+                    0.
+                };
+                let control = if i == outside {
+                    esc * wheel.normal * wheel.friction * 1.14
+                } else {
+                    0.
+                };
+                wheel.torque = [drive[i], wheel.radius * (stop + hand + control)];
+            }
+            let result = motion.step(motor.body, &wheels, applied, moment, SUB);
+            turn += result.turn;
+            for (a, value) in acceleration.iter_mut().zip(result.acceleration) {
+                *a += value;
+            }
+            for (i, read) in result.wheels.iter().enumerate() {
+                let t = &mut warm.wheel[i];
+                let force = read.force;
+                t.forward = force.forward / (mass * METRE);
+                t.lateral = force.lateral / (mass * METRE);
+                t.capacity = read.limit / (mass * METRE);
+                t.used = force.used;
+                t.rolling = read.velocity[0] / METRE;
+                t.side = read.velocity[1] / METRE;
+                t.tread = motion.spin[i] * wheels[i].radius / METRE;
+                t.heat = read.heat / (mass * METRE * METRE);
+                t.slide = 0.;
+                if read.limit > 0. {
+                    let slip = t.slip();
+                    effects[0] = effects[0].max(smooth((slip - 0.068) / 0.221));
+                    effects[1] = effects[1].max(smooth((-slip - 0.063) / 0.24) * brake);
+                    t.slide = (1. - force.scale) * smooth((t.side.abs() - 0.42) / 3.48);
+                    let lateral = t.used * smooth((t.side.abs() - 0.79) / 4.3);
+                    effects[2] = effects[2].max(t.slide.max(lateral));
+                    // Loss is already present in the projected force. Record
+                    // only the heat lost to transverse slip for assessment.
+                    heat += (-t.lateral * t.side).max(0.);
+                }
             }
         }
-        let warm = &mut self.tyres;
+        power.wheel_torque = torque / STEPS as f32;
+        power.rev = power.shaft.rpm / engine.redline;
+        power.timing = (power.timing + TAU * power.shaft.rpm / 60. * STEP).rem_euclid(TAU * 2.);
+        let factor = 1. / (STEPS as f32 * METRE);
+        warm.forward_force = acceleration[0] * factor;
+        warm.side_force = acceleration[1] * factor;
+        warm.yaw_rate = -motion.yaw_rate;
+        warm.slide_drag = heat / (STEPS as f32 * ground_speed.max(2.5));
+        power.pull += (warm.forward_force - power.pull) * 0.192;
+        power.bite = power
+            .bite
+            .max((warm.spin - effects[0]).max(0.) * 4.8)
+            .min(1.)
+            * 0.89;
         warm.ready = true;
         warm.spin += (effects[0] - warm.spin) * 0.24;
         warm.locking += (effects[1] - warm.locking) * 0.29;
         warm.scrub += (effects[2] - warm.scrub) * 0.183;
-        if warm.scrub > 0.25 && speed > 6. {
+        if warm.scrub > 0.25 && ground_speed > 6. {
             self.skid = 0.135;
         }
-        let accel = if flying {
-            thrust - 0.38 - ask.brake * 1.1
-        } else {
-            // The component of gravity along the road matters most when
-            // coasting. A powered motor has enough reserve to hold its pace.
-            total[0]
-                + thrust
-                + downhill[0]
-                    * if freewheel && downhill[0] > 0. {
-                        1.
-                    } else if ask.gas > 0.1 {
-                        0.268
-                    } else {
-                        0.928
-                    }
-        };
-        let side = if flying {
-            0.
-        } else {
-            (total[1] + downhill[1] * 0.726) * active
-        };
-        warm.side_force = side;
-        // PathVelocity rotates the direction of travel; that alone does
-        // no work. Pay for the sliding patches at the measured ground speed.
-        // This depends on contact and motion even if no drift was requested.
-        warm.slide_drag = heat / speed.max(2.5);
-        let loss = warm.slide_drag;
-        let [ds, dx] = velocity.advance(ask.bend, self.x, [accel - loss, side], dt);
-        self.speed = velocity.speed.min(MAX_SPEED);
-        if ask.brake > 0.93 && self.speed < 0.085 {
+        let [u, v] = motion.velocity.map(|x| x / METRE);
+        let heading = turn - self.yaw;
+        let (sn, cs) = heading.sin_cos();
+        let next_along = u * cs - v * sn;
+        let next_across = u * sn + v * cs;
+        // Integrate in an inertial plane, then rotate both the nose and
+        // the momentum into the new road frame. A turn costs nothing by
+        // itself. Slip, hill climbing, brakes and drag all cost energy.
+        let dx = STEP * 0.5 * (across + next_across);
+        let scale = (1. - ask.bend * (self.x + dx * 0.5)).max(0.427);
+        let ds = STEP * 0.5 * (along + next_along) / scale;
+        let arc = ask.bend * ds;
+        let (sin, cos) = arc.sin_cos();
+        self.yaw = wrap_angle(arc - heading);
+        self.speed = u.hypot(v).min(MAX_SPEED);
+        self.dx = (next_across * cos - next_along * sin).clamp(-self.speed, self.speed);
+        self.x += dx - 0.5 * arc * ds * scale;
+        warm.reversed = next_along * cos + next_across * sin < 0.;
+        if brake > 0.2 && self.speed < 0.085 {
             self.speed = 0.;
+            self.dx = 0.;
+            warm.yaw_rate = 0.;
         }
-        // Keep a useful forward view even when a toy gets spun by another car.
-        // This limits steering angle, never lateral position.
-        velocity.angle = velocity.angle.clamp(-0.97, 0.97);
-        self.dx = velocity.angle.sin() * self.speed;
-        self.x += dx;
-        let aim = (-velocity.angle - self.drift.angle + ask.rack * 0.067 * (1. - self.drift.loose))
-            * active;
-        let torque = if flying {
-            0.
-        } else {
-            total[2].clamp(-17., 17.)
-        };
-        let pull = 142. + car.settle * 4.8;
-        let yaw_push = (aim - self.yaw) * pull - warm.yaw_rate * (car.yaw * 0.66 + 7.6)
-            + torque * 1.43 * active;
-        warm.yaw_rate = (warm.yaw_rate + dt * yaw_push).clamp(-3.33, 3.33);
-        self.yaw = (self.yaw + dt * warm.yaw_rate).clamp(-1.16, 1.16);
-        ds.max(0.)
+        ds
     }
 }

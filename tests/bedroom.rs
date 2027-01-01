@@ -1,4 +1,105 @@
 //! Same race and inputs as the app. No teleportation in the full replay test.
+
+#[test]
+fn the_road_beside_both_rulers_carries_weight_and_takes_drive() {
+    use race::road::Surface;
+    for (d, x) in [(261., -11.), (558., -10.)] {
+        for toy in 0..6 {
+            let k = Kit::new(toy);
+            let mut r = go(0, false);
+            r.kit[0] = k;
+            let w = r.track();
+            let p = &mut r.players[0];
+            *p = Driver {
+                d,
+                x,
+                route: -1,
+                ..Default::default()
+            };
+            assert!(w.beside_plank(d, x));
+            p.repose(w, k);
+            assert!(
+                p.ground.iter().all(|t| t.material == Surface::Oak),
+                "{} {d} {:?}",
+                k.name(),
+                p.ground.map(|t| t.material)
+            );
+            for _ in 0..60 {
+                r.tick([Input::default(); 2]);
+                let p = r.players[0];
+                assert!(
+                    p.springs.contacts != 0 && p.ground.iter().all(|t| t.material != Surface::Air)
+                );
+            }
+            assert!(r.players[0].speed > 1.0 && r.players[0].d > d + 0.15);
+        }
+    }
+}
+
+#[test]
+fn each_trigger_loads_its_own_engine_before_the_clutch_connects() {
+    let mut r = Race::default();
+    for k in &mut r.kit[..2] {
+        k.auto = false;
+    }
+    r.start(true);
+    let at = r.players.map(|p| p.d);
+    let idle = Input::default();
+    let rev = Input { gas: 0.73, ..idle };
+    for _ in 0..69 {
+        r.tick([rev, idle]);
+    }
+    assert!(r.players[0].power.rev > r.players[1].power.rev + 0.2);
+    for _ in 0..138 {
+        r.tick([idle, rev]);
+    }
+    assert_eq!(r.stage, Phase::Grid);
+    assert_eq!(at, r.players.map(|p| p.d));
+    assert!(r.players[1].power.rev > r.players[0].power.rev + 0.2);
+    let guests = &r.players[2..r.active()];
+    assert!(guests.iter().any(|p| p.power.pedal > 0.1));
+    while r.stage == Phase::Grid {
+        r.tick([idle, rev]);
+    }
+    for _ in 0..95 {
+        r.tick([idle, rev]);
+    }
+    assert!(r.players[1].power.wheel_torque.abs() > 0.);
+    assert!(r.players[1].d > at[1] + 1.0);
+}
+
+#[test]
+fn the_two_people_have_a_match_even_when_a_guest_wins() {
+    let mut r = go(0, true);
+    let old = r.heat;
+    for (seat, time) in [5., 4., 1., 2., 3., 6., 7., 8.].into_iter().enumerate() {
+        r.players[seat].finish = Some(time);
+        r.players[seat].d = r.distance();
+    }
+    r.first_finish = 1.;
+    r.elapsed = 8.5;
+    let idle = [Input::default(); 2];
+    r.tick(idle);
+    assert_eq!(r.stage, Phase::Results);
+    assert_eq!(r.winner, Some(2));
+    assert_eq!(r.duel_winner(), Some(1));
+    for _ in 0..75 {
+        r.tick(idle);
+    }
+    assert_eq!(r.wins, [0, 1]);
+    r.tick([idle[0], Input { a: true, ..idle[1] }]);
+    assert_eq!(r.stage, Phase::Grid);
+    assert_eq!(r.wins, [0, 1]);
+    assert_ne!(r.heat, old);
+    assert!(r.players[..r.active()].iter().all(|p| p.finish.is_none()));
+    r.players[0].finish = Some(91.1232);
+    r.players[1].finish = Some(91.1233);
+    assert_eq!(r.duel_winner(), None);
+    r.cpu = true;
+    r.players[0].finish = Some(89.);
+    assert_eq!(r.duel_winner(), None);
+}
+
 use super::*;
 use race::{
     railway::{self, Railway},

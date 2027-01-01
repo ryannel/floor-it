@@ -205,6 +205,14 @@ impl Driver {
         }
         let c = &mut self.contact;
         if c.guide > 0. && self.speed < 7. && c.back == 0. {
+            // A nose leaning on a rail can scrub off all forward speed.
+            // When the rack alone has no authority, let the wind-up
+            // recovery turn the toy out of its contact at walking speed.
+            if c.recent > 0. && self.speed < 2.8 {
+                let unwind = super::driving::wrap_angle(-c.angle - self.yaw);
+                let rate = 1.9 * STEP * smooth((2.8 - self.speed) / 1.4);
+                self.yaw += unwind.clamp(-rate, rate);
+            }
             let delta = self.speed * c.angle.sin() - self.dx;
             self.dx += delta.clamp(-23. * STEP, 23. * STEP);
         }
@@ -300,7 +308,7 @@ impl Driver {
             self.d = (self.d - along * (deepest + 0.002) / scale)
                 .clamp(before.d.min(self.d), self.d.max(before.d));
             self.deflect(k, hit, [along, cross]);
-            if !backing && cross.abs() > 0.73 && self.x.abs() > 5.65 {
+            if !backing && cross.abs() > 0.73 {
                 let c = &mut self.contact;
                 c.tangent = (-along * cross.signum()).atan2(cross.abs()) - 0.035 * cross.signum();
                 c.side = 0.29;
@@ -395,12 +403,19 @@ impl Trail {
         }
         if !p.contact.retracing {
             let at = Sample::at(p);
+            let sideways = p.yaw.abs() > 1.14 || p.tyres.reversed;
+            let stranded = sideways
+                || p.speed < 2.4
+                    && p.x.abs() > 4.5
+                    && (p.yaw.abs() > 0.68 || p.x.abs() > 12.5 || p.springs.contacts == 0);
+            let rescuing = stranded && (k.auto || key.gas > 0.18) && key.brake < 0.24;
             if self.n == 0
-                || p.d < self.front - 7.
+                || p.d < self.front - 7. && !rescuing
                 || p.d > self.front + 7.
                 || (p.x.abs() < 5.4
                     && p.grounded()
                     && p.speed > 6.
+                    && !stranded
                     && !p.rubbing
                     && p.contact.back <= 0.)
             {
@@ -421,16 +436,18 @@ impl Trail {
                 self.blocked = (self.blocked - STEP).max(0.);
             }
             // Stopping intentionally on an open floor never activates this.
-            if (k.auto || key.gas > 0.18)
-                && key.brake < 0.24
-                && p.x.abs() > 5.5
-                && self.blocked > 0.
+            if rescuing
+                || (k.auto || key.gas > 0.18)
+                    && key.brake < 0.24
+                    && p.x.abs() > 5.5
+                    && self.blocked > 0.
             {
                 self.waiting += STEP;
             } else {
                 self.waiting = 0.;
             }
-            if self.waiting < 1.46 || !p.grounded() || self.n < 2 {
+            let delay = if rescuing { 0.72 } else { 1.46 };
+            if self.waiting < delay || !p.grounded() || self.n < 2 && !rescuing {
                 let last = self.points[self.n - 1];
                 if at.d > last.d + 1.08 || (at.d >= last.d && last.gap(p) > 1.24) {
                     if self.n == self.points.len() {
@@ -446,7 +463,19 @@ impl Trail {
                 self.n -= 1;
             }
             if self.points[0].d >= p.d - 0.8 {
-                return false;
+                if !rescuing {
+                    return false;
+                }
+                // We can spin even on the first corner. In that case there
+                // is no safe sample behind us. Pivot back around the axle,
+                // staying in the same lane and giving up momentum.
+                self.points[0] = Sample {
+                    d: p.d,
+                    x: p.x,
+                    yaw: 0.,
+                    height: 0.,
+                };
+                self.n = 1;
             }
             p.contact.retracing = true;
             p.contact.return_to = p.d + 11.0;
@@ -472,12 +501,13 @@ impl Trail {
         p.dx = 0.;
         while self.n > 0 && left > 0. {
             let s = self.points[self.n - 1];
-            let gap = s.gap(p);
+            let delta_yaw = super::driving::wrap_angle(s.yaw - p.yaw);
+            let gap = s.gap(p).max(delta_yaw.abs() * 1.36);
             let u = (left / gap.max(0.001)).min(1.);
             p.d += (s.d - p.d) * u;
             p.x += (s.x - p.x) * u;
             p.height += (s.height - p.height) * u;
-            p.yaw += (s.yaw - p.yaw) * u;
+            p.yaw = super::driving::wrap_angle(p.yaw + delta_yaw * u);
             if u >= 1. {
                 self.n -= 1;
             }
@@ -494,6 +524,7 @@ impl Trail {
             p.yaw = 0.;
             p.height = 0.;
             p.tyres = Default::default();
+            p.power = Default::default();
             p.steer = 0.;
             p.say = 0.;
             p.contact = Contact {

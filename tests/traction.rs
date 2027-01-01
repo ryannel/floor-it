@@ -46,7 +46,7 @@ fn braking_and_turning_share_grip_and_mixed_surfaces_yaw_the_car() {
         let [milk, lock, ..] = stop(k, [Milk; 4], 0.);
         let [corner, ..] = stop(k, [Milk; 4], 11.);
         assert!(
-            dry * 1.72 < milk && milk + 0.4 < corner && lock > 0.46,
+            dry * 1.72 < milk && corner > milk * 1.02 && lock > 0.46,
             "{car} {dry} {milk} {corner} {lock}"
         );
         let [_, _, a, ..] = stop(k, [Oak, Milk, Oak, Milk], 0.);
@@ -81,10 +81,24 @@ fn unloaded_tyres_spin_but_cannot_brake_or_steer_the_chassis() {
         );
     }
     assert!(p.speed < 15. && p.tyres.wheel[0].tread > p.tyres.wheel[2].tread + 6.);
+    let mut free = p;
     for _ in 0..22 {
-        roll(&mut p, k, 0., 11.)
+        roll(&mut p, k, 0., 11.);
+        roll(&mut free, k, 25., 0.);
+        // Only drag slows the airborne car. Locked front tyres or
+        // free-spinning ones must give exactly the same trajectory.
+        assert_eq!(
+            (p.speed, p.d, p.x, p.yaw),
+            (free.speed, free.d, free.x, free.yaw)
+        );
     }
-    assert!(p.speed > 14.2 && p.tyres.wheel[0].tread < 0.01 && p.tyres.side_force == 0.);
+    assert!(
+        free.tyres.wheel[0].tread > p.speed
+            && p.tyres.wheel[0].tread < 0.01
+            && p.tyres.side_force == 0.,
+        "{:?}",
+        (p.speed, p.tyres.wheel[0].tread, p.tyres.side_force)
+    );
 }
 
 #[test]

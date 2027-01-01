@@ -91,6 +91,17 @@ impl Track {
         let [x, y, z, ..] = self.values(d);
         v(x, y, z)
     }
+    // The upper plank and the floor beside it have the same station. Only
+    // the part inside the snap-on outer rail climbs. Its width is measured
+    // from the same centre as the visible rail in tools/kerbs.py.
+    pub fn beside_plank(&self, d: f32, lane: f32) -> bool {
+        if self.id >= 3 {
+            return false;
+        }
+        let s = self.wrap(d);
+        let edge = if self.moon(s) { 7.60 } else { 7.79 };
+        self.inside(s) && lane.abs() >= edge - 0.058 && (lane > 0.) == (self.id == 1)
+    }
     pub fn road(&self, d: f32, lane: f32) -> V {
         let [x, y, z, offset, left, right] = self.values(d);
         let side = (self.base(d + 0.39) - self.base(d - 0.39))
@@ -101,6 +112,7 @@ impl Track {
         } else {
             (offset, right)
         };
+        let h = if self.beside_plank(d, lane) { 0. } else { h };
         v(x, y + h, z) + side * (lane + shift)
     }
     pub fn frame(&self, d: f32, x: f32) -> Frame3 {

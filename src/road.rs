@@ -175,7 +175,9 @@ impl Driver {
                     distance > j.ramp - 1.6 && distance < j.ramp + 1.6
                 });
         let tilt = self.springs.articulation(s);
+        let outside = w.beside_plank(self.d, self.x);
         let layer = |tag: u32| match Surface::from_tag(tag) {
+            Surface::Ruler => !outside,
             Surface::Cut => self.shortcut,
             Surface::Card => allow_ramp,
             _ => true,
@@ -426,6 +428,16 @@ impl Driver {
                 next.advance(s, road, super::STEP);
                 next
             });
+        }
+        // A missing surface isn't a bump stop. Keep the contact bits in
+        // sync with the same material query the horizontal tyre solve uses.
+        if w.id < 3 {
+            for j in 0..4 {
+                if self.ground[j].material == Surface::Air {
+                    self.springs.contacts &= !(1 << j);
+                    self.springs.load[j] = 0.;
+                }
+            }
         }
         if s.tandem() {
             for j in 0..2 {

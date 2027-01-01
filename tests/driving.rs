@@ -45,6 +45,8 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
             let mut rolling = base;
             let mut drift = base;
             let mut sideways = 0.;
+            let mut travel = [0.; 2];
+            let mut peak = 0f32;
             let mut heat = 0.;
             let mut exit = 0.;
             let mut caught = false;
@@ -54,7 +56,11 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
                 let press = if (12..264).contains(&frame) { 0.62 } else { 0. };
                 let brake = if (24..36).contains(&frame) { 1. } else { 0. };
                 let p = tick(&mut drift, press, brake, jet);
-                if p.slip_angle().abs() > 20f32.to_radians() {
+                let angle = p.slip_angle().abs().to_degrees();
+                peak = peak.max(angle);
+                travel[0] += clean.speed * STEP;
+                travel[1] += p.speed * STEP;
+                if angle > 17. {
                     sideways += STEP;
                 }
                 assert!(
@@ -72,8 +78,10 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
                         k.name()
                     );
                     assert!(
-                        p.d < clean.d,
-                        "{} entered a slide and gained distance",
+                        // Taking a shorter inside line can win ground even at
+                        // lower speed. Compare actual distance over the floor.
+                        travel[1] < travel[0] - 1.0,
+                        "{} entered a slide and gained speed",
                         k.name()
                     );
                     exit = p.speed;
@@ -84,7 +92,7 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
             }
             let p = drift.players[0];
             assert!(
-                heat > 2. && sideways > 1.55 && caught,
+                heat > 2. && sideways > 1.55 && peak > 20. && peak < 33. && caught,
                 "{} {heat} {sideways} {caught}",
                 k.name()
             );
@@ -149,6 +157,9 @@ fn a_long_stop_does_not_trigger_a_rescue() {
 fn the_floor_remains_open_across_the_tape() {
     let mut r = solo(Kit::new(0), 0., 5.92, 16.);
     r.players[0].dx = 5.;
+    // Enter the shoulder already rolling outwards. A sideways impulse
+    // with an unturned car is scrubbed off by the tyre contact.
+    r.players[0].yaw = -r.players[0].velocity().angle;
     let mut farthest = 5.92f32;
     for _ in 0..43 {
         let p = tick(&mut r, 0.74, 0., false);

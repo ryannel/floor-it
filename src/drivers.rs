@@ -172,7 +172,20 @@ impl Brain {
         // the stick between decisions without inspecting any new hazards.
         let error = self.aim - p.x;
         cmd.x = if r.course < 3 {
-            let turn = (error * 0.275 - p.dx * 0.124).clamp(-1., 1.);
+            // Stabilise on the ramp instead of changing lanes under a
+            // neighbour. No steering correction in flight can undo a bad run-up.
+            let w = r.track();
+            let speed = p.speed.max(10.);
+            let ramp = w.jumps.iter().any(|j| {
+                let dist = w.delta(p.d, j.lip);
+                (0. ..speed * 0.49).contains(&dist) && (p.x - j.x).abs() < j.half + 0.69
+            });
+            let limit = if ramp {
+                0.26
+            } else {
+                1. - 0.42 * smooth((speed - 18.) / 16.)
+            };
+            let turn = (error * 0.186 - p.dx * 0.126 - p.steer * 0.071).clamp(-limit, limit);
             if error.abs() < 0.118 && p.dx.abs() < 0.53 {
                 0.
             } else {
@@ -497,14 +510,27 @@ impl Brain {
         let peak = bend
             .abs()
             .max(later.abs())
-            .max(w.bend(p.d + speed * 1.83).abs());
-        let safe = rms < 0.027 + self.focus * 0.018
+            .max(w.bend(p.d + speed * 1.83).abs())
+            .max(w.bend(p.d + speed * 0.19).abs())
+            .max(w.bend(p.d + speed * 1.41).abs());
+        let run_up = w.id < 3
+            && w.jumps.iter().any(|j| {
+                (0. ..speed * 0.67).contains(&w.delta(p.d, j.lip))
+                    && (p.x - j.x).abs() < j.half + 0.7
+            });
+        let room_to_pass = w.id >= 3
+            || remaining < 53.
+            || (peak < 0.036 && !p.shortcut && p.route == 0 && p.tyres.scrub < 0.44);
+        let safe = !run_up
+            && p.x.abs() < 6.7
+            && p.dx.abs() < 5.
+            && rms < 0.027 + self.focus * 0.018
             && peak < 0.039 + self.focus * 0.008
             && !blocked
             && !danger;
         // A mistake costs racing distance. All abilities pass through the
         // same rising-edge, charge, inhibition and cooldown rules as a pad.
-        let desperate = remaining < 54.3 || p.tow > 0.84;
+        let desperate = remaining < 54.3 || p.tow > 0.84 && room_to_pass;
         let stand_down = remaining < r.pace.pick([33., 25., 16.]);
         let risk = (1. - self.caution) * 0.36 + self.focus * 0.64;
         let warmed = r.elapsed > self.launch + r.pace.pick([1.98, 0.83, 0.03]);
@@ -514,11 +540,13 @@ impl Brain {
         let bank_late =
             remaining > 65. && remaining < 114. && !desperate && !opportunity && self.focus > 0.63;
         cmd.a = warmed
+            && (room_to_pass || p.tow > 0.66 && peak < 0.039)
             && !bank_late
             && p.charged()
             && p.stun <= 0.
             && p.magnet <= 0.
             && brake < 0.1
+            && (w.id >= 3 || p.x.abs() < 7.5 && p.dx.abs() < 6.6 && !run_up && p.grounded())
             && ((safe
                 && (launch || patience || opportunity && risk > r.pace.pick([0.96, 0.65, 0.35])))
                 || desperate && !blocked
@@ -551,7 +579,13 @@ impl Brain {
                         })
                 }
             };
-        let base = r.pace.pick([0.688, 0.799, 0.966]) + (0.053 * self.focus + 0.014 * self.roll);
+        // Give the pack a spread of pedal habits. Easy leaves room to
+        // learn, Club rewards a clean pass and Quick fights for the apex.
+        let base = if w.id == 0 {
+            r.pace.pick([0.562, 0.682, 0.875]) + 0.093 * self.focus + 0.045 * self.roll
+        } else {
+            r.pace.pick([0.688, 0.799, 0.966]) + 0.053 * self.focus + 0.014 * self.roll
+        };
         let turn = (1. - self.focus) * smooth((rms - 0.023) / 0.057) * 0.119;
         let fatigue = p.tyres.scrub * 0.038;
         let react = (r.elapsed - 0.028 - 0.185 * self.loose) * 18.;
@@ -573,7 +607,27 @@ impl Brain {
             0.
         };
         self.pace = (base + push - turn - fatigue).clamp(0.58, 1.) * react.clamp(0., 1.);
-        self.lift = if p.burn { brake * 0.55 } else { brake };
+        let corner_speed = if w.id < 3 {
+            (34.5 / peak.max(0.01)).sqrt()
+        } else {
+            50.
+        };
+        // Lift before braking, leave some grip for steering, and save
+        // hard braking for a blockage directly on the racing line.
+        let slow = smooth((speed - corner_speed + 1.4) / 6.);
+        if !p.burn {
+            self.pace *= 1. - 0.62 * slow;
+        }
+        self.lift = if w.id < 3
+            && p.speed > 22.
+            && p.x.abs() + 0.49 * (p.dx * p.x.signum()).max(0.) > 9.2
+        {
+            0.337
+        } else if p.burn {
+            brake * 0.47
+        } else {
+            brake.min(0.325).max(slow * 0.132)
+        };
     }
 
     fn cuts(&self, r: &Race, i: usize, p: Driver, lap: u32) -> bool {
