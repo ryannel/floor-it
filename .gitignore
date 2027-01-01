@@ -1,0 +1,33 @@
+# Local toolchains, sessions and packaging
+/target/
+/export/
+/rust-project.json
+/.thrum/
+/Floor It.app/
+/Floor It Sound Room.html
+/Floor It Workshop.html
+/captures/
+/*.zip
+__pycache__/
+*.pyc
+.ruff_cache/
+.DS_Store
+*.blend[0-9]*
+.env
+.env.*
+*.dat
+*.local.json
+*.tmp
+# Local traces and transient benchmarks
+/evidence/*.log
+/evidence/*.txt
+!/evidence/*-base.txt
+!/evidence/racing.txt
+!/evidence/driving.txt
+!/evidence/camera-response.txt
+!/evidence/mixed-pairs.txt
+!/evidence/race-balance.txt
+!/evidence/recovery.txt
+# Tripo reference probes are regenerated from each source GLB.
+/art/tripo/*/calipers.npz
+/art/tripo/*/calipers.json

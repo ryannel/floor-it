@@ -1,0 +1,16 @@
+[package]
+name = "floor-it"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+thrum-engine = { path = "../../thrum-studio/engine/crates/thrum-engine" }
+glam = "0.33.12"
+
+[profile.dev.package.floor-it]
+opt-level = 3
+
+[profile.dev.package.glam]
+opt-level = 3
