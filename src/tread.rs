@@ -34,20 +34,52 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
     }
     let corners: [marks::Print; 4] = std::array::from_fn(|i| marks::print(p, k, w, i));
     if known == 4 {
-        let fade = 1. / (1. + 0.89 * corners.iter().map(|t| t.gap).sum::<f32>() * 0.25);
-        // Fit a soft occlusion patch to a possibly twisted contact rectangle.
-        // Taper each end on its own tangent so the lip doesn't hang in space.
-        for (extent, opacity) in [(0.96, 0.54), (0.52, 0.72)] {
+        let air = corners.iter().map(|t| t.gap).sum::<f32>() * 0.25;
+        let fade = 1. / (1. + 0.94 * air);
+        // The soft outer shadow spreads beyond the casting. The dark core
+        // belongs under the pan. Neither should turn with the front rims.
+        // On a crest each corner is extended along its own contact tangent.
+        let axis = c.root.q * V::X;
+        let size = k.footprint();
+        let pan = 1. - 0.34 * smooth((tire.radius(1) - 0.44) / 0.42);
+        for (extent, opacity, layer) in [(1.37, 0.64, 8), (0.85, 0.89 * pan * fade, 15)] {
             let pts = [0, 1, 3, 2].map(|i| {
                 let a = corners[i];
-                let axis = a.up.cross(a.across);
-                let d = if i < 2 { 1. } else { -1. };
+                let along = a.up.cross(axis).normalize_or(-V::Z);
+                let across = along.cross(a.up);
+                let sign = if i < 2 { 1. } else { -1. };
                 let side = if i % 2 == 0 { -1. } else { 1. };
-                a.at + extent * (a.across * side * 0.65 + axis * d * 1.22)
+                let (x, z) = tire.location(i);
+                let dx = (size[0] * 1.58 - x.abs()).max(0.23);
+                let dz = (size[1 + i / 2] * 1.53 - z.abs()).max(0.42);
+                a.at + extent * (across * side * dx + along * sign * dz)
             });
             g.alpha = opacity * fade;
-            g.tile(pts, UV, 8, 1., [dark; 4]);
-            g.alpha = 1.;
+            g.tile(pts, UV, layer, 1., [dark; 4]);
+        }
+        g.alpha = 1.;
+    } else {
+        // When the front wheels clear the edge of a book keep contact
+        // under the rear axle. Never stretch a shadow across empty air.
+        for (axle, patches) in corners.chunks_exact(2).enumerate() {
+            if p.ground[2 * axle..2 * axle + 2]
+                .iter()
+                .any(|f| f.material == Surface::Air)
+            {
+                continue;
+            }
+            let [a, b] = [patches[0], patches[1]];
+            let axis = (b.at - a.at).normalize_or(c.root.q * V::X);
+            let across = axis * (0.66 + tire.x);
+            let along = a.up.cross(axis);
+            spot(
+                g,
+                (a.at + b.at) * 0.5,
+                across,
+                along * 1.41,
+                dark,
+                0.82 / (1. + a.gap + b.gap),
+            );
         }
     }
     for (i, f) in corners.into_iter().enumerate() {
@@ -62,16 +94,16 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
         spot(
             g,
             f.at,
-            x * (2.25 + f.gap),
-            z * (1.54 + f.gap),
+            x * (2.73 + f.gap),
+            z * (1.75 + f.gap),
             dark,
-            fade * 0.78,
+            fade * 0.94,
         );
         spot(
             g,
             f.at + f.up * 0.002,
-            x * 1.47,
-            z * (0.62 + load * 0.12),
+            x * 1.82,
+            z * (0.74 + load * 0.20),
             dark,
             fade * (0.51 + 0.34 * load),
         );

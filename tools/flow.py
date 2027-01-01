@@ -68,7 +68,12 @@ def media(side=256):
         width * np.clip(0.68 + body * 0.45 + grain * 0.14, 0, 1),
         0.87 + 0.09 * body + 0.065 * grain,
     )
-    return radial + drop + foam + plume + jet + flecks + wake
+    # A finite rectangular emitter for a low toy chassis. Unlike an
+    # ellipse it keeps the corners dark near all four contact patches.
+    ax, ay = np.abs(2 * x - 1), np.abs(2 * y - 1)
+    distance = np.hypot(np.maximum(0, ax - 0.38), np.maximum(0, ay - 0.39))
+    core = layer(np.clip(1 - (distance / 0.60) ** 2, 0, 1) ** 2)
+    return radial + drop + foam + plume + jet + flecks + wake + core
 
 
 if __name__ == "__main__":
