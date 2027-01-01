@@ -17,6 +17,10 @@ This is a work in progress. For a first build, clone with Git LFS into a fresh `
 5. Press **B** for your trick. Try to take the inside line, or nudge a rival onto the rug. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
 6. Press **X** to honk as you pull alongside someone. Each toy has its own sound. Try **LT** in the box first. Listen for a nearby rival answering back. Holding a horn plays it once.
 
+**On the grid** squeeze RT to rev your own engine, or let Auto do it. Release LT and watch the little lights above your speed as the clutch takes up. The blue and red labels belong to you for the whole race. Look at the gap under your position to see which of you is ahead.
+
+**At the line** you can beat your partner even if a visiting toy wins the race. The photo captures the instant the first of you crosses. The table shows everyone’s times. If someone is still out on the circuit when the results are called, they get a dash. Either player can press A on Rematch. You keep your toys and the running score, and the next guests join you.
+
 For a relaxed first lap together, keep Auto drive on, try Easy and leave the other settings alone. The six cars in the tray are yours to drive. The bedroom rotates its visiting toys each time you race. Head to head is just the pair of you. The other rooms and House Cup offer two or four racers.
 
 ## Controls
@@ -61,7 +65,7 @@ A regular race lasts two laps. Look out for a different opening on the second la
 
 | Course | What to watch for |
 | --- | --- |
-| Pillow Fort | The left ruler stays clear. The quicker route goes under the blanket. Keep left on that path to slip past the paw. |
+| Pillow Fort | The left ruler stays clear. The quicker route goes under the blanket. Keep left on that path to slip past the paw. On the last lap, hit the snooze button to let you both past. At the space fork, take the charge on the left or the express tube on the right. |
 | Breakfast Dash | Take the right-hand ruler or save time on the tiles. Follow the arrows around the rolling apple. |
 | Dandelion Downs | Take the bridge or cut across the grass just inside the sprinkler. Look out for the beach ball on the way home. |
 | Up & Away | Push up or down to fly through the hoop. The high route gets the hoop first and the low one gets it on lap two. Let go to settle back towards the marked path. |

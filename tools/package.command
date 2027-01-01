@@ -15,6 +15,9 @@ cp LICENSE ROBOTO-LICENSE.txt THRUM-*-LICENSE.txt README.md "$app/Contents/Resou
 plist="$app/Contents/Info.plist"
 plutil -replace CFBundleDisplayName -string "Floor It" "$plist"
 plutil -replace CFBundleName -string "Floor It" "$plist"
+version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+plutil -replace CFBundleShortVersionString -string "$version" "$plist"
+plutil -replace CFBundleVersion -string "16" "$plist"
 plutil -insert CFBundleIconFile -string FloorIt.icns "$plist"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"

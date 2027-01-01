@@ -1,5 +1,6 @@
 """Film a fresh, complete two-pad match with the packaged Mac game and its actual mix."""
 
+import csv
 import json
 import subprocess as sp
 import sys
@@ -80,6 +81,27 @@ def pillow():
     frames = plan["frames"]
     rate = plan["rate"]
 
+    digest = sha256(BIN.read_bytes()).hexdigest()
+    # Follow the controllers into the next starting grid. Derive the
+    # chapter stills from the actual lap, even after a handling change.
+    finish = frames - 20
+    script = json.loads((duel / "pads.json").read_text())
+    script["steps"].extend(
+        [
+            {"frame": frames + 3, "pad": 2, "buttons": ["SOUTH"]},
+            {"frame": frames + 7, "pad": 2, "buttons": []},
+        ]
+    )
+    frames += 65
+    plan["frames"] = frames
+    (duel / "plan.json").write_text(json.dumps(plan))
+    (duel / "pads.json").write_text(json.dumps(script))
+    with (duel / "prediction.csv").open() as stream:
+        laps = [r for r in csv.DictReader(stream) if r["player"] == "0"]
+
+    def near(metres):
+        return int(min(laps, key=lambda row: abs(float(row["d"]) - metres))["frame"])
+
     with tempfile.TemporaryDirectory(prefix="take-", dir=duel) as tmp:
         folder = Path(tmp)
         sound = take(duel, folder, frames, rate)
@@ -124,7 +146,7 @@ def pillow():
             "frames": frames,
             "rate": rate,
             "sha256": sha256(destination.read_bytes()).hexdigest(),
-            "app_sha256": sha256(BIN.read_bytes()).hexdigest(),
+            "app_sha256": digest,
             "pad_script": json.loads((duel / "pads.json").read_text())["steps"],
             "proofs": {},
         }
@@ -133,16 +155,19 @@ def pillow():
             ("toy-selection", 12),
             ("choose-course", 83),
             ("grid", 143),
-            ("pick-up", 246),
-            ("cardboard", 263),
-            ("fork", 322),
-            ("paw", 359),
-            ("past-paw", 370),
-            ("bridge", 667),
-            ("second-lap", 806),
-            ("ruler-run", 1233),
-            ("sprint", 1269),
-            ("results", frames - 20),
+            ("pick-up", near(8.0)),
+            ("cardboard", near(32.0)),
+            ("fork", near(182.0)),
+            ("paw", near(246.0)),
+            ("past-paw", near(271.0)),
+            ("bridge", near(550.0)),
+            ("train", near(691.0)),
+            ("second-lap", near(1090.0)),
+            ("snooze", near(1190.0)),
+            ("ruler-run", near(1012.0)),
+            ("sprint", near(2120.0)),
+            ("results", finish),
+            ("rematch", frames - 1),
         ]:
             frame = (folder / f"{i:04d}.png").read_bytes()
             (destination_dir / (name + ".png")).write_bytes(frame)
