@@ -683,8 +683,8 @@ pub fn camera(
         )
     } else if rear {
         // A brief look back also shows what the other driver sees of our toy.
-        // Follow the track frame so icy steering, a ramp or a bank never flips the view.
-        let f = p.frame(w);
+        // Look back along the same bearing as the chase lens.
+        let f = p.camera_frame(w);
         let at = cars[i].root.at;
         // Keep the reverse lens clear when the nose of a book ramp comes
         // between the car and the camera.
@@ -847,6 +847,22 @@ pub fn camera(
             -10.72 * theta.sin(),
         );
         (eye, base.p(3.008, 1.084, 0.617), 45., 0., -0.371, 74., 10.)
+    } else if w.id == 0 {
+        let view = r.bedroom_view(i, g.span * 0.001, clearance);
+        let tunnel = if p.x > 0. {
+            band(w.wrap(p.d), w.fork, w.merge, 13.)
+        } else {
+            0.
+        };
+        (
+            view.eye,
+            view.target,
+            view.field,
+            view.roll,
+            -0.072 + 0.10 * tunnel,
+            83.,
+            view.focus,
+        )
     } else {
         let base = p.frame(w);
         let road = w.id < 3;
@@ -878,17 +894,7 @@ pub fn camera(
         };
         let shake = (p.stun * 0.134 + p.land * 0.231) * (r.clock * 94.).cos();
         let point = base.at + base.up * (p.rise(w) * 0.642 + fly * 0.22);
-        // Stay down at axle level on long, open approaches. Give tall
-        // landmarks room above the roadway without moving the controls.
-        let s = w.wrap(p.d);
-        let room = if w.id == 0 {
-            band(s, SNOOZE[0] - 63., SNOOZE[0] + 37., 30.)
-                .max(band(s, TV - 130., TV - 17., 29.))
-                .max(band(s, REWIND - 77., REWIND + 8., 29.))
-        } else {
-            0.
-        };
-        let arm = 5.568 - room * 0.266
+        let arm = 5.568
             + if road {
                 -0.399 + 0.858 * speed + 0.545 * pull + 0.182 * cam.loose.abs()
             } else {
@@ -914,7 +920,7 @@ pub fn camera(
                     * (j.h - p.height).max(0.)
             })
             .fold(0., f32::max);
-        let lift = 2.574 - room * 0.521
+        let lift = 2.574
             + if road {
                 0.086 + speed * 0.714 - pull * 0.268 + cam.loose.abs() * 0.36
             } else {
@@ -930,51 +936,30 @@ pub fn camera(
             .forward
             .lerp(soft.forward, if road { 0.339 } else { 0.276 })
             .normalize_or(base.forward);
-        let glance = if w.id == 0 && p.route > 0 {
-            band(w.wrap(p.d) - w.paw, -42., -3., 12.)
-        } else {
-            0.
-        };
-        let eye =
-            point - dir * arm + base.up * (lift + shake) + base.right * (offset - glance * 1.093);
+        let eye = point - dir * arm + base.up * (lift + shake) + base.right * offset;
         let target = point
             + dir * 3.06
             + base.up
-                * (1.207 + room * 0.407 + glance * 0.167 - clearance * 0.207 - ramp * 0.135
+                * (1.207 - clearance * 0.207 - ramp * 0.135
                     + alt * 0.104
                     + grid * 0.095
                     + fly * 0.14
                     + wet * 0.19)
-            + base.right * (shake + glance * 0.51 + turn * 0.519);
-        let angle = 55.8
-            + room * 6.37
-            + if road {
+            + base.right * (shake + turn * 0.519);
+        let angle =
+            55.8 + if road {
                 -4.03 + speed * 11.46 + pull * 3.42
             } else {
                 speed * 3.41
-            }
-            + 8.86 * surge
-            + fly * 4.25
-            + (820. / g.span - 1.).clamp(0., 0.65) * 16.;
+            } + 8.86 * surge
+                + fly * 4.25
+                + (820. / g.span - 1.).clamp(0., 0.65) * 16.;
         let roll = if road {
             (-cam.side * 0.00167 - cam.arc * 0.0105 - cam.loose * 0.019).clamp(-0.032, 0.032)
         } else {
             -p.dx * 0.0032 + p.bank * 0.076
         };
-        let inside = if w.id == 0 && p.x > 0. {
-            band(w.wrap(p.d), w.fork, w.merge, 13.)
-        } else {
-            0.
-        };
-        (
-            eye,
-            target,
-            angle,
-            roll,
-            -0.18 + 0.124 * inside + room * 0.125,
-            83.,
-            arm + 1.,
-        )
+        (eye, target, angle, roll, -0.18, 83., arm + 1.)
     };
     let angle = angle.clamp(10.03, 149.5);
     g.aim(eye, target, roll);

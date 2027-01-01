@@ -268,10 +268,10 @@ impl Driver {
         }
     }
 }
-/// A springy chase mount in the track frame. High frequency impulses still
-/// reach the suspension and controller. The horizon follows the corner.
+/// Filter the powertrain and body motion at the same rate as the tyres.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Follow {
+    pub rig: super::chase::Boom,
     pub speed: f32,
     pub thrust: f32,
     pub side: f32,
@@ -281,7 +281,13 @@ pub struct Follow {
     pub ready: bool,
 }
 impl Driver {
-    pub fn follow(&mut self, old: &Driver, curve: f32) {
+    pub fn follow(&mut self, old: &Driver, w: &crate::track::Track) {
+        if w.id == 0 {
+            let mut rig = old.follow.rig;
+            rig.advance(w, old, self);
+            self.follow.rig = rig;
+        }
+        let curve = w.bend(self.d + 5.);
         let response = |hz: f32| 1. - (-hz * STEP).exp();
         let delta = ((self.speed - old.speed) / STEP).clamp(-25., 21.);
         let mount = &mut self.follow;

@@ -185,6 +185,7 @@ fn tour(r: &Race, i: usize, f: i32, course: usize, a: &mut Input) {
 // Round-trip through the same four-decimal pad script and radial dead zone
 // as PadReading. A one-ULP difference can change a later eight-toy pile-up.
 mod pad_take;
+mod sightline;
 fn main() {
     let out = std::env::args_os()
         .nth(1)
@@ -207,6 +208,8 @@ fn main() {
     let mut last = [0; 2];
     let mut lift = (std::env::args().nth(4).as_deref() == Some("camera"))
         .then(|| String::from("seat,seconds,height,lift\n"));
+    let mut observers: [sightline::Observer; 2] = Default::default();
+    let mut sight = sightline::HEADER.to_string();
     let mut record = String::from(
         "frame,player,d,x,height,speed,place,press,launches,pedal,route,shortcut,boost,stunned,toast\n",
     );
@@ -241,6 +244,9 @@ fn main() {
                 && r.stage == Phase::Run
             {
                 for i in 0..2 {
+                    if r.course == 0 {
+                        observers[i].record(&r, i, &mut sight);
+                    }
                     writeln!(
                         log,
                         "{i},{},{},{}",
@@ -320,5 +326,8 @@ fn main() {
     fs::write(out.join("prediction.csv"), record).unwrap();
     if let Some(log) = lift {
         fs::write(out.join("lift.csv"), log).unwrap();
+        if course == 0 {
+            fs::write(out.join("view.csv"), sight).unwrap();
+        }
     }
 }

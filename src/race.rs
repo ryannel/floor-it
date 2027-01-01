@@ -10,6 +10,8 @@ pub mod bodies;
 pub mod cards;
 #[path = "charge.rs"]
 pub mod charge;
+#[path = "chase.rs"]
+pub mod chase;
 #[path = "driving.rs"]
 pub mod driving;
 #[path = "floor.rs"]
@@ -500,7 +502,7 @@ impl Race {
         let r = self;
         let w = self.track();
         let p = self.players[i];
-        let base = p.frame(w);
+        let base = p.camera_frame(w);
         0.58 * r.players[..r.active()]
             .iter()
             .enumerate()
@@ -1306,7 +1308,7 @@ impl Race {
             let kit = self.kit[i];
             let p = &mut self.players[i];
             p.approach_ramp(w);
-            p.follow(&old[i], w.bend(p.d + 5.));
+            p.follow(&old[i], w);
             p.set_down(
                 w,
                 kit,

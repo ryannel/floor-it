@@ -604,3 +604,94 @@ fn full_lock_releases_a_nose_braced_against_a_parked_truck() {
         }
     }
 }
+
+#[test]
+fn the_look_direction_stays_in_the_room_when_the_car_carries_on_straight() {
+    // The oak curves left just after the first ramp. Release the stick
+    // and watch the room go by. A course-relative camera would turn
+    // several degrees even before the front tyres reach the tape.
+    let mut r = solo(Kit::new(0), 34., 0., 21.9);
+    let w = r.track();
+    let mut old = None;
+    let mut first = None;
+    let initial = w.frame(34., 0.).forward;
+    for _ in 0..55 {
+        let p = tick(&mut r, 0., 0., false);
+        let view = r.bedroom_view(0, 0.795, 0.);
+        let facing = (view.target - view.eye).with_y(0.).normalize();
+        first.get_or_insert(facing);
+        if let Some(last) = old {
+            let change = facing.angle_between(last);
+            assert!(change < 2.11 * STEP);
+        }
+        old = Some(facing);
+        assert!(p.speed > 20. && !p.rubbing);
+    }
+    let track_change = r.players[0]
+        .frame(w)
+        .forward
+        .angle_between(initial)
+        .to_degrees();
+    let lens_change = first.unwrap().angle_between(old.unwrap()).to_degrees();
+    assert!(
+        track_change > 8. && lens_change < 1.6,
+        "course {track_change} camera {lens_change}"
+    );
+}
+#[test]
+fn each_look_stays_with_its_own_toy_in_a_slide_boost_and_recovery() {
+    for pair in 0..3 {
+        let mut r = go(0, false);
+        let w = r.track();
+        for i in [0, 1] {
+            r.kit[i] = Kit::new(2 * pair + i);
+            r.players[i] = Driver {
+                d: if i == 0 { 754. } else { 676. },
+                x: if i == 0 { 0. } else { -3. },
+                speed: 22.,
+                fuel: 1.,
+                clean: 1.,
+                ..Default::default()
+            };
+            r.players[i].repose(w, r.kit[i]);
+        }
+        let mut old = [None; 2];
+        for n in 0..284 {
+            let pilot = Input {
+                gas: 1.,
+                brake: if (12..26).contains(&n) { 1. } else { 0. },
+                x: if n < 216 { 0.74 } else { -0.05 },
+                ..Default::default()
+            };
+            let jump = Input {
+                gas: 1.,
+                a: n < 129,
+                ..Default::default()
+            };
+            r.tick([pilot, jump]);
+            for i in [0, 1] {
+                let p = r.players[i];
+                let axis = r.bedroom_view(i, 0.79, 0.);
+                let f = (axis.target - axis.eye).normalize();
+                let flat = f.with_y(0.).normalize();
+                if let Some(last) = old[i] {
+                    let rate = flat.angle_between(last) / STEP;
+                    assert!(rate < 2.12, "{i} {n} {rate}");
+                }
+                old[i] = Some(flat);
+                let centre = p.frame(w).at + glam::Vec3::Y * (p.height + 0.65);
+                let metric = centre - axis.eye;
+                let side = f.cross(glam::Vec3::Y).normalize();
+                assert!(axis.roll.abs() < 0.034);
+                assert!((49. ..76.).contains(&axis.field));
+                let depth = metric.dot(f);
+                let width = 0.79 * depth * (axis.field.to_radians() * 0.5).tan();
+                assert!(
+                    depth > 3.1 && metric.dot(side).abs() < 0.62 * width,
+                    "{i} {n} {metric} {width}"
+                );
+            }
+        }
+        assert!(r.players[0].drift.caught >= 1 && r.players[1].launches >= 1);
+    }
+}

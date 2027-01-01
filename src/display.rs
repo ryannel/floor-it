@@ -608,7 +608,20 @@ fn chase(g: &mut Canvas, r: &Race, cars: &[Car], i: usize) {
         && gap.abs() < 27.
         && p.route == q.route
         && p.shortcut == q.shortcut;
-    if visible && (gap.abs() > 0.96 || (q.x - p.x).abs() > 1.6) {
+    // A close drafter can be inside the chase boom. The car fades
+    // per lens. Don't label our own roof as the other player's toy.
+    let occluded = if r.course == 0 && !r.cockpit(i) {
+        let own = cars[i].root;
+        let roof = r.kit[i].roof(0);
+        let b = g.project(own.p(v(0., roof + 0.12, 0.)), WHITE);
+        let span = g.focus * r.kit[i].footprint()[0] * 1.18 / b[3].max(0.1);
+        let centre = g.span * 0.5 * (1. + b[0] / b[3].max(0.1));
+        let top = 500. - b[1] * 500. / b[3].max(0.1);
+        z < b[3] + 1.7 && (x - centre).abs() < span + 33. && y > top - 14.
+    } else {
+        false
+    };
+    if visible && !occluded && (gap.abs() > 0.96 || (q.x - p.x).abs() > 1.6) {
         pin(g, at, j, false, 0.);
     }
 }
