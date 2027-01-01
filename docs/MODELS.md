@@ -47,4 +47,4 @@ Change the final number to the ID above. Each run produces 97 rows at 24 fps. Ea
 - The **Steering wheel** local rotation is X(−0.55) × Z(−1.83 × rack) in radians. To upgrade a close shot, swap only its mesh for **detail/handwheel.glb** and scale the new geometry by closeup_grip_radius. Keep the existing transform and animation. That optional 1,646-triangle part is separate from the table.
 - Tangerine raises its buckets by rotating about local X through 0.735 radians. Use the solver's lift fraction. Sample brake and lift to drive the two pairs of light intensities and the lens materials.
 
-The **SHA256SUMS.txt** file lists all supplied files except itself. The ZIP contains the rebuilt geometry. The paid reference meshes stay in the private source project.
+The **SHA256SUMS.txt** file lists all supplied files except itself. The ZIP contains the rebuilt geometry. The separate reference meshes live under **art/tripo** and are used for measurement.
