@@ -197,6 +197,17 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
             continue;
         }
         house::events(audio, r, prior, i, g);
+        if p.contact.strikes > prev.contact.strikes && p.contact.tag <= 3 {
+            send(
+                audio,
+                car.tap,
+                0.16 + 0.15 * p.contact.flare,
+                1.24 + 0.19 * p.contact.flare,
+            );
+        }
+        if p.cards > prev.cards {
+            send(audio, c::CARD, 0.175, 1.31 + 0.082 * (p.cards % 3) as f32);
+        }
         let impact = p.hits > prev.hits;
         let bumped = v.strikes > b.strikes;
         if (impact && p.struck == Impact::Body) || bumped {

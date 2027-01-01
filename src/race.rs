@@ -4,6 +4,8 @@ use crate::track::*;
 #[path = "bench.rs"]
 mod bench;
 pub use bench::Bench;
+#[path = "cards.rs"]
+pub mod cards;
 #[path = "charge.rs"]
 pub mod charge;
 #[path = "driving.rs"]
@@ -268,6 +270,7 @@ pub struct Driver {
     pub power: motor::Power,
     pub drift: driving::Drift,
     pub contact: scenery::Contact,
+    pub cards: u32,
     pub follow: driving::Follow,
     pub approach: road::Line,
     pub lights: bool,
@@ -399,6 +402,7 @@ pub struct Race {
     pub paw_release: f32,
     pub paw_lap: i32,
     pub returning: bool,
+    pub cards: [cards::Card; cards::FOLDS.len()],
     pub deflected: [f32; playthings::COUNT],
     pub bridge_clock: f32,
     pub bridge_lap: i32,
@@ -443,6 +447,7 @@ impl Default for Race {
             paw_release: -1.,
             paw_lap: -1,
             returning: false,
+            cards: [cards::Card::default(); cards::FOLDS.len()],
             deflected: [-9.; playthings::COUNT],
             bridge_clock: -1.,
             bridge_lap: -1,
@@ -659,6 +664,7 @@ impl Race {
         self.paw_lap = -1;
         self.returning = false;
         self.deflected.fill(-9.);
+        self.cards.fill(cards::Card::default());
         self.bridge_clock = -1.;
         self.bridge_lap = -1;
         self.stage = Phase::Grid;
@@ -1246,6 +1252,7 @@ impl Race {
                 }
             }
         }
+        self.turn_cards(w);
         self.contacts();
         for (i, road) in roads[..n].iter().enumerate() {
             let kit = self.kit[i];

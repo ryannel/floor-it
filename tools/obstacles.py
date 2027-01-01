@@ -86,7 +86,8 @@ def make(w):
     tree = cKDTree(centre[:, ::2])
     offset = w.forks(s)
     # Extrude neither the lane nor the tape. Keep the actual ends of objects
-    # such as pencils and blocks. This band only discards faraway furniture.
+    # such as pencils and blocks. The bedroom includes the far skirting
+    # boards too. There is real drivable floor all the way to those walls.
     raw = []
     for name in SCENES[w.k]:
         items = list(solids(name, [0.354, 0.88, 1.52, 2.7, 4.4]))
@@ -96,7 +97,9 @@ def make(w):
         mid = data["points"].mean(axis=1)
         dist, idx = tree.query(mid)
         x = dist - offset[idx]
-        keep = (x > 7.23) & (x < 27.0)
+        keep = x > 7.23
+        if w.k != 0:
+            keep &= x < 27.0
         if w.k == 0:
             # Small ink, tape and greenery are soft. The circular bedside rug
             # is a drivable contact surface, including its stitched hem.

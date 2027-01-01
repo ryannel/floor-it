@@ -575,6 +575,23 @@ fn course_effects(g: &mut Canvas, r: &Race, view: usize) {
     }
 }
 
+fn hot_metal(g: &mut Canvas, marks: &crate::marks::Marks) {
+    for s in &marks.spray.live {
+        let ray = s.at - g.eye;
+        if ray.length_squared() > 51. * 51. || ray.dot(g.forward) < 0.3 {
+            continue;
+        }
+        let heat = (1. - s.age / s.life).max(0.);
+        let tip = v(3.92, 1.33 + heat * 2.15, 0.054 + heat * heat * 1.54);
+        let tail = v(1.63, 0.298, 0.02);
+        let last = s.at - s.velocity * (0.025 + 0.013 * heat);
+        g.alpha = smooth(heat / 0.64);
+        line(g, s.at, last, s.scale, tip, tail);
+        g.alpha = 1.;
+        blob(g, s.at, 7. * s.scale, GOLD, heat * 0.32);
+    }
+}
+
 pub fn draw(
     g: &mut Canvas,
     r: &Race,
@@ -593,6 +610,7 @@ pub fn draw(
         }
         if w.id < 3 {
             tread::tracks(g, traces, r.elapsed);
+            hot_metal(g, traces);
         }
         course_effects(g, r, view);
     }
@@ -749,6 +767,13 @@ pub fn draw(
         }
         if bench {
             continue;
+        }
+        if w.id == 0 && p.contact.flare > 0.04 {
+            let at = c
+                .root
+                .p(v(p.contact.wall_side * r.kit[i].footprint()[0], 0.31, 0.12));
+            let hit = p.contact.flare * (0.62 + 0.38 * noise(i as i32 + (r.elapsed * 72.) as i32));
+            shine(g, at, 0.17 + hit * 0.226, v(3.88, 1.56, 0.26), hit);
         }
         if w.id == 4 {
             wake(g, r, i, c);

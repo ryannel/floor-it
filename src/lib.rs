@@ -16,7 +16,7 @@ mod suspension;
 use car::Car;
 pub fn game() -> Game {
     Game::new("Floor It!")
-        .max_entities(912)
+        .max_entities(1024)
         .scene_panes(2)
         .view_stream(270000, 256, include_bytes!("surface.rgba"))
         .look(
@@ -424,6 +424,14 @@ fn show(
                 seats.pulse(id, 0.44, 0.128);
             } else if p.contact.count > b.contact.count {
                 seats.pulse(id, 0.114 + 0.449 * (p.contact.speed / 17.).min(1.), 0.084);
+            } else if p.contact.strikes > b.contact.strikes
+                || (p.contact.grind > 0.085
+                    && p.speed > 5.
+                    && (r.elapsed * 13.).floor() > (before.elapsed * 13.).floor())
+            {
+                seats.pulse(id, 0.073 + 0.213 * p.contact.flare, 0.05);
+            } else if p.cards > b.cards {
+                seats.pulse(id, 0.156, 0.05);
             } else if p.drift.caught > b.drift.caught {
                 seats.pulse(id, 0.226, 0.069);
             } else if r.course < 3 && p.power.shaft.up > b.power.shaft.up && p.grounded() {

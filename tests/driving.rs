@@ -385,3 +385,46 @@ fn braking_to_rest_then_releasing_and_pressing_engages_reverse_on_purpose() {
         );
     }
 }
+#[test]
+fn brush_a_rail_and_leave_the_sparks_behind() {
+    let mut r = solo(Kit::new(1), 9., 6.38, 22.);
+    let mut records = super::marks::Marks::default();
+    let mut count = 0;
+    for _ in 0..106 {
+        let p = tick(&mut r, 0., 0., false);
+        records.tick(&r);
+        count = count.max(records.spray.live.len());
+        assert!(p.speed > 16. && p.contact.reversals == 0 && p.contact.resets == 0);
+    }
+    assert!(
+        r.players[0].launches > 0 && count > 2,
+        "{count} sparks, {} strikes, {} launches",
+        r.players[0].contact.strikes,
+        r.players[0].launches
+    );
+    for _ in 0..37 {
+        tick(&mut r, 0., 0., false);
+        records.tick(&r);
+    }
+    assert!(records.spray.live.is_empty());
+}
+#[test]
+fn a_taped_sign_folds_instead_of_stopping_the_car() {
+    let [_, _, _, dir, d] = super::race::cards::FOLDS[0];
+    let mut r = solo(Kit::new(0), d - 3.0, -dir * 9.72, 21.);
+    let mut flat = false;
+    for _ in 0..57 {
+        let p = tick(&mut r, 0., 0., false);
+        flat |= r.cards[0].angle.abs() > 1.48;
+        assert!(p.speed > 16., "{}", p.speed);
+    }
+    assert!(flat && r.players[0].cards > 0);
+    assert_eq!(r.players[0].contact.count, 0);
+    // The following car can pin it. With both clear it should spring back.
+    r.players[0].x = 0.;
+    r.players[0].floor = None;
+    for _ in 0..259 {
+        r.tick([Input::default(); 2]);
+    }
+    assert!(r.cards[0].angle.abs() < 0.01);
+}

@@ -958,7 +958,7 @@ pub mod r#moving {
         ::thrum::ModelAsset::new("moving/beachball", [-0.9957, -0.996, -1.0], [0.9957, 1.03, 1.0]);
     /// moving/bridge.
     pub const BRIDGE: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("moving/bridge", [-3.5392, -0.294, -16.4044], [3.5392, 0.7143, 0.5599]);
+        ::thrum::ModelAsset::new("moving/bridge", [-3.541, -0.294, -12.5909], [3.541, 0.7143, 0.56]);
     /// moving/cradle.
     pub const CRADLE: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/cradle", [-0.4915, -0.6765, -0.379], [0.4915, 0.079, 0.379]);
@@ -968,6 +968,12 @@ pub mod r#moving {
     /// moving/duckling.
     pub const DUCKLING: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/duckling", [-1.0405, -0.5538, -1.444], [1.045, 1.6336, 1.249]);
+    /// moving/foldleft.
+    pub const FOLDLEFT: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/foldleft", [-1.72, 0.0, -0.0425], [1.72, 5.482, 0.061]);
+    /// moving/foldright.
+    pub const FOLDRIGHT: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/foldright", [-1.72, 0.0, -0.0425], [1.72, 5.482, 0.061]);
     /// moving/goldring.
     pub const GOLDRING: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/goldring", [-3.518, -3.518, -0.143], [3.518, 3.518, 0.143]);
@@ -1099,7 +1105,7 @@ pub mod r#places {
         ::thrum::ModelAsset::new("places/moon", [42.47, -0.3466, -40.095], [151.1542, 21.04, 3.9757]);
     /// places/shortcut.
     pub const SHORTCUT: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/shortcut", [-0.0252, -0.294, 31.7699], [43.99, 1.8843, 46.2171]);
+        ::thrum::ModelAsset::new("places/shortcut", [0.1545, -0.294, 23.8446], [43.9903, 1.8843, 47.3564]);
     /// places/skyroom.
     pub const SKYROOM: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/skyroom", [-232.6745, -37.3745, -287.9466], [309.08, 154.604, 302.6745]);

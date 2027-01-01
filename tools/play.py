@@ -67,7 +67,46 @@ def hazard_sign(a, bend, sz, colour, letter, tilt=0.0):
         )
 
 
+def placard(direct):
+    """Fold a card from the inside of a used cereal box.
+
+    The hinge and blue tape stay on the parquet. A single moving mesh carries
+    the chevron on the front and the ruled/scribbled back. Its origin lies at
+    the crease, so even a fully flattened card stays above the floor.
+    """
+    a = Assembly("Folding turn card")
+    edge = kraft()
+    # A stiff painted paper stem and a second leaf glued to the top.
+    a.box(edge, (0.0, 1.12, 0.0), (1.76, 2.24, 0.063))
+    a.box(cream, (0.0, 1.06, 0.034), (1.73, 2.09, 0.012))
+    a.box(edge, (0.0, 3.772, 0.0), (3.44, 3.42, 0.057))
+    a.box(note, (0.0, 3.751, 0.038), (3.42, 3.357, 0.027))
+    # Two strokes of a broad dark marker over a fine cream keyline.
+    b = rot_z(-0.027*direct)
+    for m, z, width in [(cream, 0.055, 2.962), (pen, 0.061, 2.743)]:
+        chevron(a, m, Y*3.745+Z*z, b[0]*width*direct, b[1]*width*direct)
+    for k in (-1, 1):
+        for i in range(2):
+            a.box(pen, (k*(1.448-i*0.203), 5.185, 0.057), (0.126, 0.112, 0.008))
+    a.box(pen, (0., 1.44, 0.042), (1.535, 0.52, 0.011))
+    for k in range(5):
+        a.box(cream, (-0.612 + 0.306*k, 1.312 + 0.255*(k%2), 0.054), (0.305, 0.256, 0.012))
+    for y in np.arange(2.42, 5.31, 0.399):
+        a.box(sky, (0., y, -0.035), (3.36, 0.017, 0.01))
+    a.box(orange_pen, (1.181, 3.772, -0.037), (0.022, 3.39, 0.011))
+    # A taped paper patch over the crease. The other half stays down.
+    a.box(tape, (0., 0.24, 0.047), (1.78, 0.473, 0.019))
+    save(a, "moving", "foldright" if direct > 0 else "foldleft")
+
+
+def hinge(a):
+    a.box(kraft(), (0.0, 0.038, 0.477), (1.82, 0.045, 1.025))
+    for i in (-1,1):
+        a.box(tape, (0.77*i, 0.079, 0.637), (1.62, 0.035, 0.58), rot_y(0.13*i))
+
+
 def turn_signs(a, w):
+    cards = []
     used = -60.0
     letters = ("ZIP", "GO!", "ABC", "WOW", "RUN", "POP", "ACE", "ZAP", "FUN", "YAY")
     j = 0
@@ -96,6 +135,12 @@ def turn_signs(a, w):
             t = s + 3.82 * i
             b = w.frame(s - 2.0) if abs(w.turn(s)) < 0.04 else w.frame(t - 5.0)
             point = w.point(t, -direct * (9.82 + i * 0.119))
+            if w.k == 0:
+                q = rot_y(0.234 * direct) @ b
+                yaw = float(np.arctan2(q[2,0], q[2,2]))
+                part(a, hinge, point, q)
+                cards.append([point[0], point[2], yaw, direct, t])
+                continue
             part(
                 a,
                 hazard_sign,
@@ -108,6 +153,15 @@ def turn_signs(a, w):
                 0.066 * (i - 1),
             )
         j += 1
+    if w.k == 0:
+        assert 0 < len(cards) <= 40
+        for direct in (-1,1):
+            placard(direct)
+        lines = ["// Turn-card hinges from tools/play.py in bedroom metres.",
+                 f"pub const FOLDS: [[f32; 5]; {len(cards)}] = ["]
+        for c in cards:
+            lines.append("    ["+", ".join(f"{float(x):.6f}" for x in c)+"],")
+        (HOME / "src/rules/folds.rs").write_text("\n".join(lines)+"\n];\n")
 
 
 def strip(a, w, start, end, x, width, m, height=0.037, step=1.65):

@@ -154,6 +154,16 @@ pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown
                 Pose { at, q, size: 1. }.apply(&mut b, V::ONE);
             }
             _ if tray || r.stage == Phase::Bench => b.hide(),
+            760..800 if r.course == 0 && !tray && r.stage != Phase::Bench => {
+                let j = id - 760;
+                let [x, z, yaw, _, _] = crate::race::cards::FOLDS[j];
+                Pose {
+                    at: v(x, 0.109, z),
+                    q: Q::from_rotation_y(yaw) * Q::from_rotation_x(r.cards[j].angle),
+                    size: 1.,
+                }
+                .apply(&mut b, V::ONE);
+            }
             700..=723 if r.course == 3 + (id - 700) / 12 => {
                 let k = (id - 700) % 12 / 2;
                 if let Some((seat, car)) = cars

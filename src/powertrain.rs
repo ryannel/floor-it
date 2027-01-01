@@ -349,7 +349,7 @@ impl Voice {
         follow(
             &mut self.scrape,
             if self.scrape_time > 0. {
-                smooth(speed / 13.)
+                smooth(speed / 13.) * (1. + 0.29 * p.contact.flare)
             } else {
                 0.
             },

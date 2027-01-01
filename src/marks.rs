@@ -61,8 +61,11 @@ pub struct Strip {
     pub truck: bool,
     pub side: f32,
 }
+#[path = "sparks.rs"]
+mod sparks;
 #[derive(Default)]
 pub struct Marks {
+    pub spray: sparks::Spray,
     wheels: [[Tyre; 4]; crate::race::SLOTS],
     pub trail: VecDeque<Strip>,
     previous: f32,
@@ -80,6 +83,7 @@ impl Marks {
                 return;
             }
             self.trail.clear();
+            self.spray = Default::default();
             self.previous = 0.;
             self.serial = 0;
             self.wheels = Default::default();
@@ -87,12 +91,14 @@ impl Marks {
         }
         let now = r.elapsed;
         self.previous = now;
+        self.spray.step();
         while self.trail.front().is_some_and(|s| now - s.step > 4.5) {
             self.trail.pop_front();
         }
         for seat in 0..r.active() {
             let p = &r.players[seat];
             let k = r.kit[seat];
+            self.spray.contact(r.track(), k, p, seat);
             let s = k.spec();
             for j in 0..4 {
                 let wheel = &mut self.wheels[seat][j];

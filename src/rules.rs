@@ -2,6 +2,7 @@
 use crate::art::{places::*, toys::*};
 use thrum::prelude::*;
 mod fleet;
+mod folds;
 mod guests;
 pub const GUEST_STRIDE: usize = 36;
 pub const GUEST_END: usize = 900 + GUEST_STRIDE * guests::CARS.len();
@@ -181,6 +182,11 @@ fn init(mut e: Entities) {
     ];
     for (j, m) in props.into_iter().enumerate() {
         e.spawn((Transform3d::ORIGIN, Model::new(m), Item(630 + j as u32)));
+    }
+    use crate::art::moving::{FOLDLEFT, FOLDRIGHT};
+    for (i, [_, _, _, turn, _]) in folds::FOLDS.into_iter().enumerate() {
+        let card = if turn > 0. { FOLDRIGHT } else { FOLDLEFT };
+        e.spawn((Transform3d::ORIGIN, Model::new(card), Item(760 + i as u32)));
     }
     use crate::art::moving::{LETTERS, PUFFER, RAILWHEEL};
     for (j, m) in [MOON, STATION, TOWN, PUFFER, LETTERS]
