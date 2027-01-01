@@ -1,0 +1,607 @@
+//! Little opponents with a hand on the same stick, trigger and two buttons.
+//! Decisions read a frozen pre-contact view. The driver has no write access
+//! to speed, position, fuel, tyres, opponents or the course.
+use super::{Driver, Input, Kind, Kit, Race, SLOTS, smooth};
+use crate::track::{MOON, RAIL};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Pace {
+    Easy,
+    #[default]
+    Club,
+    Quick,
+}
+impl Pace {
+    pub fn next(self) -> Self {
+        match self {
+            Self::Easy => Self::Club,
+            Self::Club => Self::Quick,
+            Self::Quick => Self::Easy,
+        }
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Easy => "Easy",
+            Self::Club => "Club",
+            Self::Quick => "Quick",
+        }
+    }
+    fn pick(self, v: [f32; 3]) -> f32 {
+        v[self as usize]
+    }
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Goal {
+    #[default]
+    Racing,
+    Rewind,
+    Split,
+    Clear,
+    Draft,
+    Pass,
+    Bridge,
+    Jump,
+    Moon,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Brain {
+    pub aim: f32,
+    pub goal: Goal,
+    pub pad: Input,
+    pub decisions: u32,
+    pub last_boost: f32,
+    pub last_trick: f32,
+    cooldown: u8,
+    state: u32,
+    // These are intentions. Commit early enough for the other driver to read them.
+    fork: i8,
+    tube: i8,
+    vault: i8,
+    roll: f32,
+    caution: f32,
+    focus: f32,
+    loose: f32,
+    dodge: bool,
+    launch: f32,
+    twist: f32,
+    pace: f32,
+    steering: f32,
+    lift: f32,
+    pitch: f32,
+}
+fn draw(seed: &mut u32) -> f32 {
+    let mut x = *seed;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    *seed = x;
+    (x >> 8) as f32 * (1. / 16777216.)
+}
+pub fn shuffle(heat: u32) -> [usize; super::RIVALS.len()] {
+    // Deal from a single shuffled pack. Advance by six cards per heat. In
+    // seven standard races every challenger appears three times, with no
+    // repeats on the immediately following grid. The twelve-car setting
+    // gets all fourteen challengers over two races. Shuffle *within* the
+    // two groups so row neighbours, too, change from race to race.
+    const N: usize = super::RIVALS.len();
+    let mut deck = std::array::from_fn(|i| i);
+    fn scatter(cards: &mut [usize], mut seed: u32) {
+        for j in (1..cards.len()).rev() {
+            let k = (draw(&mut seed) * (j + 1) as f32) as usize;
+            cards.swap(j, k);
+        }
+    }
+    scatter(&mut deck, 0x517cc1b7);
+    deck.rotate_left(heat as usize * 6 % N);
+    let mut state = heat.wrapping_mul(0x9e3779b9).wrapping_add(17).max(1);
+    scatter(&mut deck[..6], state);
+    state = state.wrapping_mul(0x85ebca6b).max(1);
+    scatter(&mut deck[6..10], state);
+    scatter(&mut deck[10..], state.rotate_left(13));
+    deck
+}
+
+// A short-horizon prediction for another toy. Extrapolate a measured
+// velocity only for the first part of the reaction window.
+#[derive(Clone, Copy, Debug, Default)]
+struct Traffic {
+    ahead: f32,
+    x: f32,
+    dx: f32,
+    closing: f32,
+    width: f32,
+    roof: f32,
+    burn: bool,
+}
+
+const LANES: [f32; 11] = [
+    -5.28, -4.18, -3.18, -2.36, -1.47, 0., 1.47, 2.36, 3.18, 4.18, 5.28,
+];
+
+impl Brain {
+    pub fn start(heat: u32, i: usize, k: Kit) -> Self {
+        let mut state = (heat.wrapping_add(1).wrapping_mul(0x9e3779b9)
+            ^ (i as u32 + 1).wrapping_mul(0x85ebca6b))
+        .max(1);
+        // Keep behaviour identity attached to the casting, including on a rematch.
+        let caution = k.setup().caution;
+        let focus = k.setup().focus;
+        let roll = draw(&mut state) * 2. - 1.;
+        let loose = draw(&mut state);
+        let launch = 0.46 + draw(&mut state) * 2.97 + caution * 1.1;
+        let twist = draw(&mut state);
+        let aim = if i % 2 == 0 { -2.34 } else { 2.34 };
+        Self {
+            state,
+            caution,
+            focus,
+            roll,
+            loose,
+            aim,
+            launch,
+            twist,
+            dodge: true,
+            ..Default::default()
+        }
+    }
+
+    pub fn drive(&mut self, r: &Race, i: usize) -> (Input, Input) {
+        let before = self.pad;
+        let p = &r.players[i];
+        if p.finish.is_some() {
+            self.pad = Input::default();
+            return (self.pad, self.pad);
+        }
+        let mut cmd = Input::default();
+        if self.cooldown == 0 {
+            self.cooldown =
+                (r.pace.pick([17., 12., 8.]) - self.focus * 3. + 4. * draw(&mut self.state)) as u8;
+            self.decisions += 1;
+            self.plan(r, i, &mut cmd);
+            if cmd.a {
+                self.last_boost = r.elapsed
+            }
+            if cmd.b {
+                self.last_trick = r.elapsed
+            }
+        } else {
+            self.cooldown -= 1
+        }
+        // Reaction delay lives in plan(). Steering feedback can still relax
+        // the stick between decisions without inspecting any new hazards.
+        let error = self.aim - p.x;
+        cmd.x = if r.course < 3 {
+            let turn = (error * 0.275 - p.dx * 0.124).clamp(-1., 1.);
+            if error.abs() < 0.118 && p.dx.abs() < 0.53 {
+                0.
+            } else {
+                super::driving::thumb(turn)
+            }
+        } else {
+            let wanted = (error * 3.86 - p.dx * 0.36 + self.steering).clamp(-11.98, 11.98);
+            if wanted.abs() < 0.67 {
+                0.
+            } else {
+                wanted.signum() * 0.128 + wanted * 0.0723
+            }
+        };
+        cmd.y = self.pitch;
+        cmd.gas = self.pace;
+        cmd.brake = self.lift;
+        self.pad = cmd;
+        (cmd, cmd.edge(before))
+    }
+
+    fn plan(&mut self, r: &Race, i: usize, cmd: &mut Input) {
+        let k = r.kit[i];
+        let p = &r.players[i];
+        let w = r.track();
+        let s = w.wrap(p.d);
+        let speed = p.speed.max(14.);
+        let remaining = r.distance() - p.d;
+        let lap = (p.d / w.length).max(0.) as u32;
+        // A little uncertainty at each new feature, never a periodic steering input.
+        if self.fork == 0 && w.fork - s > 0. && w.fork - s < speed * 1.65 {
+            let mut inside = 0.78 - self.caution * 0.59;
+            if k.setup().armour() < 0.75 {
+                inside += 0.17
+            }
+            if w.id == 0 && r.morning.asleep() {
+                inside += 0.25
+            }
+            if lap > 0 && p.place > 2 {
+                inside += 0.17
+            }
+            let risk = if w.id == 1 { -1 } else { 1 };
+            let crowd = r.players[..r.active()]
+                .iter()
+                .filter(|q| q.x * risk as f32 > 0. && (q.d - p.d).abs() < 15.)
+                .count();
+            self.fork = if draw(&mut self.state) < inside - (crowd as f32 - 2.) * 0.104 {
+                risk
+            } else {
+                -risk
+            };
+            self.dodge =
+                draw(&mut self.state) < r.pace.pick([0.56, 0.81, 0.94]) + 0.14 * (self.focus - 0.5);
+        } else if s > w.merge {
+            self.fork = 0
+        }
+        if w.id == 0 && self.tube == 0 && (MOON[0] - speed * 1.52..MOON[0]).contains(&s) {
+            // Take the express tube unless it is crowded. The open upper
+            // bridge gives a charged driver room to overtake.
+            let congestion = r.players[..r.active()]
+                .iter()
+                .filter(|q| q.x > 0. && (q.d - p.d).abs() < 9.)
+                .count();
+            let odds = 0.74 - 0.32 * p.fuel + 0.16 * self.focus - 0.09 * (congestion as f32 - 2.);
+            self.tube = if draw(&mut self.state) < odds { 1 } else { -1 };
+        }
+        if s > MOON[1] {
+            self.tube = 0;
+        }
+        if s > RAIL + 7. {
+            self.vault = 0;
+        }
+        let mut other = [Traffic::default(); SLOTS];
+        let mut n = 0;
+        for (j, q) in r.players[..r.active()].iter().enumerate() {
+            let ahead = q.d - p.d;
+            if i == j
+                || q.finish.is_some()
+                || !(-17.5..34.).contains(&ahead)
+                || q.shortcut != p.shortcut
+                || q.route * p.route < 0
+                || (q.rise(w) - p.rise(w)).abs() > 2.86
+            {
+                continue;
+            }
+            other[n] = Traffic {
+                ahead,
+                x: q.x,
+                dx: q.dx,
+                closing: p.speed - q.speed,
+                width: if w.id < 3 {
+                    k.footprint()[0] + r.kit[j].footprint()[0] + 0.328
+                } else {
+                    1.96
+                },
+                roof: (q.rise(w) - p.rise(w)).abs(),
+                burn: q.burn,
+            };
+            n += 1;
+        }
+        let traffic = &other[..n];
+        let mut hint = Goal::Racing;
+        let mut strength = 0.75;
+        let bend = w.bend(p.d + speed * 0.49);
+        let later = w.bend(p.d + speed * 0.94);
+        let line = ((bend * 0.78 + later * 0.22) * 91.).clamp(-4.3, 4.3);
+        let mut target = (line + self.roll * (1.9 - bend.abs() * 26.).max(0.59)).clamp(-4.68, 4.68);
+        let mut limits = [-5.62, 5.62];
+        if p.route != 0 && (p.shortcut || w.moon(s) || s < w.merge - 1.) {
+            if p.route > 0 {
+                limits[0] = 1.41;
+            } else {
+                limits[1] = -1.41;
+            }
+            target = p.route as f32 * (3.46 + self.roll);
+        }
+        let mut danger = false;
+        self.pitch = 0.;
+        if w.fork - s >= 0. && w.fork - s < speed * 1.31 && self.fork != 0 {
+            target = 3.63 * self.fork as f32;
+            strength = 3.;
+            hint = Goal::Split;
+            if w.fork - s < speed * 0.92 {
+                if self.fork > 0 {
+                    limits[0] = 1.42
+                } else {
+                    limits[1] = -1.42
+                }
+            }
+        }
+        let (entry, _) = w.cut_limits();
+        if w.id == 0
+            && (p.shortcut || (s <= entry && s > entry - speed * 1.31 && self.cuts(r, i, *p, lap)))
+        {
+            target = 3.72;
+            strength = 3.36;
+            hint = Goal::Bridge;
+            limits[0] = 1.43;
+        }
+        if r.paw_warning(*p) && p.route > 0 && self.dodge && p.shield < 0.1 {
+            target = 1.48;
+            strength = 5.81;
+            danger = true;
+            hint = Goal::Clear;
+        }
+        if let Some(obj) = r.obstacle_ahead(*p) {
+            if obj.kind == Kind::Ring {
+                self.pitch = obj.y / 3.97
+            }
+            if self.dodge || obj.kind == Kind::Ring {
+                target = obj.clean_x();
+                strength = 4.26;
+                danger = true;
+                hint = Goal::Clear;
+            }
+        }
+        if w.id == 0 && self.tube != 0 && s < MOON[0] && s > MOON[0] - speed * 1.13 {
+            hint = Goal::Moon;
+            target = self.tube as f32 * 3.86;
+            strength = 2.61;
+            if MOON[0] - s < speed * 0.49 {
+                if self.tube > 0 {
+                    limits[0] = 1.41
+                } else {
+                    limits[1] = -1.41
+                }
+            }
+        }
+        if w.id == 0 && (RAIL - 54.0..RAIL).contains(&s) && r.train.warning() {
+            let exit_time = (RAIL - s) / speed;
+            let crowded = r.train.near(exit_time, 3.8, 1.36);
+            if self.vault == 0 {
+                let chance = if crowded { 0.87 } else { 0.11 } + 0.17 * (0.5 - self.caution);
+                self.vault = if draw(&mut self.state) < chance {
+                    -1
+                } else {
+                    1
+                };
+            }
+            danger = crowded;
+            if self.vault < 0 {
+                hint = Goal::Jump;
+                target = -3.27;
+                strength = 3.63;
+                if RAIL - s < speed * 1.21 {
+                    limits[1] = -1.46
+                }
+            } else {
+                target = if r.train.along(0, exit_time) < 3.8 {
+                    5.2
+                } else {
+                    1.72
+                };
+                strength = 3.14;
+                hint = Goal::Clear;
+                limits[0] = 1.41;
+            }
+        }
+        if w.id == 0
+            && (crate::track::REWIND - speed * 1.14..crate::track::REWIND).contains(&s)
+            && p.trick_cd > 0.72
+            && self.focus + self.loose * 0.54 > 0.68
+        {
+            target = super::saturday::key(lap as i32);
+            strength = 1.77;
+            hint = Goal::Rewind
+        }
+        if hint == Goal::Racing {
+            for j in w.jumps {
+                let t = (j.lip - j.ramp - s) / speed;
+                if (-0.27..1.02).contains(&t) && t > -0.25 {
+                    let go = self.caution < 0.39
+                        || self.loose > 0.77
+                        || ((p.x - j.x).abs() < j.half - 0.49 && self.caution < 0.66);
+                    target = if go {
+                        j.x
+                    } else {
+                        if j.x > 0. { -4.41 } else { 4.41 }
+                    };
+                    strength = 1.73;
+                    hint = Goal::Jump;
+                }
+            }
+        }
+
+        // Cost each lane for travel, time on the inside, another car's
+        // evolving footprint, and the next energy or route opportunity.
+        let mut best = f32::INFINITY;
+        let mut lane = target;
+        for x in LANES {
+            if x < limits[0] || x > limits[1] {
+                continue;
+            }
+            let projected = |t: f32| {
+                p.x + p.dx * t.min(0.124) * (1. - smooth(t / 0.48))
+                    + (x - p.x).clamp(-10.2 * t, 10.2 * t) * (1. - (-3.9 * t).exp())
+            };
+            let mut cost = (target - x).abs() * strength
+                + 0.27 * (self.aim - x).abs()
+                + 0.26 * (x - p.x).abs()
+                + 0.63 * (x.abs() - 4.76).max(0.);
+            let mut why = hint;
+            for trap in &r.traps {
+                if trap.life <= 0.
+                    || trap.owner == i
+                    || p.shortcut != trap.shortcut
+                    || p.shield > 0.58
+                {
+                    continue;
+                }
+                let t = (trap.d - p.d) / speed;
+                if (0.04..0.94).contains(&t) && t >= trap.arm && t < trap.life && self.dodge {
+                    cost += 10.86 * (1. - smooth(((projected(t) - trap.x).abs() - 0.93) / 1.57));
+                }
+            }
+            for q in traffic {
+                // Closing speed decides when to leave a slipstream to pass.
+                let draft =
+                    (q.ahead - 8.5).abs() < 6.7 && q.closing < 3.86 && !p.burn && !p.charged();
+                if draft {
+                    let pull = (2.22 * k.setup().slipstream() / 3.64)
+                        * (1. - smooth((q.x - x).abs() / 3.57));
+                    cost -= pull;
+                    if pull > 1.17 && why == Goal::Racing {
+                        why = Goal::Draft
+                    }
+                }
+                let mut risk = 0_f32;
+                for t in [0.14_f32, 0.37, 0.67, 0.91] {
+                    let dx = (q.x + q.dx * t.min(0.26) - projected(t)).abs();
+                    let gap = (q.ahead - q.closing * t).abs();
+                    if gap > 5.6 || dx > q.width + 1.68 {
+                        continue;
+                    }
+                    let weight = (1. - smooth((gap - 2.27) / 3.12))
+                        * (1. - smooth((dx - q.width + 0.52) / 1.86));
+                    risk = risk.max(weight * (1.16 - 0.58 * t));
+                }
+                cost += risk * (7.23 + 9.5 * self.caution) * (1. - smooth((q.roof - 0.57) / 1.59));
+                if (1.3..8.36).contains(&q.ahead)
+                    && q.closing > 1.2
+                    && (p.x - q.x).abs() < 2.3
+                    && (x - q.x).abs() >= q.width
+                    && why == Goal::Racing
+                {
+                    why = Goal::Pass
+                }
+            }
+            if cost < best {
+                best = cost;
+                lane = x;
+                self.goal = why
+            }
+        }
+        self.aim = lane;
+        self.steering = w.bend(p.d + 3.) * 0.075 * p.speed * p.speed;
+        let mut brake = 0_f32;
+        let mut blocked = false;
+        let mut threatened = false;
+        let mut behind = false;
+        let mut opportunity = false;
+        for q in traffic {
+            if q.roof > 1.4 {
+                continue;
+            }
+            let lateral = (p.x - q.x + (p.dx - q.dx) * 0.17).abs();
+            let pass = (q.x - lane).abs() > q.width && lateral > q.width * 0.68;
+            if q.ahead > 0. && q.ahead < 15. && lateral < 2.01 && !pass {
+                if q.ahead < 6.67 || q.closing > -0.37 {
+                    blocked = true
+                }
+                if q.ahead < 2.92 + q.closing * 0.203 && q.closing > 2.56 {
+                    brake = brake.max((q.closing * 0.036).min(0.62));
+                }
+            }
+            if q.ahead < 0. && q.ahead > -19.32 && lateral < 2.57 {
+                threatened |= q.burn;
+                behind |= q.ahead < -(4.82 + p.speed * 0.258);
+            }
+            opportunity |= q.ahead > 2.2 && q.ahead < 22.6;
+        }
+        let rms = 0.5 * (bend.abs() + later.abs());
+        let peak = bend
+            .abs()
+            .max(later.abs())
+            .max(w.bend(p.d + speed * 1.83).abs());
+        let safe = rms < 0.027 + self.focus * 0.018
+            && peak < 0.039 + self.focus * 0.008
+            && !blocked
+            && !danger;
+        // A mistake costs racing distance. All abilities pass through the
+        // same rising-edge, charge, inhibition and cooldown rules as a pad.
+        let desperate = remaining < 54.3 || p.tow > 0.84;
+        let stand_down = remaining < r.pace.pick([33., 25., 16.]);
+        let risk = (1. - self.caution) * 0.36 + self.focus * 0.64;
+        let warmed = r.elapsed > self.launch + r.pace.pick([1.98, 0.83, 0.03]);
+        let patience =
+            (r.elapsed - self.last_boost) > r.pace.pick([19., 13.4, 8.6]) + self.twist * 3.1;
+        let launch = p.bursts == 0 && warmed;
+        let bank_late =
+            remaining > 65. && remaining < 114. && !desperate && !opportunity && self.focus > 0.63;
+        cmd.a = warmed
+            && !bank_late
+            && p.charged()
+            && p.stun <= 0.
+            && p.magnet <= 0.
+            && brake < 0.1
+            && ((safe
+                && (launch || patience || opportunity && risk > r.pace.pick([0.96, 0.65, 0.35])))
+                || desperate && !blocked
+                || remaining < 28.);
+        let holdoff = r.pace.pick([14.92, 10.57, 7.21]) + self.twist * 3.5;
+        let legal = p.trick_cd <= 0.
+            && r.elapsed > 5.1 + self.twist * 4.85
+            && (self.last_trick == 0. || r.elapsed - self.last_trick > holdoff);
+        cmd.b = legal
+            && match k.trick {
+                0 => !stand_down && !p.burn && !cmd.a && opportunity && !blocked && p.tow > 0.075,
+                1 => {
+                    !stand_down
+                        && behind
+                        && p.grounded()
+                        && p.route == 0
+                        && !danger
+                        && r.traps
+                            .iter()
+                            .all(|t| t.life <= 0. || (t.d - p.d).abs() > 26.)
+                }
+                _ => {
+                    danger
+                        || threatened
+                        || r.traps.iter().any(|t| {
+                            t.life > 0.
+                                && t.owner != i
+                                && (1.5..31.).contains(&(t.d - p.d))
+                                && (t.x - p.x).abs() < 3.68
+                        })
+                }
+            };
+        let base = r.pace.pick([0.688, 0.799, 0.966]) + (0.053 * self.focus + 0.014 * self.roll);
+        let turn = (1. - self.focus) * smooth((rms - 0.023) / 0.057) * 0.119;
+        let fatigue = p.tyres.scrub * 0.038;
+        let react = (r.elapsed - 0.028 - 0.185 * self.loose) * 18.;
+        // A driver who has lost the pack is willing to press the same
+        // throttle a little farther. No extra speed, grip or free charge.
+        let push = if w.id == 0 {
+            let distant = if p.tow > 0.96 {
+                let lead = r.players[..r.active()]
+                    .iter()
+                    .map(|driver| driver.d.min(r.distance()))
+                    .fold(p.d, f32::max);
+                smooth((lead - p.d - 36.) / 36.)
+            } else {
+                0.
+            };
+            smooth((p.tow - 0.77) / 0.23) * r.pace.pick([0.094, 0.041, 0.016])
+                + distant * r.pace.pick([0.158, 0.109, 0.044])
+        } else {
+            0.
+        };
+        self.pace = (base + push - turn - fatigue).clamp(0.58, 1.) * react.clamp(0., 1.);
+        self.lift = if p.burn { brake * 0.55 } else { brake };
+    }
+
+    fn cuts(&self, r: &Race, i: usize, p: Driver, lap: u32) -> bool {
+        if r.bridge_lap == lap as i32 && (r.leader == i || r.bridge_clock >= 4.88) {
+            return false;
+        }
+        // A ruler usually holds three toys abreast. Judge the space on
+        // approach and keep to the floor if a row is already forming.
+        let mut space = 6.75 - 2. * r.kit[i].footprint()[0];
+        for (j, other) in r.players[..r.active()].iter().enumerate() {
+            if i != j
+                && other.finish.is_none()
+                && other.x > 0.366
+                && (0.0..4.11).contains(&(other.d - p.d))
+            {
+                space -= 2. * r.kit[j].footprint()[0] + 0.19;
+            }
+        }
+        if space < 0. {
+            return false;
+        }
+        let skill = r.pace.pick([0.25, 0.57, 0.87]) + 0.33 * (self.focus - 0.5) + 0.22 * p.tow;
+        let confidence = (self.loose + lap as f32 * 0.418).fract();
+        p.place != 1 && confidence < skill
+    }
+}
+pub fn pilot(r: &Race, i: usize) -> Input {
+    let mut trial = Brain::start(r.heat, i, r.kit[i]);
+    trial.aim = r.players[i].x;
+    trial.drive(r, i).0
+}
