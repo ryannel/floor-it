@@ -376,13 +376,13 @@ pub fn illuminate(d: &mut Draw3d, r: &Race, cars: &[Car]) {
         return;
     }
     let players = &cars[..r.humans()];
-    for c in players.iter().filter(|c| c.boost) {
+    for c in cars.iter().filter(|c| c.active && c.boost) {
         if spare == 0 {
             break;
         }
         d.light(
-            Light3d::point(Color::hex(0xff8418), 5).lumens(318_000),
-            c.root.p(v(0., 0.47, 1.972)).to_array(),
+            Light3d::point(Color::hex(0xff7416), 6).lumens(579_000),
+            c.root.p(v(0., 0.58, 2.172)).to_array(),
         );
         spare -= 1;
     }
@@ -720,7 +720,7 @@ pub fn camera(
         };
         let arm = 5.568 - room * 0.266
             + if road {
-                -0.399 + 0.961 * speed + 0.251 * pull + 0.182 * cam.loose.abs()
+                -0.399 + 0.858 * speed + 0.545 * pull + 0.182 * cam.loose.abs()
             } else {
                 speed * 0.637
             }
@@ -746,7 +746,7 @@ pub fn camera(
             .fold(0., f32::max);
         let lift = 2.574 - room * 0.521
             + if road {
-                0.086 + speed * 0.714 - pull * 0.104 + cam.loose.abs() * 0.36
+                0.086 + speed * 0.714 - pull * 0.268 + cam.loose.abs() * 0.36
             } else {
                 speed * 0.84
             }
@@ -779,11 +779,11 @@ pub fn camera(
         let angle = 55.8
             + room * 6.37
             + if road {
-                -3.03 + speed * 10.67 + pull * 1.77
+                -4.03 + speed * 11.46 + pull * 3.42
             } else {
                 speed * 3.41
             }
-            + 6.45 * surge
+            + 8.86 * surge
             + fly * 4.25
             + (820. / g.span - 1.).clamp(0., 0.65) * 16.;
         let roll = if road {

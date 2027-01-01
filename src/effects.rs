@@ -79,13 +79,13 @@ fn box_shadow(g: &mut Canvas, c: Car) {
 }
 fn flame(g: &mut Canvas, source: V, dir: V, seed: i32, t: f32, r: f32) {
     let blink = noise(seed + (t * 69.) as i32 * 337);
-    let length = r * (5.74 + blink * 2.61);
+    let length = r * (7.21 + blink * 2.22);
     let a = source;
     let b = a + dir * length;
     let side = dir.cross(g.forward).normalize_or(g.up);
     let u = dir.cross(side);
     let fire = v(2.28, 0.289, 0.013);
-    let core = v(3.21, 1.074, 0.069);
+    let core = v(4.23, 2.024, 0.387);
     for (axis, col, size, l) in [
         (u, fire, 1.3, 1.),
         (side, fire, 2.38, 1.28),
@@ -103,7 +103,7 @@ fn flame(g: &mut Canvas, source: V, dir: V, seed: i32, t: f32, r: f32) {
         );
     }
     g.alpha = 1.;
-    blob(g, a + dir * 0.197, r * 2.39, fire, 0.309);
+    blob(g, a + dir * 0.197, r * 2.61, fire, 0.53);
     blob(g, a, r * 1.243, core, 0.834);
     for j in 0..16 {
         let id = seed * 84 + j * 12;
@@ -798,11 +798,17 @@ pub fn draw(
             let flare = if bench {
                 1.
             } else {
-                1.32 + 0.36 * (1. - smooth(p.boost_age / 0.43))
+                1.89 + 0.61 * (1. - smooth(p.boost_age / 0.37))
             };
             if w.id < 3 || bench {
                 for (j, &port) in spec.exhaust.iter().enumerate() {
-                    let point = b.p(V::from(port));
+                    let point = b.p(V::from(port)
+                        + V::Z
+                            * if !c.guest && c.toy == 1 && j == 1 {
+                                0.118
+                            } else {
+                                0.
+                            });
                     flame(
                         g,
                         point,
@@ -815,7 +821,7 @@ pub fn draw(
                         t,
                         flare
                             * if !c.guest && c.toy == 1 && j == 1 {
-                                0.155
+                                0.091
                             } else {
                                 0.119
                             },

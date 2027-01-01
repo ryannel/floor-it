@@ -329,10 +329,25 @@ fn show(
                 seats.pulse(id, 0.526, 0.102);
             } else if p.bursts > b.bursts {
                 seats.pulse(id, 0.63, 0.212);
+            } else if r.course < 3
+                && r.stage == Phase::Run
+                && r.elapsed < 2.1
+                && b.speed < 0.78
+                && p.speed >= 0.78
+            {
+                seats.pulse(id, 0.44, 0.128);
             } else if p.contact.count > b.contact.count {
                 seats.pulse(id, 0.114 + 0.449 * (p.contact.speed / 17.).min(1.), 0.084);
             } else if p.drift.caught > b.drift.caught {
                 seats.pulse(id, 0.226, 0.069);
+            } else if r.course < 3 && p.power.shaft.up > b.power.shaft.up && p.grounded() {
+                seats.pulse(id, 0.129, 0.046);
+            } else if r.stage == Phase::Grid
+                && r.course < 3
+                && p.power.rev > 0.31
+                && (r.countdown * 8.).floor() < (before.countdown * 8.).floor()
+            {
+                seats.pulse(id, 0.083 * p.power.rev, 0.046);
             } else if p.launches > b.launches {
                 seats.pulse(id, 0.229, 0.098);
             } else if p.charged() && !b.charged() && before.stage == Phase::Run {

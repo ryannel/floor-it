@@ -129,6 +129,16 @@ impl Voice {
         } else {
             a.gas.clamp(0., 1.)
         };
+        let physical = car && !bench && p.power.shaft.rpm > 0.;
+        let throttle = if physical {
+            if grid {
+                p.power.pedal
+            } else {
+                p.power.shaft.throttle.max(throttle * 0.52)
+            }
+        } else {
+            throttle
+        };
         let demand = throttle * (1. - brake) * if !bench && p.stun > 0. { 0.32 } else { 1. };
         self.silence = (self.silence - STEP).max(0.);
         self.coast = (self.coast - STEP).max(0.);
@@ -161,7 +171,13 @@ impl Voice {
         );
         let ratios = RATIOS[toy];
         self.coupling = (self.coupling - STEP).max(0.);
-        if car && !bench && !grid && self.coupling == 0. && contact {
+        if physical {
+            let crank = p.power.shaft;
+            self.gear = crank.gear;
+            self.shifts = crank.up;
+            self.blips = crank.down;
+            self.coupling = crank.shift * SHIFT[toy];
+        } else if car && !bench && !grid && self.coupling == 0. && contact {
             if self.gear < 4 && speed > ratios[self.gear] && self.load > 0.31 {
                 self.gear += 1;
                 self.shifts += 1;
@@ -215,10 +231,19 @@ impl Voice {
         } else {
             loaded
         };
-        let multiplier = 1. + (ratio * 3.096).max(0.);
+        let multiplier = if physical {
+            let motor = k.motor();
+            let rise = (p.power.shaft.rpm - motor.engine.idle)
+                / (motor.engine.redline - motor.engine.idle);
+            1. + rise.clamp(0., 1.05) * 3.096
+        } else {
+            1. + (ratio * 3.096).max(0.)
+        };
         // At anchor j, pitch is exactly 1 for the j-th recording. See tools/motors.py.
         let target = (multiplier.ln() / 1.6f32.ln()).clamp(0., 3.315);
-        let lag = if bench {
+        let lag = if physical {
+            0.031
+        } else if bench {
             0.146
         } else if grid {
             0.103
@@ -245,9 +270,16 @@ impl Voice {
         };
         let return_gain = (1. - 0.49 * dip) * (1. - 0.46 * smooth(self.fall / 0.30));
         self.drive = rev * playing * return_gain * burden;
+        if physical {
+            self.drive *= if grid {
+                0.92 + 0.29 * p.power.rev
+            } else {
+                1. + (p.power.pull * 0.022).clamp(0., 0.33)
+            };
+        }
         let can_roll = contact && !grid && car && !bench;
         self.road.tick(&p, can_roll);
-        if !grid && !bench {
+        if !bench {
             self.traffic.tick(r, seat);
         }
         let wheel = &p.tyres;

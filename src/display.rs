@@ -621,6 +621,35 @@ fn inspection(g: &mut Canvas, r: &Race, pad: bool) {
     }
 }
 
+// Use the very same paper tags as the toy box. Never mark a decoy,
+// the other car on an overlapping section of track, or the inside of a bend.
+fn chase(g: &mut Canvas, r: &Race, cars: &[Car], i: usize) {
+    if r.humans() != 2 || i >= 2 || r.stage != Phase::Run || r.elapsed < 0.7 {
+        return;
+    }
+    let j = 1 - i;
+    let [p, q] = [r.players[i], r.players[j]];
+    if p.finish.is_some() || q.finish.is_some() {
+        return;
+    }
+    let gap = q.d - p.d;
+    let c = cars[j];
+    let at = c.root.p(v(0., r.kit[j].spec().top + 0.74, 0.));
+    let a = g.project(at, WHITE);
+    let z = a[3].max(0.001);
+    let x = g.span * 0.5 * (1. + a[0] / z);
+    let y = 500. - a[1] * 500. / z;
+    let visible = c.active
+        && a[3] > 0.3
+        && (49.0..g.span - 49.).contains(&x)
+        && (217.0..705.).contains(&y)
+        && gap.abs() < 27.
+        && p.route == q.route
+        && p.shortcut == q.shortcut;
+    if visible && (gap.abs() > 0.96 || (q.x - p.x).abs() > 1.6) {
+        pin(g, at, j, false, 0.);
+    }
+}
 pub fn view(g: &mut Canvas, r: &Race, cars: &[Car], i: usize, pads: [bool; 2], missing: bool) {
     if r.radio.open {
         tape_deck(
@@ -647,6 +676,7 @@ pub fn view(g: &mut Canvas, r: &Race, cars: &[Car], i: usize, pads: [bool; 2], m
         paper_map(g, r, pads.iter().any(|a| *a));
         return;
     }
+    chase(g, r, cars, i);
     winner_card(g, r, i, pads[i], missing);
 }
 fn track_ink(g: &mut Canvas, w: &Track, r: &Race, origin: [f32; 2], size: f32, marker: bool) {
@@ -1048,7 +1078,23 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     g.rect(0., 0., g.span, 1000., INK);
     g.alpha = 1.;
     let player = r.players[i];
-    let title = r.result_title(i);
+    let duel = r.humans() == 2 && !r.cup && r.players[..2].iter().all(|p| p.finish.is_some());
+    let title = if duel {
+        match r.duel_winner() {
+            Some(j) if j == i => {
+                if i == 0 {
+                    "You beat P2!"
+                } else {
+                    "You beat P1!"
+                }
+            }
+            Some(0) => "P1 wins!",
+            Some(_) => "P2 wins!",
+            None => "Dead heat!",
+        }
+    } else {
+        r.result_title(i)
+    };
     let full = r.active() > 4;
     sticker(
         g,
@@ -1056,7 +1102,11 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         83.,
         57.,
         title,
-        if r.headline_rank(i) == 1 {
+        if if duel {
+            r.duel_winner() == Some(i)
+        } else {
+            r.headline_rank(i) == 1
+        } {
             BUTTER
         } else {
             SIGNAL[i]
@@ -1070,7 +1120,9 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         if full { 811. } else { 666. },
         NAVY,
     );
-    let label = if r.cup_final() {
+    let label = if duel {
+        format!("P1   {}    /    {}   P2", r.wins[0], r.wins[1])
+    } else if r.cup_final() {
         "House Cup  /  Final standings".to_string()
     } else if r.cup {
         format!("Cup standings  /  {} of 5", r.course + 1)
@@ -1337,6 +1389,26 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
             NAVY
         },
     );
+    if r.course < 3 && !compact && p.finish.is_none() {
+        // A little strip of shift lights sits on the speedo. Even in
+        // neutral it shows which engine is responding to this trigger.
+        let number = 9;
+        let led = dial / number as f32;
+        let rev = p.power.rev.clamp(0., 1.02);
+        let y = centre - height * 0.5 - 12.;
+        for m in 0..number {
+            let at = cx - dial * 0.5 + m as f32 * led;
+            let col = match m {
+                0..=4 => LIME,
+                5..=6 => BUTTER,
+                _ => TANGERINE,
+            };
+            g.rect(at, y, led - 1.6, 9., NAVY);
+            if rev > (m as f32 + 0.38) / number as f32 {
+                g.rect(at + 1., y + 1., led - 3.6, 7., col);
+            }
+        }
+    }
     let speed = format!("{:.0}", p.speed.max(0.) * 3.6);
     let h = if compact { 28. } else { 35. } * scale;
     heavy(
@@ -1513,6 +1585,47 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     );
     let x = 26. + 386. * z;
     track_ink(g, w, r, [x, 63.], 78. * z, true);
+    if r.stage == Phase::Run
+        && r.humans() == 2
+        && !r.looking_back(i)
+        && p.finish.is_none()
+        && r.elapsed > 0.85
+    {
+        let q = r.players[1 - i];
+        let gap = q.d - p.d;
+        let lengths = (gap.abs() / 2.91).round().max(1.) as i32;
+        let other = PLAYERS[1 - i];
+        let detail = if q.finish.is_some() {
+            format!("{other} finished")
+        } else if gap.abs() < 2.12 {
+            "Side by side".into()
+        } else {
+            format!(
+                "{other}  {} {} {}",
+                lengths,
+                if lengths == 1 { "car" } else { "cars" },
+                if gap > 0. { "ahead" } else { "back" }
+            )
+        };
+        let size = 20.4 * z;
+        let w = g.width(&detail, size) + 33. * z;
+        tag(
+            g,
+            21.,
+            107. * z + 6.,
+            w,
+            42. * z,
+            if gap.abs() < 2.12 { NAVY } else { TRIM[1 - i] },
+        );
+        mid(
+            g,
+            21. + w / 2.,
+            118. * z + 6.,
+            size,
+            &detail,
+            if gap.abs() < 2.12 { BUTTER } else { LIGHT },
+        );
+    }
     if r.looking_back(i) {
         let w = 142. * z;
         tag(g, g.span - 20. - w, 32., w, 52., BUTTER);
@@ -1621,7 +1734,11 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         sticker(g, cx, 334., h, ["1", "2", "3"][n - 1], BUTTER);
         coach(g, i, pad, kit.auto, w.id);
         let auto = if kit.auto {
-            "Auto drive on"
+            if w.id < 3 && pad {
+                "Auto   /   RT to rev"
+            } else {
+                "Auto drive on"
+            }
         } else if pad {
             "Hold RT to drive"
         } else if w.id == 3 {

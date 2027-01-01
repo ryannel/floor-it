@@ -136,7 +136,9 @@ impl Traffic {
                 continue;
             }
             let near = 1. - smooth((gap * gap + 1.3 * side * side).sqrt() / 13.8);
-            let priority = near * if self.seat == Some(j) { 1.31 } else { 1. };
+            let priority = near
+                * if q.burn { 1.62 } else { 1. }
+                * if self.seat == Some(j) { 1.31 } else { 1. };
             if priority > top {
                 top = priority;
                 best = Some((j, near, side, rel, gap));
@@ -152,10 +154,19 @@ impl Traffic {
         if let Some((j, level, dx, rel, gap)) = best {
             if self.seat == Some(j) || self.level < 0.016 {
                 self.seat = Some(j);
-                let mut rate = 0.69 + 0.54 * r.players[j].speed / 32.;
+                let other = &r.players[j];
+                let mut rate = if other.power.shaft.rpm > 0. {
+                    0.53 + 0.88 * other.power.rev
+                } else {
+                    0.69 + 0.54 * other.speed / 32.
+                };
                 rate -= 0.112 * (rel * gap * 0.033).clamp(-1., 1.);
                 follow(&mut self.rate, rate, 0.054, 0.054);
                 follow(&mut self.pan, dx.clamp(-3., 3.) * 0.52, 0.056, 0.056);
+                let level = level
+                    * (0.62
+                        + 0.38 * r.players[j].power.rev
+                        + if r.players[j].burn { 0.51 } else { 0. });
                 follow(&mut self.level, level, 0.112, 0.128);
                 return;
             }

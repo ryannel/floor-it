@@ -120,6 +120,9 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
         }
         let x = position(r, i);
         let toy = r.kit[i].toy;
+        if i >= r.humans() && !v.bench {
+            continue;
+        }
         let car = &CARS[toy];
         let p = r.players[i];
         let prev = prior.players[i];
@@ -135,12 +138,38 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
         if !v.bench && p.lights != prev.lights {
             light_switch(audio, toy, p.lights, x);
         }
+        if r.course < 3 && !v.bench {
+            if prev.speed < 0.78 && p.speed >= 0.78 && r.elapsed < 2.1 {
+                send(
+                    audio,
+                    crate::art::motors::CLUTCH,
+                    0.49,
+                    [1.01, 0.89, 1.14, 0.78, 1.18, 1.08][toy],
+                );
+            }
+            if let Some(j) = v.traffic.seat {
+                let rival = r.players[j];
+                if rival.burn
+                    && rival.d >= p.d
+                    && prior.players[j].d < prev.d
+                    && (p.x - rival.x).abs() < 5.2
+                {
+                    one(
+                        audio,
+                        crate::art::motors::RUSH,
+                        x + v.traffic.pan,
+                        0.388,
+                        1.03,
+                    );
+                }
+            }
+        }
         if v.bench || r.course < 3 {
             if v.starter > b.starter {
                 send(audio, car.start, if v.bench { 0.283 } else { 0.424 }, 1.);
             }
             if v.shifts > b.shifts {
-                send(audio, car.shift, 0.213, 0.99 + 0.013 * v.gear as f32);
+                send(audio, car.shift, 0.304, 0.99 + 0.013 * v.gear as f32);
             }
             if v.blips > b.blips {
                 send(audio, car.blip, 0.286, 1.03);
@@ -226,7 +255,13 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
             }
         }
         if p.bursts > prev.bursts {
-            send(audio, car.ignite, 0.57, 1.);
+            send(audio, car.ignite, 0.52, 1.);
+            send(
+                audio,
+                crate::art::motors::ROCKET,
+                0.442,
+                0.88 + 0.041 * toy as f32,
+            );
             if toy == 1 {
                 send(audio, f::STRAP, 0.216, 0.91);
             }
@@ -264,7 +299,7 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
             (
                 car.rev[index],
                 if ride < 3 {
-                    amount * engine * 0.401
+                    amount * engine * 0.568
                 } else {
                     0.
                 },
@@ -291,6 +326,9 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
             0.141 * v.wind * (1. - v.flight * 0.49),
             0.72 + 0.421 * speed,
         ),
+        11 if ride < 3 && v.boost > 0.01 => {
+            (crate::art::motors::PRESSURE, 0.341 * v.boost, gear * 0.944)
+        }
         11 => (f::AIR, 0.157 * v.flight, 0.873 + 0.307 * speed),
         12 if !v.bench && ride == 0 && v.traffic.seat.is_some() => {
             let other = r.kit[v.traffic.seat.unwrap_or(0)];
@@ -310,7 +348,7 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
             };
             (
                 CARS[voice].rev[2],
-                0.099 * v.traffic.level,
+                0.229 * v.traffic.level,
                 v.traffic.rate.clamp(0.621, 1.576) * speed,
             )
         }
