@@ -8301,10 +8301,10 @@ index 0000000..dafcd20
 +}
 diff --git a/crates/thrum-game/src/ride/drivetrain.rs b/crates/thrum-game/src/ride/drivetrain.rs
 new file mode 100644
-index 0000000..f22b5e2
+index 0000000..e02e21d
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/drivetrain.rs
-@@ -0,0 +1,370 @@
+@@ -0,0 +1,413 @@
 +//! A torque curve, flywheel, friction clutch and automatic transmission.
 +use super::chassis::RollingWheel;
 +use std::f32::consts::TAU;
@@ -8428,7 +8428,9 @@ index 0000000..f22b5e2
 +    /// to the first component of each wheel's torque for this substep.
 +    /// Use the same `dt` and wheel inertias in `ChassisMotion::step`.
 +    /// Several short, interleaved steps give better clutch bite than one
-+    /// long one. No torque goes to a wheel when its drive share is zero.
++    /// long one. Update the normal loads before stepping. The automatic
++    /// holds its gear while the driven wheels are off the road.
++    /// No torque goes to a wheel when its drive share is zero.
 +    pub fn step(
 +        &mut self,
 +        engine: &Engine,
@@ -8471,6 +8473,16 @@ index 0000000..f22b5e2
 +        };
 +        self.inlet += (pedal - self.inlet) * dt / (rate.max(0.) + dt);
 +        self.engagement = (self.engagement + dt * 11.).min(pedals.engage.clamp(0., 1.));
++        // A wheel that leaves the road can reach the limiter well before
++        // the vehicle does. Let an in-flight shift complete, but wait for
++        // reliable contact and spin-down before choosing another ratio.
++        let loaded = (0..4)
++            .filter(|&i| wheels[i].normal > 0.)
++            .map(|i| share[i])
++            .sum::<f32>();
++        if loaded < 0.58 {
++            self.lockout = self.lockout.max(0.067 + dt);
++        }
 +        self.select(transmission, engine, axle / RADIANS, dt);
 +        let ratio = transmission.ratios[self.gear];
 +        let shifting = self.shift > 0.;
@@ -8673,6 +8685,37 @@ index 0000000..f22b5e2
 +        assert!(t[0] < 0. && t[1] > 0.);
 +        assert!(t.iter().sum::<f32>().abs() < 0.0001);
 +        assert_eq!([t[2], t[3]], [0.; 2]);
++    }
++
++    #[test]
++    fn leave_the_ramp_in_second_and_land_in_second() {
++        let mut drive = Drivetrain {
++            rpm: 6800.,
++            gear: 1,
++            engagement: 1.,
++            ..Default::default()
++        };
++        let mut axle = wheels();
++        for w in &mut axle[..2] {
++            w.normal = 0.;
++        }
++        let mut spin = [6800. * RADIANS / GEARS.ratios[1]; 4];
++        for _ in 0..305 {
++            let torque = drive.step(&ENGINE, &GEARS, &axle, spin, FULL, DT);
++            for (i, t) in torque.iter().enumerate() {
++                spin[i] += t * DT / axle[i].inertia;
++            }
++            assert_eq!(drive.shift, 0.);
++        }
++        assert!(drive.rpm > ENGINE.redline * 0.94);
++        for _ in 0..26 {
++            drive.step(&ENGINE, &GEARS, &wheels(), spin, FULL, DT);
++        }
++        assert_eq!((drive.gear, drive.shift), (1, 0.));
++        for _ in 0..120 {
++            drive.step(&ENGINE, &GEARS, &wheels(), spin, FULL, DT);
++        }
++        assert_eq!((drive.gear, drive.up), (2, 1));
 +    }
 +}
 diff --git a/crates/thrum-game/src/ride/path_velocity.rs b/crates/thrum-game/src/ride/path_velocity.rs
