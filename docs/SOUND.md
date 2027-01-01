@@ -24,7 +24,7 @@ Another small four, this time muffled by a hollow van body. Five openings, two t
 
 | Family | Dry elements | Listen for |
 | --- | --- | --- |
-| Drive | Reluctant start, puttering idle, low loaded chug, boxy midrange, breathy high exhaust, loose deceleration | A longer pull with a lower, narrower exhaust sound than Button. |
+| Drive | Reluctant start, puttering idle, low loaded chug, boxy midrange, breathy high exhaust, loose deceleration | A deep six with turbo breath and a longer pull than Button. The engine we imagine in the van is bigger than the casting. |
 | Shift and boost | Clutch clunk, rev catch, soft parcel knock, roof rocket sputter, sustained jet, spent-air release | The rocket burns for the whole extra burst. |
 | Road | Small hard wheel roll, thin corner squeak, spinning front rubber, brake scuff | The wheels break away before the contents shift. |
 | Contact | Thin steel scrape and hollow slam, parcels sliding and settling, rubber band creak | A second, much quieter sound behind a hard stop. |
@@ -36,7 +36,7 @@ Six polished intake trumpets feed a long straight-six. The tyres, suspension and
 
 | Family | Dry elements | Listen for |
 | --- | --- | --- |
-| Drive | Ignition cough, uneven warm idle, rich low exhaust, building intake growl, clear singing high note, throttle-off crackle | The most exposed engine of the six. |
+| Drive | Ignition cough, uneven warm idle, rich low exhaust, building intake growl, clear singing high note, throttle-off crackle | Give the six visible trumpets the howl of one bank of a twelve-cylinder race engine. |
 | Shift and boost | Mechanical gate, short torque cut, blipped downshift, exhaust snap and boost tail | A positive click against a smooth sustained note. |
 | Road | Fine tread hum, progressive lateral scrub, rear-wheel spin, narrow braking squeal, air at the screen | Air takes over from rubber on a launch. |
 | Contact | Exposed link tap, wire and rim ring, metal scrape, spring settle | The first audible impact lives out at the wheel. |
@@ -60,7 +60,7 @@ A mid-mounted six with two banks of three, a separate front boot and spare, spli
 
 | Family | Dry elements | Listen for |
 | --- | --- | --- |
-| Drive | Fast start, tight V6 idle, clean low growl, climbing induction, smooth high wail, receding transmission tone | It should feel expensive even when coasting. |
+| Drive | Fast start, V8 growl inside the little wedge, clean low pull, climbing induction, smooth high wail, receding transmission tone | It should feel expensive even when coasting. |
 | Shift and boost | Quick shift snap, fast blip, intake pressure release, sharp thrust onset and air tail | The shortest interruption between gears. |
 | Road | Wide smooth tread, sticky chirp, launch slip, hard braking rub, low aero hiss | Tyres hang on before a sharp breakaway. |
 | Contact | Hollow shell knock, short splitter scrape, wing vibration, stiff suspension tap | Less after-rattle than the truck. |
@@ -72,8 +72,8 @@ A wound spring drives three visible wheels with 18, 12 and 16 teeth. The sausage
 
 | Family | Dry elements | Listen for |
 | --- | --- | --- |
-| Drive | Wind-up ratchet, restrained idle tick, pawl chatter, fine meshing gears, high spinning whirr, spring relaxing | A mechanical pitch ramp even though there are no cylinders. |
-| Shift and boost | Ratchet step, pawl re-engagement, fast rewind on lift, elastic boost release | A little spring ping in place of an exhaust backfire. |
+| Drive | Wind-up starter, air-cooled flat-six burble, rattly midrange, open-pipe roar | The wind-up key gives way to the ridiculous racing engine a kid hears in those three chrome pipes. |
+| Shift and boost | Transmission thump, throttle blip, exhaust flutter, elastic boost release | Enough low growl to recognise Top Dog in a crowd. |
 | Road | Plastic wheel buzz, rubbery corner squeak, spinning hubs, corky braking chirp | Hard little wheels on the boards. |
 | Contact | Hollow plastic clop, hub tick, tin runners scraping, short coil twang | A cheerful spring recoil without changing the car's handling. |
 | Bench | Mustard lid latch and soft stop, roll-driven gear mesh, switch and lift | No passenger doors. The gear train winds up as the tyres spin. |
@@ -83,6 +83,21 @@ A wound spring drives three visible wheels with 18, 12 and 16 teeth. The sausage
 Keep drive, rolling contact, tyre slip, bodywork, impacts and the boost separate. Fade between steady drive recordings with engine speed. Drop the load at a gear change, match revs on the way down and let the motor spin up unloaded in the air. Let go of the accelerator and the pitch should settle without braking the sound to a stop. A tyre lock, wheelspin on a start and a loaded corner need different envelopes.
 
 A scrape is sustained rubbing with a clear end. A collision is a single transient with a quieter, different tail from the body it hits. Keep small steering corrections quiet. Every assist, brake and race result must remain readable with the audio muted. These are sound responses to play, independent of lap times and collision physics.
+### From pedal to speaker
+
+The six dry pulls in `art/audio/raw` and the transmission, wind and contact takes are original Sound generations. Their briefs are in `art/audio/dyno.json` and `art/audio/contact.json`. Read the timecodes in `tools/motors.py` for the actual edits. An exhaust note can have a much stronger second or fourth harmonic than its fundamental. Use the pulse train at the tailpipe as the clock. Follow the small pitch changes inside a take, then resample the four loops around shaft speeds of 1, 1.8, 3.24 and 5.832 times the car’s own idle. Blend them with constant power. The gear change and rev drop already come from the simulated shaft.
+
+| Toy | Idle RPM | Redline RPM | Exhaust pulses per turn in the close mic |
+| --- | ---: | ---: | ---: |
+| Button | 1,250 | 7,470 | 2 |
+| Special Delivery | 990 | 6,120 | 3 |
+| Red Racer | 1,480 | 8,890 | 3 on one bank |
+| Grape Stomper | 877 | 5,820 | 4 |
+| Tangerine | 1,325 | 8,240 | 4 |
+| Top Dog | 1,150 | 6,890 | 3 |
+
+The start has three perspectives. The driver hears the motor under their own foot, the other seat hears its engine across the room, and up to seven rivals share a stereo starting grid. Clutch engagement hands that grid over to the closest pursuer at each ear. The launch limiter leaves a higher band of revs for the first acceleration. Listen for an audible rise with a key held, a chuff on release and the return of the tyres after every jump.
+
 ## Bigger than the toys
 
 A single room surrounds both drivers. Its air and distant life play once in stereo. Contact, a nearby threat and whatever the driver is doing travel with that driver's side. In solo mode the driver comes back to the middle. Louder and brighter mean nearer. The near field should always tell you which object you touched.
@@ -101,15 +116,15 @@ A single room surrounds both drivers. Its air and distant life play once in ster
 | Moment | Independently triggered sounds | Behaviour |
 | --- | --- | --- |
 | Pick | Move in the tray, select, ready, back, pause and resume | Short, low-volume, discrete. No repetitive beeps under a held stick. |
-| Line up | Start, free rev, three count ticks, go | The start pitch is unmistakable over two engines. RT on the grid revs a car without rolling. |
+| Line up | Start, free rev, three count ticks, go | The start pitch is unmistakable over two engines. RT, W or Up on the grid revs a car without rolling. |
 | Find speed | Axles, launch slip, load, shift cut, catch, intake and exhaust | The change in revs comes from vehicle speed, gearing, demand and how much weight is on the wheels. |
 | Take a line | Branch surface, board joins, braking drag, cornering scrub, light rail tap, sustained scrape | Material and speed matter. One hit starts a sustained scrape. The scrape dies away on separation. |
 | Go airborne | Cardboard lip, quick air lift, unloaded revs, touchdown, body response | A ramp or a raised board can unload the tyres. Contact stays quiet in flight. |
-| Close a gap | Slipstream air, stronger recovery rush, close pass, charge ping, shortcut | Draft sits underneath the engine. Recovery belongs to the trailing seat. A star, full battery and a special gold hoop should sound different. |
-| Boost | Ignition, sustained burn, pressure dump, loose fittings | The flame follows the actual charge including the van rocket, battery upgrade and early brake cut. |
+| Close a gap | Slipstream air, stronger recovery rush, close pass, charge ping, shortcut | Draft sits underneath the engine. Recovery belongs to the trailing seat. Keep the tape shortcut audible over the surge. |
+| Boost | Ignition, sustained burn, pressure dump, loose fittings | The flame follows the actual charge. A short gap between squeezes leaves pressure in the pipes and gives the second squeeze a softer attack. |
 | Come home | Last lap, individual finish, group applause, cup result | The first driver crossing does not end the second driver’s mix. Keep results bright, short and celebratory. |
 
-Listen at quiet laptop volume, with both drivers on the same toy, with the music muted and on headphones. During a busy race the go signal, the player's own skid, an incoming hazard and a boost coming ready take priority over background detail.
+Listen at quiet laptop volume, with both drivers on the same toy, with the music muted and on headphones. During a busy race the go signal, the player's own skid, an incoming hazard and a boosted pass take priority over background detail.
 ## Saturday Morning
 
 The tape deck opens from the toy box with the Xbox Menu button or P. During a race, pause and choose Sound. Either person can change the shared selection. Move up and down to choose a row, then left or right to adjust. A mutes a volume and restores its previous level. On the first row choose **By room** or leave a favourite tape in for every course. The bench and starting grid leave room for the workings of the car.
@@ -137,5 +152,5 @@ OpenAI Sound supplied the original instrumental takes, room beds and foley sourc
 
 1. With the Craft Python environment, run `python tools/foley.py` to print the dry library and game score. Use `python tools/score.py --review --album` for the longer arrangements and cuts across every loop.
 2. Build the game. Use `python tools/soundcheck.py --run rooms` to record the five controller scripts against the built app. Supply `--binary` to test a development build. No system sound is played.
-3. Run `python tools/stems.py`. The same 607 frames are printed in full and with each of six folder solos. A loud residual when subtracting the channels fails the build.
+3. Run `python tools/stems.py` from the project root after the SDK build. The listening test compiles a short drive and sends the resulting controller inputs to the binary. The same 711 frames are printed in full and with each of six folder solos. A loud residual when subtracting the channels fails the build.
 4. Run `python tools/sound_room.py --pack`, then `python tools/check_sound_room.py` for offline browser tests. The player uses only the listening masters, the game WAVs, six prints and local pictures.

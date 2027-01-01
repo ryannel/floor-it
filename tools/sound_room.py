@@ -26,20 +26,20 @@ GROUPS = (
     (
         "parcel",
         "Special Delivery",
-        "A muffled four under a van full of parcels, with a rocket on the roof.",
+        "A big turbo six, loose parcels and a rocket strapped to the roof.",
     ),
     (
         "comet",
         "Red Racer",
-        "A straight-six with open pipes and skinny, exposed wheels.",
+        "One bank of a racing twelve, open pipes and skinny, exposed wheels.",
     ),
     (
         "grape",
         "Grape Stomper",
         "A lazy V8, big tread blocks, long springs and a rattling tailgate.",
     ),
-    ("tango", "Tangerine", "A fast V6, a tight gear change and short, sticky tyres."),
-    ("frank", "Top Dog", "A wind-up ratchet, brass gears and a serious mustard habit."),
+    ("tango", "Tangerine", "A fast V8, a tight gear change and short, sticky tyres."),
+    ("frank", "Top Dog", "A wind-up key, a snarling flat-six and a serious mustard habit."),
 )
 HOUSE = (
     (
@@ -55,7 +55,7 @@ MIX = (
     "Starts, revs and shifts",
     "Tyres, contact and boost",
     "Bedroom ambience",
-    "Items, cat and race cues",
+    "Course, cat and race cues",
     "Countdown and ramp air",
     "No School Today into Carpet Burn",
 )

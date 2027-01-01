@@ -6,12 +6,21 @@ import argparse
 import json
 import os
 import subprocess as sp
+import tempfile
 import wave
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "target/listening"
 SIGNED = ROOT / "Floor It.app/Contents/MacOS/floor-it"
+
+
+@lru_cache(maxsize=1)
+def pilot():
+    from verify import compile_tool
+
+    return compile_tool("audio_drive", "tools/duel.rs")
 
 
 class Run:
@@ -51,22 +60,26 @@ class Run:
         self.time = 160
 
     def race(self, course, pair):
-        self.select(course, pair)
-        self.axis(97, 143, 1, "RIGHT_TRIGGER", 0.79)
-        self.boost(181, 1)
-        self.boost(219, 2)
-        self.tap(276, 2, "EAST")
-        self.tap(311, 1, "EAST")
-        self.axis(322, 341, 1, "LEFT_TRIGGER", 0.76)
-        self.tap(378, 1, "DPAD_UP")
-        self.axis(398, 429, 1, "LEFT_STICK_X", 0.948)
-        self.axis(440, 462, 1, "LEFT_STICK_X", -0.693)
-        self.boost(493, 1)
-        self.tap(523, 2, "EAST")
-        self.boost(540, 2)
-        self.tap(566, 1, "EAST")
-        self.axis(576, 589, 1, "LEFT_TRIGGER", 0.966)
-        return 607
+        """Use a real two-seat drive, including a split, for listening.
+        The old script released the throttle at the end of the count.
+        Only controller samples go to the app. No poses are supplied.
+        """
+        binary = pilot()
+        OUT.mkdir(exist_ok=True, parents=True)
+        with tempfile.TemporaryDirectory(dir=OUT) as temp:
+            sp.run(
+                [binary, temp, str(course), "audio", *map(str, pair)],
+                check=True,
+                stdout=sp.DEVNULL,
+            )
+            root = Path(temp)
+            frames = json.loads((root / "plan.json").read_text())["frames"]
+            self.events = json.loads((root / "pads.json").read_text())["steps"]
+            for pad in [1, 2]:
+                steps = [e for e in self.events if e["pad"] == pad and e["frame"] > 205]
+                assert any(e["axes"]["RIGHT_TRIGGER"] > 0.7 for e in steps), pad
+                assert any(abs(e["axes"]["LEFT_STICK_X"]) > 0.17 for e in steps), pad
+        return frames
 
     def bench(self):
         self.axis(3, 6, 1, "RIGHT_TRIGGER", 1.0)

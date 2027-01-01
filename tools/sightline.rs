@@ -1,6 +1,6 @@
 //! Offline framing checks for both eyes of the two-seat driving performance.
 //! Sample each tick so a good-looking still can't hide a whip at the exit.
-use crate::{race::*, track::*};
+use crate::race::*;
 use glam::{Vec3 as V, vec3};
 use std::f32::consts::TAU;
 use std::fmt::Write;

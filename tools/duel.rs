@@ -202,7 +202,19 @@ fn main() {
     let mut r = Race::default();
     let mut prev = [String::new(), String::new()];
     let mut steps = String::new();
-    let mut end = 3900;
+    let audio = std::env::args().nth(3).as_deref() == Some("audio");
+    let pair: [usize; 2] = std::array::from_fn(|i| {
+        if audio {
+            std::env::args()
+                .nth(4 + i)
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(i)
+        } else {
+            i
+        }
+    });
+    assert!(pair.iter().all(|i| *i < 6));
+    let mut end = if audio { 711 } else { 3900 };
     let mut f = 0;
     let mut entered = false;
     let mut last = [0; 2];
@@ -216,6 +228,27 @@ fn main() {
     while f < end {
         let mut input = std::array::from_fn(|i| {
             let mut a = performance(&r, i, f, course);
+            if audio {
+                if r.stage == Phase::Box {
+                    // Both sticks move the selectors before anyone locks in.
+                    if (7..10).contains(&f) {
+                        a.x = match (pair[i] + 3 - i) % 3 {
+                            1 => 1.,
+                            2 => -1.,
+                            _ => 0.,
+                        };
+                    }
+                    if pair[i] > 2 && (19..22).contains(&f) {
+                        a.y = -1.;
+                    }
+                } else if r.stage == Phase::Run {
+                    a.b = if i == 0 {
+                        (311..316).contains(&f)
+                    } else {
+                        (375..381).contains(&f)
+                    };
+                }
+            }
             if gate && r.stage == Phase::Run && r.course == 0 && i == 0 {
                 let w = r.track();
                 let p = r.players[i];
@@ -316,7 +349,18 @@ fn main() {
         }
         f += 1;
     }
-    assert!(entered);
+    if audio {
+        assert_eq!(r.stage, Phase::Run);
+        assert_eq!(r.course, course);
+        for (seat, id) in pair.into_iter().enumerate() {
+            assert_eq!(r.kit[seat].model(), id);
+            if course == 0 {
+                assert!(r.players[seat].d > 205.);
+            }
+        }
+    } else {
+        assert!(entered);
+    }
     fs::write(out.join("pads.json"), format!("{{\"steps\":[{steps}]}}\n")).unwrap();
     fs::write(
         out.join("plan.json"),
