@@ -1,0 +1,17 @@
+{
+  "id": "593287e38d80d04a5af824c5b4a82e5d",
+  "hashes": {
+    "front": "bd8be63a2d697c5a2946d3c0d6302a903e92a0140d94ab914acd3a5098bf4c95",
+    "left": "b8a21a8fc9b2bd94888fe3d45467ad30b5fb79af3a4c72afc509a91f89a7d732",
+    "back": "e14733fdf589182da47d955dd3c7dff58e055cc6509cc055e5197a775c5267b9"
+  },
+  "config": {
+    "family": "hd",
+    "model_version": "v3.5-20261108",
+    "texture": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "pbr": true
+  },
+  "sha256": "284a05b30df0135e1b7e2082dcd86d9f7727ecf34f2a21727d7eb4f23bb6611c"
+}
