@@ -2,6 +2,10 @@
 
 All commands run from the game folder, with the local Thrum Studio checkout available as described in [the build guide](../BUILD.md). This standalone project has no Git revision. The build identifier is the first 12 hex digits of the executable's SHA-256. Run `shasum -a 256 "Floor It.app/Contents/MacOS/floor-it"` to identify a local copy.
 
+## One more race
+
+[Pillow Fort review](pillow-fort.md) follows the two people on the couch from first launch through the rematch and records the changes after each run.
+
 ## Reaching each part
 
 - Open `Floor It.app` and use both controllers in the toy box. Use the on-screen prompts for the test bench, the return to the tray and ready. Ready both seats to reach **Pick a route**. Select a room or **House Cup**. Pause during a race and resume. Results appear when both players finish.
