@@ -12,6 +12,11 @@ from atelier import *
 from functools import lru_cache
 
 
+# One half-station on either side keeps the sampled tangent on the
+# ruler at a join. A wider chord cuts the corner on the innermost edge.
+AXIS_STEP = 0.025
+
+
 @lru_cache(maxsize=1)
 def chord(w):
     a = w.bridge + 21.0
@@ -48,7 +53,7 @@ def line_at(w, s, x=3.8):
         point = sl + d * (s - a)
     if x == 3.8:
         return point
-    right = unit(np.cross(line_at(w, s + 0.27) - line_at(w, s - 0.27), Y))
+    right = unit(np.cross(line_at(w, s + AXIS_STEP) - line_at(w, s - AXIS_STEP), Y))
     return point + (x - 3.8) * right
 
 
@@ -56,7 +61,7 @@ def bake(w):
     a, b, *_ = chord(w)
     row = np.linspace(a, b, 1141)
     center = np.array([line_at(w, s) for s in row])
-    tangent = np.array([unit(line_at(w, s + 0.27) - line_at(w, s - 0.27)) for s in row])
+    tangent = np.array([unit(line_at(w, s + AXIS_STEP) - line_at(w, s - AXIS_STEP)) for s in row])
     right = np.cross(tangent, Y)
     right /= np.linalg.norm(right, axis=1)[:, None]
     for side in (-3.376, 3.376):
@@ -89,7 +94,7 @@ def board(a, w, begin, end, cover=False):
         if j == len(s) - 1:
             break
         u = 0.477 if j % 2 else (0.926 if j % 10 else 1.416)
-        q = basis(line_at(w, s[j] + 0.271) - line_at(w, s[j] - 0.271))
+        q = basis(line_at(w, s[j] + AXIS_STEP) - line_at(w, s[j] - AXIS_STEP))
         with lays(a, Coating.CUT):
             a.box(
                 pen, low[j] + q[0] * (0.086 + u * 0.5) + Y * 0.034, (u, 0.038, 0.071), q
@@ -105,7 +110,7 @@ def board(a, w, begin, end, cover=False):
     if cover:
         for j in [8, 17, 26, 35]:
             u = s[j]
-            q = basis(line_at(w, u + 0.27) - line_at(w, u - 0.27))
+            q = basis(line_at(w, u + AXIS_STEP) - line_at(w, u - AXIS_STEP))
             chevron(a, teal, line_at(w, u) + Y * 0.072, -q[2] * 2.0, -q[0] * 3.0)
         a.bar(chrome, low[0], high[0], 0.115, 16)
     else:

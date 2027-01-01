@@ -177,7 +177,7 @@ class Way:
         self.mid = (self.start + self.end) / 2.0
         self.jumps = [
             [
-                Jump(28.0, -1.32, 7.72, 1.72),
+                Jump(22.5, 0.0, 13.50, 1.27),
                 Jump(TV, 2.98, 6.71, 2.417, 14.43),
                 Jump(RAIL - 6.64, -3.0, 6.93, 2.69),
                 Jump(TOWN[0] + 34.0, 2.83, 6.69, 2.16),

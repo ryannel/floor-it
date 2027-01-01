@@ -976,7 +976,7 @@ pub mod r#moving {
         ::thrum::ModelAsset::new("moving/beachball", [-0.9957, -0.996, -1.0], [0.9957, 1.03, 1.0]);
     /// moving/bridge.
     pub const BRIDGE: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("moving/bridge", [-3.5387, -0.294, -16.4953], [3.5387, 0.7143, 0.5579]);
+        ::thrum::ModelAsset::new("moving/bridge", [-3.5392, -0.294, -16.4044], [3.5392, 0.7143, 0.5599]);
     /// moving/cradle.
     pub const CRADLE: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/cradle", [-0.4915, -0.6765, -0.379], [0.4915, 0.079, 0.379]);
@@ -1090,10 +1090,10 @@ pub mod r#music {
 pub mod r#places {
     /// places/alarm.
     pub const ALARM: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/alarm", [-73.7536, -0.028, -136.9047], [17.5928, 37.8848, -86.7745]);
+        ::thrum::ModelAsset::new("places/alarm", [-73.7536, -0.028, -136.9047], [17.5928, 37.8848, -85.449]);
     /// places/arcade.
     pub const ARCADE: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/arcade", [133.4405, -0.0167, -144.9235], [244.4065, 31.665, -27.1876]);
+        ::thrum::ModelAsset::new("places/arcade", [133.4405, -0.0167, -144.9235], [244.4065, 31.665, -28.869]);
     /// places/bedroom.
     pub const BEDROOM: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/bedroom", [-269.6745, -37.4011, -315.9466], [424.5101, 146.572, 302.6745]);
@@ -1114,22 +1114,22 @@ pub mod r#places {
         ::thrum::ModelAsset::new("places/mixtape", [171.68, -0.0024, -29.4576], [239.9201, 35.3623, 91.3199]);
     /// places/moon.
     pub const MOON: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/moon", [42.47, -0.3466, -40.095], [151.1654, 21.04, 3.9642]);
+        ::thrum::ModelAsset::new("places/moon", [42.47, -0.3466, -40.095], [151.1542, 21.04, 3.9757]);
     /// places/shortcut.
     pub const SHORTCUT: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/shortcut", [-1.8291, -0.294, 30.9779], [42.3986, 1.8843, 46.7657]);
+        ::thrum::ModelAsset::new("places/shortcut", [-0.0252, -0.294, 31.7699], [43.99, 1.8843, 46.2171]);
     /// places/skyroom.
     pub const SKYROOM: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/skyroom", [-232.6745, -37.3745, -287.9466], [309.08, 154.604, 302.6745]);
     /// places/station.
     pub const STATION: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/station", [85.271, -0.26, -4.2955], [126.2443, 10.265, 45.3386]);
+        ::thrum::ModelAsset::new("places/station", [85.2825, -0.26, -4.2957], [126.258, 10.265, 45.3392]);
     /// places/teddy.
     pub const TEDDY: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/teddy", [7.1851, -0.8628, -52.9179], [27.236, 23.6204, -33.7347]);
     /// places/town.
     pub const TOWN: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/town", [80.9295, -0.1085, 45.6057], [156.4178, 26.701, 83.1173]);
+        ::thrum::ModelAsset::new("places/town", [80.9178, -0.1085, 45.6082], [156.41, 26.701, 83.1218]);
     /// places/tray.
     pub const TRAY: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/tray", [-28.1102, -0.42, -27.0266], [28.1102, 0.9108, 27.0266]);

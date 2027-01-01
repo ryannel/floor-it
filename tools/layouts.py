@@ -141,6 +141,17 @@ def make(key):
         (17, 53),
         (-1, 37),
     ]
+    if key == "saturday":
+        # Give both grid slots the same sightline down the cardboard.
+        # Keep the original lap length so the bedroom set pieces stay on
+        # their marks. The first turn starts after the landing.
+        pts[1:5] = [
+            (0.0183, 3), (-0.0118, -9), (0.0958, -20), (-0.8351, -28),
+            (-9.0997, -40.3345), (-32.6149, -50.275), (-46.0547, -67.9638),
+        ]
+        pts[-2:] = [
+            (14.8605, 52), (0.2381, 37), (-0.2363, 29), (-0.0317, 20),
+        ]
     path = Path3([(x, 0, z) for x, z in pts], closed=True)
     station = lambda p: float(path.stations[pts.index(p)])
     moon = round(station((100, -23)) - 43.1, 1)
