@@ -281,12 +281,12 @@ impl Driver {
                     let n = V::from_array(hit.normal);
                     let amount = hit.depth + (1. - hit.time) * (b - a).dot(n);
                     if amount > deepest {
-                        best = Some(hit);
+                        best = Some((hit, (b - body.at).dot(body.nose)));
                         deepest = amount;
                     }
                 }
             }
-            let Some(hit) = best else {
+            let Some((hit, arm)) = best else {
                 break;
             };
             start = end;
@@ -303,7 +303,19 @@ impl Driver {
             self.x -= cross * (deepest + 0.002);
             self.d = (self.d - along * (deepest + 0.002) / scale)
                 .clamp(before.d.min(self.d), self.d.max(before.d));
-            self.deflect(k, hit, [along, cross]);
+            // A bumper pressing against a rail has a lever about the axle
+            // centre. Resolving translation alone lets the front tyres keep
+            // winding the nose into the rail until the car stalls on a hill.
+            // Transfer part of the lost normal velocity to yaw at low speed.
+            let closing = self.deflect(k, hit, [along, cross]);
+            if closing > 0. && self.speed < 8. && arm != 0. {
+                let [r, f, b] = body.margin;
+                let moment = ((f + b).powi(2) + 4. * r * r) / 12.;
+                let lever = arm * (cross * self.yaw.cos() + along * self.yaw.sin());
+                let impulse = closing * lever / (moment + lever * lever);
+                let transfer = smooth((8. - self.speed) / 5.);
+                self.tyres.yaw_rate += impulse.clamp(-0.45, 0.45) * transfer;
+            }
             if !backing && cross.abs() > 0.73 {
                 let c = &mut self.contact;
                 c.tangent = (-along * cross.signum()).atan2(cross.abs()) - 0.035 * cross.signum();
@@ -335,14 +347,14 @@ impl Driver {
             }
         }
     }
-    fn deflect(&mut self, k: Kit, hit: BumperHit, normal: [f32; 2]) {
+    fn deflect(&mut self, k: Kit, hit: BumperHit, normal: [f32; 2]) -> f32 {
         let mut velocity = self.velocity();
         let rubber = k.setup().style == super::handling::Style::Dodgem;
         let restitution = if rubber { 0.39 } else { 0.115 };
         let incoming = velocity.deflect(normal, restitution, if rubber { 0.044 } else { 0.086 });
         self.rubbing = true;
         if incoming <= 0.001 {
-            return;
+            return 0.;
         }
         let [forward, across] = velocity.components();
         self.speed = across.hypot(forward.max(0.));
@@ -357,6 +369,7 @@ impl Driver {
             self.clean = 0.;
             self.tyres.yaw_rate += normal[1] * 0.58 * smooth(incoming / 9.);
         }
+        incoming
     }
 }
 
@@ -499,7 +512,6 @@ impl Trail {
             self.length = (path + self.points[self.n - 1].gap(p)).clamp(3., 56.);
             p.message("Rewind!");
             p.burn = false;
-            p.magnet = 0.;
             p.surge = 0.;
             p.ask_timer = 0.;
             p.drift = Default::default();

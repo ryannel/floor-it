@@ -108,7 +108,7 @@ use race::{
     railway::{self, Railway},
     saturday::*,
 };
-use track::{MOON, RAIL, REWIND, SNOOZE};
+use track::{RAIL, REWIND, SNOOZE};
 
 #[test]
 fn the_box_has_six_choices_and_rematches_deal_new_toys() {
@@ -296,7 +296,7 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
         pads.players.map(|p| p.finish)
     );
     assert!(
-        presses[0] >= 5 && presses[1] > 0 && braking > 2,
+        presses[0] >= 5 && presses[1] == 0 && braking > 2,
         "{presses:?} brakes={braking}"
     );
     assert!(
@@ -396,44 +396,19 @@ fn snooze_is_shared_and_rewind_is_per_car_per_lap() {
         assert!(!r.paw_warning(one));
         for lap in [0, 1] {
             let at = w.length * lap as f32 + REWIND;
-            one.trick_cd = 3.;
+            let fuel = one.fuel;
             one.d = at + 0.03;
             one.x = -key(lap);
             r.morning.press(w, driver, &mut one, at - 0.12, 6., false);
-            assert_eq!(one.trick_cd, 3.);
+            assert_eq!(one.fuel, fuel);
             one.x = key(lap);
             r.morning.press(w, driver, &mut one, at - 0.12, 6., false);
-            one.trick_cd = 5.;
+            assert_eq!(one.fuel, fuel + 0.13);
             r.morning.press(w, driver, &mut one, at + 0.01, 6., false);
-            assert_eq!(one.trick_cd, 5.);
+            assert_eq!(one.fuel, fuel + 0.13);
             assert_eq!(one.trip.rewinds, (lap + 1) as u8);
         }
-        assert_eq!(one.trip.restored, 6.);
     }
-}
-
-#[test]
-fn split_routes_are_real_separation_for_magnets() {
-    let mut r = go(0, false);
-    for i in [0, 1] {
-        let p = &mut r.players[i];
-        p.d = MOON[0] + 12. + 4. * i as f32;
-        p.route = if i == 0 { -1 } else { 1 };
-        p.x = 3.5 * p.route as f32;
-        p.speed = 21.;
-    }
-    let pull = Input {
-        b: true,
-        ..Input::default()
-    };
-    once(&mut r, pull);
-    assert_eq!(r.players[0].magnet, 0.);
-    assert_eq!(r.players[0].trick_cd, 0.);
-    assert_eq!(r.players[1].dazzle, 0.);
-    r.players[1].route = -1;
-    r.players[1].x = -3.6;
-    once(&mut r, pull);
-    assert!(r.players[0].magnet > 1. && r.players[1].dazzle > 0.);
 }
 
 #[test]
@@ -494,25 +469,33 @@ fn a_ruler_edge_returns_the_displacement_to_the_free_side_even_with_a_wide_buggy
 }
 
 #[test]
-fn mischief_gives_the_driver_over_a_quarter_second_to_steer() {
-    let mut r = go(0, false);
-    r.kit[0].trick = 1;
-    let [lead, other, ..] = &mut r.players;
-    lead.x = 0.;
-    lead.d = 138.;
-    other.x = 0.;
-    other.d = 135.33;
-    r.tick([
-        Input {
-            b: true,
-            ..Input::default()
-        },
-        Input::default(),
-    ]);
-    assert!(r.traps[0].arm >= 0.25);
-    for _ in 0..28 {
-        assert_ne!(r.players[1].struck, Impact::Marbles);
-        r.tick([Input::default(); 2]);
+fn back_and_menu_adjustments_have_no_racing_effect_for_either_seat() {
+    for car in 0..6 {
+        let mut r = go(0, true);
+        r.kit[0] = Kit::new(car);
+        r.kit[1] = Kit::new((car + 1) % 6);
+        let mut same = r;
+        for f in 0..600 {
+            let gas = Input {
+                gas: 1.,
+                ..Default::default()
+            };
+            let press = Input {
+                b: f % 21 == 0,
+                setup: f % 37 == 0,
+                springs: f % 53 == 0,
+                ..gas
+            };
+            r.tick([press; 2]);
+            same.tick([gas; 2]);
+            for (p, q) in r.players.iter().zip(same.players.iter()) {
+                assert_eq!(
+                    [p.d, p.x, p.speed, p.fuel, p.stun, p.yaw],
+                    [q.d, q.x, q.speed, q.fuel, q.stun, q.yaw]
+                );
+                assert_eq!(p.hits, q.hits);
+            }
+        }
+        assert_eq!(r.stage, Phase::Run);
     }
-    assert!(r.traps.iter().any(|q| q.life > 4. && q.arm > 0.));
 }

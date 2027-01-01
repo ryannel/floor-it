@@ -8,7 +8,7 @@ pub const REST: f32 = 17.4;
 
 impl Kit {
     pub fn burn_time(self) -> f32 {
-        self.setup().duration + if self.gear == 2 { 0.21 } else { 0. }
+        self.setup().duration
     }
 }
 

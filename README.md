@@ -15,7 +15,7 @@ This is a work in progress. For a first build, clone with Git LFS into a fresh `
 3. Hold **RT** to rev, then keep it down to accelerate. For a flying start, tap **A** when **1** turns green. “Launch set!” means the car will spend its first boost at Go. You can save it for the first straight instead.
 4. Steer through bends with the left stick. Lift off RT to coast or squeeze LT to brake. To slide, turn and **tap LT**. Start with about half a stick of lock and adjust as the bend opens. Ease it towards the centre and the tyres grip again. Hold LT longer to brake. A clean line is quicker. A good slide earns boost when you catch it.
 5. **Tap A once** when the meter is green. The whole burst plays out. The gold bars show how long it has left. Braking cuts it short. Wait for the blue bars to refill, then press again. Holding the button won't spend a second charge. Drafting, catching a slide through a bend and chasing the leader help refill it. Try boosting just as you straighten up.
-6. Press **B** for your trick. Try to take the inside line, or nudge a rival onto the rug. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
+6. Hold your line over the starting ramp, then ease left as the tyres touch down. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
 7. Press **X** to honk as you pull alongside someone. Each toy has its own sound. Try **LT** in the box first. Listen for a nearby rival answering back. Holding a horn plays it once.
 
 **You drive both pedals.** Letting the stick return to centre straightens the wheels. Keep steering around the bend and choose your line through the forks. The gearbox shifts for you. Watch the rev lights above your speed as the clutch takes up. The blue and red labels belong to you for the whole race. Look at the gap under your position to see which of you is ahead.
@@ -33,10 +33,10 @@ For a relaxed first lap together, try Easy and leave the other settings alone. T
 | Honk on the grid or in a race | X | Z | X |
 | Test the horn in the box | LT | Z | X |
 | Honk on the bench | Right stick up | Z | X |
-| Cycle tricks in the box or rival pace on the map | X | G | M |
-| Switch stock or firm springs in the box or on the bench | Click the left stick | Q | B |
-| Back, use trick in a race | B | R | N |
-| Change gear in box, change field size on course screen | RB | E | L |
+| Change rival pace on the map | X | G | M |
+| Compare springs on the rolling road | Click the left stick | Q | B |
+| Back in menus | B | R | N |
+| Cycle field size on the course screen | RB | E | L |
 | Reset a stranded car to its last clear line | LB | T | K |
 | Open rolling road from the box | RT | Space | U |
 | Open or close everything on the bench | RT | Space | U |
@@ -52,11 +52,11 @@ For a relaxed first lap together, try Easy and leave the other settings alone. T
 | Solo from the box | Player one's Y | Y | — |
 | Pause or resume, sound menu from the box | Menu | P | P |
 
-The box remembers your equipment for each toy until you close the game. Choose **Soft tyres** to make turns easier, **Bumpers** to soften impacts or **Big battery** for longer boosts. **Magnet** pulls you towards the next racer. **Marbles** leaves a surprise behind you. Top Dog uses mustard. **Bubble** soaks up the next hit. It feeds a little charge back into the meter.
+Pick a car and press **A**. Everyone races on the same rules. The only power you spend is boost. Your choice of car changes its acceleration, grip and handling. Testing firm springs on the rolling road has no effect on a race.
 
 The rolling road is a working garage. Tap **RT** again to open the car. The **D-pad** picks a panel with left and right, then opens it with up or closes it with down. Try Special Delivery’s two cargo doors, or roll Top Dog with the lid up to see the gears turn. Orbit with the stick, press **A** to run the rollers, release to brake, and tap **X** to lift each wheel in turn. Hold the button to keep a corner raised. Click the right stick for dusk. Press **Y** to turn the lights on or off. Try it on Tangerine to see the headlamps pop up. **LB** and **RB** switch cars. Tap **LT** to get inside and use the stick to look around. **B** returns you to the box.
 
-Each player can change their camera independently on the starting grid and during the race. Press **RB** to get behind the wheel and again for the chase view. The needles move as you drive. On the aircraft and bath toys, you get a view over the nose. In the plane’s nose view, line the little wings up with the hoop. A tag at the edge of a forward onboard view tells you which side the other player is passing on. Look back to time a drop of marbles. Let go to return to the view you chose.
+Each player can change their camera independently on the starting grid and during the race. Press **RB** to get behind the wheel and again for the chase view. The needles move as you drive. On the aircraft and bath toys, you get a view over the nose. In the plane’s nose view, line the little wings up with the hoop. A tag at the edge of a forward onboard view tells you which side the other player is passing on. Look back to see who is drafting you. Let go to return to the view you chose.
 
 ## Around the house
 

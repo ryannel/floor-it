@@ -47,15 +47,8 @@ impl Morning {
         // triggered so a parked or spinning car can't farm a second refund.
         if s >= REWIND && before < REWIND + lap as f32 * w.length && (p.x - key(lap)).abs() < 2.43 {
             p.trip.rewinds += 1;
-            p.trip.restored += p.trick_cd;
-            let used = p.trick_cd > 0.07;
-            p.trick_cd = 0.;
             p.charge(0.13);
-            p.message(if used {
-                "Rewind! Trick ready"
-            } else {
-                "Rewind!"
-            });
+            p.message("Boost charge!");
         }
     }
 }

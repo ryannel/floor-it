@@ -468,7 +468,7 @@ impl Driver {
                 // the throttle opens. Both respond to the actual landing.
                 let kick = grip.piston.into_iter().fold(0.0_f32, |a, b| a.max(b.abs()));
                 let goal = if k.toy == 3 {
-                    if self.burn || self.magnet > 0. {
+                    if self.burn {
                         0.5 + 0.48 * (self.boost_age * 24. + self.d * 0.36).sin()
                     } else {
                         0.06 + grip.brake * 0.66 + self.land * 2.7

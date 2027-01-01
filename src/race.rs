@@ -29,7 +29,6 @@ const MAX_SPEED: f32 = 41.86;
 pub const STEP: f32 = 1. / 120.;
 pub const SLOTS: usize = 20;
 pub const STANDARD: usize = 8;
-pub const REEL_TIME: f32 = 1.31;
 #[path = "guest_specs.rs"]
 mod guest_specs;
 #[path = "handling.rs"]
@@ -70,10 +69,8 @@ pub const TALENT: [&str; 6] = [
     "Squeezes through gaps",
     "Rolls over trouble",
     "Fast on the straights",
-    "Leaves mustard behind",
+    "Holds speed through bends",
 ];
-pub const TRICKS: [&str; 3] = ["Magnet", "Marbles", "Bubble"];
-pub const GEAR: [&str; 3] = ["Soft tyres", "Bumpers", "Big battery"];
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Input {
@@ -163,8 +160,6 @@ pub struct Kit {
     pub toy: usize,
     /// Local index within either the starting tray or the visitor set.
     pub guest: bool,
-    pub trick: usize,
-    pub gear: usize,
     pub firm: bool,
     pub ready: bool,
 }
@@ -200,16 +195,11 @@ impl Kit {
             TOYS[self.toy]
         }
     }
-    pub fn mustard(self) -> bool {
-        !self.guest && self.toy == 5 && self.trick == 1
-    }
     pub fn guest(toy: usize) -> Self {
         Self {
             guest: true,
             toy,
             ready: false,
-            trick: [0, 2, 2, 1, 0, 2, 2, 0, 1, 1, 0, 2, 1, 0][toy],
-            gear: [0, 1, 2, 0, 2, 1, 1, 0, 2, 0, 1, 2, 2, 0][toy],
             firm: matches!(toy, 2 | 4 | 8 | 9 | 13),
         }
     }
@@ -217,8 +207,6 @@ impl Kit {
         Self {
             toy,
             guest: false,
-            trick: [0, 1, 2, 2, 0, 1][toy],
-            gear: [0, 2, 1, 0, 2, 1][toy],
             firm: false,
             ready: false,
         }
@@ -241,8 +229,6 @@ pub enum Impact {
     Body,
     Paw,
     Rail,
-    Marbles,
-    Mustard,
     Prop(Kind),
 }
 /// Rubber skirt only. A light squeeze and a hard bank have different sounds.
@@ -289,7 +275,6 @@ pub struct Driver {
     pub vy: f32,
     pub angle: f32,
     pub bank: f32,
-    pub padded: bool,
     pub fuel: f32,
     pub burn: bool,
     pub ask_timer: f32,
@@ -305,10 +290,6 @@ pub struct Driver {
     pub boost_age: f32,
     pub land: f32,
     pub air: f32,
-    pub trick_cd: f32,
-    pub shield: f32,
-    pub magnet: f32,
-    pub magnet_target: usize,
     pub pickup: f32,
     pub finish: Option<f32>,
     pub place: usize,
@@ -318,13 +299,11 @@ pub struct Driver {
     pub clean: f32,
     pub reserve: f32,
     pub grit: f32,
-    pub dazzle: f32,
     pub pad_flash: f32,
     pub skid: f32,
     pub pads: u32,
     pub hits: u32,
     pub struck: Impact,
-    pub empty_magnet: u32,
     pub launches: u32,
     pub contacted: u8,
     pub gold: bool,
@@ -362,14 +341,6 @@ impl Driver {
         if self.immunity > 0. {
             return false;
         }
-        if self.shield > 0. {
-            self.shield = 0.;
-            self.immunity = 0.88;
-            self.charge(0.135);
-            self.message("Saved!");
-            return false;
-        }
-        let hard = if self.padded { hard * 0.55 } else { hard };
         self.hits += 1;
         self.struck = Impact::Body;
         // A swat transfers lateral momentum. Keep the remaining forward
@@ -388,17 +359,6 @@ impl Driver {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Trap {
-    pub d: f32,
-    pub x: f32,
-    pub life: f32,
-    pub arm: f32,
-    pub yellow: bool,
-    pub owner: usize,
-    pub altitude: f32,
-    pub shortcut: bool,
-}
 #[derive(Clone, Copy, Debug)]
 pub struct Race {
     pub stage: Phase,
@@ -406,8 +366,6 @@ pub struct Race {
     pub bench: Bench,
     pub onboard: [bool; 2],
     pub kit: [Kit; SLOTS],
-    // Trick and upgrade follow each player's copy. Auto drive follows the seat.
-    pub setups: [[Option<(u8, u8, bool)>; 6]; 2],
     pub saved_second: Option<Kit>,
     pub players: [Driver; SLOTS],
     pub trails: [scenery::Trail; SLOTS],
@@ -421,7 +379,6 @@ pub struct Race {
     pub cup: bool,
     pub total: [u16; SLOTS],
     pub wins: [u16; 2],
-    pub traps: [Trap; 8],
     pub map: usize,
     pub clock: f32,
     pub elapsed: f32,
@@ -454,7 +411,6 @@ impl Default for Race {
             bench: Bench::default(),
             onboard: [false; 2],
             kit: std::array::from_fn(|i| Kit::new([0, 1, 3, 5].get(i).copied().unwrap_or(0))),
-            setups: [[None; 6]; 2],
             saved_second: None,
             players: [Driver::default(); SLOTS],
             trails: [scenery::Trail::default(); SLOTS],
@@ -468,7 +424,6 @@ impl Default for Race {
             cup: false,
             total: [0; SLOTS],
             wins: [0; 2],
-            traps: [Trap::default(); 8],
             map: 0,
             clock: 0.,
             elapsed: 0.,
@@ -611,16 +566,7 @@ impl Race {
         }
     }
     fn pick(&mut self, seat: usize, toy: usize) {
-        let prior = self.kit[seat];
-        let saved = &mut self.setups[seat];
-        saved[prior.toy] = Some((prior.trick as u8, prior.gear as u8, prior.firm));
-        let mut next = Kit::new(toy);
-        if let Some((trick, gear, firm)) = saved[toy] {
-            next.firm = firm;
-            next.trick = usize::from(trick);
-            next.gear = usize::from(gear);
-        }
-        self.kit[seat] = next;
+        self.kit[seat] = Kit::new(toy);
         self.players[seat].say = 0.;
     }
     fn box_again(&mut self) {
@@ -697,12 +643,10 @@ impl Race {
                 x,
                 place,
                 fuel: 1.,
-                padded: self.kit[i].gear == 1,
                 ..Driver::default()
             };
             self.players[i].repose(&TRACKS[self.course], self.kit[i]);
         }
-        self.traps = [Trap::default(); 8];
         self.paw_clock = -1.;
         self.train = Default::default();
         self.morning = Default::default();
@@ -752,9 +696,8 @@ impl Race {
                         self.bench.change_car();
                     }
                     if edge[i].springs {
-                        self.kit[i].firm = !self.kit[i].firm;
+                        self.bench.firm = !self.bench.firm;
                     }
-                    self.bench.firm = self.kit[i].firm;
                     self.bench.tick(self.kit[i].toy, input[i], edge[i]);
                 }
             }
@@ -765,7 +708,6 @@ impl Race {
                 }
                 if let Some(i) = edge.iter().position(|k| k.inspect) {
                     self.bench = Bench::open(i);
-                    self.bench.firm = self.kit[i].firm;
                     self.stage = Phase::Bench;
                     self.focus = 0.;
                     return;
@@ -795,41 +737,6 @@ impl Race {
                         self.pick(i, toy);
                     }
                     let p = &mut self.kit[i];
-                    if key.setup {
-                        p.trick = (p.trick + 1) % 3
-                    }
-                    if key.gear {
-                        p.gear = (p.gear + 1) % 3
-                    }
-                    // Explain just the setting this driver touched. The
-                    // other half of the tray keeps showing its own hint.
-                    if key.springs {
-                        p.firm = !p.firm;
-                    }
-                    if key.setup || key.gear || key.springs {
-                        let hint = if key.springs {
-                            if p.firm {
-                                "Firm springs. Less body roll."
-                            } else {
-                                "Stock springs. Softer ride."
-                            }
-                        } else if key.gear {
-                            [
-                                "Grip through tight turns.",
-                                "Take softer hits.",
-                                "Your boost lasts longer.",
-                            ][p.gear]
-                        } else {
-                            match p.trick {
-                                0 => "Pull closer to the car ahead.",
-                                1 if p.toy == 5 => "Leave a trail of mustard.",
-                                1 => "Drop marbles behind you.",
-                                _ => "Block the next hit.",
-                            }
-                        };
-                        self.players[i].toast = hint;
-                        self.players[i].say = 3.36;
-                    }
                     if key.a {
                         p.ready = true
                     }
@@ -1180,83 +1087,6 @@ impl Race {
     pub fn bot(&self, i: usize) -> Input {
         drivers::pilot(self, i)
     }
-    fn trick(&mut self, i: usize) {
-        let kit = self.kit[i];
-        let p = self.players[i];
-        if p.trick_cd > 0. || p.finish.is_some() {
-            return;
-        }
-        let w = self.track();
-        let close = (0..self.active())
-            .filter(|&j| {
-                j != i
-                    && self.players[j].finish.is_none()
-                    && self.players[j].shortcut == p.shortcut
-                    && (self.players[j].route == p.route
-                        || self.players[j].route == 0
-                        || p.route == 0)
-                    && self.players[j].d > p.d
-                    && self.players[j].d < p.d + 70.
-            })
-            .min_by(|&j, &k| self.players[j].d.total_cmp(&self.players[k].d));
-        let car = &mut self.players[i];
-        car.trick_cd = if p.tow > 0.57 { 4.9 } else { 6.5 };
-        match kit.trick {
-            0 => {
-                if let Some(target) = close {
-                    car.magnet = REEL_TIME;
-                    car.magnet_target = target;
-                    car.charge(0.076);
-                    car.message("Reel them in!");
-                    let other = &mut self.players[target];
-                    if other.shield <= 0. && other.immunity <= 0. {
-                        other.speed *= 0.932;
-                        other.dazzle = 0.52;
-                        other.immunity = 0.572;
-                        other.message("Magnet!");
-                    }
-                } else {
-                    // No one ahead. Show why the magnet did not fire, and leave it ready.
-                    car.trick_cd = 0.;
-                    car.empty_magnet += 1;
-                    car.message("Need a target")
-                }
-            }
-            1 => {
-                let index = self
-                    .traps
-                    .iter()
-                    .enumerate()
-                    .min_by(|a, b| a.1.life.total_cmp(&b.1.life))
-                    .unwrap()
-                    .0;
-                let altitude = if w.id == 3 {
-                    p.rise(w)
-                } else {
-                    w.ramp(w.wrap(p.d - 2.67), p.x)
-                };
-                self.traps[index] = Trap {
-                    altitude,
-                    shortcut: p.shortcut,
-                    d: p.d - 2.67,
-                    x: p.x,
-                    life: 5.72,
-                    arm: 0.255,
-                    yellow: kit.mustard(),
-                    owner: i,
-                };
-                car.message(if kit.mustard() {
-                    "Mustard!"
-                } else {
-                    "Marbles!"
-                });
-            }
-            _ => {
-                car.shield = 3.92;
-                car.message("Bubble!")
-            }
-        }
-    }
     fn drive(&mut self, input: [Input; 2], edges: [Input; 2]) {
         let w = self.track();
         let n = self.active();
@@ -1269,10 +1099,6 @@ impl Race {
         }
         if self.bridge_clock >= 0. {
             self.bridge_clock += STEP;
-        }
-        for trap in &mut self.traps {
-            trap.life = (trap.life - STEP).max(0.);
-            trap.arm = (trap.arm - STEP).max(0.);
         }
         let lead = (0..n)
             .map(|i| old[i].d.min(limit))
@@ -1306,11 +1132,6 @@ impl Race {
             }
         });
         self.brains = brains;
-        for (i, &(_, edge)) in controls[..n].iter().enumerate() {
-            if edge.b {
-                self.trick(i)
-            }
-        }
         // Freeze the extent for this tick so two simultaneous contacts are fair.
         let extent = self.paw_reach();
         let swiping = self.paw_release < 0.;
@@ -1409,40 +1230,6 @@ impl Race {
                 .press(w, i, p, old[i].d, self.elapsed, self.paw_lap >= 1);
             self.train.interact(p, kit, w);
             deflect |= playthings::interact(&toys, p, kit, w, w.wrap(old[i].d));
-            if p.immunity <= 0. {
-                for trap in &mut self.traps {
-                    if trap.life > 0.
-                        && trap.arm <= 0.
-                        && trap.owner != i
-                        && (p.rise(w) - trap.altitude).abs() < 1.14
-                        && p.shortcut == trap.shortcut
-                        && (p.d - trap.d).abs() < if trap.yellow { 2.83 } else { 1.89 }
-                        && (p.x - trap.x).abs()
-                            < if kit.setup().style == handling::Style::Red {
-                                1.48
-                            } else {
-                                1.947
-                            }
-                    {
-                        trap.life = 0.;
-                        if p.bump(
-                            if p.x > trap.x { 12. } else { -12. },
-                            0.843 * kit.setup().armour(),
-                        ) {
-                            p.struck = if trap.yellow {
-                                Impact::Mustard
-                            } else {
-                                Impact::Marbles
-                            };
-                            p.message(if trap.yellow {
-                                "Slippery!"
-                            } else {
-                                "Oh, marbles!"
-                            })
-                        }
-                    }
-                }
-            }
         }
         if deflect != 0 {
             for (j, at) in self.deflected.iter_mut().enumerate() {
@@ -1659,14 +1446,10 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
         &mut p.immunity,
         &mut p.wall,
         &mut p.land,
-        &mut p.trick_cd,
-        &mut p.shield,
-        &mut p.magnet,
         &mut p.pickup,
         &mut p.say,
         &mut p.grit,
         &mut p.skid,
-        &mut p.dazzle,
         &mut p.pad_flash,
     ] {
         decay(t);
@@ -1698,13 +1481,12 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
             a.x.signum() * ((a.x.abs() - 0.125) / 0.875).clamp(0., 1.)
         };
         p.steer += (steering - p.steer) * dt * car.steer;
-        let soft = if k.gear == 0 { 1.232 } else { 1. };
         let target = p.steer * car.turn * car.swing(p.speed, brake) * (1. + brake * 0.27)
-            - bend * 1.32 * p.speed.powi(2) * 0.059 / soft;
+            - bend * 1.32 * p.speed.powi(2) * 0.059;
         if p.stun > 0. {
             p.dx *= 0.985;
         } else {
-            p.dx += (target - p.dx) * dt * grip * soft * car.settle;
+            p.dx += (target - p.dx) * dt * grip * car.settle;
         }
         p.x += dt * p.dx * (p.speed * 0.354).min(1.);
     }
@@ -1715,12 +1497,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
     };
     let outside = shoulder > 0.07;
     p.clean = if outside { 0. } else { (p.clean + dt).min(3.) };
-    let dirt = car.dirt
-        * if k.gear == 0 && !car.chunky() {
-            0.55
-        } else {
-            1.
-        };
+    let dirt = car.dirt;
     let rough = dirt * shoulder * if w.id < 3 { 3.15 } else { 3.59 };
     if outside && p.speed > 8. {
         p.grit = 0.134;
@@ -1732,21 +1509,13 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
     let bonus = car.rhythm(p, brake, corner);
     let corner_speed =
         23.86 + car.trim + bonus - corner * car.corner - car.scrub * p.steer.abs() - rough;
-    let powered = p.burn || p.magnet > 0.;
-    let throttle = gas.max(if powered { 1. } else { 0. });
-    let extra = if p.burn {
-        car.thrust
-    } else if p.magnet > 0. {
-        6.81 + 1.71 * p.tow
-    } else {
-        0.
-    };
+    let throttle = if p.burn { 1. } else { gas };
+    let extra = if p.burn { car.thrust } else { 0. };
     let pace_help = (p.tow * 5.86 + p.draft * car.slipstream()).min(6.31);
     let rack;
     let distance;
     if w.id < 3 {
-        // The motor listens only to the pedal. Rocket thrust and the
-        // magnet are short, deliberate forces applied by the tyre solver.
+        // The pedal drives the motor. The booster applies its own force.
         p.escape(w, k, gas, brake);
         let turn = p.steer_car(k, a.x.clamp(-1., 1.), brake, bend);
         rack = turn.rack;

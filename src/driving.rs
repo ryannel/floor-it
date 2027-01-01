@@ -228,7 +228,17 @@ impl Driver {
             1.
         };
         let moving = -delta * through / lock.max(0.01);
-        let slow = -steer * car.swing(speed, brake);
+        // At walking speed a tyre pressed into a real kerb cannot take
+        // full inward lock. Let the steering stop at the contact tangent.
+        // Pulling away from the contact always gets the full rack back.
+        let mut slow = -steer * car.swing(speed, brake);
+        let c = self.contact;
+        if active < 1. && c.side > 0. && (self.climbing || self.shortcut) {
+            let at_rail = -(c.tangent + self.yaw).clamp(-lock, lock) / lock;
+            if (at_rail - slow) * c.normal > 0. {
+                slow += (at_rail - slow) * smooth(c.side / 0.18);
+            }
+        }
         let rack = (slow + (moving - slow) * active).clamp(-1., 1.);
         Steering {
             rack,

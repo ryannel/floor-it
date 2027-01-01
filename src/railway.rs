@@ -36,7 +36,6 @@ impl Default for Railway {
 pub struct Passage {
     pub snoozed: bool,
     pub rewinds: u8,
-    pub restored: f32,
     pub choice: i8, // -1 loft, +1 express
     pub checked: bool,
     pub vaulted: bool,

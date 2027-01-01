@@ -223,47 +223,6 @@ fn dusty(g: &mut Canvas, r: &Race) {
         }
     }
 }
-/// Two streams of red and blue magnet filings. Advect them towards the
-/// pursuing toy. Both panes see the same path and the same release.
-fn pull(g: &mut Canvas, a: Car, b: Car, time: f32, remaining: f32) {
-    let start = a.root.p(v(0., 0.699, -1.28));
-    let end = b.root.p(v(0., 0.611, 1.18));
-    let distance = start.distance(end);
-    if distance < 0.44 || distance > 76. {
-        return;
-    }
-    let sideways = a.root.q * V::X;
-    let height = (distance * 0.124).clamp(0.24, 2.52);
-    let fade = smooth(remaining * 4.8) * smooth((crate::race::REEL_TIME - remaining) * 8.5);
-    let count = (distance * 1.45).round().clamp(7., 46.) as usize;
-    for (side, color) in [(-1., v(0.128, 1.18, 2.97)), (1., v(2.84, 0.177, 0.034))] {
-        let arc = |u: f32| {
-            let wave = (u * std::f32::consts::PI).sin();
-            let position = (u * 5.415 + time * 3.1).cos();
-            start.lerp(end, u)
-                + sideways * side * (0.317 + wave * (0.44 + 0.146 * position))
-                + V::Y * (wave * (height + 0.17 * side * position))
-        };
-        for j in 0..count {
-            let s = (j as f32 + (1. - (time * 8.15).fract())) / count as f32;
-            let at = arc(s);
-            g.alpha = fade * 0.84;
-            line(
-                g,
-                at,
-                arc((s + 0.46 / count as f32).min(1.)),
-                0.054,
-                color * 1.56,
-                WHITE,
-            );
-            g.alpha = 1.;
-            blob(g, at, 0.229, color, fade * 0.373);
-        }
-        let bulb = arc(0.);
-        shine(g, bulb, 0.308, color, fade * 0.813);
-        blob(g, arc(1.), 0.312, color, fade * 0.73);
-    }
-}
 fn kitten(g: &mut Canvas, r: &Race) {
     // All the parts cast through the same depth-tested layer as the tyres.
     // The paw's patch loosens while the paw is in the air.
@@ -636,63 +595,13 @@ pub fn draw(
             tread::tracks(g, traces, r.elapsed);
         }
         course_effects(g, r, view);
-        for trap in &r.traps {
-            if trap.life <= 0. {
-                continue;
-            }
-            let mut base = w.route(trap.d, trap.x, trap.shortcut);
-            base.at += base.up * trap.altitude;
-            if trap.arm > 0. {
-                let a = trap.arm / 0.255;
-                base.at += base.up * (a * 0.42 + 1.17 * (a * 3.141593).sin());
-                spot(
-                    g,
-                    base.at - base.up * 0.12,
-                    base.right * 1.65,
-                    base.forward * 1.46,
-                    GOLD * 2.,
-                    0.46,
-                );
-            }
-            if trap.yellow {
-                for j in 0..24 {
-                    let s = j as f32 / 24.;
-                    let p = base.p((s * 13.).sin() * 0.676, 0.086, 4. * s - 2.);
-                    spot(
-                        g,
-                        p,
-                        base.right * 0.649,
-                        base.forward * 0.51,
-                        v(2.612, 1.251, 0.032),
-                        0.86,
-                    );
-                }
-            } else {
-                for j in 0..18 {
-                    let col = [BLUE, GOLD, LIME, RED][j % 4];
-                    let at = base.p(
-                        noise(j as i32) * 2.56 - 1.28,
-                        0.181 + 0.091 * (t * 3. + j as f32).sin(),
-                        noise(j as i32 + 1) * 1.7 - 0.85,
-                    );
-                    blob(g, at, 0.374, col, 0.966);
-                    blob(
-                        g,
-                        at + g.up * 0.065 - g.right * 0.064,
-                        0.137,
-                        WHITE * 2.,
-                        0.877,
-                    );
-                }
-            }
-        }
     }
     for (i, &c) in cars.iter().enumerate() {
         if !c.active || g.eye.distance(c.root.at) > 80. || g.forward.dot(c.root.at - g.eye) < -2. {
             continue;
         }
         // Keep real projected headlights and dash needles. Don't draw our own
-        // billboard beams, shield, or pickup sparks right in the driver's lens.
+        // billboard beams or pickup sparks right in the driver's lens.
         if coverage[i] < 0.82 || (i == view && r.seated(view)) {
             continue;
         }
@@ -843,27 +752,6 @@ pub fn draw(
         }
         if w.id == 4 {
             wake(g, r, i, c);
-        }
-        if p.magnet > 0. && r.players[p.magnet_target].d > p.d + 2.55 {
-            pull(g, c, cars[p.magnet_target], t, p.magnet);
-        }
-        if p.shield > 0. {
-            let mid = c.root.p(v(0., 0.64, 0.));
-            let alpha = if p.shield > 0.69 {
-                0.67
-            } else {
-                0.37 + 0.36 * (t * 17.).cos()
-            };
-            g.alpha = alpha;
-            for k in 0..72 {
-                let edge = |j: i32| {
-                    let u = j as f32 * TAU / 72.;
-                    mid + (g.right * u.sin() + g.up * u.cos()) * 1.663
-                };
-                line(g, edge(k), edge(k + 1), 0.027, BLUE, WHITE);
-            }
-            g.alpha = 1.;
-            blob(g, mid, 1.788, BLUE, 0.139);
         }
         if p.pickup > 0. || p.hits > 0 && p.stun > 0.0 {
             let age = 1. - (p.pickup / 0.643).max(p.stun / 0.523).min(1.);

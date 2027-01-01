@@ -287,10 +287,10 @@ fn player_card(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let inset = (slot * 0.044).min(50.);
     let w = slot - 2. * inset;
     let x = slot * i as f32 + inset;
-    let y = 789.;
+    let y = 835.;
     let right = x + w;
     let f = (w / 689.).clamp(0.65, 1.);
-    tag(g, x, y, w, 178., PAPER);
+    tag(g, x, y, w, 132., PAPER);
     paper(g, x + 5., y + 5., w - 10., 72., 7., c, c * 0.741);
     paper(g, x + 15., y + 15., 62. * f, 52., 7., PAPER, PAPER * 0.814);
     mid(g, x + 15. + 31. * f, y + 27., 26. * f, PLAYERS[i], NAVY);
@@ -335,58 +335,24 @@ fn player_card(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let title = TOYS[k.toy];
     let sz = (34. * f).min((right - bw - 27. - sx) / g.width(title, 1.));
     heavy(g, sx, y + (80. - sz) * 0.5, sz, title, LIGHT);
-    let controls = if pad {
-        ["X", "RB", "LT"]
+    let horn = if pad {
+        "LT"
     } else if i == 0 {
-        ["G", "E", "Z"]
+        "Z"
     } else {
-        ["M", "L", "X"]
+        "X"
     };
-    let trick = if k.toy == 5 && k.trick == 1 {
-        "Mustard"
-    } else {
-        TRICKS[k.trick]
-    };
-    let u = [trick, GEAR[k.gear], "Horn"];
-    let p = r.players[i];
-    let detail = if p.say > 0. && !k.ready {
-        p.toast
-    } else {
-        TALENT[k.toy]
-    };
-    let springs = if pad {
-        "LS"
-    } else if i == 0 {
-        "Q"
-    } else {
-        "B"
-    };
-    let rig = if k.firm { "Firm ride" } else { "Stock ride" };
     fit(
         g,
-        x + 20.,
-        y + 90.,
-        22.1 * f,
-        w - 225. * f - 23.,
-        detail,
+        x + 23.,
+        y + 91.,
+        23. * f,
+        w - 164. * f - 30.,
+        TALENT[k.toy],
         NAVY,
     );
-    stamp(g, right - 158. * f, y + 100., 31. * f, springs, c);
-    fit(g, right - 133. * f, y + 90., 21. * f, 118. * f, rig, NAVY);
-    for j in 0..3 {
-        let s = x + 17. + (w - 24.) * [0., 0.314, 0.683][j];
-        let accent = [SEA, BERRY, NAVY][j];
-        stamp(g, s + 21. * f, y + 144., 35. * f, controls[j], accent);
-        fit(
-            g,
-            s + 51. * f,
-            y + 133.,
-            22.56 * f,
-            w * [0.301, 0.356, 0.297][j] - 63. * f,
-            u[j],
-            NAVY,
-        );
-    }
+    stamp(g, right - 117. * f, y + 102., 32. * f, horn, NAVY);
+    fit(g, right - 89. * f, y + 91., 22. * f, 73. * f, "Horn", NAVY);
 }
 fn toybox(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
     let w = g.span;
@@ -471,7 +437,7 @@ fn inspection(g: &mut Canvas, r: &Race, pad: bool) {
     } else {
         "B"
     };
-    let rig = if r.kit[i].firm {
+    let rig = if b.firm {
         "Firm springs"
     } else {
         "Stock springs"
@@ -870,11 +836,11 @@ fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool) {
     let controls = if missing {
         "Plug it back in or use the keyboard."
     } else if pad {
-        "A boost    B trick    X horn    Y lights"
+        "A boost    X horn    Y lights"
     } else if i == 0 {
-        "F boost    R trick    Z horn    H lights"
+        "F boost    Z horn    H lights"
     } else {
-        "Enter boost    N trick    X horn    J lights"
+        "Enter boost    X horn    J lights"
     };
     let f = (w * 0.881 / g.width(controls, 1.)).min(21.);
     mid(g, cx, 301., f, controls, LIGHT);
@@ -1465,12 +1431,12 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
         SKY
     };
     let compact = r.seated(i);
-    let span = (g.span - 34.).min(1024.);
+    let span = (g.span - 40.).min(if compact { 452. } else { 511. });
     let x = (g.span - span) * 0.5;
-    let width = span * 0.422;
+    let width = (span * 0.756).round();
     let centre = if compact { 952. } else { 931. };
     let height = if compact { 55. } else { 83. };
-    let scale = (span / 756.).min(1.);
+    let scale = (span / 490.).min(1.);
     let key = if keys[0] == "Enter" { 43. } else { 29. } * scale;
     let dx = key * 2.;
     let row = centre - if compact { 0. } else { 14. };
@@ -1483,7 +1449,7 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
         keys[0],
         if ready && !waiting { LIME } else { DARK },
     );
-    let bar = width * 0.342;
+    let bar = width * 0.413;
     let max = width - dx - if compact { bar + 21. } else { 18. };
     fit(
         g,
@@ -1516,8 +1482,8 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
         );
     }
     // Speed in the toy's miniature world, in the same units as its gauge.
-    let cx = g.span * 0.5;
-    let dial = span - 2. * width - 17.;
+    let dial = span - width - 9.;
+    let cx = x + span - dial * 0.5;
     tag(
         g,
         cx - dial * 0.5,
@@ -1577,41 +1543,6 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
             } else {
                 "km/h"
             },
-            PAPER,
-        );
-    }
-    let right = x + span - width;
-    let skill = if kit.mustard() {
-        "Mustard"
-    } else {
-        TRICKS[kit.trick]
-    };
-    let cooling = p.trick_cd > 0.;
-    let wait = if cooling { 71. } else { 13. };
-    tag(g, right, centre - height * 0.5, width, height, NAVY);
-    stamp(
-        g,
-        right + 30. * scale,
-        centre,
-        37. * scale,
-        keys[1],
-        if cooling { DARK } else { BERRY },
-    );
-    fit(
-        g,
-        right + 59. * scale,
-        centre - 12.,
-        24.,
-        width - (59. + wait) * scale,
-        skill,
-        if cooling { PAPER * 0.62 } else { LIGHT },
-    );
-    if cooling {
-        g.right_text(
-            right + width - 13. * scale,
-            centre - 10. * scale,
-            20. * scale,
-            &format!("{:.1}", p.trick_cd),
             PAPER,
         );
     }
@@ -1809,10 +1740,8 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             Guide::Snooze if r.looking_back(i) => "Alarm ahead".into(),
             Guide::Snooze => "<  Snooze for both".into(),
             Guide::RewindLeft | Guide::RewindRight if r.looking_back(i) => "Tape ahead".into(),
-            Guide::RewindLeft if p.trick_cd < 0.07 => "<  Charge".into(),
-            Guide::RewindRight if p.trick_cd < 0.07 => "Charge  >".into(),
-            Guide::RewindLeft => "<  Refill trick".into(),
-            Guide::RewindRight => "Refill trick  >".into(),
+            Guide::RewindLeft => "<  Boost charge".into(),
+            Guide::RewindRight => "Boost charge  >".into(),
             Guide::Cat if r.looking_back(i) => "Cat ahead!".into(),
             Guide::Cat => "<  Paw! Steer left".into(),
             Guide::Moon if r.looking_back(i) => "Space fork ahead".into(),

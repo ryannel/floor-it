@@ -90,18 +90,18 @@ fn the_fast_lane_has_a_gap_and_the_model_is_solid_on_both_laps() {
 }
 
 #[test]
-fn both_seats_get_the_same_deflection_and_bumpers_soften_it() {
+fn both_seats_get_the_same_deflection() {
     let mut r = stage(1, false, Kind::Apple, false);
     r.players[0].d = r.course_toys()[0].unwrap().d - 1.42;
     r.players[1] = r.players[0];
-    r.players[1].padded = true;
+    r.kit[1] = r.kit[0];
     // Equal longitudinal contact. Keep separate halves of the apple.
     let a = r.course_toys().into_iter().flatten().next().unwrap();
     r.players[0].x = a.x + 1.12;
     r.players[1].x = a.x - 1.12;
     r.tick([Input::default(); 2]);
     assert_eq!((r.players[0].hits, r.players[1].hits), (1, 1));
-    assert!(r.players[0].stun > r.players[1].stun && r.players[0].speed < r.players[1].speed);
+    assert_eq!(r.players[0].stun, r.players[1].stun);
     assert!(r.deflected[0] > 0.);
     let start = r.course_toys()[0].unwrap();
     for _ in 0..21 {
@@ -111,14 +111,13 @@ fn both_seats_get_the_same_deflection_and_bumpers_soften_it() {
 }
 
 #[test]
-fn a_bubble_gets_you_through_a_whole_family_of_ducks() {
+fn a_contact_only_counts_once_per_group() {
     let mut r = stage(4, false, Kind::Duck, false);
-    r.players[0].shield = 1.6;
     for _ in 0..120 {
         r.tick([Input::default(); 2]);
     }
     let p = r.players[0];
-    assert!(p.shield == 0. && p.hits == 0 && p.contacted != 0);
+    assert!(p.hits == 1 && p.contacted != 0);
     assert_eq!(p.launches, 0);
 }
 

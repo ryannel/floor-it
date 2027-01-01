@@ -80,7 +80,7 @@ impl Surface {
         } else {
             (grip, loss)
         };
-        (grip * if k.gear == 0 { 1.083 } else { 1. }, loss)
+        (grip, loss)
     }
 }
 
@@ -271,8 +271,6 @@ impl Driver {
             let time = self.boost_age;
             (car.jet * 0.287 + car.kick * 7.31 * (-time * 6.8).exp() + 2.4 * self.tow)
                 * smooth((time + 0.032) / 0.088)
-        } else if self.magnet > 0. {
-            7.3 + 2.6 * self.tow
         } else {
             0.
         };

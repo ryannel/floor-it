@@ -1181,10 +1181,6 @@ pub fn preview(r: &mut Race, v: &str) -> bool {
         if w.inside(w.wrap(p.d)) {
             p.route = p.x.signum() as i8
         }
-        if mode == "magnet" && i == 0 {
-            p.magnet = 1.032;
-            p.magnet_target = 1;
-        }
         if mode == "boost" && i == 0 {
             p.fuel = 0.;
             p.bursts = 1;

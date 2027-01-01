@@ -156,6 +156,98 @@ fn brake_tap_without_a_turn_cannot_collect_a_slide() {
         assert_eq!((p.drift.side, p.drift.caught), (0., 0));
     }
 }
+
+#[test]
+fn the_bumper_yields_when_a_standing_start_leans_on_either_ramp_rail() {
+    // Red Racer in the Quick grid, after rewinding from a crash beyond
+    // the first ramp. Same corrective inputs every 150 ms on either side.
+    for toy in [2, 5] {
+        for side in [-1., 1.] {
+            let jump = super::track::TRACKS[0].jumps[0];
+            let k = Kit::new(toy);
+            let x = jump.x + side * (jump.half - 1.44);
+            let mut r = solo(k, jump.lip - jump.ramp - 0.1, x, 0.);
+            let mut stick = 0.;
+            let mut touched = false;
+            for f in 0..360 {
+                if f % 18 == 0 {
+                    let lane = jump.x + side * (jump.half - 0.57);
+                    let steer = aim_stick(&r.players[0], k, r.track(), lane, 1.);
+                    stick = (steer * 6.).round() / 6.;
+                }
+                let p = tick(&mut r, stick, 0., false);
+                touched |= p.rubbing && p.climbing;
+                assert_eq!(p.contact.rewinds + p.contact.reversals, 0);
+                if p.d > jump.lip + 1. {
+                    break;
+                }
+            }
+            let p = r.players[0];
+            assert!(
+                touched && p.d > jump.lip + 1.,
+                "toy {toy} rail {side} touched {touched} distance {} speed {}",
+                p.d,
+                p.speed
+            );
+        }
+    }
+}
+#[test]
+fn both_slots_can_launch_straight_and_land_before_the_first_corner() {
+    // Keep the stick centred to catch any asymmetry in the grid, rail
+    // alignment or launch surface. The driver steers from the landing.
+    for toy in 0..6 {
+        for seat in 0..2 {
+            let mut plain = 0.;
+            for burst in [false, true] {
+                let mut r = Race {
+                    extras: false,
+                    ..Default::default()
+                };
+                r.kit[seat] = Kit::new(toy);
+                r.start(true);
+                while r.stage == super::race::Phase::Grid {
+                    r.tick([Input::default(); 2]);
+                }
+                let mut pad = [Input::default(); 2];
+                pad[seat] = Input {
+                    gas: 1.,
+                    a: burst,
+                    ..Default::default()
+                };
+                let mut land = false;
+                for t in 0..540 {
+                    r.tick(pad);
+                    let p = r.players[seat];
+                    assert_eq!(p.contact.count, 0, "car {toy} slot {seat} at {}", p.d);
+                    assert_eq!(p.steer, 0.);
+                    if p.launches > 0 && p.grounded() {
+                        land = true;
+                    }
+                    if t == 239 {
+                        if burst {
+                            assert!(p.speed > plain + 5., "{toy} {plain} {}", p.speed);
+                        } else {
+                            plain = p.speed;
+                        }
+                    }
+                    if p.d > 46. {
+                        break;
+                    }
+                }
+                let p = r.players[seat];
+                assert!(
+                    p.d > 46. && p.launches == 1 && land,
+                    "{toy} {seat} {burst} {} {} {}",
+                    p.d,
+                    p.launches,
+                    p.height
+                );
+                assert_eq!(p.bursts, u32::from(burst));
+            }
+        }
+    }
+}
 #[test]
 fn a_long_stop_does_not_trigger_a_rescue() {
     let mut r = solo(Kit::new(0), 8., 7.14, 0.);

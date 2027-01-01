@@ -8,10 +8,7 @@ mod dynamometer;
 use dynamometer::*;
 
 fn manual(i: usize) -> Kit {
-    Kit {
-        gear: 1,
-        ..Kit::new(i)
-    }
+    Kit { ..Kit::new(i) }
 }
 
 #[test]
@@ -101,43 +98,16 @@ fn unloaded_tyres_spin_but_cannot_brake_or_steer_the_chassis() {
 }
 
 #[test]
-fn the_firm_option_reduces_body_roll_and_follows_each_seats_toy() {
+fn the_bench_can_test_firm_springs_without_changing_race_setup() {
     let mut r = Race::default();
-    let press = Input {
-        springs: true,
-        ..Default::default()
-    };
-    for _ in 0..45 {
-        r.tick([press, Input::default()]);
-    }
-    assert!(r.kit[0].firm && !r.kit[1].firm);
-    once(
-        &mut r,
-        Input {
-            x: 1.,
-            ..Default::default()
-        },
-    );
-    assert_eq!(r.kit[0].toy, 1);
-    assert!(!r.kit[0].firm);
-    once(
-        &mut r,
-        Input {
-            x: -1.,
-            ..Default::default()
-        },
-    );
-    assert_eq!(r.kit[0].toy, 0);
-    assert!(r.kit[0].firm);
-    r.tick([
-        Input::default(),
-        Input {
-            x: -1.,
-            ..Default::default()
-        },
-    ]);
-    assert_eq!(r.kit[1].toy, 0);
-    assert!(!r.kit[1].firm);
+    let z = Input::default();
+    let base = r.kit;
+    once(&mut r, Input { inspect: true, ..z });
+    once(&mut r, Input { springs: true, ..z });
+    assert!(r.bench.firm);
+    once(&mut r, Input { b: true, ..z });
+    assert_eq!(r.stage, Phase::Box);
+    assert_eq!(r.kit, base);
     for car in 0..6 {
         let k = manual(car);
         let stock = steer(k, [Turf; 4])[3];

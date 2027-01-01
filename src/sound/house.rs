@@ -78,8 +78,6 @@ pub(super) fn shared(audio: &mut Audio, r: &Race, prior: &Race) {
                     );
                 } else if k.toy != b.toy {
                     one(audio, AWAY, x, 0.283, 1. + k.toy as f32 * 0.064);
-                } else if k.gear != b.gear || k.trick != b.trick || k.firm != b.firm {
-                    one(audio, f::PAWL, x, 0.313, 0.962);
                 }
             }
         }
@@ -221,8 +219,6 @@ pub(super) fn events(audio: &mut Audio, r: &Race, prior: &Race, i: usize, level:
         match p.struck {
             Impact::Rail => play(THUD, 0.419, 1.31),
             Impact::Paw => play(SWAT, 0.496, 1.),
-            Impact::Mustard => play(STICKY, 0.409, 0.813),
-            Impact::Marbles => play(TANGLE, 0.405, 1.197),
             Impact::Prop(kind) => match kind {
                 Kind::Apple => play(APPLE_HIT, 0.582, tune),
                 Kind::Ball => play(BOUNCE, 0.567, 0.836 * tune),
@@ -258,32 +254,6 @@ pub(super) fn events(audio: &mut Audio, r: &Race, prior: &Race, i: usize, level:
     }
     if p.pad_flash > b.pad_flash {
         play(CHIRP, 0.231, 1.37);
-    }
-    if p.trick_cd > b.trick_cd {
-        let (sample, rate) = match kit.trick {
-            0 => (MAGNET, 1.),
-            1 if kit.toy == 5 => (SQUIRT, 1.),
-            1 => (MARBLES, 1.),
-            _ => (SHIELD, 1.08),
-        };
-        play(sample, 0.435, rate);
-    }
-    if p.dazzle > b.dazzle {
-        play(PULL, 0.341, 1.201);
-    }
-    if p.empty_magnet > b.empty_magnet {
-        play(f::TOGGLE, 0.251, 0.81);
-    }
-    if b.shield > 0. && p.shield == 0. {
-        play(
-            POP,
-            if p.immunity > b.immunity {
-                0.455
-            } else {
-                0.194
-            },
-            1.112,
-        );
     }
     if p.grounded() && p.speed > 4. && p.d > 0. {
         if board(r, p) && !board(prior, b) {
@@ -346,12 +316,7 @@ pub(super) fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset,
         },
         15 => (SLIPSTREAM, 0.148 * p.draft * sp, rate),
         16 => (TOW, 0.104 * p.tow * sp, 0.798 + 0.41 * sp),
-        17 if p.magnet > 0. => (
-            REEL,
-            0.147 * smooth(p.magnet / 0.174),
-            0.85 + 0.36 * (crate::race::REEL_TIME - p.magnet),
-        ),
         17 if r.course == 2 => (LEAVES, 0.227 * road.mud * v.roll, rate),
-        _ => (REEL, 0., 1.),
+        _ => (LEAVES, 0., 1.),
     }
 }

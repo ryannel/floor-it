@@ -1,4 +1,4 @@
-//! Little opponents with a hand on the same stick, trigger and two buttons.
+//! Little opponents with a hand on the same stick, pedals and boost button.
 //! Decisions read a frozen pre-contact view. The driver has no write access
 //! to speed, position, fuel, tyres, opponents or the course.
 use super::{Driver, Input, Kind, Kit, Race, SLOTS, smooth};
@@ -51,7 +51,6 @@ pub struct Brain {
     pub pad: Input,
     pub decisions: u32,
     pub last_boost: f32,
-    pub last_trick: f32,
     cooldown: u8,
     state: u32,
     // These are intentions. Commit early enough for the other driver to read them.
@@ -112,7 +111,6 @@ struct Traffic {
     closing: f32,
     width: f32,
     roof: f32,
-    burn: bool,
 }
 
 const LANES: [f32; 11] = [
@@ -178,9 +176,6 @@ impl Brain {
             self.plan(r, i, &mut cmd);
             if cmd.a {
                 self.last_boost = r.elapsed
-            }
-            if cmd.b {
-                self.last_trick = r.elapsed
             }
         } else {
             self.cooldown -= 1
@@ -295,7 +290,6 @@ impl Brain {
                     1.96
                 },
                 roof: (q.rise(w) - p.rise(w)).abs(),
-                burn: q.burn,
             };
             n += 1;
         }
@@ -338,7 +332,7 @@ impl Brain {
             hint = Goal::Bridge;
             limits[0] = 1.43;
         }
-        if r.paw_warning(*p) && p.route > 0 && self.dodge && p.shield < 0.1 {
+        if r.paw_warning(*p) && p.route > 0 && self.dodge {
             target = 1.48;
             strength = 5.81;
             danger = true;
@@ -399,7 +393,8 @@ impl Brain {
         }
         if w.id == 0
             && (crate::track::REWIND - speed * 1.14..crate::track::REWIND).contains(&s)
-            && p.trick_cd > 0.72
+            && !p.charged()
+            && !p.burn
             && self.focus + self.loose * 0.54 > 0.68
         {
             target = super::saturday::key(lap as i32);
@@ -441,19 +436,6 @@ impl Brain {
                 + 0.26 * (x - p.x).abs()
                 + 0.63 * (x.abs() - 4.76).max(0.);
             let mut why = hint;
-            for trap in &r.traps {
-                if trap.life <= 0.
-                    || trap.owner == i
-                    || p.shortcut != trap.shortcut
-                    || p.shield > 0.58
-                {
-                    continue;
-                }
-                let t = (trap.d - p.d) / speed;
-                if (0.04..0.94).contains(&t) && t >= trap.arm && t < trap.life && self.dodge {
-                    cost += 10.86 * (1. - smooth(((projected(t) - trap.x).abs() - 0.93) / 1.57));
-                }
-            }
             for q in traffic {
                 // Closing speed decides when to leave a slipstream to pass.
                 let draft =
@@ -493,12 +475,16 @@ impl Brain {
                 self.goal = why
             }
         }
+        // The bedroom start is a wide launch lane. Carry the slot to
+        // take-off instead of crossing three other cars to hit the middle.
+        // This is a choice by the visiting driver, never a steering aid.
+        if w.id == 0 && p.d < w.jumps[0].lip {
+            lane = p.x.clamp(-4.65, 4.65);
+        }
         self.aim = lane;
         self.steering = w.bend(p.d + 3.) * 0.075 * p.speed * p.speed;
         let mut brake = 0_f32;
         let mut blocked = false;
-        let mut threatened = false;
-        let mut behind = false;
         let mut opportunity = false;
         for q in traffic {
             if q.roof > 1.4 {
@@ -513,10 +499,6 @@ impl Brain {
                 if q.ahead < 2.92 + q.closing * 0.203 && q.closing > 2.56 {
                     brake = brake.max((q.closing * 0.036).min(0.62));
                 }
-            }
-            if q.ahead < 0. && q.ahead > -19.32 && lateral < 2.57 {
-                threatened |= q.burn;
-                behind |= q.ahead < -(4.82 + p.speed * 0.258);
             }
             opportunity |= q.ahead > 2.2 && q.ahead < 22.6;
         }
@@ -542,10 +524,8 @@ impl Brain {
             && peak < 0.039 + self.focus * 0.008
             && !blocked
             && !danger;
-        // A mistake costs racing distance. All abilities pass through the
-        // same rising-edge, charge, inhibition and cooldown rules as a pad.
+        // Rivals press the same boost button and spend the same charge as players.
         let desperate = remaining < 54.3 || p.tow > 0.84 && room_to_pass;
-        let stand_down = remaining < r.pace.pick([33., 25., 16.]);
         let risk = (1. - self.caution) * 0.36 + self.focus * 0.64;
         let warmed = r.elapsed > self.launch + r.pace.pick([1.98, 0.83, 0.03]);
         let patience =
@@ -553,46 +533,33 @@ impl Brain {
         let launch = p.bursts == 0 && warmed;
         let bank_late =
             remaining > 65. && remaining < 114. && !desperate && !opportunity && self.focus > 0.63;
+        // Consider the bend where full boost will arrive, including the
+        // landing. Catch-up urgency cannot buy lateral grip. A sprint is
+        // safe once the line is closer than the car's run-out.
+        let loaded = w.id == 0 && remaining > 18. && {
+            let at_speed = (speed + 10.).clamp(26., 34.);
+            let arc = [0.29, 0.57, 0.83, 1.04]
+                .into_iter()
+                .map(|time| w.bend(p.d + (at_speed * time).min(remaining)).abs())
+                .fold(0., f32::max);
+            at_speed * at_speed * arc > 30. + 5. * self.focus
+                || w.jumps.iter().any(|j| {
+                    let dist = w.delta(p.d, j.lip);
+                    (0. ..at_speed * 1.14).contains(&dist) && (p.x - j.x).abs() < j.half + 0.76
+                })
+        };
         cmd.a = warmed
+            && !loaded
             && (room_to_pass || p.tow > 0.66 && peak < 0.039)
             && !bank_late
             && p.charged()
             && p.stun <= 0.
-            && p.magnet <= 0.
             && brake < 0.1
             && (w.id >= 3 || p.x.abs() < 7.5 && p.dx.abs() < 6.6 && !run_up && p.grounded())
             && ((safe
                 && (launch || patience || opportunity && risk > r.pace.pick([0.96, 0.65, 0.35])))
                 || desperate && !blocked
                 || remaining < 28.);
-        let holdoff = r.pace.pick([14.92, 10.57, 7.21]) + self.twist * 3.5;
-        let legal = p.trick_cd <= 0.
-            && r.elapsed > 5.1 + self.twist * 4.85
-            && (self.last_trick == 0. || r.elapsed - self.last_trick > holdoff);
-        cmd.b = legal
-            && match k.trick {
-                0 => !stand_down && !p.burn && !cmd.a && opportunity && !blocked && p.tow > 0.075,
-                1 => {
-                    !stand_down
-                        && behind
-                        && p.grounded()
-                        && p.route == 0
-                        && !danger
-                        && r.traps
-                            .iter()
-                            .all(|t| t.life <= 0. || (t.d - p.d).abs() > 26.)
-                }
-                _ => {
-                    danger
-                        || threatened
-                        || r.traps.iter().any(|t| {
-                            t.life > 0.
-                                && t.owner != i
-                                && (1.5..31.).contains(&(t.d - p.d))
-                                && (t.x - p.x).abs() < 3.68
-                        })
-                }
-            };
         // Give the pack a spread of pedal habits. Easy leaves room to
         // learn, Club rewards a clean pass and Quick fights for the apex.
         let base = if w.id == 0 {
@@ -632,9 +599,14 @@ impl Brain {
         if !p.burn {
             self.pace *= 1. - 0.62 * slow;
         }
-        self.lift = if w.id < 3
-            && p.speed > 22.
-            && p.x.abs() + 0.49 * (p.dx * p.x.signum()).max(0.) > 9.2
+        let losing_line = w.id == 0
+            && p.burn
+            && p.speed > 26.
+            && remaining > 9.
+            && p.dx.abs() > 5.
+            && (p.x + 0.64 * p.dx).abs() > 6.32;
+        self.lift = if losing_line
+            || w.id < 3 && p.speed > 22. && p.x.abs() + 0.49 * (p.dx * p.x.signum()).max(0.) > 9.2
         {
             0.337
         } else if p.burn {

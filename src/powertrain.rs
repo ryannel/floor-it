@@ -124,7 +124,7 @@ impl Voice {
         } else if grid {
             // The driver can rev the engine against the starting clutch.
             a.gas.clamp(0., 1.)
-        } else if !car && (boosted || p.magnet > 0.) {
+        } else if !car && boosted {
             1.
         } else {
             a.gas.clamp(0., 1.)

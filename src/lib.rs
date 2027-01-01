@@ -61,7 +61,7 @@ struct KeysHere {
     #[bind(Key::B)]
     second_springs: Button,
     #[bind(Key::G)]
-    trick: Button,
+    first_mode: Button,
     #[bind(Key::R)]
     cancel: Button,
     #[bind(Key::Up)]
@@ -138,7 +138,7 @@ fn sample(
     // Stick and arrows control altitude. A dive must not also brake.
     let flying = session.race.course == 3
         && matches!(session.race.stage, Phase::Grid | Phase::Run | Phase::Pause);
-    // The horn never enters the steering or trick state machines.
+    // Honking has no effect on a car's handling.
     let mut horns = [held(k.first_horn), held(k.second_horn)];
     let mut input = [
         Input {
@@ -155,13 +155,17 @@ fn sample(
             y: axis(k.w) - axis(k.s),
             a: held(k.go),
             b: held(k.cancel),
-            setup: held(k.trick),
+            setup: held(k.first_mode),
             springs: held(k.first_springs),
             pause: held(k.pause),
             solo: held(k.practice),
             previous: held(k.left_previous),
             gas: if flying { axis(k.left_gear) } else { axis(k.w) },
-            brake: if flying { axis(k.trick) } else { axis(k.s) },
+            brake: if flying {
+                axis(k.first_mode)
+            } else {
+                axis(k.s)
+            },
         },
         Input {
             panel: [(axis(k.d) - axis(k.a)) as i8, (axis(k.w) - axis(k.s)) as i8],
@@ -364,7 +368,7 @@ fn show(
                 seats.pulse(id, 0.229, 0.098);
             } else if p.charged() && !b.charged() && before.stage == Phase::Run {
                 seats.pulse(id, 0.166, 0.061);
-            } else if p.trick_cd > b.trick_cd || r.kit[i].ready && !before.kit[i].ready {
+            } else if r.kit[i].ready && !before.kit[i].ready {
                 seats.pulse(id, 0.237, 0.086);
             } else if p.trip.rewinds > b.trip.rewinds || (p.trip.snoozed && !b.trip.snoozed) {
                 seats.pulse(id, 0.277, 0.091);

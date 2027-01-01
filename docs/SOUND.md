@@ -107,7 +107,6 @@ A single room surrounds both drivers. Its air and distant life play once in ster
 | Go airborne | Cardboard lip, quick air lift, unloaded revs, touchdown, body response | A ramp or a raised board can unload the tyres. Contact stays quiet in flight. |
 | Close a gap | Slipstream air, stronger recovery rush, close pass, charge ping, shortcut | Draft sits underneath the engine. Recovery belongs to the trailing seat. A star, full battery and a special gold hoop should sound different. |
 | Boost | Ignition, sustained burn, pressure dump, loose fittings | The flame follows the actual charge including the van rocket, battery upgrade and early brake cut. |
-| Play dirty | Magnet snap, winding pull, target’s metallic tug, empty click, marble spill and clatter, mustard squirt and splat, bubble inflate and pop | Triggered on use or contact. A shield break sounds different from a crash. |
 | Come home | Last lap, individual finish, group applause, cup result | The first driver crossing does not end the second driver’s mix. Keep results bright, short and celebratory. |
 
 Listen at quiet laptop volume, with both drivers on the same toy, with the music muted and on headphones. During a busy race the go signal, the player's own skid, an incoming hazard and a boost coming ready take priority over background detail.

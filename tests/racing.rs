@@ -406,15 +406,11 @@ fn menu_confirm_is_consumed_and_only_a_nearly_ready_tap_is_buffered() {
     assert!(r.players[1].charged() && r.players[1].bursts == 0);
 }
 #[test]
-fn shield_stops_the_first_hit_and_recovery_prevents_chains() {
+fn recovery_prevents_a_single_impact_from_counting_twice() {
     let mut p = Driver {
-        shield: 1.,
         speed: 20.,
         ..Driver::default()
     };
-    assert!(!p.bump(16., 1.));
-    assert_eq!(p.speed, 20.);
-    p.immunity = 0.;
     assert!(p.bump(16., 1.));
     assert!(!p.bump(16., 1.));
     assert_eq!(p.hits, 1);
@@ -622,27 +618,18 @@ fn the_cat_cue_leaves_time_to_steer() {
 }
 
 #[test]
-fn airborne_traps_and_bumps_respect_visible_altitude() {
+fn airborne_bumps_respect_visible_altitude() {
     let z = Input::default();
     let mut r = go(3, false);
-    r.kit[0].trick = 1;
     for (i, p) in r.players[..2].iter_mut().enumerate() {
         p.x = 0.;
         p.d = 34. - i as f32 * 2.67;
         p.speed = 21.;
         p.elevation = if i == 0 { 3.4 } else { -2.6 };
     }
-    for j in 0..6 {
-        r.tick([
-            Input {
-                y: 1.,
-                b: j == 0,
-                ..z
-            },
-            Input { y: -1., ..z },
-        ]);
+    for _ in 0..6 {
+        r.tick([Input { y: 1., ..z }, Input { y: -1., ..z }]);
     }
-    assert!(r.traps.iter().any(|t| t.life > 0. && t.altitude > 2.));
     assert_eq!(r.players[1].hits, 0);
     assert!(r.players.iter().take(2).all(|p| p.x.abs() < 0.25));
 }
@@ -779,7 +766,7 @@ fn each_player_can_choose_a_seat_without_moving_the_other_camera_or_car() {
     for course in 0..5 {
         let mut r = go(course, true);
         let mut control = go(course, true);
-        let gear = r.kit[1].gear;
+        let car = r.kit[1];
         for tick in 0..390 {
             let p1 = (20..=94).contains(&tick);
             let p2 = (43..=132).contains(&tick) || (191..209).contains(&tick);
@@ -790,7 +777,7 @@ fn each_player_can_choose_a_seat_without_moving_the_other_camera_or_car() {
                 assert_eq!(r.players[i].d, control.players[i].d);
                 assert_eq!(r.players[i].x, control.players[i].x);
             }
-            assert_eq!(r.kit[1].gear, gear);
+            assert_eq!(r.kit[1], car);
         }
         once(&mut r, Input { pause: true, ..z });
         assert_eq!(r.stage, Phase::Pause);
@@ -1069,11 +1056,11 @@ fn the_cup_belongs_to_the_points_leader_and_tied_players_share_it() {
     assert_eq!(r.result_title(0), "You won!");
 }
 #[test]
-fn each_player_keeps_equipment_for_each_toy_in_the_box_and_on_the_bench() {
+fn the_same_car_races_identically_for_either_player() {
     let z = Input::default();
     let mut r = Race::default();
     let button = Input { x: -1., ..z };
-    // Two copies of Button, with different gear, trick and spring settings.
+    // Menu and inspection controls cannot change the car's tuning.
     r.tick([
         Input {
             gear: true,
@@ -1087,9 +1074,7 @@ fn each_player_keeps_equipment_for_each_toy_in_the_box_and_on_the_bench() {
     r.tick([z; 2]);
     let pair = [r.kit[0], r.kit[1]];
     assert_eq!(pair[0].toy, pair[1].toy);
-    assert_ne!(pair[0].trick, pair[1].trick);
-    assert_ne!(pair[0].gear, pair[1].gear);
-    assert_ne!(pair[0].firm, pair[1].firm);
+    assert_eq!(pair[0], pair[1]);
     r.tick([Input { x: 1., ..z }; 2]);
     r.tick([z; 2]);
     assert_eq!(r.kit[0], Kit::new(1));
@@ -1118,16 +1103,7 @@ fn each_player_keeps_equipment_for_each_toy_in_the_box_and_on_the_bench() {
 fn a_solo_guest_borrows_then_returns_player_twos_seat() {
     let z = Input::default();
     let mut r = Race::default();
-    r.tick([
-        z,
-        Input {
-            x: 1.,
-            setup: true,
-            gear: true,
-            springs: true,
-            ..z
-        },
-    ]);
+    r.tick([z, Input { x: 1., ..z }]);
     r.tick([z; 2]);
     let saved = r.kit[1];
     once(&mut r, Input { solo: true, ..z });
