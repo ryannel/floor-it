@@ -9,7 +9,6 @@ use dynamometer::*;
 
 fn manual(i: usize) -> Kit {
     Kit {
-        auto: false,
         gear: 1,
         ..Kit::new(i)
     }

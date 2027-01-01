@@ -11,18 +11,18 @@ This is a work in progress. For a first build, clone with Git LFS into a fresh `
 ## Your first race
 
 1. Connect the Xbox controllers and open **Floor It.app**. A keyboard works too. Choose your toys with the sticks or D-pads. Both players can pick the same one.
-2. Keep **Auto drive** on and press **A** on each pad. Pick **Pillow Fort** and press **A** to line up. The bedroom starts with eight cars. On the course screen **RB** cycles through 8, 2, 20 and 12. **LB** goes the other way. Press **X** here for Easy, Club or Quick rivals. For solo play, player one can press **Y** in the toy box before player two is ready.
-3. For a flying start, tap **A** when **1** turns green. “Launch set!” means the car will spend its first boost at Go. You can save it for the first straight instead.
-4. Steer into a bend and **tap LT**. Keep the stick about halfway over to hold a long slide. Ease it towards the centre and the tyres grip again. Hold LT longer to brake. A clean line is quicker. A good slide earns boost when you catch it.
+2. Press **A** on each pad. Pick **Pillow Fort** and press **A** to line up. The bedroom starts with eight cars. On the course screen **RB** cycles through 8, 2, 20 and 12. **LB** goes the other way. Press **X** here for Easy, Club or Quick rivals. For solo play, player one can press **Y** in the toy box before player two is ready.
+3. Hold **RT** to rev, then keep it down to accelerate. For a flying start, tap **A** when **1** turns green. “Launch set!” means the car will spend its first boost at Go. You can save it for the first straight instead.
+4. Steer through bends with the left stick. Lift off RT to coast or squeeze LT to brake. To slide, turn and **tap LT**. Start with about half a stick of lock and adjust as the bend opens. Ease it towards the centre and the tyres grip again. Hold LT longer to brake. A clean line is quicker. A good slide earns boost when you catch it.
 5. **Tap A once** when the meter is green. The whole burst plays out. The gold bars show how long it has left. Braking cuts it short. Wait for the blue bars to refill, then press again. Holding the button won't spend a second charge. Drafting, catching a slide through a bend and chasing the leader help refill it. Try boosting just as you straighten up.
 6. Press **B** for your trick. Try to take the inside line, or nudge a rival onto the rug. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
 7. Press **X** to honk as you pull alongside someone. Each toy has its own sound. Try **LT** in the box first. Listen for a nearby rival answering back. Holding a horn plays it once.
 
-**On the grid** squeeze RT to rev your own engine, or let Auto do it. Release LT and watch the little lights above your speed as the clutch takes up. The blue and red labels belong to you for the whole race. Look at the gap under your position to see which of you is ahead.
+**You drive both pedals.** Letting the stick return to centre straightens the wheels. Keep steering around the bend and choose your line through the forks. The gearbox shifts for you. Watch the rev lights above your speed as the clutch takes up. The blue and red labels belong to you for the whole race. Look at the gap under your position to see which of you is ahead.
 
 **At the line** you can beat your partner even if a visiting toy wins the race. The photo captures the instant the first of you crosses. The table shows everyone’s times. If someone is still out on the circuit when the results are called, they get a dash. Either player can press A on Rematch. You keep your toys and the running score, and the next guests join you.
 
-For a relaxed first lap together, keep Auto drive on, try Easy and leave the other settings alone. The six cars in the tray are yours to drive. The bedroom rotates its visiting toys each time you race. Head to head is just the pair of you. The other rooms and House Cup offer two or four racers.
+For a relaxed first lap together, try Easy and leave the other settings alone. The six cars in the tray are yours to drive. The bedroom rotates its visiting toys each time you race. Head to head is just the pair of you. The other rooms and House Cup offer two or four racers.
 
 ## Controls
 
@@ -37,7 +37,7 @@ For a relaxed first lap together, keep Auto drive on, try Easy and leave the oth
 | Switch stock or firm springs in the box or on the bench | Click the left stick | Q | B |
 | Back, use trick in a race | B | R | N |
 | Change gear in box, change field size on course screen | RB | E | L |
-| Toggle automatic throttle | LB | T | K |
+| Reset a stranded car to its last clear line | LB | T | K |
 | Open rolling road from the box | RT | Space | U |
 | Open or close everything on the bench | RT | Space | U |
 | Select panel, then open or close | D-pad left/right, up/down | Left/right, up/down | A/D, W/S |
@@ -46,7 +46,7 @@ For a relaxed first lap together, keep Auto drive on, try Easy and leave the oth
 | Day or dusk on the bench | Click the right stick | V | O |
 | Look behind in a race | Hold right stick down or click it | Hold V | Hold O |
 | Start a slide at speed | Turn + tap LT | Turn + tap S | Turn + tap Down |
-| Gas in manual mode, brake | RT, LT | W, S | Up, down |
+| Throttle, brake | RT, LT | W, S | Up, down |
 | Gas and brake while flying | RT, LT | E, G | L, M |
 | Headlamps during a race or on the bench | Y | H | J |
 | Solo from the box | Player one's Y | Y | — |

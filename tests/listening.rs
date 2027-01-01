@@ -7,6 +7,7 @@ fn drive(toy: usize) -> Race {
         ..Race::default()
     };
     r.kit[0] = Kit::new(toy);
+    r.prev[0].gas = 1.;
     r
 }
 fn listen(r: &Race, v: &mut Voice, n: u32) {

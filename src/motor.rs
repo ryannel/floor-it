@@ -121,12 +121,11 @@ pub struct Power {
     pub bite: f32,
     pub pull: f32,
     pub timing: f32,
-    pub release: f32,
 }
 
 impl Driver {
-    /// Independently blip the throttle while staged. The player's trigger
-    /// overrides the automatic foot. The wheels remain stationary.
+    /// Rivals blip and hold their own revs. A player's trigger controls
+    /// that engine from idle to the limiter, with the clutch open.
     pub fn stage_motor(&mut self, kit: Kit, seat: usize, seed: u32, left: f32, gas: Option<f32>) {
         let motor = kit.motor();
         let p = &mut self.power;
@@ -140,15 +139,9 @@ impl Driver {
         let blip = (0.36 + 0.19 * phase) * pulse(first, 0.234 + 0.103 * phase)
             + (0.53 - 0.127 * phase) * pulse(second, 0.29 + 0.103 * phase);
         let foot = gas.unwrap_or(0.).clamp(0., 1.);
-        if foot > 0.04 {
-            p.release = 0.713;
-        } else {
-            p.release = (p.release - STEP).max(0.);
-        }
-        let manual = gas.is_some() && (!kit.auto || p.release > 0.);
         let target = 0.50 + 0.113 * phase + 0.046 * (17.18 * t + index).sin();
         let aim = (0.17 + (target - p.rev) * 2.34).clamp(0., 0.85) * stage;
-        let opening = if manual { foot } else { blip.max(aim) };
+        let opening = if gas.is_some() { foot } else { blip.max(aim) };
         p.pedal = opening;
         for _ in 0..STEPS {
             p.shaft.step(

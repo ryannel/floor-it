@@ -41,14 +41,41 @@ fn once(r: &mut Race, command: Input) {
     r.tick([Input::default(); 2])
 }
 #[test]
-fn no_buttons_anywhere_with_assist_finishes_all_cars_and_tracks() {
+fn neutral_pads_and_the_old_toggle_leave_both_drivers_parked() {
+    for room in 0..5 {
+        let mut r = go(room, false);
+        let before = r.players.map(|p| p.d);
+        for f in 0..960 {
+            let press = Input {
+                previous: f == 4,
+                ..Input::default()
+            };
+            r.tick([press, Input::default()]);
+        }
+        for i in 0..2 {
+            let p = r.players[i];
+            assert!(
+                (p.d - before[i]).abs() < 0.02 && p.speed < 0.03,
+                "{room} {i} from {} to {} speed {}",
+                before[i],
+                p.d,
+                p.speed
+            );
+            assert_eq!(p.power.pedal, 0.);
+        }
+    }
+}
+#[test]
+fn explicit_pedals_and_steering_finish_all_cars_and_tracks() {
     for course in 0..5 {
         for pair in 0..3 {
             let mut r = go(course, true);
             r.kit[0] = Kit::new(2 * pair);
             r.kit[1] = Kit::new(2 * pair + 1);
-            for _ in 0..120 * 105 {
-                r.tick([Input::default(); 2]);
+            let mut pilots: [Brain; 2] = std::array::from_fn(|i| Brain::start(13, i, r.kit[i]));
+            for _ in 0..120 * 112 {
+                let pads = std::array::from_fn(|i| pilots[i].drive(&r, i).0);
+                r.tick(pads);
                 if r.stage == Phase::Results {
                     break;
                 }
@@ -143,12 +170,21 @@ fn two_people_pick_the_same_car_then_have_independent_glass_lights_and_wheels() 
 fn catchup_offers_a_real_way_back_and_just_braking_stops() {
     let mut r = go(0, false);
     let z = Input::default();
+    let mut pair = [Brain::start(1, 0, r.kit[0]), Brain::start(1, 1, r.kit[1])];
     // Let the slower launch reach the same 26-unit gap as the earlier motor.
     for _ in 0..360 {
         if r.players[0].d - r.players[1].d > 26. {
             break;
         }
-        r.tick([z, Input { brake: 1., ..z }]);
+        r.tick([
+            Input {
+                gas: 1.,
+                a: false,
+                b: false,
+                ..pair[0].drive(&r, 0).0
+            },
+            Input { brake: 1., ..z },
+        ]);
     }
     assert!(r.players[1].speed < 0.001);
     let behind = r.players[0].d - r.players[1].d;
@@ -157,7 +193,13 @@ fn catchup_offers_a_real_way_back_and_just_braking_stops() {
     let mut closest = behind;
     for _ in 0..1200 {
         let old = r.players[1].d;
-        r.tick([z, Input { a: true, ..z }]);
+        let control = std::array::from_fn(|i| Input {
+            gas: 1.,
+            a: i == 1,
+            b: false,
+            ..pair[i].drive(&r, i).0
+        });
+        r.tick(control);
         assert!(r.players[1].d - old < 0.62);
         closest = closest.min(r.players[0].d - r.players[1].d)
     }
@@ -205,21 +247,20 @@ fn setup_button_never_changes_a_race_even_in_the_air() {
     for course in 0..5 {
         let mut r = go(course, true);
         let mut plain = r.clone();
-        let z = Input::default();
+        let mut drivers: [Brain; 2] = std::array::from_fn(|i| Brain::start(7, i, r.kit[i]));
         // Include the full two-lap field. Faster or slower guests
         // change when the last car arrives, never which buttons launch it.
         for t in 0..120 * 128 {
-            r.tick([
-                Input {
-                    setup: t % 11 == 0,
-                    ..z
-                },
-                Input {
-                    setup: t % 13 < 11,
-                    ..z
-                },
-            ]);
-            plain.tick([z; 2]);
+            let keys = std::array::from_fn(|i| Input {
+                a: false,
+                b: false,
+                ..drivers[i].drive(&plain, i).0
+            });
+            let mut altered = keys;
+            altered[0].setup = t % 11 == 0;
+            altered[1].setup = t % 13 < 11;
+            r.tick(altered);
+            plain.tick(keys);
             for i in 0..r.active() {
                 let a = r.players[i];
                 let b = plain.players[i];
@@ -435,14 +476,20 @@ fn you_can_dodge_the_swipe_or_take_the_other_road() {
         r.players[0].x = lane;
         r.players[0].d = paw - 24.1;
         r.players[0].speed = 23.5;
+        r.players[0].repose(r.track(), r.kit[0]);
         let mut warned = false;
         let mut reward = false;
         let mut touched = false;
         for _ in 0..198 {
             let p = r.players[0];
             warned |= r.paw_warning(p);
-            let x = if steer && r.paw_warning(p) { -0.8 } else { 0. };
-            r.tick([Input { x, ..z }, z]);
+            let target = if steer && r.paw_warning(p) {
+                1.64
+            } else {
+                lane
+            };
+            let x = drivers::aim_stick(&p, r.kit[0], r.track(), target, 1.);
+            r.tick([Input { x, gas: 1., ..z }, z]);
             assert_eq!(r.players[0].vy, 0.);
             reward |= r.players[0].pad_flash > 0.;
             touched |= r.players[0].hits > 0;
@@ -464,11 +511,12 @@ fn the_leader_opens_a_working_shortcut_only_for_followers() {
     }
     let mut used = false;
     for _ in 0..594 {
-        let a = r.players.map(|p| Input {
-            x: ((3.72 - p.x) * 0.4).clamp(-1., 1.),
+        let a = std::array::from_fn(|i| Input {
+            x: drivers::aim_stick(&r.players[i], r.kit[i], r.track(), 3.72, 1.),
+            gas: 1.,
             ..Default::default()
         });
-        r.tick([a[0], a[1]]);
+        r.tick(a);
         assert!(!r.players[0].shortcut);
         used |= r.players[1].shortcut;
         if r.players[1].shortcut {
@@ -503,8 +551,16 @@ fn all_five_cup_rounds_preserve_loadouts_and_score_once() {
             r.kit,
             "Every cup entrant keeps one identity for the whole series"
         );
+        let mut drivers: [Brain; 2] = std::array::from_fn(|i| Brain::start(8, i, r.kit[i]));
         for _ in 0..120 * 62 {
-            r.tick([z; 2]);
+            let keys = std::array::from_fn(|i| {
+                if r.stage == Phase::Run {
+                    drivers[i].drive(&r, i).0
+                } else {
+                    z
+                }
+            });
+            r.tick(keys);
             if r.stage == Phase::Results {
                 break;
             }
@@ -672,10 +728,16 @@ fn the_paw_retracts_before_it_reaches_the_chase_camera() {
                     let mut clear = false;
                     for _ in 0..660 {
                         let p = r.players[0];
-                        let x = if dodge && r.paw_warning(p) { -0.79 } else { 0. };
+                        let target = if dodge && r.paw_warning(p) {
+                            1.64
+                        } else {
+                            3.92
+                        };
+                        let x = drivers::aim_stick(&p, r.kit[0], r.track(), target, 1.);
                         r.tick([
                             Input {
                                 x,
+                                gas: 1.,
                                 a: boost,
                                 ..Default::default()
                             },
@@ -1011,7 +1073,7 @@ fn each_player_keeps_equipment_for_each_toy_in_the_box_and_on_the_bench() {
     let z = Input::default();
     let mut r = Race::default();
     let button = Input { x: -1., ..z };
-    // Two copies of Button, with different gear, trick and accessibility settings.
+    // Two copies of Button, with different gear, trick and spring settings.
     r.tick([
         Input {
             gear: true,
@@ -1021,17 +1083,17 @@ fn each_player_keeps_equipment_for_each_toy_in_the_box_and_on_the_bench() {
         button,
     ]);
     r.tick([z; 2]);
-    r.tick([z, Input { assist: true, ..z }]);
+    r.tick([z, Input { springs: true, ..z }]);
     r.tick([z; 2]);
     let pair = [r.kit[0], r.kit[1]];
     assert_eq!(pair[0].toy, pair[1].toy);
     assert_ne!(pair[0].trick, pair[1].trick);
     assert_ne!(pair[0].gear, pair[1].gear);
-    assert_ne!(pair[0].auto, pair[1].auto);
+    assert_ne!(pair[0].firm, pair[1].firm);
     r.tick([Input { x: 1., ..z }; 2]);
     r.tick([z; 2]);
     assert_eq!(r.kit[0], Kit::new(1));
-    assert!(!r.kit[1].auto);
+    assert_eq!(r.kit[1], Kit::new(1));
     r.tick([button; 2]);
     r.tick([z; 2]);
     assert_eq!(r.kit[..2], pair);
@@ -1062,7 +1124,7 @@ fn a_solo_guest_borrows_then_returns_player_twos_seat() {
             x: 1.,
             setup: true,
             gear: true,
-            assist: true,
+            springs: true,
             ..z
         },
     ]);

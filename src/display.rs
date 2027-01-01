@@ -216,7 +216,7 @@ fn logo(g: &mut Canvas, x: f32, y: f32, sz: f32) {
     }
     checkers(g, x + w * 0.683, y + sz * 0.872, sz * 0.119, 12, PAPER);
 }
-fn coach(g: &mut Canvas, i: usize, pad: bool, auto: bool, course: usize) {
+fn coach(g: &mut Canvas, i: usize, pad: bool, course: usize) {
     let flying = course == 3;
     let on_left = i == 0;
     let cx = g.span * 0.5;
@@ -232,8 +232,6 @@ fn coach(g: &mut Canvas, i: usize, pad: bool, auto: bool, course: usize) {
         "A / D + tap S to drift    F boost    Z horn"
     } else if course < 3 {
         "Turn + tap Down to drift    Enter boost    X horn"
-    } else if pad && auto {
-        "Steer with stick    Tap A to boost    LT brake"
     } else if pad {
         "Stick steer    RT gas    LT brake    Tap A to boost"
     } else if on_left {
@@ -338,22 +336,18 @@ fn player_card(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let sz = (34. * f).min((right - bw - 27. - sx) / g.width(title, 1.));
     heavy(g, sx, y + (80. - sz) * 0.5, sz, title, LIGHT);
     let controls = if pad {
-        ["X", "RB", "LB"]
+        ["X", "RB", "LT"]
     } else if i == 0 {
-        ["G", "E", "T"]
+        ["G", "E", "Z"]
     } else {
-        ["M", "L", "K"]
+        ["M", "L", "X"]
     };
     let trick = if k.toy == 5 && k.trick == 1 {
         "Mustard"
     } else {
         TRICKS[k.trick]
     };
-    let u = [
-        trick,
-        GEAR[k.gear],
-        if k.auto { "Auto drive" } else { "Manual gas" },
-    ];
+    let u = [trick, GEAR[k.gear], "Horn"];
     let p = r.players[i];
     let detail = if p.say > 0. && !k.ready {
         p.toast
@@ -413,9 +407,9 @@ fn toybox(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
     tag(g, w - len - 38., 108., len, 45., NAVY);
     word(g, w - len - 18., 119., 21., instruction, LIGHT);
     let inspect = match pads {
-        [true, true] => "LT  Horn      RT  Test bench",
-        [false, false] => "Z / X  Horn     Space / U   Test bench",
-        _ => "LT / Z / X  Horn     RT / Space / U  Test bench",
+        [true, true] => "RT  Test bench",
+        [false, false] => "Space / U   Test bench",
+        _ => "RT / Space / U  Test bench",
     };
     let len = g.width(inspect, 19.) + 40.;
     tag(g, w - len - 38., 166., len, 42., NAVY);
@@ -891,11 +885,11 @@ fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool) {
             "Arrows fly   L gas   M brake   I view   O rear"
         }
     } else if pad {
-        "LT brake   RT gas   LB auto   RB view   RS rear"
+        "RT gas   LT brake   LB reset   RB view   RS rear"
     } else if i == 0 {
-        "WASD drive    T auto    C view    V rear"
+        "WASD drive   T reset    C view    V rear"
     } else {
-        "Arrows drive    K auto    I view    O rear"
+        "Arrows drive   K reset    I view    O rear"
     };
     mid(
         g,
@@ -1700,7 +1694,6 @@ fn pilot(g: &mut Canvas, r: &Race, i: usize) {
 
 fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let p = r.players[i];
-    let kit = r.kit[i];
     let w = r.track();
     let cx = g.span * 0.5;
     let z = (g.span / 775.).clamp(0.65, 1.);
@@ -1789,6 +1782,28 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let cue: String;
     let below = if p.finish.is_some() {
         Some("Finished!")
+    } else if p.contact.retracing {
+        Some("Rewinding!")
+    } else if w.id < 3
+        && (p.x.abs() > 9.5 || p.yaw.abs() > 1.05 || (p.speed < 2. && p.contact.recent > 0.))
+    {
+        Some(if pad {
+            "LB  Reset"
+        } else if i == 0 {
+            "T  Reset"
+        } else {
+            "K  Reset"
+        })
+    } else if p.speed < 0.64 && r.elapsed > 0.87 && r.prev[i].gas < 0.08 && r.prev[i].brake < 0.1 {
+        Some(if pad {
+            "Hold RT"
+        } else if w.id == 3 {
+            if i == 0 { "Hold E" } else { "Hold L" }
+        } else if i == 0 {
+            "Hold W"
+        } else {
+            "Hold Up"
+        })
     } else if let Some(notice) = guide {
         cue = match notice {
             Guide::Snooze if r.looking_back(i) => "Alarm ahead".into(),
@@ -1913,14 +1928,8 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             tag(g, 21., 107. * z + 6., width, 42. * z, color);
             mid(g, 21. + width / 2., 118. * z + 6., size, &line, LIGHT);
         }
-        coach(g, i, pad, kit.auto, w.id);
-        let auto = if kit.auto {
-            if w.id < 3 && pad {
-                "Auto   /   RT to rev"
-            } else {
-                "Auto drive on"
-            }
-        } else if pad {
+        coach(g, i, pad, w.id);
+        let pedal = if pad {
             "Hold RT to drive"
         } else if w.id == 3 {
             if i == 0 {
@@ -1934,7 +1943,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             "Hold Up to drive"
         };
         tag(g, cx - 159., 567., 318., 58., TRIM[i]);
-        mid(g, cx, 582., 25.7, auto, LIGHT);
+        mid(g, cx, 582., 25.7, pedal, LIGHT);
     } else if r.elapsed < 0.655 {
         sticker(g, cx, 279., 84. - r.elapsed * 31., "Go!", LIME)
     }

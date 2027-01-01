@@ -1221,7 +1221,7 @@ pub fn preview(r: &mut Race, v: &str) -> bool {
         // samples and tyre marks. Only the starting point and camera are staged.
         r.extras = false;
         r.leader = 0;
-        r.kit[0].auto = num(1.) > 0.5;
+        let _ = num(1.); // Keep the reserved field in historical camera takes.
         r.kit[0].firm = num(0.) > 0.5;
         let speed = num(22.).clamp(0., 41.);
         for (j, p) in r.players[..2].iter_mut().enumerate() {

@@ -93,9 +93,6 @@ pub struct Contact {
     pub back: f32,
     pub reversals: u32,
     pub rewinds: u32,
-    pub return_to: f32,
-    pub pinned: f32,
-    pub grace: f32,
     pub retracing: bool,
     pub recent: f32,
     pub side: f32,
@@ -154,7 +151,6 @@ impl Driver {
         let c = &mut self.contact;
         c.cooldown = (c.cooldown - STEP).max(0.);
         c.guide = (c.guide - STEP).max(0.);
-        c.grace = (c.grace - STEP).max(0.);
         c.side = (c.side - STEP).max(0.);
         c.back = (c.back - STEP).max(0.);
         if self.rubbing {
@@ -397,7 +393,14 @@ pub struct Trail {
     length: f32,
 }
 impl Trail {
-    pub fn tick(&mut self, p: &mut Driver, w: &Track, k: Kit, key: super::Input) -> bool {
+    pub fn tick(
+        &mut self,
+        p: &mut Driver,
+        w: &Track,
+        k: Kit,
+        key: super::Input,
+        reset: bool,
+    ) -> bool {
         if w.id > 2 || p.finish.is_some() || p.shortcut {
             return false;
         }
@@ -408,17 +411,19 @@ impl Trail {
                 || p.speed < 2.4
                     && p.x.abs() > 4.5
                     && (p.yaw.abs() > 0.68 || p.x.abs() > 12.5 || p.springs.contacts == 0);
-            let rescuing = stranded && (k.auto || key.gas > 0.18) && key.brake < 0.24;
-            if self.n == 0
-                || p.d < self.front - 7. && !rescuing
-                || p.d > self.front + 7.
-                || (p.x.abs() < 5.4
-                    && p.grounded()
-                    && p.speed > 6.
-                    && !stranded
-                    && !p.rubbing
-                    && p.contact.back <= 0.)
-            {
+            let rescuing = stranded && key.gas > 0.18 && key.brake < 0.24;
+            // The first sample is the last safe place on the floor. Never
+            // discard it because a driver travelled a long way off course.
+            let safe = p.x.abs() < 5.4
+                && p.grounded()
+                && p.yaw.abs() < 0.41
+                && p.dx.abs() < 6.
+                && !p.rubbing
+                && p.contact.back <= 0.
+                && !p.climbing
+                && p.height < 0.12
+                && !stranded;
+            if self.n == 0 || (safe && !reset) {
                 self.points[0] = at;
                 self.n = 1;
                 self.front = p.d;
@@ -437,21 +442,29 @@ impl Trail {
             }
             // Stopping intentionally on an open floor never activates this.
             if rescuing
-                || (k.auto || key.gas > 0.18)
-                    && key.brake < 0.24
-                    && p.x.abs() > 5.5
-                    && self.blocked > 0.
+                || key.gas > 0.18 && key.brake < 0.24 && p.x.abs() > 5.5 && self.blocked > 0.
             {
                 self.waiting += STEP;
             } else {
                 self.waiting = 0.;
             }
             let delay = if rescuing { 0.72 } else { 1.46 };
-            if self.waiting < delay || !p.grounded() || self.n < 2 && !rescuing {
+            // Running out of floor winds the toy back. There is no
+            // invisible steering or impulse at the edge of a marked lane.
+            let lost = p.x.abs() >= 16.8;
+            let asked = reset
+                && (p.x.abs() > 5.45
+                    || stranded
+                    || p.rubbing
+                    || p.yaw.abs() > 0.54
+                    || p.contact.recent > 0.);
+            if !lost
+                && (!p.grounded() || (!asked && (self.waiting < delay || self.n < 2 && !rescuing)))
+            {
                 let last = self.points[self.n - 1];
                 if at.d > last.d + 1.08 || (at.d >= last.d && last.gap(p) > 1.24) {
                     if self.n == self.points.len() {
-                        self.points.rotate_left(1);
+                        self.points[1..].rotate_left(1);
                         self.n -= 1;
                     }
                     self.points[self.n] = at;
@@ -462,31 +475,32 @@ impl Trail {
             while self.n > 1 && self.points[self.n - 1].d > p.d {
                 self.n -= 1;
             }
-            if self.points[0].d >= p.d - 0.8 {
-                if !rescuing {
-                    return false;
-                }
-                // We can spin even on the first corner. In that case there
-                // is no safe sample behind us. Pivot back around the axle,
-                // staying in the same lane and giving up momentum.
+            // A spin can take a car backwards past its last clean sample.
+            // Never credit forward distance in that case.
+            if self.points[0].d > p.d || self.points[0].x.abs() > 6. {
+                let x = if w.inside(w.wrap(p.d)) {
+                    p.x.signum() * 3.65
+                } else {
+                    p.x.clamp(-3.45, 3.45)
+                };
                 self.points[0] = Sample {
                     d: p.d,
-                    x: p.x,
+                    x,
                     yaw: 0.,
                     height: 0.,
                 };
                 self.n = 1;
             }
             p.contact.retracing = true;
-            p.contact.return_to = p.d + 11.0;
-            p.contact.pinned = if k.auto && key.x.abs() > 0.86 {
-                key.x.signum()
-            } else {
-                0.
-            };
-            self.length = (p.d - self.points[0].d).clamp(11., 33.);
+            let path: f32 = self.points[..self.n]
+                .windows(2)
+                .map(|pair| (pair[0].d - pair[1].d).hypot(pair[0].x - pair[1].x))
+                .sum();
+            self.length = (path + self.points[self.n - 1].gap(p)).clamp(3., 56.);
             p.message("Rewind!");
             p.burn = false;
+            p.magnet = 0.;
+            p.surge = 0.;
             p.ask_timer = 0.;
             p.drift = Default::default();
             p.stun = 0.;
@@ -519,7 +533,7 @@ impl Trail {
             0
         };
         if self.n == 0 {
-            p.speed = 6.8;
+            p.speed = 0.;
             p.air = 0.;
             p.yaw = 0.;
             p.height = 0.;
@@ -531,11 +545,6 @@ impl Trail {
                 count: p.contact.count,
                 reversals: p.contact.reversals,
                 rewinds: p.contact.rewinds + 1,
-                grace: 3.3,
-                pinned: p.contact.pinned,
-                return_to: p.contact.return_to,
-                guide: 0.38,
-                angle: -p.x.signum() * 0.22,
                 ..Default::default()
             };
             p.repose(w, k);

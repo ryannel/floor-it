@@ -22,32 +22,41 @@ fn drive(r: &Race, seat: usize, manner: usize) -> Input {
             }
         }
         Phase::Run => {
-            // First try, two eager starts, boost when ready, mixed experience.
+            // Sample both pedals and the stick only every 150 ms. Use
+            // coarse steps so this is not a continuous centreline servo.
             let t = r.elapsed;
-            if manner == 1 {
-                a.a = (t - [0.40, 1.26][seat]).abs() < 0.108;
-            }
-            if manner == 2 || manner == 3 && seat == 0 || manner == 4 {
-                a.a = p.charged() && p.grounded() && t > 0.65 + 0.38 * seat as f32;
+            let w = r.track();
+            let s = w.wrap(p.d);
+            let mut lane = if seat == 0 { -1.97 } else { 1.97 };
+            if (w.fork - 26.0..w.merge).contains(&s) {
+                lane = if seat == 0 { -3.62 } else { 3.65 };
             }
             if manner == 4 {
-                let w = r.track();
-                let s = w.wrap(p.d);
-                let mut target = if seat == 0 { -1.97 } else { 1.97 };
-                if (w.fork - 26.0..w.merge).contains(&s) {
-                    target = if seat == 0 { -3.62 } else { 2.57 };
+                if r.paw_warning(p) {
+                    lane = 1.61;
                 } else if (w.bridge - 19.0..w.bridge + 38.).contains(&s) {
-                    target = if r.crossing(p) || p.shortcut {
+                    lane = if r.crossing(p) || p.shortcut {
                         3.71
                     } else {
                         -2.82
                     };
                 } else if let Some(item) = r.obstacle_ahead(p) {
-                    target = item.clean_x();
+                    lane = item.clean_x();
                 }
-                let steer = ((target - p.x - 0.21 * p.dx) * 0.22).clamp(-0.88, 0.88);
-                a.x = (steer * 6.).round() / 6.;
                 a.b = p.trick_cd <= 0. && t > 4. && (t + seat as f32) % 2.8 < 0.24;
+            }
+            let steer = drivers::aim_stick(&p, r.kit[seat], w, lane, 1.);
+            a.x = (steer * 6.).round() / 6.;
+            a.gas = if manner == 0 && steer.abs() > 0.63 {
+                0.64
+            } else {
+                1.
+            };
+            if manner == 1 {
+                a.a = (t - [0.40, 1.26][seat]).abs() < 0.108;
+            }
+            if manner == 2 || manner == 3 && seat == 0 || manner == 4 {
+                a.a = p.charged() && p.grounded() && t > 0.65 + 0.38 * seat as f32;
             }
         }
         _ => {}

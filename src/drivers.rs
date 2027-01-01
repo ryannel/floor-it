@@ -119,6 +119,23 @@ const LANES: [f32; 11] = [
     -5.28, -4.18, -3.18, -2.36, -1.47, 0., 1.47, 2.36, 3.18, 4.18, 5.28,
 ];
 
+/// A computer driver converts the racing line into ordinary thumbstick
+/// travel. Only the rival and external pad rehearsals use this steering.
+/// The car itself has no knowledge of the desired line or of upcoming bends.
+pub fn aim_stick(p: &Driver, kit: Kit, w: &crate::track::Track, lane: f32, limit: f32) -> f32 {
+    let v = p.speed.max(7.);
+    let setup = kit.setup();
+    let turn = setup.authority(v, 0.) * (1. - 0.162 * smooth((v - 19.) / 17.));
+    let road = if p.shortcut {
+        0.
+    } else {
+        let arc = w.bend(p.d + v * 0.187);
+        arc * v / (1. - arc * lane).clamp(0.65, 1.56)
+    };
+    let cross = ((lane - p.x) * 7.9 - p.dx * 4.12) / v;
+    let correct = (cross / turn.max(0.5)).clamp(-limit, limit);
+    super::driving::thumb((road / turn.max(0.5) + correct).clamp(-1., 1.))
+}
 impl Brain {
     pub fn start(heat: u32, i: usize, k: Kit) -> Self {
         let mut state = (heat.wrapping_add(1).wrapping_mul(0x9e3779b9)
@@ -185,12 +202,9 @@ impl Brain {
             } else {
                 1. - 0.42 * smooth((speed - 18.) / 16.)
             };
-            let turn = (error * 0.186 - p.dx * 0.126 - p.steer * 0.071).clamp(-limit, limit);
-            if error.abs() < 0.118 && p.dx.abs() < 0.53 {
-                0.
-            } else {
-                super::driving::thumb(turn)
-            }
+            let offset = error.clamp(-5.4, 5.4);
+            let line = p.x + offset;
+            aim_stick(p, r.kit[i], w, line, limit)
         } else {
             let wanted = (error * 3.86 - p.dx * 0.36 + self.steering).clamp(-11.98, 11.98);
             if wanted.abs() < 0.67 {

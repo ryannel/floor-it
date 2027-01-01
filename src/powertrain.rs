@@ -122,9 +122,9 @@ impl Voice {
         let throttle = if bench {
             if r.bench.running { 1. } else { 0. }
         } else if grid {
-            // RT on the line is a free rev, even with auto drive.
+            // The driver can rev the engine against the starting clutch.
             a.gas.clamp(0., 1.)
-        } else if k.auto || boosted || p.magnet > 0. {
+        } else if !car && (boosted || p.magnet > 0.) {
             1.
         } else {
             a.gas.clamp(0., 1.)

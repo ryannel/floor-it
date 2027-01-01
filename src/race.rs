@@ -86,7 +86,7 @@ pub struct Input {
     pub setup: bool,
     pub springs: bool,
     pub gear: bool,
-    pub assist: bool,
+    pub previous: bool,
     pub solo: bool,
     pub pause: bool,
     pub lights: bool,
@@ -102,7 +102,7 @@ impl Input {
         self.b |= old.b;
         self.setup |= old.setup;
         self.springs |= old.springs;
-        self.assist |= old.assist;
+        self.previous |= old.previous;
         self.lights |= old.lights;
         self.gear |= old.gear;
         self.view |= old.view;
@@ -153,7 +153,7 @@ impl Input {
             }),
             rear: self.rear && !old.rear,
             pause: self.pause && !old.pause,
-            assist: self.assist && !old.assist,
+            previous: self.previous && !old.previous,
             ..Self::default()
         }
     }
@@ -165,7 +165,6 @@ pub struct Kit {
     pub guest: bool,
     pub trick: usize,
     pub gear: usize,
-    pub auto: bool,
     pub firm: bool,
     pub ready: bool,
 }
@@ -207,7 +206,6 @@ impl Kit {
     pub fn guest(toy: usize) -> Self {
         Self {
             guest: true,
-            auto: false,
             toy,
             ready: false,
             trick: [0, 2, 2, 1, 0, 2, 2, 0, 1, 1, 0, 2, 1, 0][toy],
@@ -221,7 +219,6 @@ impl Kit {
             guest: false,
             trick: [0, 1, 2, 2, 0, 1][toy],
             gear: [0, 2, 1, 0, 2, 1][toy],
-            auto: true,
             firm: false,
             ready: false,
         }
@@ -299,7 +296,6 @@ pub struct Driver {
     pub surge: f32,
     pub bursts: u32,
     pub tow: f32,
-    pub recovery: f32,
     pub draft: f32,
     pub stun: f32,
     pub immunity: f32,
@@ -619,7 +615,6 @@ impl Race {
         let saved = &mut self.setups[seat];
         saved[prior.toy] = Some((prior.trick as u8, prior.gear as u8, prior.firm));
         let mut next = Kit::new(toy);
-        next.auto = prior.auto;
         if let Some((trick, gear, firm)) = saved[toy] {
             next.firm = firm;
             next.trick = usize::from(trick);
@@ -671,10 +666,7 @@ impl Race {
                     while used[t] {
                         t = (t + 1) % 6
                     }
-                    self.kit[i] = Kit {
-                        auto: false,
-                        ..Kit::new(t)
-                    };
+                    self.kit[i] = Kit::new(t);
                 }
             }
             if !self.kit[i].guest {
@@ -753,7 +745,7 @@ impl Race {
                     self.stage = Phase::Box;
                     self.focus = 0.;
                 } else {
-                    let step = i32::from(edge[i].gear) - i32::from(edge[i].assist);
+                    let step = i32::from(edge[i].gear) - i32::from(edge[i].previous);
                     if step != 0 {
                         let toy = (self.kit[i].toy as i32 + step).rem_euclid(6);
                         self.pick(i, toy as usize);
@@ -809,26 +801,17 @@ impl Race {
                     if key.gear {
                         p.gear = (p.gear + 1) % 3
                     }
-                    if key.assist {
-                        p.auto = !p.auto
-                    }
                     // Explain just the setting this driver touched. The
                     // other half of the tray keeps showing its own hint.
                     if key.springs {
                         p.firm = !p.firm;
                     }
-                    if key.setup || key.gear || key.assist || key.springs {
+                    if key.setup || key.gear || key.springs {
                         let hint = if key.springs {
                             if p.firm {
                                 "Firm springs. Less body roll."
                             } else {
                                 "Stock springs. Softer ride."
-                            }
-                        } else if key.assist {
-                            if p.auto {
-                                "We do the pedals. You steer."
-                            } else {
-                                "You control gas and brake."
                             }
                         } else if key.gear {
                             [
@@ -862,7 +845,7 @@ impl Race {
                 }
                 if edge.iter().any(|a| a.gear) {
                     self.grid_size(true);
-                } else if self.course == 0 && !self.cup && edge.iter().any(|a| a.assist) {
+                } else if self.course == 0 && !self.cup && edge.iter().any(|a| a.previous) {
                     self.grid_size(false);
                 }
                 if self.extras && edge.iter().any(|a| a.setup) {
@@ -928,14 +911,6 @@ impl Race {
                     }
                     if edge[i].lights || edge[i].solo {
                         self.players[i].lights = !self.players[i].lights;
-                    }
-                    if edge[i].assist {
-                        self.kit[i].auto = !self.kit[i].auto;
-                        self.players[i].message(if self.kit[i].auto {
-                            "Auto drive"
-                        } else {
-                            "Manual gas"
-                        });
                     }
                 }
                 if self.stage == Phase::Grid {
@@ -1366,17 +1341,15 @@ impl Race {
             // The tow is a smooth recovery if you're more than a car
             // length back. At close range the slipstream above takes over.
             // Neither changes the leader's speed or the driver's position.
-            p.tow += (smooth((gap - 3.) / 28.) - p.tow) * STEP * 2.58;
-            // Keep a little of the tow when a long split puts the other
-            // lane outside the slipstream. End it before the overtake.
-            p.recovery = if kit.auto && w.id < 3 {
-                (p.recovery - STEP * 0.036)
-                    .max(smooth((gap - 18.) / 13.))
-                    .min(smooth((gap - 2.99) / 3.14))
+            // Once the last corner is in sight, small gaps belong to the
+            // drivers. Keep helping a toy that really has lost the pack.
+            let chase = if w.id == 0 {
+                smooth((limit - p.d - 51.) / 132.).max(smooth((gap - 15.) / 21.))
             } else {
-                0.
+                1.
             };
-            if self.trails[i].tick(p, w, kit, a) {
+            p.tow += (chase * smooth((gap - 3.) / 20.) - p.tow) * STEP * 2.58;
+            if self.trails[i].tick(p, w, kit, a, tap.previous) {
                 roads[i].braking = 1.;
                 continue;
             }
@@ -1702,7 +1675,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
     if finished {
         a = Input::default()
     }
-    let gas = if k.auto { 1. } else { a.gas.clamp(0., 1.) };
+    let gas = a.gas.clamp(0., 1.);
     let brake = a.brake.clamp(0., 1.);
     p.powering(k, tap.a, brake);
     if w.id >= 3 && p.burn && !prior.burn {
@@ -1725,16 +1698,9 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
             a.x.signum() * ((a.x.abs() - 0.125) / 0.875).clamp(0., 1.)
         };
         p.steer += (steering - p.steer) * dt * car.steer;
-        let guided = 3.71 * p.route as f32;
         let soft = if k.gear == 0 { 1.232 } else { 1. };
-        let guide = if steering.abs() < 0.11 {
-            ((guided - p.x) * 0.59).clamp(-1.996, 1.996)
-        } else {
-            0.
-        };
-        let slip = if k.auto { 0.51 } else { 1.32 };
-        let target = p.steer * car.turn * car.swing(p.speed, brake) * (1. + brake * 0.27) + guide
-            - bend * slip * p.speed.powi(2) * 0.059 / soft;
+        let target = p.steer * car.turn * car.swing(p.speed, brake) * (1. + brake * 0.27)
+            - bend * 1.32 * p.speed.powi(2) * 0.059 / soft;
         if p.stun > 0. {
             p.dx *= 0.985;
         } else {
@@ -1775,43 +1741,21 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
     } else {
         0.
     };
-    let pace_help = (p.tow * 5.86 + p.draft * car.slipstream() + p.recovery * 1.87).min(6.31);
+    let pace_help = (p.tow * 5.86 + p.draft * car.slipstream()).min(6.31);
     let rack;
     let distance;
     if w.id < 3 {
-        p.escape(w, k, throttle, brake);
-        // If the same turn is still held through an automatic recovery,
-        // let go just long enough to clear the object. A fresh input wins.
-        // Auto drive also recognises a stick held hard against its stop
-        // across the entire rescue. Ease it off until the thumb moves again.
-        if a.x * p.contact.pinned < 0.86 {
-            p.contact.pinned = 0.;
-        }
-        if a.x.abs() < 0.25 || a.x * p.x < 0. || p.d > p.contact.return_to {
-            p.contact.grace = 0.;
-        }
-        let input = if p.contact.pinned != 0. {
-            0.
-        } else {
-            a.x.clamp(-1., 1.) * (1. - smooth(p.contact.grace / 0.28))
-        };
-        let turn = p.steer_car(w, k, input, brake, bend);
-        // Auto uses the actual pedals to shed speed before a runoff.
-        // Leave a clear floor to cross. A glancing tyre mark isn't a wall.
-        let escape = if k.auto && p.grounded() {
-            let going_out = (p.dx * p.x.signum()).max(0.);
-            let beyond = smooth((p.x.abs() + 0.38 * going_out - 9.1) / 5.8);
-            beyond * smooth((p.speed - 11.) / 10.)
-        } else {
-            0.
-        };
+        // The motor listens only to the pedal. Rocket thrust and the
+        // magnet are short, deliberate forces applied by the tyre solver.
+        p.escape(w, k, gas, brake);
+        let turn = p.steer_car(k, a.x.clamp(-1., 1.), brake, bend);
         rack = turn.rack;
         distance = p.traction(
             w,
             k,
             tyres::Demand {
-                gas: throttle * (1. - escape),
-                brake: turn.brake.max(0.55 * escape),
+                gas,
+                brake: turn.brake,
                 rough,
                 tempo: bonus,
                 bend: turn.curvature,
@@ -1906,7 +1850,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, tap: Input, can_cut:
         p.route = if p.shortcut { 1 } else { 0 }
     }
     if w.id >= 3 {
-        // Keep flight and boat assists separate from the tyre-contact model.
+        // Keep flight and boat handling separate from the tyre-contact model.
         let edge = w.edge();
         let limit = if p.route != 0 { 1.073 } else { 0. };
         let blocked = if p.x.abs() > edge {

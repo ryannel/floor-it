@@ -242,13 +242,13 @@ impl Driver {
         let mut engine = motor.engine;
         // An electrical reserve helps drivers who are behind. Drafting
         // changes the drag force, never the car's speed or position.
-        let reserve = (self.tow * 0.397 + self.recovery * 0.192).min(0.56);
+        let reserve = self.tow * 0.553;
         let tune = (1. + ask.tempo * 0.091).clamp(0.65, 1.31);
         let output = tune * (1. + reserve);
         engine.torque = engine.torque.map(|q| q * output);
         let mut gears = motor.gears;
         gears.capacity *= output;
-        let wake = (1. - self.draft * car.slipstream() * 0.078 - self.tow * 0.095).max(0.49);
+        let wake = (1. - self.draft * car.slipstream() * 0.078 - self.tow * 0.201).max(0.49);
         let mut acceleration = [0.; 2];
         let mut turn = 0.;
         let mut heat = 0.;
@@ -269,7 +269,7 @@ impl Driver {
         // works in the air. No velocity is awarded for pressing a button.
         let burst = if self.burn {
             let time = self.boost_age;
-            (car.jet * 0.287 + car.kick * 7.31 * (-time * 6.8).exp())
+            (car.jet * 0.287 + car.kick * 7.31 * (-time * 6.8).exp() + 2.4 * self.tow)
                 * smooth((time + 0.032) / 0.088)
         } else if self.magnet > 0. {
             7.3 + 2.6 * self.tow
@@ -329,7 +329,12 @@ impl Driver {
                 motion.spin,
                 Pedals {
                     throttle: power.pedal,
-                    engage: 1.,
+                    // Release the clutch as the engine settles into idle.
+                    engage: if gas <= 0.001 {
+                        smooth((ground_speed - 0.35) / 1.15)
+                    } else {
+                        1.
+                    },
                 },
                 SUB,
             );
@@ -399,6 +404,27 @@ impl Driver {
         warm.scrub += (effects[2] - warm.scrub) * 0.183;
         if warm.scrub > 0.25 && ground_speed > 6. {
             self.skid = 0.135;
+        }
+        // Static friction supports a parked toy. The rolling model is
+        // dynamic and would otherwise chatter on a near-level tile seam.
+        // Leave impacts, downhill rolls and deliberate propulsion intact.
+        if rolling
+            && weight > 0.19
+            && ground_speed < 0.18
+            && gas <= 0.001
+            && power.thrust < 0.025
+            && hill[0].hypot(hill[1]) < 3.1 * weight
+        {
+            self.speed = 0.;
+            self.dx = 0.;
+            warm.yaw_rate = 0.;
+            warm.reversed = false;
+            for t in &mut warm.wheel {
+                t.tread = 0.;
+                t.rolling = 0.;
+                t.side = 0.;
+            }
+            return 0.;
         }
         let [u, v] = motion.velocity.map(|x| x / METRE);
         let heading = turn - self.yaw;

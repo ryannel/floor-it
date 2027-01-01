@@ -81,9 +81,9 @@ struct KeysHere {
     #[bind(Key::P)]
     pause: Button,
     #[bind(Key::T)]
-    left_auto: Button,
+    left_previous: Button,
     #[bind(Key::K)]
-    right_auto: Button,
+    right_previous: Button,
     #[bind(Key::Space)]
     first_look: Button,
     #[bind(Key::U)]
@@ -159,7 +159,7 @@ fn sample(
             springs: held(k.first_springs),
             pause: held(k.pause),
             solo: held(k.practice),
-            assist: held(k.left_auto),
+            previous: held(k.left_previous),
             gas: if flying { axis(k.left_gear) } else { axis(k.w) },
             brake: if flying { axis(k.trick) } else { axis(k.s) },
         },
@@ -176,7 +176,7 @@ fn sample(
             b: held(k.back),
             setup: held(k.second),
             springs: held(k.second_springs),
-            assist: held(k.right_auto),
+            previous: held(k.right_previous),
             gas: if flying {
                 axis(k.right_gear)
             } else {
@@ -240,15 +240,12 @@ fn sample(
             };
         a.springs |= button(Pad::LEFT_STICK_CLICK);
         a.solo |= button(Pad::NORTH);
-        a.assist |= button(Pad::LEFT_SHOULDER);
+        a.previous |= button(Pad::LEFT_SHOULDER);
         a.gear |= button(Pad::RIGHT_SHOULDER);
         a.lights |= !bench && session.race.course < 3 && button(Pad::DPAD_UP);
         a.pause |= button(Pad::START);
-        a.gas = a.gas.max(p.travel(Pad::RIGHT_TRIGGER)).max(if flying {
-            0.
-        } else {
-            p.travel(Pad::LEFT_STICK_Y).max(0.)
-        });
+        // A diagonal steering input must never touch either pedal.
+        a.gas = a.gas.max(p.travel(Pad::RIGHT_TRIGGER));
         a.brake = a.brake.max(p.travel(Pad::LEFT_TRIGGER));
     }
     (input, horns)

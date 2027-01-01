@@ -25,7 +25,13 @@ fn the_road_beside_both_rulers_carries_weight_and_takes_drive() {
                 p.ground.map(|t| t.material)
             );
             for _ in 0..60 {
-                r.tick([Input::default(); 2]);
+                r.tick([
+                    Input {
+                        gas: 1.,
+                        ..Default::default()
+                    },
+                    Input::default(),
+                ]);
                 let p = r.players[0];
                 assert!(
                     p.springs.contacts != 0 && p.ground.iter().all(|t| t.material != Surface::Air)
@@ -39,9 +45,6 @@ fn the_road_beside_both_rulers_carries_weight_and_takes_drive() {
 #[test]
 fn each_trigger_loads_its_own_engine_before_the_clutch_connects() {
     let mut r = Race::default();
-    for k in &mut r.kit[..2] {
-        k.auto = false;
-    }
     r.start(true);
     let at = r.players.map(|p| p.d);
     let idle = Input::default();
@@ -175,7 +178,7 @@ fn the_box_has_six_choices_and_rematches_deal_new_toys() {
     let guests: BTreeSet<_> = r.kit[2..r.active()].iter().map(|k| k.name()).collect();
     assert_eq!(guests.len(), 6);
     assert!(guests.iter().all(|n| RIVALS.contains(n)));
-    assert!(r.kit[2..r.active()].iter().all(|k| k.guest && !k.auto));
+    assert!(r.kit[2..r.active()].iter().all(|k| k.guest));
     let order = r.kit;
     let heat = r.heat;
     r.start(false);
@@ -236,16 +239,24 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
     solo.start(true);
     let mut pads = solo.clone();
     pads.cpu = false;
-    assert!(!pads.kit[1].auto);
+    assert_eq!(pads.kit[1], solo.kit[1]);
     let mut presses = [0; 2];
     let mut braking = 0;
     let mut edge = Input::default();
     let mut frames = 0;
+    let mut driver = Brain::start(1, 0, solo.kit[0]);
     for _ in 0..(120 * 118) {
         let player = Input {
             a: solo.elapsed > 1.3 && (solo.elapsed % 7.21) < 0.14,
             b: solo.elapsed > 4. && (solo.elapsed % 8.23) < 0.129,
-            ..Input::default()
+            ..if solo.stage == Phase::Grid {
+                Input {
+                    gas: if solo.countdown < 0.7 { 1. } else { 0. },
+                    ..Default::default()
+                }
+            } else {
+                driver.drive(&solo, 0).0
+            }
         };
         solo.tick([player, Input::default()]);
         let pad = solo.brains[1].pad;
@@ -278,7 +289,12 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
             break;
         }
     }
-    assert!(frames > 120 * 60 && frames < 120 * 98);
+    assert!(
+        frames > 120 * 60 && frames < 120 * 98,
+        "duration {}s, times {:?}",
+        pads.elapsed,
+        pads.players.map(|p| p.finish)
+    );
     assert!(
         presses[0] >= 5 && presses[1] > 0 && braking > 2,
         "{presses:?} brakes={braking}"

@@ -78,11 +78,7 @@ pub(super) fn shared(audio: &mut Audio, r: &Race, prior: &Race) {
                     );
                 } else if k.toy != b.toy {
                     one(audio, AWAY, x, 0.283, 1. + k.toy as f32 * 0.064);
-                } else if k.gear != b.gear
-                    || k.auto != b.auto
-                    || k.trick != b.trick
-                    || k.firm != b.firm
-                {
+                } else if k.gear != b.gear || k.trick != b.trick || k.firm != b.firm {
                     one(audio, f::PAWL, x, 0.313, 0.962);
                 }
             }

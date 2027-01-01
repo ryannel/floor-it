@@ -1,9 +1,9 @@
 //! Same actual corner, road mesh, tyres and driver inputs as tools/arc.rs.
+use super::race::drivers::aim_stick;
 use super::{Driver, Input, Kit, Race, STEP, go};
 fn solo(k: Kit, d: f32, x: f32, speed: f32) -> Race {
     let mut r = go(0, false);
     r.kit[0] = k;
-    r.kit[1].auto = false;
     let w = r.track();
     r.players[0] = Driver {
         d,
@@ -52,8 +52,16 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
             let mut caught = false;
             for frame in 0..390 {
                 let jet = burn && frame == 60;
-                let clean = tick(&mut rolling, 0., 0., jet);
-                let press = if (12..264).contains(&frame) { 0.62 } else { 0. };
+                let corner = |r: &Race| aim_stick(&r.players[0], k, r.track(), 0., 1.);
+                let x = corner(&rolling);
+                let clean = tick(&mut rolling, x, 0., jet);
+                // Both drivers turn through the same bend. A deliberate
+                // release ends the slide, then steer through the exit.
+                let press = match frame {
+                    12..264 => corner(&drift).clamp(0.39, 0.84),
+                    264..284 => 0.,
+                    _ => corner(&drift),
+                };
                 let brake = if (24..36).contains(&frame) { 1. } else { 0. };
                 let p = tick(&mut drift, press, brake, jet);
                 let angle = p.slip_angle().abs().to_degrees();
@@ -106,23 +114,28 @@ fn powered_arc_sheds_speed_and_hooks_up_again_in_every_toy() {
 }
 #[test]
 fn button_builds_speed_and_short_inputs_stay_small() {
-    let mut r = solo(Kit::new(0), 0., 0., 0.);
+    let mut r = solo(Kit::new(0), -6.92, -2.34, 0.);
     let mut last = 0.;
     for i in 0..240 {
-        let p = tick(&mut r, 0., 0., false);
+        let x = aim_stick(&r.players[0], r.kit[0], r.track(), -2.34, 1.);
+        let p = tick(&mut r, x, 0., false);
         if i % 60 == 59 {
-            assert!(p.speed > last + 1.6);
+            assert!(p.speed > last + 1.6, "{i} grew from {last} to {}", p.speed);
             last = p.speed;
         }
     }
     assert!((15.0..19.5).contains(&last), "{last}");
+    let mut reference = solo(Kit::new(0), 0., 0., 21.);
+    for _ in 0..48 {
+        tick(&mut reference, 0., 0., false);
+    }
     let mut distance = 0.;
     for steering in [0.35, 0.65, 1.] {
         let mut r = solo(Kit::new(0), 0., 0., 21.);
         for _ in 0..48 {
             tick(&mut r, steering, 0., false);
         }
-        let x = r.players[0].x;
+        let x = r.players[0].x - reference.players[0].x;
         assert!(x > distance && x < 1.78, "{steering} {x}");
         if steering < 0.4 {
             assert!(x < 0.32);
@@ -167,4 +180,56 @@ fn the_floor_remains_open_across_the_tape() {
         assert!(!p.rubbing && p.contact.count == 0, "{} {}", p.x, p.d);
     }
     assert!(farthest > 7.23, "{farthest}");
+}
+
+#[test]
+fn no_road_heading_is_written_into_the_stick_or_the_rack() {
+    // The oak turns right. The driver who doesn't turn continues along
+    // the tangent while the one holding the stick right takes the bend.
+    let mut straight = solo(Kit::new(0), 754., 0., 22.);
+    let mut turning = straight;
+    let mut lifted = straight;
+    for _ in 0..53 {
+        tick(&mut straight, 0., 0., false);
+        tick(&mut turning, 0.65, 0., false);
+        lifted.tick([Input::default(); 2]);
+    }
+    let p = straight.players[0];
+    assert!(p.x < -0.85 && p.yaw.abs() > 0.19, "x {} yaw {}", p.x, p.yaw);
+    assert!(
+        p.steer.abs() < 0.001 && p.springs.rack.abs() < 0.018,
+        "rack {}",
+        p.springs.rack
+    );
+    assert!(turning.players[0].x > p.x + 0.74);
+    assert!(lifted.players[0].power.pedal == 0. && lifted.players[0].speed + 0.81 < p.speed);
+}
+#[test]
+fn reset_only_returns_the_driver_who_asked_to_the_last_stable_sample() {
+    let mut r = solo(Kit::new(0), 754., 0., 21.);
+    for _ in 0..120 {
+        tick(&mut r, 0., 0., false);
+        if r.players[0].x < -6.5 {
+            break;
+        }
+    }
+    let before = r.players[0];
+    assert!(before.x < -6.);
+    let other = r.players[1].d;
+    let buttons = [
+        Input {
+            previous: true,
+            ..Default::default()
+        },
+        Input::default(),
+    ];
+    for _ in 0..216 {
+        r.tick(buttons);
+    }
+    let p = r.players[0];
+    assert_eq!(p.contact.rewinds, 1);
+    assert!(!p.contact.retracing && p.d <= before.d && p.x.abs() < 5.4);
+    assert_eq!(p.speed, 0.);
+    assert_eq!(r.players[1].contact.rewinds, 0);
+    assert!((r.players[1].d - other).abs() < 0.025);
 }

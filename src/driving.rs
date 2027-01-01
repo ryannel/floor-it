@@ -2,7 +2,7 @@
 //! nose is pointing. The difference drives rear grip, opposite lock and tyre marks.
 //! Everything here is driven from the pad, even in a race with computer opponents.
 use super::{Driver, Kit, STEP, handling::Setup};
-use crate::track::{MOON, Track, smooth};
+use crate::track::smooth;
 use thrum::ride::PathVelocity;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -57,7 +57,7 @@ impl Setup {
     fn steering_time(self) -> f32 {
         0.068 + 0.062 * ((32. - self.steer) / 22.).clamp(0., 1.)
     }
-    fn authority(self, speed: f32, brake: f32) -> f32 {
+    pub fn authority(self, speed: f32, brake: f32) -> f32 {
         let lock = (self.turn / 12.49) * self.swing(speed, brake);
         // Cap the yaw rate on a fast straight. Full lock still has a smaller
         // turning circle at low speed. Pedal kick on a brake tap is separate.
@@ -160,7 +160,7 @@ impl Driver {
         }
         brake * brake_scale
     }
-    pub fn steer_car(&mut self, w: &Track, k: Kit, raw: f32, brake: f32, bend: f32) -> Steering {
+    pub fn steer_car(&mut self, k: Kit, raw: f32, brake: f32, bend: f32) -> Steering {
         let car = k.setup();
         let speed = self.speed;
         let active = smooth((speed - 1.) / 5.8);
@@ -173,97 +173,23 @@ impl Driver {
         let input = (turn - self.steer) * (1. - (-unwind * STEP / car.steering_time()).exp());
         self.steer += input.clamp(-6.48 * STEP, 6.48 * STEP);
         let stop = self.breakaway(*car, raw, brake, bend);
-        let vel = self.velocity();
-        let damp = (car.settle * 0.132 + 1.23).clamp(2.07, 3.54);
-        let free = smooth((self.steer.abs() - 0.021) / 0.58);
-        let release = 1. - smooth((self.steer.abs() - 0.012) / 0.26);
         let d = self.drift;
-        let track_speed = vel.components()[0];
         let curve = if self.shortcut { 0. } else { bend };
-        let ahead = if self.shortcut {
-            0.
-        } else {
-            w.bend(self.d + speed * 0.128)
-        };
-        let anticipation = curve + (ahead - curve) * 0.855;
-        let circling = anticipation * track_speed / (1. - curve * self.x).clamp(0.65, 1.56);
-        // The assist has exactly one actuator, the steering rack.
+        // The stick commands the car's rate of turn in the room. A
+        // released wheel asks for straight travel, even on a bend. Neither
+        // the route, the distance to an edge nor the next gate can turn it.
         let steer = self.steer;
-        let turn_rate = car.authority(speed, stop);
-        let ordinary = steer * turn_rate * (0.96 - 0.23 * smooth((speed - 19.) / 17.))
-            - circling * free * 0.32;
-        let along = d.side * curve;
-        // During a slide you can modulate the turn without chasing the tail
-        // with opposite lock. A little over half travel follows the bend.
-        let follow = smooth((along - 0.003) / 0.014);
-        let slide = (steer - d.side * 0.434 * follow) * turn_rate * 0.68;
-        let driver = ordinary + (slide - ordinary) * d.loose;
-        let heading_drag = (damp + 1.87 * release) * (1. - 0.23 * d.loose);
-        let mut target = if self.route != 0 {
-            self.route as f32 * 3.64
-        } else {
-            0.
-        };
-        let s = w.wrap(self.d);
-        // Look along the next second of travel. Splitters and the two
-        // physical lips of a ramp are the only places to bias a neutral
-        // rack. It never takes a route away from a deliberate turn.
-        let mut attention = if self.route != 0 { 1. } else { 0. };
-        let predicted = self.x + self.dx * 0.20;
-        if self.route == 0 {
-            let time = |gate: f32| (gate - s) / speed.max(9.);
-            for gate in [w.fork, if w.id == 0 { MOON[0] } else { w.fork }] {
-                let t = time(gate);
-                if (0.0..1.37).contains(&t) {
-                    attention = smooth((1.37 - t) / 0.8);
-                    let side = if predicted.abs() < 0.08 && raw.abs() > 0.14 {
-                        raw.signum()
-                    } else {
-                        predicted.signum()
-                    };
-                    target = 3.44 * side;
-                }
-            }
-            for jump in w.jumps {
-                let t = time(jump.lip - jump.ramp);
-                if (-0.17..1.03).contains(&t) {
-                    let dist = predicted - jump.x;
-                    attention = smooth((1.03 - t) / 0.72);
-                    target = if dist.abs() < jump.half {
-                        0.85 * jump.x
-                    } else {
-                        jump.x + dist.signum() * (jump.half + 2.18)
-                    };
-                }
-            }
-        }
-        let error = target - self.x;
-        let on_line = 2.23 - 1.91 * attention;
-        let recover = error.signum() * (error.abs() - on_line).clamp(0., 6.44);
-        let guide =
-            recover * (if k.auto { 0.259 } else { 0.194 }) * (1. + attention * 0.54) * release;
-        let push = if self.steer * vel.angle > 0. {
-            free
-        } else {
-            0.
-        };
-        let stabilise = vel.angle * heading_drag * (1. - 0.38 * push * (1. - d.loose));
-        // A broad soft shoulder leads back toward clear ground. It changes
-        // the steering torque progressively and never edits position.
-        let outward = (self.dx * self.x.signum()).max(0.);
-        let margin = smooth((self.x.abs() + outward * 0.36 - 8.55) / 4.59);
-        let inward = -self.x.signum();
-        let recovery = inward * (0.62 + speed * 0.027) - vel.angle * 3.1;
-        let relative = if self.stun > 0. {
-            -vel.angle * 1.98
-        } else {
-            (driver - stabilise + guide) * (1. - margin) + recovery * margin
-        };
-        let relative = self.glance(relative, vel.angle);
+        let slew = car.authority(speed, stop);
+        let ordinary = steer * slew * (1. - 0.162 * smooth((speed - 19.) / 17.));
+        let slide = steer * slew * 0.915;
+        let raw_rate = ordinary + (slide - ordinary) * d.loose;
+        let request = if self.stun > 0. { 0. } else { raw_rate };
+        // Contact normals can deflect the steering as a tyre rubs a real rail.
+        let request = self.glance(request, self.velocity().angle);
         let spec = k.spec();
         let kinematic = (spec.b - spec.f) / speed.max(5.4);
         let limit = (2.25f32).min(43.6 / speed.max(4.));
-        let want = (circling + relative).clamp(-limit, limit);
+        let want = request.clamp(-limit, limit);
         let yaw = -self.tyres.yaw_rate;
         let slip = self.slip_angle();
         let right = self.tyres.side_force;

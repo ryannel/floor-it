@@ -37,6 +37,12 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
         }
         Phase::Grid => {
             a.solo = i == 1 && r.countdown < 1.38 && r.countdown > 1.18;
+            if r.countdown < 0.95 - 0.28 * i as f32 {
+                a.gas = 1.;
+            } else if (1.45..1.74).contains(&r.countdown) && i == 0 {
+                a.gas = 0.70;
+            }
+            a.a = i == 1 && (0.34..0.47).contains(&r.countdown);
         }
         Phase::Run => {
             let p = r.players[i];
@@ -112,7 +118,12 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
             {
                 target = a.clean_x();
             }
-            let x = ((target - p.x - 0.085 * p.dx) * 0.231).clamp(-1., 1.);
+            let x = if w.id < 3 {
+                drivers::aim_stick(&p, r.kit[i], w, target, 0.93)
+            } else {
+                ((target - p.x - 0.085 * p.dx) * 0.231 + w.bend(p.d) * 0.0043 * p.speed * p.speed)
+                    .clamp(-1., 1.)
+            };
             a.x = (x * 10.).round() * 0.1;
             a.y = if w.id == 3 {
                 piece.map_or_else(
@@ -218,7 +229,7 @@ fn main() {
     let mut r = Race::default();
     let mut prev = [String::new(), String::new()];
     let mut steps = String::new();
-    let mut end = 3400;
+    let mut end = 3900;
     let mut f = 0;
     let mut entered = false;
     let mut last = [0; 2];

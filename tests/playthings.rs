@@ -49,10 +49,17 @@ fn the_fast_lane_has_a_gap_and_the_model_is_solid_on_both_laps() {
                 let target = if clean { a.clean_x() } else { r.players[0].x };
                 for _ in 0..188 {
                     let p = r.players[0];
-                    let x = ((target - p.x - 0.09 * p.dx) * 0.46).clamp(-1., 1.);
+                    let x = if room < 3 {
+                        drivers::aim_stick(&p, r.kit[0], r.track(), target, 1.)
+                    } else {
+                        ((target - p.x - 0.09 * p.dx) * 0.46
+                            + r.track().bend(p.d) * 0.002 * p.speed * p.speed)
+                            .clamp(-1., 1.)
+                    };
                     r.tick([
                         Input {
                             x,
+                            gas: 1.,
                             ..Default::default()
                         },
                         Input::default(),
