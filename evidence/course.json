@@ -594,6 +594,39 @@
     "onset_ms": 4.04
   },
   {
+    "asset": "course/terrace.wav",
+    "purpose": "A crowd grows out of the toys by the tape",
+    "from": "bleachers",
+    "loop": true,
+    "duration": 3.17292,
+    "peak_db": -6.15,
+    "k_db": -17.9,
+    "sha256": "9f45ee63dd4727ae8b338c5795a2a418782927b0573049d6cb8de99b1542e307",
+    "join_step": 0.192
+  },
+  {
+    "asset": "course/roar.wav",
+    "purpose": "Cheers at the line",
+    "from": "bleachers",
+    "loop": false,
+    "duration": 5.56221,
+    "peak_db": -1.89,
+    "k_db": -19.75,
+    "sha256": "7caa6d19810b32796cb440f62e7282758e4af5fd791ecaa21dc5a1e37d3c4ba1",
+    "onset_ms": 47.98
+  },
+  {
+    "asset": "course/print.wav",
+    "purpose": "Shutter closes, paper flutters down",
+    "from": "instant",
+    "loop": false,
+    "duration": 0.77371,
+    "peak_db": -1.13,
+    "k_db": -20.04,
+    "sha256": "5aa56d135411717231e94a942ed7ee6fda387bf5851258d439059cde5adf92e3",
+    "onset_ms": 4.25
+  },
+  {
     "asset": "course/clock.wav",
     "purpose": "Seven o\u2019clock \u2022 second lap warning",
     "from": "rewind",

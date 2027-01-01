@@ -9,6 +9,8 @@ from runninggear import shell, smear, stack, tick
 from scipy.io import wavfile
 from soundkit import (
     SR,
+    cut,
+    fade,
     TAKES,
     Library,
     eq,
@@ -282,11 +284,43 @@ def touches(bank):
     )
 
 
+def stands(bank):
+    sustain = smear("bleachers", 1.615, 4.629, 0.892, 105.0, 5813.0)
+    bank.add(
+        "terrace",
+        sustain,
+        "bleachers",
+        "A crowd grows out of the toys by the tape",
+        loop=True,
+    )
+    # The slow-motion take brings the printed photograph down on the
+    # last dash of cheering. Keep the two transients independent.
+    up = unit(fade(cut("bleachers", 18.033, 21.476, 1.177, 82.0, 6940.0), 0.037, 0.61))
+    claps = unit(
+        fade(cut("bleachers", 7.674, 11.774, 0.945, 194.0, 11930.0), 0.29, 0.94)
+    )
+    bank.add(
+        "roar",
+        mix((0.0, 1.0, up), (1.286, 0.621, claps)),
+        "bleachers",
+        "Cheers at the line",
+    )
+    click = tick("instant", 0.124, 0.47, 0.898, 94.0, 11911.0)
+    paper = tick("instant", 11.835, 12.789, 1.382, 168.0, 10650.0)
+    bank.add(
+        "print",
+        mix((0.0, 1.0, click), (0.147, 0.47, paper)),
+        "instant",
+        "Shutter closes, paper flutters down",
+    )
+
+
 def house():
     rooms()
     bank = Library("course")
     continuous(bank)
     touches(bank)
+    stands(bank)
     saturday_audio.record(bank)
     horns.horns(bank)
     horns.pit_wall(bank)

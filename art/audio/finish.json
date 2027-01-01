@@ -1,0 +1,63 @@
+{
+  "instant": {
+    "seconds": 19.1,
+    "caption": {
+      "description": "Professional stereo artist foley sound effects library. Crisp vintage mechanical camera shutter, winding film, a photograph sliding in place, the soft release of a flash, a handful of paper party streamers and a thin cheque flag whipping in the air. Record the movements isolated with silence between each effect. Real tactile materials up close in a silent dry studio, slightly larger than life, clean low end. Sound effects only, absolutely no music, no people, no speech."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3.35,
+        "description": "Two isolated classic analog camera shutter releases, chunky fast mechanical ka-click sound, two speeds. No motor or winding, silence between."
+      },
+      {
+        "start": 3.35,
+        "end": 7.8,
+        "description": "Fast little shutter click followed by the winding gears of a 1990s instant camera feeding out a new print."
+      },
+      {
+        "start": 7.8,
+        "end": 11.3,
+        "description": "The sound of a stiff photo rapidly slid across a wooden desk then flat down. Two short takes with silence between."
+      },
+      {
+        "start": 11.3,
+        "end": 15,
+        "description": "A party popper opens and confetti and tissue streamers cascade onto the desk. A joyous low pressure pop and sparkling flurry of paper sounds."
+      },
+      {
+        "start": 15,
+        "end": 19.1,
+        "description": "Two quick swishing flaps of a large checkered flag being waved. Light and lovely material movement."
+      }
+    ]
+  },
+  "bleachers": {
+    "seconds": 22.8,
+    "caption": {
+      "description": "Professional stereo sports sound effects library. A crowd at a race cheering a very close finish, from trackside. Friendly real people, joyous whoops, genuine applause, a distant whistle or two, bright open air crowd sound with natural echoes. Full range and full of personality. No individual voices or words can be heard, no speech, no chants, no music, no horns, no instruments, no engines. The only sound is the crowd."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 5.9,
+        "description": "Indistinct excited murmuring crowd of sports fans clapping in a small set of stands. Builds anticipation."
+      },
+      {
+        "start": 5.9,
+        "end": 12.5,
+        "description": "A sudden erupting triumphant ROAR of delight, bright delighted whoops and applause, hands clapping build, then taper down quickly."
+      },
+      {
+        "start": 12.5,
+        "end": 17.7,
+        "description": "A much smaller crowd of friends, very close, erupts in joyful cheers and light laughter and clapping for a few seconds. Silence."
+      },
+      {
+        "start": 17.7,
+        "end": 22.8,
+        "description": "Short alternative, large enthusiastic crowd at a race lets out a rising oooh and then a big cheer, quite distant this time."
+      }
+    ]
+  }
+}

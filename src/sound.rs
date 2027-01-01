@@ -149,7 +149,22 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
         let rate = 1. + i as f32 * 0.022;
         let send = |a: &mut Audio, c, amount, pitch| one(a, c, x, amount * g, pitch * rate);
         if !v.bench && i < r.humans() && p.finish.is_some() && prev.finish.is_none() {
-            send(audio, c::PASS, 0.476, 0.82);
+            if r.course == 0 {
+                use crate::art::motors::*;
+                let flyby = [
+                    BUTTON_STRIPE,
+                    PARCEL_STRIPE,
+                    COMET_STRIPE,
+                    GRAPE_STRIPE,
+                    TANGO_STRIPE,
+                    FRANK_STRIPE,
+                ][toy];
+                let speed = (prev.speed / 28.).clamp(0., 1.16);
+                let pitch = (0.61 + 0.444 * prev.power.rev).clamp(0.61, 1.116);
+                send(audio, flyby, 0.203 + 0.164 * speed, pitch);
+            } else {
+                send(audio, c::PASS, 0.476, 0.82);
+            }
         }
         if !v.active {
             continue;

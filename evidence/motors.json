@@ -88,6 +88,17 @@
     "onset_ms": 4.08
   },
   {
+    "asset": "motors/button_stripe.wav",
+    "purpose": "Button \u2022 exhaust passes the flag",
+    "from": "works + instant",
+    "loop": false,
+    "duration": 1.4,
+    "peak_db": -3.27,
+    "k_db": -17.99,
+    "sha256": "35a248115c05ad2f20d5b1aa49bf008eaa84d9f4d9aa523b76183d665882b0ac",
+    "onset_ms": 1.21
+  },
+  {
     "asset": "motors/parcel_idle.wav",
     "purpose": "Special Delivery \u2022 idle \u2022 loaded engine",
     "from": "panel",
@@ -174,6 +185,17 @@
     "k_db": -19.67,
     "sha256": "25f72b74d2eb409f03d079eff1b2b6edb0fbdcff865801f9be634df558273119",
     "onset_ms": 8.85
+  },
+  {
+    "asset": "motors/parcel_stripe.wav",
+    "purpose": "Special Delivery \u2022 exhaust passes the flag",
+    "from": "panel + instant",
+    "loop": false,
+    "duration": 1.4,
+    "peak_db": -3.11,
+    "k_db": -17.96,
+    "sha256": "8799d59c542e467bf68f090fef4d09800cfb8bb1bbf9cacbc873449a918a17b0",
+    "onset_ms": 0.94
   },
   {
     "asset": "motors/comet_idle.wav",
@@ -264,6 +286,17 @@
     "onset_ms": 17.1
   },
   {
+    "asset": "motors/comet_stripe.wav",
+    "purpose": "Red Racer \u2022 exhaust passes the flag",
+    "from": "spyder + instant",
+    "loop": false,
+    "duration": 1.4,
+    "peak_db": -4.46,
+    "k_db": -18.38,
+    "sha256": "9a79eba5863666b8f78ce1fee4777e99e2b09ca6706a8b8c11a36d67916a25e9",
+    "onset_ms": 1.1
+  },
+  {
     "asset": "motors/grape_idle.wav",
     "purpose": "Grape Stomper \u2022 idle \u2022 loaded engine",
     "from": "baja",
@@ -350,6 +383,17 @@
     "k_db": -20.05,
     "sha256": "299f33eb5a141e1d7c66627ad071658bc5b6cdaf71858b9b25f4f4a1f97487b0",
     "onset_ms": 17.62
+  },
+  {
+    "asset": "motors/grape_stripe.wav",
+    "purpose": "Grape Stomper \u2022 exhaust passes the flag",
+    "from": "baja + instant",
+    "loop": false,
+    "duration": 1.4,
+    "peak_db": -1.8,
+    "k_db": -18.25,
+    "sha256": "25e20e065f62e66d7bb68ff0dfc84b2727c9319f4e29bb9062c2031fc0d914f6",
+    "onset_ms": 1.12
   },
   {
     "asset": "motors/tango_idle.wav",
@@ -440,6 +484,17 @@
     "onset_ms": 4.27
   },
   {
+    "asset": "motors/tango_stripe.wav",
+    "purpose": "Tangerine \u2022 exhaust passes the flag",
+    "from": "wedge + instant",
+    "loop": false,
+    "duration": 1.4,
+    "peak_db": -4.16,
+    "k_db": -17.98,
+    "sha256": "a7f5b18b9252cd24a0eacee5ea0269cb605bedf0ae2aa1959ec08e58697bd4a2",
+    "onset_ms": 0.75
+  },
+  {
     "asset": "motors/frank_idle.wav",
     "purpose": "Top Dog \u2022 idle \u2022 loaded engine",
     "from": "coupe",
@@ -526,6 +581,17 @@
     "k_db": -19.69,
     "sha256": "a120027dc2c13ded3fbe0c2c73e9739a27bcbc722064b9b1032b86650ff2ebdd",
     "onset_ms": 17.31
+  },
+  {
+    "asset": "motors/frank_stripe.wav",
+    "purpose": "Top Dog \u2022 exhaust passes the flag",
+    "from": "coupe + instant",
+    "loop": false,
+    "duration": 1.4,
+    "peak_db": -2.89,
+    "k_db": -18.53,
+    "sha256": "58614b9a66a6b55eb92380ab460c4380c7110a148cc9fbe1694337c994d4a9cb",
+    "onset_ms": 1.23
   },
   {
     "asset": "motors/clutch.wav",

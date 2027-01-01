@@ -10,6 +10,7 @@ from soundkit import (
     mix,
     np,
     transient,
+    time,
     unbend,
     unit,
 )
@@ -303,6 +304,27 @@ def engines(bank):
             mix((0.0, 1.0, knock), (0.012, 0.247, lever), (0.045, 0.171, tail)),
             "shift cut, gate, exhaust catch",
             "dogs + " + clip,
+        )
+        # The loudest car over the stripe keeps travelling through
+        # the microphone right into the slow-motion shot. Let the
+        # collector's pitch drop with distance, then fall into air.
+        exit = loaded(i, 3)
+        t = time(1.40)
+        rate = np.interp(
+            t,
+            [0.0, 0.134, 0.31, 0.52, 0.935, 1.4],
+            [1.046, 1.016, 0.874, 0.649, 0.592, 0.51],
+        )
+        body = np.interp(np.cumsum(rate), np.arange(len(exit)), exit)
+        body = unit(body) * np.exp(-1.73 * t)
+        fabric = unit(
+            fade(cut("instant", 16.097, 16.844, 1.198, 135.0, 6550.0), 0.041, 0.133)
+        )
+        emit(
+            "stripe",
+            mix((0.0, 1.0, fade(body, 0.004, 0.217)), (0.08, 0.229, fabric)),
+            "exhaust passes the flag",
+            clip + " + instant",
         )
 
 

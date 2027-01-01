@@ -122,9 +122,11 @@ A single room surrounds both drivers. Its air and distant life play once in ster
 | Go airborne | Cardboard lip, quick air lift, unloaded revs, touchdown, body response | A ramp or a raised board can unload the tyres. Contact stays quiet in flight. |
 | Close a gap | Slipstream air, stronger recovery rush, close pass, charge ping, shortcut | Draft sits underneath the engine. Recovery belongs to the trailing seat. Keep the tape shortcut audible over the surge. |
 | Boost | Ignition, sustained burn, pressure dump, loose fittings | The flame follows the actual charge. A short gap between squeezes leaves pressure in the pipes and gives the second squeeze a softer attack. |
-| Come home | Last lap, individual finish, group applause, cup result | The first driver crossing does not end the second driver’s mix. Keep results bright, short and celebratory. |
+| Come home | Last lap, terrace crowd, individual motor flyby, finish, camera shutter, group applause, cup result | The first driver crossing does not end the second driver’s mix. Keep results bright, short and celebratory. |
 
 Listen at quiet laptop volume, with both drivers on the same toy, with the music muted and on headphones. During a busy race the go signal, the player's own skid, an incoming hazard and a boosted pass take priority over background detail.
+Listen to the two people finishing seven seconds apart as well as a photo finish. In the first case, the sound of one car passing the line should leave room for the second player to hear their own motor. In the second, the two cars in the photograph have different engine voices. The six passing sounds use the same source performances as the loaded engines. `tools/duel.rs` accepts `late` and `one` after the course number for the longer gap and solo tests.
+
 ## Saturday Morning
 
 The tape deck opens from the toy box with the Xbox Menu button or P. During a race, pause and choose Sound. Either person can change the shared selection. Move up and down to choose a row, then left or right to adjust. A mutes a volume and restores its previous level. On the first row choose **By room** or leave a favourite tape in for every course. The bench and starting grid leave room for the workings of the car.
@@ -144,7 +146,7 @@ The first race downbeat follows the start signal. The tune leaves headroom for a
 
 ## Listening and building
 
-Open **Floor It Sound Room.html** locally in a modern browser. It contains the six album tracks, the 221 dry game sounds and six synchronized channels from an actual two-controller Thrum replay. Music plays through to the next track. Dry loops stay on their selected sound. In Race mix, use Solo on one or several channels, bring any level down and save a stereo WAV. The mixer remembers the last fader settings where the browser permits storage.
+Open **Floor It Sound Room.html** locally in a modern browser. It contains the six album tracks, the 269 dry game sounds and six synchronized channels from an actual two-controller Thrum replay. Music plays through to the next track. Dry loops stay on their selected sound. In Race mix, use Solo on one or several channels, bring any level down and save a stereo WAV. The mixer remembers the last fader settings where the browser permits storage.
 
 **Floor It - Audio stems.zip** contains the lossless dry library, its CSV index, the two-layer game edits, the clock and controllers, the reference mix and six aligned channel prints. The full album in WAV and MP3 is **Floor It - Saturday Morning.zip**. These are local files. The raw source takes and service working data stay outside the listening releases.
 

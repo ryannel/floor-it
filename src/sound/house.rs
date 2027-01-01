@@ -34,9 +34,20 @@ pub(super) fn shared(audio: &mut Audio, r: &Race, prior: &Race) {
     let ui = |audio: &mut Audio, clip, g, p| {
         audio.play(clip).volume(g).pitch(p);
     };
+    if r.flagged() {
+        if prior.flag_time == 0. {
+            ui(audio, ROAR, 0.538, 1.);
+        }
+        let shutter = crate::race::flag::FREEZE - 0.041;
+        if r.flag_time >= shutter && prior.flag_time < shutter {
+            ui(audio, PRINT, 0.578, 1.);
+        }
+        return;
+    }
     if entered {
         match r.stage {
             Phase::Pause => ui(audio, PACK, 0.284, 0.871),
+            Phase::Results if r.course == 0 && r.flag_time > 0. => {}
             Phase::Results => {
                 ui(audio, APPLAUSE, 0.478, 1.);
                 ui(audio, PUFF, 0.392, 1.08);
@@ -316,6 +327,18 @@ pub(super) fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset,
         },
         15 => (SLIPSTREAM, 0.148 * p.draft * sp, rate),
         16 => (TOW, 0.104 * p.tow * sp, 0.798 + 0.41 * sp),
+        17 if r.course == 0 => {
+            let at_tape = 1. - smooth((w.delta(p.d, 0.).abs() - 9.) / 46.);
+            let last = p.d > r.distance() - 66.;
+            let swell = if last {
+                0.219
+            } else if p.d > 80. {
+                0.086
+            } else {
+                0.031
+            };
+            (TERRACE, swell * at_tape, 0.96 + 0.051 * i as f32)
+        }
         17 if r.course == 2 => (LEAVES, 0.227 * road.mud * v.roll, rate),
         _ => (LEAVES, 0., 1.),
     }

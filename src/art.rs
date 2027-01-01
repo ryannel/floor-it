@@ -359,6 +359,8 @@ pub mod r#course {
     pub const PASS_SUNSET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/pass_sunset");
     /// course/pass_whistle.
     pub const PASS_WHISTLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/pass_whistle");
+    /// course/print.
+    pub const PRINT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/print");
     /// course/prop.
     pub const PROP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/prop");
     /// course/puff.
@@ -373,6 +375,8 @@ pub mod r#course {
     pub const RELEASE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/release");
     /// course/rewind.
     pub const REWIND: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/rewind");
+    /// course/roar.
+    pub const ROAR: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/roar");
     /// course/rubber.
     pub const RUBBER: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/rubber");
     /// course/rubber_bank.
@@ -411,6 +415,8 @@ pub mod r#course {
     pub const SWISH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/swish");
     /// course/television.
     pub const TELEVISION: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/television");
+    /// course/terrace.
+    pub const TERRACE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/terrace");
     /// course/thud.
     pub const THUD: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/thud");
     /// course/tile.
@@ -862,6 +868,8 @@ pub mod r#motors {
     pub const BUTTON_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_shift");
     /// motors/button_start.
     pub const BUTTON_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_start");
+    /// motors/button_stripe.
+    pub const BUTTON_STRIPE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_stripe");
     /// motors/clutch.
     pub const CLUTCH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/clutch");
     /// motors/comet_blip.
@@ -880,6 +888,8 @@ pub mod r#motors {
     pub const COMET_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_shift");
     /// motors/comet_start.
     pub const COMET_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_start");
+    /// motors/comet_stripe.
+    pub const COMET_STRIPE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_stripe");
     /// motors/frank_blip.
     pub const FRANK_BLIP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_blip");
     /// motors/frank_high.
@@ -896,6 +906,8 @@ pub mod r#motors {
     pub const FRANK_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_shift");
     /// motors/frank_start.
     pub const FRANK_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_start");
+    /// motors/frank_stripe.
+    pub const FRANK_STRIPE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_stripe");
     /// motors/grape_blip.
     pub const GRAPE_BLIP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_blip");
     /// motors/grape_high.
@@ -912,6 +924,8 @@ pub mod r#motors {
     pub const GRAPE_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_shift");
     /// motors/grape_start.
     pub const GRAPE_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_start");
+    /// motors/grape_stripe.
+    pub const GRAPE_STRIPE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_stripe");
     /// motors/parcel_blip.
     pub const PARCEL_BLIP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_blip");
     /// motors/parcel_high.
@@ -928,6 +942,8 @@ pub mod r#motors {
     pub const PARCEL_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_shift");
     /// motors/parcel_start.
     pub const PARCEL_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_start");
+    /// motors/parcel_stripe.
+    pub const PARCEL_STRIPE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_stripe");
     /// motors/pressure.
     pub const PRESSURE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/pressure");
     /// motors/rocket.
@@ -950,6 +966,8 @@ pub mod r#motors {
     pub const TANGO_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_shift");
     /// motors/tango_start.
     pub const TANGO_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_start");
+    /// motors/tango_stripe.
+    pub const TANGO_STRIPE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_stripe");
 }
 /// Assets in moving.
 pub mod r#moving {
