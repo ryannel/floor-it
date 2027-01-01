@@ -12,10 +12,11 @@ This is a work in progress. For a first build, clone with Git LFS into a fresh `
 
 1. Connect the Xbox controllers and open **Floor It.app**. A keyboard works too. Choose your toys with the sticks or D-pads. Both players can pick the same one.
 2. Keep **Auto drive** on and press **A** on each pad. Pick **Pillow Fort** and press **A** to line up. The bedroom starts with eight cars. On the course screen **RB** cycles through 8, 2, 20 and 12. **LB** goes the other way. Press **X** here for Easy, Club or Quick rivals. For solo play, player one can press **Y** in the toy box before player two is ready.
-3. Steer into a bend and **tap LT**. Keep the stick about halfway over to hold a long slide. Ease it towards the centre and the tyres grip again. Hold LT longer to brake. A clean line is quicker. A good slide earns boost when you catch it.
-4. **Tap A once** when the meter is green. The whole burst plays out. The gold bars show how long it has left. Braking cuts it short. Wait for the blue bars to refill, then press again. Holding the button won't spend a second charge. Drafting, catching a slide through a bend and chasing the leader help refill it. Try boosting just as you straighten up.
-5. Press **B** for your trick. Try to take the inside line, or nudge a rival onto the rug. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
-6. Press **X** to honk as you pull alongside someone. Each toy has its own sound. Try **LT** in the box first. Listen for a nearby rival answering back. Holding a horn plays it once.
+3. For a flying start, tap **A** when **1** turns green. “Launch set!” means the car will spend its first boost at Go. You can save it for the first straight instead.
+4. Steer into a bend and **tap LT**. Keep the stick about halfway over to hold a long slide. Ease it towards the centre and the tyres grip again. Hold LT longer to brake. A clean line is quicker. A good slide earns boost when you catch it.
+5. **Tap A once** when the meter is green. The whole burst plays out. The gold bars show how long it has left. Braking cuts it short. Wait for the blue bars to refill, then press again. Holding the button won't spend a second charge. Drafting, catching a slide through a bend and chasing the leader help refill it. Try boosting just as you straighten up.
+6. Press **B** for your trick. Try to take the inside line, or nudge a rival onto the rug. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
+7. Press **X** to honk as you pull alongside someone. Each toy has its own sound. Try **LT** in the box first. Listen for a nearby rival answering back. Holding a horn plays it once.
 
 **On the grid** squeeze RT to rev your own engine, or let Auto do it. Release LT and watch the little lights above your speed as the clutch takes up. The blue and red labels belong to you for the whole race. Look at the gap under your position to see which of you is ahead.
 

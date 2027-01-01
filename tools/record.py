@@ -90,9 +90,17 @@ def pillow():
         [
             {"frame": frames + 3, "pad": 2, "buttons": ["SOUTH"]},
             {"frame": frames + 7, "pad": 2, "buttons": []},
+            # Swap tactics. Button revs and commits when the last light
+            # turns green. The van answers with its horn and saves a burst.
+            {"frame": frames + 36, "pad": 1, "axes": {"RIGHT_TRIGGER": 0.85}},
+            {"frame": frames + 46, "pad": 2, "buttons": ["WEST"]},
+            {"frame": frames + 50, "pad": 2, "buttons": []},
+            {"frame": frames + 75, "pad": 1, "buttons": ["SOUTH"], "axes": {"RIGHT_TRIGGER": 1.0}},
+            {"frame": frames + 79, "pad": 1, "buttons": [], "axes": {"RIGHT_TRIGGER": 1.0}},
         ]
     )
-    frames += 65
+    rematch = frames
+    frames += 128
     plan["frames"] = frames
     (duel / "plan.json").write_text(json.dumps(plan))
     (duel / "pads.json").write_text(json.dumps(script))
@@ -167,7 +175,9 @@ def pillow():
             ("ruler-run", near(1012.0)),
             ("sprint", near(2120.0)),
             ("results", finish),
-            ("rematch", frames - 1),
+            ("rematch", rematch + 47),
+            ("ready-to-launch", rematch + 85),
+            ("second-start", frames - 1),
         ]:
             frame = (folder / f"{i:04d}.png").read_bytes()
             (destination_dir / (name + ".png")).write_bytes(frame)

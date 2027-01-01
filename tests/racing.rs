@@ -318,6 +318,32 @@ fn one_frame_and_long_press_commit_the_same_burst() {
     }
 }
 #[test]
+fn a_fresh_press_on_one_arms_exactly_one_boost_when_the_flag_drops() {
+    let z = Input::default();
+    let a = Input { a: true, ..z };
+    let mut r = Race::default();
+    r.start(true);
+    while r.countdown > 1.08 {
+        r.tick([z; 2]);
+    }
+    // A held confirm or an early tap on "2" cannot spend a charge.
+    r.tick([z, a]);
+    while r.countdown > 1. {
+        r.tick([z, a]);
+    }
+    assert!(r.launch_window());
+    r.tick([a; 2]);
+    assert!(r.players[0].ask_timer > 0.);
+    assert_eq!(r.players[1].ask_timer, 0.);
+    while r.stage == Phase::Grid {
+        assert!(r.players[..2].iter().all(|p| p.charged() && p.bursts == 0));
+        r.tick([z, a]);
+    }
+    r.tick([z, a]);
+    assert!(r.players[0].burn && r.players[0].bursts == 1);
+    assert!(!r.players[1].burn && r.players[1].bursts == 0);
+}
+#[test]
 fn menu_confirm_is_consumed_and_only_a_nearly_ready_tap_is_buffered() {
     let z = Input::default();
     let a = Input { a: true, ..z };

@@ -1432,7 +1432,15 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
     let p = r.players[i];
     let kit = r.kit[i];
     let ready = p.charged();
-    let label = if p.burn {
+    let grid = r.stage == Phase::Grid;
+    let waiting = grid && !r.launch_window();
+    let label = if waiting {
+        "Boost on 1"
+    } else if grid && p.ask_timer > 0. {
+        "Launch set!"
+    } else if grid {
+        "Boost now"
+    } else if p.burn {
         "Boosting!"
     } else if ready {
         if p.ask_timer > 0. && p.stun > 0. {
@@ -1451,7 +1459,9 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
     } else {
         "Charging"
     };
-    let tint = if p.burn {
+    let tint = if waiting {
+        PAPER
+    } else if p.burn {
         BUTTER
     } else if p.drift.flash > 0. {
         BUTTER
@@ -1477,7 +1487,7 @@ fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
         row,
         36. * scale,
         keys[0],
-        if ready { LIME } else { DARK },
+        if ready && !waiting { LIME } else { DARK },
     );
     let bar = width * 0.342;
     let max = width - dx - if compact { bar + 21. } else { 18. };
@@ -1724,6 +1734,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     );
     let x = 26. + 386. * z;
     track_ink(g, w, r, [x, 63.], 78. * z, true);
+    let mut gap_end = 0.;
     if r.stage == Phase::Run
         && r.humans() == 2
         && !r.looking_back(i)
@@ -1748,6 +1759,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         };
         let size = 20.4 * z;
         let w = g.width(&detail, size) + 33. * z;
+        gap_end = 21. + w + 16.;
         tag(
             g,
             21.,
@@ -1831,16 +1843,29 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         let room = g.span - 20. - (x + 94. * z);
         let width = g.width(msg, 1.);
         let corner = !r.looking_back(i) && room > width * 21. + 38.;
-        let sz = if corner {
-            ((room - 38.) / width).min(26.)
+        let beside = g.span - gap_end - 21.;
+        let stack = !corner && gap_end > 0. && beside < width * 19. * z + 38.;
+        // Reserve the space the rival label actually used. Do not cover
+        // it with the fork choice just when both players need the gap.
+        let (sz, top) = if corner {
+            (((room - 38.) / width).min(26.), 31.)
         } else {
-            (g.span * 0.68 / width).min(if guide == Some(Guide::Cat) { 37. } else { 32. })
+            let available = if stack || gap_end == 0. {
+                g.span - 42.
+            } else {
+                beside
+            };
+            let cap = if guide == Some(Guide::Cat) { 34. } else { 29. };
+            (
+                ((available - 38.) / width).min(cap * z),
+                if stack { 167. } else { 108. },
+            )
         };
         let span = g.width(msg, sz) + 38.;
-        let (cx, top) = if corner {
-            (g.span - 20. - span * 0.5, 31.)
+        let cx = if corner || (!stack && gap_end > 0.) {
+            g.span - 21. - span * 0.5
         } else {
-            (cx, 108.)
+            cx
         };
         tag(
             g,
@@ -1870,7 +1895,24 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     if r.stage == Phase::Grid {
         let n = (r.countdown.ceil() as usize).clamp(1, 3);
         let h = 121. + r.countdown.fract() * 29.;
-        sticker(g, cx, 334., h, ["1", "2", "3"][n - 1], BUTTER);
+        let cue = if r.launch_window() { LIME } else { BUTTER };
+        sticker(g, cx, 334., h, ["1", "2", "3"][n - 1], cue);
+        if r.humans() == 2 && !r.cup && r.wins != [0, 0] {
+            // Carry the couch score over from the photo. The live gap
+            // takes this same spot once the cars clear the start.
+            let [a, b] = r.wins;
+            let (line, color) = if a == b {
+                (format!("Tied  {a} - {b}"), NAVY)
+            } else if a > b {
+                (format!("P1 leads  {a} - {b}"), TRIM[0])
+            } else {
+                (format!("P2 leads  {b} - {a}"), TRIM[1])
+            };
+            let size = 20.4 * z;
+            let width = g.width(&line, size) + 33. * z;
+            tag(g, 21., 107. * z + 6., width, 42. * z, color);
+            mid(g, 21. + width / 2., 118. * z + 6., size, &line, LIGHT);
+        }
         coach(g, i, pad, kit.auto, w.id);
         let auto = if kit.auto {
             if w.id < 3 && pad {

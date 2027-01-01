@@ -545,6 +545,11 @@ impl Race {
             })
             .fold(0., f32::max)
     }
+    /// A fresh press on the last visible count arms one burst for green.
+    /// Use the same threshold for the prompt and the input queue.
+    pub fn launch_window(&self) -> bool {
+        self.stage == Phase::Grid && self.countdown <= 1.
+    }
     pub fn looking_back(&self, view: usize) -> bool {
         matches!(self.stage, Phase::Grid | Phase::Run)
             && view < self.humans()
@@ -935,7 +940,7 @@ impl Race {
                 }
                 if self.stage == Phase::Grid {
                     for i in 0..self.humans() {
-                        if self.countdown <= 0.28 && edge[i].a {
+                        if self.launch_window() && edge[i].a {
                             self.players[i].ask_timer = 0.16;
                         }
                     }
