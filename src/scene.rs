@@ -22,7 +22,7 @@ pub fn racing_car(w: &Track, k: Kit, p: Driver, t: f32) -> Car {
         active: true,
     }
 }
-pub fn cars(r: &Race, clean: bool) -> [Car; crate::race::SLOTS] {
+pub fn cars(r: &Race, tray: Option<&crate::tray::Tray>) -> [Car; crate::race::SLOTS] {
     if r.stage == Phase::Bench {
         let mut cars = [Car::default(); crate::race::SLOTS];
         cars[0] = Car {
@@ -46,13 +46,8 @@ pub fn cars(r: &Race, clean: bool) -> [Car; crate::race::SLOTS] {
                 return Car::default();
             }
             let mut c = Car::tray(i);
-            if !clean && r.kit[..2].iter().any(|k| k.toy == i) {
-                let ready = r.kit[..2].iter().any(|k| k.toy == i && k.ready);
-                let pulse = 0.5 + 0.5 * (r.clock * 3.7 + i as f32).sin();
-                c.springs.rack = (r.clock * 1.48 + i as f32).sin() * 0.541;
-                c.springs.lift = if ready { 1. } else { 0. };
-                c.springs.heave = 0.009 * pulse;
-                c.springs.travel = [-c.springs.heave; 4];
+            if let Some(tray) = tray {
+                c.springs = tray.wheels[i];
             }
             c
         });
@@ -398,7 +393,9 @@ fn workroom(dim: f32) -> Sky {
 }
 
 pub fn bench_sky(s: Screen<Session>, mut sky: Screen<Sky>) {
-    *sky = if s.race.course == 0 && !matches!(s.race.stage, Phase::Box | Phase::Bench) {
+    *sky = if s.race.stage == Phase::Box {
+        AFTERNOON.sun(31., 251.)
+    } else if s.race.course == 0 && !matches!(s.race.stage, Phase::Box | Phase::Bench) {
         AFTERNOON.sun(24.2, 276.)
     } else {
         workroom(twilight(&s.race))
@@ -453,12 +450,12 @@ pub fn illuminate(d: &mut Draw3d, r: &Race, cars: &[Car]) {
     }
     if r.stage == Phase::Box {
         for (c, p) in [
-            (0xffdc9d, [3., 6.4, 5.93]),
+            (0xffe6c6, [1.73, 4.65, 6.68]),
             (0xffbb78, [-6.3, 5.6, -6.31]),
-            (0xffcf97, [-5.47, 6.72, 4.53]),
-            (0xffdaa4, [6.97, 6.16, -3.72]),
+            (0xfde5cb, [-6.53, 5.15, 3.18]),
+            (0xa6cfff, [6.47, 6.16, -3.72]),
         ] {
-            d.light(Light3d::point(Color::hex(c), 20).lumens(1_247_000), p);
+            d.light(Light3d::point(Color::hex(c), 20).lumens(1_870_000), p);
         }
         return;
     }
@@ -735,18 +732,18 @@ pub fn camera(
         let lit_side = smooth((-b.yaw.sin() + 0.134) / 1.068) * (1. - twilight(r));
         (eye, t, fov, 0., 0.089 - 1.12 * lit_side, 28., arm - 0.42)
     } else if r.stage == Phase::Box {
-        let angle = 0.627_f32;
-        let yaw = -0.122_f32;
-        let s = if clean { 39.7 } else { 48.7 };
+        let angle = 0.636_f32;
+        let yaw = -0.155_f32;
+        let s = if clean { 39.7 } else { 32.7 };
         let span = if clean {
             15.16
         } else {
-            (g.span * 0.01178).max(15.27)
+            (g.span * 0.0117).max(15.27)
         };
         let target = v(
             0.036,
-            if clean { -0.114 } else { -0.61 },
-            if clean { 0. } else { 0.269 },
+            if clean { -0.114 } else { -0.37 },
+            if clean { 0. } else { 0.288 },
         );
         let eye = target
             + v(
@@ -755,7 +752,7 @@ pub fn camera(
                 yaw.cos() * angle.cos(),
             ) * s;
         let fov = 2. * (span * 500. / (g.span * s)).atan().to_degrees();
-        (eye, target, fov, 0., 0.286, 69., s - 0.68)
+        (eye, target, fov, 0., 0.146, 50., s - 0.85)
     } else if r.shared_finish() {
         // Compose a still of the real winning instant. Use both vehicles'
         // swept dimensions in lens space so even the van's rocket and
@@ -1017,7 +1014,7 @@ pub fn camera(
     // White paper reads warm under the bedroom window, cooler on the water.
     // These are linear camera gains. All UI paint is applied afterwards.
     let (white, saturation, shade) = if tray {
-        ([1.153, 0.986, 0.806], 1.145, 0.384)
+        ([1.14, 0.99, 0.838], 1.15, 0.33)
     } else if w.id == 4 {
         ([1.046, 1.0, 0.951], 1.097, 0.233)
     } else if w.id == 2 {
@@ -1040,7 +1037,7 @@ pub fn camera(
         .surfaces(
             if inside { 0.411 } else { 0.86 },
             if tray {
-                0.272
+                0.19
             } else if w.id == 4 {
                 0.176
             } else {
@@ -1055,7 +1052,7 @@ pub fn camera(
         .highlight_rolloff(if bench {
             0.605
         } else if tray {
-            0.321
+            0.562
         } else {
             0.774
         })
@@ -1067,7 +1064,7 @@ pub fn camera(
             } else if r.stage == Phase::Bench {
                 0.0135
             } else if tray {
-                0.013
+                0.0125
             } else {
                 if w.id == 0 { 0.00431 } else { 0.0071 }
             },

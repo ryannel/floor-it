@@ -10,6 +10,7 @@ mod scene;
 mod sound;
 mod split;
 mod track;
+mod tray;
 use thrum::prelude::*;
 mod art;
 mod car;
@@ -116,6 +117,7 @@ struct KeysHere {
 #[derive(Default)]
 struct Session {
     race: Race,
+    tray: tray::Tray,
     film: race::flag::Film,
     split: split::Split,
     voices: [powertrain::Voice; 2],
@@ -361,6 +363,7 @@ fn show(
         while s.remainder >= race::STEP {
             s.race.tick(input);
             s.film.record(&s.race);
+            s.tray.tick(&s.race);
             s.split.tick(&s.race);
             s.marks.tick(&s.race);
             for (i, voice) in s.voices.iter_mut().enumerate() {
@@ -385,6 +388,11 @@ fn show(
     }
     if !s.preview {
         let horns = s.horns.listen(r, &before, horn_keys);
+        if r.stage == Phase::Box {
+            for b in horns.iter().flatten() {
+                s.tray.toot(b.toy, b.source);
+            }
+        }
         sound::signals(&mut audio, r, &before, horns);
         sound::cues(&mut audio, r, &before, &s.voices, &audible);
     }
@@ -457,7 +465,7 @@ fn show(
         }
     }
     let frame_race = s.film.showing(r);
-    s.cars = scene::cars(frame_race, s.clean);
+    s.cars = scene::cars(frame_race, if s.clean { None } else { Some(&s.tray) });
     scene::illuminate(&mut d, frame_race, &s.cars);
     let [width, height] = d.picture_size().unwrap_or([1600., 900.]);
     let views = if r.flagged()

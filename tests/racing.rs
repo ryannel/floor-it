@@ -24,6 +24,8 @@ mod powertrain;
 #[path = "../src/split.rs"]
 mod split;
 mod traction;
+#[path = "../src/tray.rs"]
+mod tray;
 #[path = "../tools/tread_check.rs"]
 mod tread_check;
 

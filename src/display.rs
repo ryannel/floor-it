@@ -5,6 +5,7 @@ use glam::{Vec3 as V, vec3 as v};
 use std::f32::consts::TAU;
 mod arrival;
 mod dash;
+mod tickets;
 const PAPER: C = V::new(1.863, 1.553, 1.132);
 const BUTTER: C = V::new(2.06, 1.12, 0.025);
 const TANGERINE: C = V::new(1.75, 0.142, 0.006);
@@ -282,132 +283,6 @@ fn pin(g: &mut Canvas, at: V, i: usize, ready: bool, offset: f32) {
         g.rect(x - 24., y - 20., 48., 3., LIME)
     }
 }
-fn player_card(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
-    let k = r.kit[i];
-    let c = TRIM[i];
-    let slot = g.span * 0.5;
-    let inset = (slot * 0.044).min(50.);
-    let w = slot - 2. * inset;
-    let x = slot * i as f32 + inset;
-    let y = 835.;
-    let right = x + w;
-    let f = (w / 689.).clamp(0.65, 1.);
-    tag(g, x, y, w, 132., PAPER);
-    paper(g, x + 5., y + 5., w - 10., 72., 7., c, c * 0.741);
-    paper(g, x + 15., y + 15., 62. * f, 52., 7., PAPER, PAPER * 0.814);
-    mid(g, x + 15. + 31. * f, y + 27., 26. * f, PLAYERS[i], NAVY);
-    let primary = if pad {
-        if k.ready { "B" } else { "A" }
-    } else if i == 0 {
-        if k.ready { "R" } else { "F" }
-    } else if k.ready {
-        "N"
-    } else {
-        "Enter"
-    };
-    let text = if k.ready { "Edit" } else { "Ready" };
-    let bw = (if primary == "Enter" { 196. } else { 161. }) * f;
-    tag(
-        g,
-        right - bw - 14.,
-        y + 16.,
-        bw,
-        48.,
-        if k.ready { LIME } else { NAVY },
-    );
-    let key = if primary == "Enter" { 42. } else { 26. };
-    stamp(
-        g,
-        right - bw - 14. + key * f,
-        y + 40.,
-        36. * f,
-        primary,
-        if k.ready { PAPER } else { LIME },
-    );
-    fit(
-        g,
-        right - bw - 9. + (key * 2. - 3.) * f,
-        y + 29.,
-        22. * f,
-        bw - 2. * key * f - 15.,
-        text,
-        if k.ready { INK } else { PAPER },
-    );
-    let sx = x + 23. + 66. * f;
-    let title = TOYS[k.toy];
-    let sz = (34. * f).min((right - bw - 27. - sx) / g.width(title, 1.));
-    heavy(g, sx, y + (80. - sz) * 0.5, sz, title, LIGHT);
-    let horn = if pad {
-        "LT"
-    } else if i == 0 {
-        "Z"
-    } else {
-        "X"
-    };
-    fit(
-        g,
-        x + 23.,
-        y + 91.,
-        23. * f,
-        w - 164. * f - 30.,
-        TALENT[k.toy],
-        NAVY,
-    );
-    stamp(g, right - 117. * f, y + 102., 32. * f, horn, NAVY);
-    fit(g, right - 89. * f, y + 91., 22. * f, 73. * f, "Horn", NAVY);
-}
-fn toybox(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
-    let w = g.span;
-    logo(g, 62., 35., (w * 0.073).clamp(74., 109.));
-    if !r.kit[1].ready {
-        tag(g, w - 276., 35., 238., 56., NAVY);
-        stamp(g, w - 242., 63., 39., "Y", BUTTER);
-        word(g, w - 207., 51., 22.51, "Solo race", PAPER);
-    }
-    let instruction = if pads[0] && pads[1] {
-        "Use the sticks to choose"
-    } else if pads[0] {
-        "Stick  /  Arrow keys"
-    } else if pads[1] {
-        "WASD  /  Stick"
-    } else {
-        "WASD  /  Arrow keys"
-    };
-    let len = g.width(instruction, 21.) + 41.;
-    tag(g, w - len - 38., 108., len, 45., NAVY);
-    word(g, w - len - 18., 119., 21., instruction, LIGHT);
-    let inspect = match pads {
-        [true, true] => "RT  Test bench",
-        [false, false] => "Space / U   Test bench",
-        _ => "RT / Space / U  Test bench",
-    };
-    let len = g.width(inspect, 19.) + 40.;
-    tag(g, w - len - 38., 166., len, 42., NAVY);
-    word(g, w - len - 18., 176., 19., inspect, PAPER);
-    let sound = if pads.contains(&true) {
-        "Menu   Sound"
-    } else {
-        "P   Sound"
-    };
-    let len = g.width(sound, 22.) + 38.;
-    tag(g, w - 295. - len, 40., len, 45., NAVY);
-    word(g, w - 276. - len, 51., 22., sound, PAPER);
-    let same = r.kit[0].toy == r.kit[1].toy;
-    for i in 0..2 {
-        let k = r.kit[i];
-        let car = cars[k.toy];
-        let h = [1.761, 2.03, 1.38, 2.16, 1.164, 1.428][k.toy];
-        let at = car.root.at + V::Y * (h + (0.098 * (r.clock * 3.99 + i as f32).sin()));
-        pin(
-            g,
-            at,
-            i,
-            k.ready,
-            if same { (i as f32 - 0.5) * 79. } else { 0. },
-        );
-        player_card(g, r, i, pads[i]);
-    }
-}
 fn inspection(g: &mut Canvas, r: &Race, pad: bool) {
     let b = r.bench;
     let i = b.owner;
@@ -654,7 +529,7 @@ pub fn view(
         return;
     }
     if r.stage == Phase::Box {
-        toybox(g, r, cars, pads);
+        tickets::show(g, r, cars, pads);
         return;
     }
     if r.stage == Phase::Map {
