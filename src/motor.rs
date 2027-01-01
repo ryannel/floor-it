@@ -146,13 +146,27 @@ impl Driver {
         let second = t - 1.42 - 0.49 * (1. - phase);
         let pulse = |x: f32, len: f32| smooth(x / 0.045) * smooth((len - x) / 0.071);
         let stage = smooth((0.775 + 0.337 * phase - left) / 0.36);
-        let blip = (0.36 + 0.19 * phase) * pulse(first, 0.234 + 0.103 * phase)
-            + (0.53 - 0.127 * phase) * pulse(second, 0.29 + 0.103 * phase);
-        let foot = gas.unwrap_or(0.).clamp(0., 1.);
-        let target = 0.50 + 0.113 * phase + 0.046 * (17.18 * t + index).sin();
-        let aim = (0.17 + (target - p.rev) * 2.34).clamp(0., 0.85) * stage;
-        let opening = if gas.is_some() { foot } else { blip.max(aim) };
-        p.pedal = opening;
+        // Opponents supply a pedal trace, never a shortcut into the
+        // engine. Replaying a rival's pedal on a controller is identical.
+        let blip = (0.71 + 0.26 * phase) * pulse(first, 0.234 + 0.103 * phase)
+            + (0.926 - 0.164 * phase) * pulse(second, 0.29 + 0.103 * phase);
+        let aim = (0.812 + 0.151 * phase + 0.034 * (17.18 * t + index).sin()) * stage;
+        let foot = gas.unwrap_or_else(|| blip.max(aim)).clamp(0., 1.);
+        // A two-step launch limiter. The clutch is open, so a held
+        // key would otherwise pin the crank against redline for the
+        // entire count. Build boost-independent launch RPM under the
+        // driver's foot, with a higher limit at the last light.
+        let idle = motor.engine.idle / motor.engine.redline;
+        let load = smooth((2.61 - left) / 1.89);
+        let ceiling = 0.433
+            + 0.202 * load
+            + 0.032 * phase
+            + 0.034 * (t * (13.72 + phase * 2.08) + index).sin();
+        let desired = idle + (ceiling - idle) * foot.powf(0.82);
+        let margin = desired - p.rev.max(idle);
+        let limit = (0.095 + 5.4 * margin).clamp(0., 1.);
+        p.pedal = foot;
+        let opening = foot.min(limit);
         for _ in 0..STEPS {
             p.shaft.step(
                 &motor.engine,

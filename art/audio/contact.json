@@ -1,0 +1,101 @@
+{
+  "grip": {
+    "seconds": 21.5,
+    "caption": {
+      "description": "Isolated dry professional motorsport field recording, extremely clean sound effects library. Close mic INSIDE THE WHEEL ARCH of a sports car. ONLY the rubber tyres, car gliding in neutral, engine inaudible. Real rubber howl, resonant pitchy squeals and scuffs of tyre tread and carcass sliding sideways on sun-warmed tarmac. No engine noise, no music, no people, no horns, no echo or doppler. Static close perspective from on board the moving car throughout."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3.7,
+        "description": "Tyres gripping in a fast turn, close rubber rising into a low pitchy scrub and gripping again."
+      },
+      {
+        "start": 3.7,
+        "end": 9.9,
+        "description": "One long sustained drift, those iconic high thin, screaming squeals of real sports car tyres sliding, fairly constant, textured and slightly wavering with friction."
+      },
+      {
+        "start": 9.9,
+        "end": 13.2,
+        "description": "Brakes lock up with a descending rubber skid falling in pitch and coming to a stop."
+      },
+      {
+        "start": 13.2,
+        "end": 17.8,
+        "description": "Three short sharp rubber chirps, right next to the tyre, separated by silence."
+      },
+      {
+        "start": 17.8,
+        "end": 21.5,
+        "description": "Another sustained wheelspin, a powerful tires squealing start with wheel chatter and a rubbery chirp as grip returns."
+      }
+    ]
+  },
+  "skids": {
+    "seconds": 21.5,
+    "caption": {
+      "description": "Professional isolated video game sound effects library of scraping metal in motorsports, close and visceral but playful. Specifically a little diecast racing car grinding its undertray on a silver aluminum ruler at enormous speed, sparks flying. Real mechanical effects with extra weight, crisp and dry in a quiet studio. No tyre or engine sound, no music, no people, no room reverb."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2.6,
+        "description": "Little metal impact then several metallic skips across a guardrail, settling into a slide."
+      },
+      {
+        "start": 2.6,
+        "end": 8.65,
+        "description": "One sustained seamless metallic grinding slide making a shivery spray of tiny sparks over a soft slithering metallic hiss."
+      },
+      {
+        "start": 8.65,
+        "end": 13.74,
+        "description": "A heavier variation of long and even grinding, huge rush of metal, gritty and raspy but never too piercing."
+      },
+      {
+        "start": 13.74,
+        "end": 17.6,
+        "description": "Five small bright chirps of metal grazing and skipping quickly against a guard rail. Silence between each."
+      },
+      {
+        "start": 17.6,
+        "end": 21.5,
+        "description": "A fast bright ping, sparkling scrape and a short springy resonating aluminium ruler twang. Stops suddenly."
+      }
+    ]
+  },
+  "ride": {
+    "seconds": 24,
+    "caption": {
+      "description": "Dry professional foley sound effects library. Extremely detailed realistic rolling sounds of a car at high speed, mic on the underside of the chassis. Tactile broadband rumble and fast tight rhythm of rubber tyres making contact with different textures. Patient sustained takes, loopable, almost constant with small subtle changes. Clear and dry. No engine noise, no squeals, no voices, no people, no horns, no music, no wind."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 6,
+        "description": "Coasting fast on smooth dry tarmac. Four rubber tires rolling very close to the microphone, steady airy resonant low rumble and grain."
+      },
+      {
+        "start": 6,
+        "end": 11,
+        "description": "Fast drive onto a timber boardwalk, resonant low wood rolling rumble, soft tiny alternating rapid thuds of tyres crossing the joins."
+      },
+      {
+        "start": 11,
+        "end": 15,
+        "description": "Fast rubber on gravel, tiny flurry of taps of grains hitting the underside."
+      },
+      {
+        "start": 15,
+        "end": 19,
+        "description": "Loud rumble strip at speed. Rapid deep resonant evenly spaced thuds."
+      },
+      {
+        "start": 19,
+        "end": 24,
+        "description": "Close deep rumbling wind rushing around a car, driving at an incredible speed. No whistles, no engine."
+      }
+    ]
+  }
+}

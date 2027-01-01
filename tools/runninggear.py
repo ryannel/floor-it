@@ -3,7 +3,7 @@ Take offsets are dry. Tiny follow-through impacts belong to the part that rattle
 """
 
 from motors import KEYS, NAMES
-from soundkit import SR, Library, cut, eq, fade, mix, np, pitch, settle, transient, unit
+from soundkit import SR, Library, cut, fade, mix, np, settle, transient, unit
 
 
 def tick(key, a, b, rate=1.0, lo=38.0, hi=15600.0):
@@ -55,48 +55,45 @@ def vehicle(bank, i):
     if i == 3:
         # Accentuate regular tread blocks on a much larger rolling diameter.
         tyre *= 1.0 + 0.23 * np.sin(2.0 * np.pi * 36 * np.arange(len(tyre)) / SR)
-    ground = smear("bearing", 6.33, 9.85, shape * 0.90, 74.0, 3600.0)
-    rolling = stack(([0.38, 0.54, 0.32, 0.71, 0.22, 0.944][i], tyre), (1.0, ground))
-    emit("roll", rolling, "tread + bearing", "rolling on boards", loop=True)
+    # Retain the little differences between the six sets of toy
+    # wheels over the full-size tyre sound in the driver's imagination.
+    tread_close = smear(
+        "ride", 0.89 + 0.31 * i, 4.889 + 0.31 * i, shape * 1.04, 43, 2110
+    )
+    planks = smear("ride", 7.01, 11.72, shape * 1.33, 108, 1790)
+    rolling = stack(
+        (1.0, tread_close),
+        (0.52, planks),
+        ([0.065, 0.121, 0.048, 0.205, 0.032, 0.143][i], tyre),
+    )
+    emit("roll", rolling, "ride + tread", "rolling on boards", loop=True)
     for key, a, b, skid, cutoff, caption in [
-        ("spin", 2.99, 4.84, 0.846, 4140.0, "starting wheelspin"),
-        ("break", 5.21, 7.636, 1.005, 3970.0, "sliding in a turn"),
-        ("brake", 10.634, 11.67, 0.654, 2520.0, "braking scrub"),
+        ("spin", 18.306, 20.911, 0.927, 6640.0, "starting wheelspin"),
+        ("break", 6.73 + i * 0.074, 10.48, 0.913, 6270.0, "sliding in a turn"),
+        ("brake", 9.29, 11.124, 0.703, 5340.0, "braking scrub"),
     ]:
-        hiss = smear("rubber", a, b, skid * shape, 80.0, cutoff)
-        if i == 5:
-            hiss = eq(hiss, 310.0, 2810.0)
-        cushion = unit(pitch(tyre, 0.807))
-        layers = [(1.0, hiss), ([0.22, 0.19, 0.167, 0.432, 0.115, 0.267][i], cushion)]
-        src = "rubber + tread"
-        if key == "spin":
-            layers.append(
-                (0.68, smear("slide", 0.41, 2.117, 0.926 * shape, 173.0, 4410.0))
-            )
-            src += " + slide"
-        if key == "break":
-            layers.append(
-                (0.415, smear("contactpatch", 6.22, 9.51, 0.592 * shape, 267.0, 3110.0))
-            )
-            src += " + contactpatch"
-        if key == "brake":
-            layers.append(
-                (2.19, smear("slide", 3.17, 4.86, 0.836 * shape, 87.0, 3710.0))
-            )
-            src += " + slide"
-        emit(key, stack(*layers), src, caption, loop=True, target=-19.2)
+        # Keep a chesty scrub under the higher squeal. The change in
+        # grip and speed will move the pitch during actual contact.
+        tone = smear("grip", a, b, skid * (0.43 + 0.56 * shape), 132.0, cutoff)
+        scrub = smear("grip", 0.573, 3.396, 0.87 * shape, 106.0, 1521.0)
+        layers = [
+            (1.0, tone),
+            ([0.58, 0.81, 0.39, 0.985, 0.37, 0.71][i], scrub),
+            (0.08, tyre),
+        ]
+        emit(key, stack(*layers), "grip + tread", caption, loop=True, target=-18.7)
     emit(
         "bite",
-        tick("rubber", 0.384, 0.921, shape * 0.793, 183.0, 5000.0),
-        "rubber",
-        "grip regained",
+        fade(cut("grip", 14.341, 14.755, 1.19 * shape, 220, 4460), 0.005, 0.063),
+        "grip",
+        "rubber grips again",
     )
-    scrape = smear("tin", 9.91, 12.41, shape * 0.85, 106.0, 8230.0)
-    clatter = smear("tread", 8.44, 10.76, shape * 0.692, 90.0, 1510.0)
+    scrape = smear("skids", 2.932, 5.887, 1.205 * shape, 167, 7950)
+    chatter = smear("tin", 9.491, 12.148, 0.793 * shape, 95, 1423)
     emit(
         "scrape",
-        stack((1.0, scrape), (0.49, clatter)),
-        "tin + tread",
+        stack((1.0, scrape), (0.717, chatter)),
+        "skids + tin",
         "side against the rail",
         loop=True,
     )
@@ -150,16 +147,15 @@ def vehicle(bank, i):
         "cargo + runninggear",
         "tyres touch down and springs compress",
     )
-    # Compact, full-range burst. The ignition, held flame and release stay separate,
-    # including when the longer-burning model rocket is attached to Special Delivery.
-    fire = tick("jet", 0.276, 0.817, shape * 0.77)
-    swell = unit(
-        fade(cut("jet", 10.732, 11.829, shape * 0.896, 63.0, 5390.0), 0.002, 0.13)
+    # A puff from the intake and then the car's own exhaust texture.
+    # The common pressure wave belongs to motors. Keep a little more of
+    # the model rocket's crackle on Special Delivery.
+    air = tick("charge", 6.91, 7.898, shape * 1.65, 137.0, 9240.0)
+    throat = unit(
+        fade(cut("jet", 10.843, 11.386, shape * 1.026, 73.0, 3211.0), 0.019, 0.091)
     )
-    burst = mix((0, 0.77, fire), (0, 1.0, swell))
-    if i == 5:
-        burst = mix((0, 0.81, burst), (0.02, 0.73, tail))
-    emit("ignite", burst, "jet" + (" + cargo" if i == 5 else ""), "burst onset")
+    burst = mix((0.005, 0.517, air), (0.0, 0.68 if i == 1 else 0.27, throat))
+    emit("ignite", burst, "charge + jet", "intake opening")
     air = smear("wind", 4.755, 7.838, shape * 0.784, 57.0, 1930.0)
     jet = smear("jet", 2.01, 5.62, shape * 0.71, 134.0, 6390.0)
     flame = stack((1.0, air), (0.774 if i == 1 else 0.38, jet))
@@ -172,15 +168,15 @@ def vehicle(bank, i):
         "rocket under pressure" if i == 1 else "exhaust at full boost",
         loop=True,
     )
-    spit = tick("jet", 12.409, 13.316, shape)
     vent = unit(
-        fade(cut("jet", 8.063, 8.917, shape * 1.214, 96.0, 6941.0), 0.014, 0.302)
+        fade(cut("charge", 16.444, 17.211, shape * 1.26, 95.0, 6401.0), 0.028, 0.138)
     )
+    end = unit(fade(cut("jet", 8.13, 8.51, shape * 1.308, 121.0, 5933.0), 0.012, 0.11))
     emit(
         "spit",
-        mix((0, 0.746, vent), (0.089, 1.0, spit)),
-        "jet",
-        "pressure release and sparks",
+        mix((0.0, 0.88, vent), (0.023, 0.266, end)),
+        "charge + jet",
+        "bypass valve releases pressure",
     )
 
 
@@ -216,8 +212,11 @@ def workshop(bank):
     )
     bank.add(
         "aero",
-        smear("wind", 0.78, 4.44, 0.998),
-        "wind",
+        stack(
+            (0.696, smear("wind", 0.78, 4.44, 0.998)),
+            (1.0, smear("ride", 19.36, 23.598, 1.26, 48.0, 1430.0)),
+        ),
+        "wind + ride",
         "buffeting past the screen",
         loop=True,
     )

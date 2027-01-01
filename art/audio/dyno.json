@@ -1,0 +1,271 @@
+{
+  "works": {
+    "seconds": 24,
+    "caption": {
+      "description": "Isolated sound effects library. Extremely detailed authentic motorsports field recording of a single full-size turbocharged four-cylinder gravel rally special with a straight pipe on a chassis dynamometer. Two close mics, one at the exhaust, one at the roaring induction. Urgent, raspy barking upper midrange and angry four-cylinder snarl under load, very present muscular growl, some turbo breath. The engine is already running. A stepped dyno test: deep idle, then three sustained steady rev plateaux with a load brake simulating full throttle. Keep each rev range stable like an organ note, then a short acceleration between steps. Powerful deep textured combustion pulses with broadband rasp, clear and dry. No music, speech, tyres, road noise, passing, echo, whistling or wind. One machine, one fixed close perspective throughout."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4.2,
+        "description": "Continual uneven throbbing race idle, 1050 rpm."
+      },
+      {
+        "start": 4.2,
+        "end": 9.9,
+        "description": "Open throttle instantly and hold absolutely steady on the dyno at 2628 rpm. Low growling heavy load."
+      },
+      {
+        "start": 9.9,
+        "end": 15.5,
+        "description": "Pitch climbs quickly in the first half second then hold it rock steady at 4599 rpm. Strong midrange accelerating timbre."
+      },
+      {
+        "start": 15.5,
+        "end": 21.7,
+        "description": "Winding right up in half a second and sustaining very high 7300 rpm under full load, the fierce intense roar of flat-out racing."
+      },
+      {
+        "start": 21.7,
+        "end": 24,
+        "description": "Driver abruptly lifts off. Pitch winds down with a tight pair of little exhaust pops."
+      }
+    ]
+  },
+  "panel": {
+    "seconds": 24,
+    "caption": {
+      "description": "Isolated sound effects library. Extremely detailed authentic motorsports field recording of a single full-size hot-rodded big turbo inline six cylinder drift car with a big bore exhaust on a chassis dynamometer. Two close mics, one at the exhaust, one at the roaring induction. Silky dense low chesty roar, throat and resonance, fierce ripping midrange and subtle spooling. The engine is already running. A stepped dyno test: deep idle, then three sustained steady rev plateaux with a load brake simulating full throttle. Keep each rev range stable like an organ note, then a short acceleration between steps. Powerful deep textured combustion pulses with broadband rasp, clear and dry. No music, speech, tyres, road noise, passing, echo, whistling or wind. One machine, one fixed close perspective throughout."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4.2,
+        "description": "Continual uneven throbbing race idle, 1050 rpm."
+      },
+      {
+        "start": 4.2,
+        "end": 9.9,
+        "description": "Open throttle instantly and hold absolutely steady on the dyno at 2232 rpm. Low growling heavy load."
+      },
+      {
+        "start": 9.9,
+        "end": 15.5,
+        "description": "Pitch climbs quickly in the first half second then hold it rock steady at 3906 rpm. Strong midrange accelerating timbre."
+      },
+      {
+        "start": 15.5,
+        "end": 21.7,
+        "description": "Winding right up in half a second and sustaining very high 6200 rpm under full load, the fierce intense roar of flat-out racing."
+      },
+      {
+        "start": 21.7,
+        "end": 24,
+        "description": "Driver abruptly lifts off. Pitch winds down with a tight pair of little exhaust pops."
+      }
+    ]
+  },
+  "spyder": {
+    "seconds": 24,
+    "caption": {
+      "description": "Isolated sound effects library. Extremely detailed authentic motorsports field recording of a single full-size 1960s naturally aspirated twelve cylinder Grand Prix racing car with open velocity stacks and thin equal length exhaust pipes on a chassis dynamometer. Two close mics, one at the exhaust, one at the roaring induction. The pin-sharp singing high crescendo of a vintage race car, visceral induction bark and brilliant cutting harmonics. The engine is already running. A stepped dyno test: deep idle, then three sustained steady rev plateaux with a load brake simulating full throttle. Keep each rev range stable like an organ note, then a short acceleration between steps. Powerful deep textured combustion pulses with broadband rasp, clear and dry. No music, speech, tyres, road noise, passing, echo, whistling or wind. One machine, one fixed close perspective throughout."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4.2,
+        "description": "Continual uneven throbbing race idle, 1050 rpm."
+      },
+      {
+        "start": 4.2,
+        "end": 9.9,
+        "description": "Open throttle instantly and hold absolutely steady on the dyno at 3132 rpm. Low growling heavy load."
+      },
+      {
+        "start": 9.9,
+        "end": 15.5,
+        "description": "Pitch climbs quickly in the first half second then hold it rock steady at 5481 rpm. Strong midrange accelerating timbre."
+      },
+      {
+        "start": 15.5,
+        "end": 21.7,
+        "description": "Winding right up in half a second and sustaining very high 8700 rpm under full load, the fierce intense roar of flat-out racing."
+      },
+      {
+        "start": 21.7,
+        "end": 24,
+        "description": "Driver abruptly lifts off. Pitch winds down with a tight pair of little exhaust pops."
+      }
+    ]
+  },
+  "baja": {
+    "seconds": 24,
+    "caption": {
+      "description": "Isolated sound effects library. Extremely detailed authentic motorsports field recording of a single full-size seven litre crossplane American V8 trophy truck with an aggressive camshaft and short side pipes on a chassis dynamometer. Two close mics, one at the exhaust, one at the roaring induction. Deep signature loping syncopated burble, distinctly uneven firing, explosive guttural V8 bark and a wild powerful low roar. The engine is already running. A stepped dyno test: deep idle, then three sustained steady rev plateaux with a load brake simulating full throttle. Keep each rev range stable like an organ note, then a short acceleration between steps. Powerful deep textured combustion pulses with broadband rasp, clear and dry. No music, speech, tyres, road noise, passing, echo, whistling or wind. One machine, one fixed close perspective throughout."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4.2,
+        "description": "Continual uneven throbbing race idle, 1050 rpm."
+      },
+      {
+        "start": 4.2,
+        "end": 9.9,
+        "description": "Open throttle instantly and hold absolutely steady on the dyno at 2088 rpm. Low growling heavy load."
+      },
+      {
+        "start": 9.9,
+        "end": 15.5,
+        "description": "Pitch climbs quickly in the first half second then hold it rock steady at 3654 rpm. Strong midrange accelerating timbre."
+      },
+      {
+        "start": 15.5,
+        "end": 21.7,
+        "description": "Winding right up in half a second and sustaining very high 5800 rpm under full load, the fierce intense roar of flat-out racing."
+      },
+      {
+        "start": 21.7,
+        "end": 24,
+        "description": "Driver abruptly lifts off. Pitch winds down with a tight pair of little exhaust pops."
+      }
+    ]
+  },
+  "wedge": {
+    "seconds": 24,
+    "caption": {
+      "description": "Isolated sound effects library. Extremely detailed authentic motorsports field recording of a single full-size mid-engined flat plane V8 Italian GT race car with equal-length headers on a chassis dynamometer. Two close mics, one at the exhaust, one at the roaring induction. Ripping, highly tonal exotic racing howl cutting cleanly through the strong low growl of the induction. The engine is already running. A stepped dyno test: deep idle, then three sustained steady rev plateaux with a load brake simulating full throttle. Keep each rev range stable like an organ note, then a short acceleration between steps. Powerful deep textured combustion pulses with broadband rasp, clear and dry. No music, speech, tyres, road noise, passing, echo, whistling or wind. One machine, one fixed close perspective throughout."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4.2,
+        "description": "Continual uneven throbbing race idle, 1050 rpm."
+      },
+      {
+        "start": 4.2,
+        "end": 9.9,
+        "description": "Open throttle instantly and hold absolutely steady on the dyno at 2988 rpm. Low growling heavy load."
+      },
+      {
+        "start": 9.9,
+        "end": 15.5,
+        "description": "Pitch climbs quickly in the first half second then hold it rock steady at 5229 rpm. Strong midrange accelerating timbre."
+      },
+      {
+        "start": 15.5,
+        "end": 21.7,
+        "description": "Winding right up in half a second and sustaining very high 8300 rpm under full load, the fierce intense roar of flat-out racing."
+      },
+      {
+        "start": 21.7,
+        "end": 24,
+        "description": "Driver abruptly lifts off. Pitch winds down with a tight pair of little exhaust pops."
+      }
+    ]
+  },
+  "coupe": {
+    "seconds": 24,
+    "caption": {
+      "description": "Isolated sound effects library. Extremely detailed authentic motorsports field recording of a single full-size hot-rodded naturally aspirated flat-six sports car with air cooled heads and tuned megaphone exhaust pipes on a chassis dynamometer. Two close mics, one at the exhaust, one at the roaring induction. A delicious hollow metallic bark, raspy midrange with a hard-edged rich howling tone above a big growling bottom. The engine is already running. A stepped dyno test: deep idle, then three sustained steady rev plateaux with a load brake simulating full throttle. Keep each rev range stable like an organ note, then a short acceleration between steps. Powerful deep textured combustion pulses with broadband rasp, clear and dry. No music, speech, tyres, road noise, passing, echo, whistling or wind. One machine, one fixed close perspective throughout."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4.2,
+        "description": "Continual uneven throbbing race idle, 1050 rpm."
+      },
+      {
+        "start": 4.2,
+        "end": 9.9,
+        "description": "Open throttle instantly and hold absolutely steady on the dyno at 2448 rpm. Low growling heavy load."
+      },
+      {
+        "start": 9.9,
+        "end": 15.5,
+        "description": "Pitch climbs quickly in the first half second then hold it rock steady at 4284 rpm. Strong midrange accelerating timbre."
+      },
+      {
+        "start": 15.5,
+        "end": 21.7,
+        "description": "Winding right up in half a second and sustaining very high 6800 rpm under full load, the fierce intense roar of flat-out racing."
+      },
+      {
+        "start": 21.7,
+        "end": 24,
+        "description": "Driver abruptly lifts off. Pitch winds down with a tight pair of little exhaust pops."
+      }
+    ]
+  },
+  "charge": {
+    "seconds": 22,
+    "caption": {
+      "description": "Dry professional foley sound effects library for a full size street race, recorded from inside an insanely powerful race car. Five isolated sounds of giving a highly turbocharged sports car a big shot of nitrous oxide at speed. Expensive polished cinematic sound design. Tactile urgent sharp air intake and a really DEEP fast forward pressure wave as it throws you into your seat, a warm short heavy roaring gust tearing away, a pitched turbine spool and chattering turbo flutter release, every detail crisp even on small speakers. Real mechanical textures only, racing power with great low end. Natural silence between effects, absolutely no music, no people, no explosions, no weapon sounds, no impacts, no background."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3.1,
+        "description": "A short sharp air intake and deep plunging WHOOSH of power surging forward, brief whistle and little airy flutter release like a tuned turbo. Silence."
+      },
+      {
+        "start": 3.1,
+        "end": 6.5,
+        "description": "Another one, a bassy soft-edged surge with a very fast rising pitched turbine squeal and a blow off valve. Silence."
+      },
+      {
+        "start": 6.5,
+        "end": 10,
+        "description": "A deeper variation, clipped breath, aggressive warm induction, rush of air thrown against glass."
+      },
+      {
+        "start": 10,
+        "end": 15,
+        "description": "Close steady powerful rush of wind combining with a very low mechanical broadband roar, a quiet turbine spooling up behind it, then sudden release."
+      },
+      {
+        "start": 15,
+        "end": 19,
+        "description": "Close turbo and compressor releases between shifts, rapid light rattling air chirps and little drops of pressure followed by silence."
+      },
+      {
+        "start": 19,
+        "end": 22,
+        "description": "The whistle of a fiercely boosted car rushing past very close to a stationary microphone, intense hard doppler falloff."
+      }
+    ]
+  },
+  "dogs": {
+    "seconds": 19.4,
+    "caption": {
+      "description": "Dry professional foley sound effects library. Extremely detailed authentic motorsports field recordings from right inside a real full-size racing car, close to the transmission tunnel and exhaust. Isolated mechanical sounds as a racing driver works a quick-shift sequential dog box at full throttle. Short forceful tactile bassy thunks, air cuts, muffled impacts through the seat, brief exhaust crackles, mechanical clicks. No voice, no music, no people, no room reverb, nothing else in the background. Crisp and very close, dry, detailed high and low frequencies."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3.6,
+        "description": "Several isolated muffled heavy little THOK sounds from the gearbox engaging. Low woody metal with clutch spring, no engine running. Pauses."
+      },
+      {
+        "start": 3.6,
+        "end": 7,
+        "description": "The pneumatic shift actuator slams the gearbox in three fast, individual shifts. K-chhk. Locked. Close up, with short air release, separated by silence."
+      },
+      {
+        "start": 7,
+        "end": 11.3,
+        "description": "Three quick bassy snaps, braap-pop, of the fuel cut during fast gear shifts in a tuned turbocharged race engine, little gritty exhaust burbles. From the tailpipe. Silence between."
+      },
+      {
+        "start": 11.3,
+        "end": 15,
+        "description": "Close up of three short racing downshift throttle blips and exhaust crackles. Silence between."
+      },
+      {
+        "start": 15,
+        "end": 19.4,
+        "description": "More distant deep throaty lift off overrun exhaust crackles rapidly dying away, the soft muted air releases."
+      }
+    ]
+  }
+}

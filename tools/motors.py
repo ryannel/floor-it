@@ -8,7 +8,6 @@ from soundkit import (
     eq,
     fade,
     mix,
-    notch,
     np,
     transient,
     unbend,
@@ -25,184 +24,202 @@ NAMES = (
     "Top Dog",
 )
 BANDS = ("idle", "low", "mid", "high")
-# For adjacent loops the same amount of phase travel must produce the same pitch.
-# Anchor the idle firing note first. Advance by 8:5 per band. The in-game tach
-# interpolates on exactly the same logarithmic scale.
-RATIO = 1.6
-# Each region has its own RPM, harmonic balance and throttle load. Fund. includes
-# subharmonics where a bank of cylinders is more prominent than the main note.
+# Target exhaust frequencies are *not* shared across cars. The small
+# four fires twice a turn and the truck four times. For the twelve we
+# listen next to one of the two six-cylinder banks. Adjacent clips have
+# the same crank speed at the same point in Voice::band.
+RATIO = 1.8
 TAKES = [
+    # clip, idle shaft RPM, pulses per rev, then (in, out, seconds:Hz).
+    # Read the repeating pressure cycle, not necessarily the loudest
+    # partial. Follow any drift in the original pull with a sample clock.
     (
-        66.0,
+        "works",
+        1250,
+        2,
         [
-            (1.55, 4.52, 83.0),
-            (5.58, 8.17, 166.0),
-            (9.06, 11.50, 167.0),
-            (12.14, 15.10, 187.0),
+            (0.69, 3.38, [(0.75, 52.3), (2, 53.1), (3.25, 55)]),
+            (6.34, 9.78, [(6.4, 65), (7.5, 72), (8.48, 73), (9.71, 80.8)]),
+            (11.54, 15.54, [(11.54, 90), (12, 92), (13.66, 93.64), (15.3, 95)]),
+            (17.04, 21.14, [(17.1, 194), (18.3, 195.2), (20.3, 196.6)]),
         ],
     ),
     (
-        53.0,
+        "panel",
+        990,
+        3,
         [
-            (1.92, 4.49, 75.6),
-            (5.63, 8.11, 76.0),
-            (9.08, 11.41, 74.0),
-            (13.45, 14.98, 183.0),
+            (0.35, 3.61, [(1.9, 58)]),
+            (5.16, 8.851, [(5.5, 80), (6.22, 82), (7.83, 80), (8.7, 85)]),
+            (
+                12.07,
+                14.986,
+                [(12.14, 149), (13, 166), (13.67, 177), (14.41, 202), (14.9, 167)],
+            ),
+            (
+                17.91,
+                20.367,
+                [(17.91, 271.5), (18.24, 276), (19.7, 277.8), (20.31, 278)],
+            ),
         ],
     ),
     (
-        83.0,
+        "spyder",
+        1480,
+        3,
         [
-            (1.45, 4.46, 103.0),
-            (5.19, 7.16, 125.0),
-            (7.98, 11.51, 149.0),
-            (13.47, 15.04, 398.0),
+            (0.46, 3.46, [(0.64, 109), (2, 107), (3.1, 110)]),
+            (
+                5.14,
+                7.83,
+                [
+                    (5.14, 113),
+                    (5.7, 145),
+                    (6, 162),
+                    (6.6, 192),
+                    (7.19, 223),
+                    (7.6, 244),
+                ],
+            ),
+            (
+                10.02,
+                13.65,
+                [(10.06, 167), (10.53, 174), (11, 183.5), (11.77, 193), (12.47, 197)],
+            ),
+            (15.24, 20.77, [(15.66, 395), (17.96, 393), (19.566, 389), (20.37, 391)]),
         ],
     ),
     (
-        48.0,
+        "baja",
+        877,
+        4,
         [
-            (1.84, 4.69, 49.0),
-            (5.62, 8.22, 72.7),
-            (8.44, 11.36, 72.5),
-            (12.48, 14.64, 110.0),
+            (0.308, 3.73, [(0.61, 72), (1.2, 69), (2.6, 68), (3.51, 70)]),
+            (4.22, 6.51, [(4.26, 90), (4.92, 91), (6.31, 107)]),
+            (
+                9.13,
+                13.87,
+                [
+                    (9.28, 185),
+                    (10.31, 186),
+                    (11.74, 183.5),
+                    (12.69, 190.6),
+                    (13.8, 191),
+                ],
+            ),
+            (16.88, 20.72, [(17, 388), (17.93, 392.1), (18.94, 397.5), (20.53, 398)]),
         ],
     ),
     (
-        82.5,
+        "wedge",
+        1325,
+        4,
         [
-            (1.98, 4.49, 74.4),
-            (5.74, 7.99, None),
-            (8.5, 10.81, None),
-            (11.09, 14.11, None),
+            (0.48, 3.82, [(1, 60.5), (3, 64)]),
+            (5.48, 9.3, [(5.74, 139), (7.47, 138.3), (8.5, 139.5), (9.2, 138.4)]),
+            (
+                10.82,
+                15.64,
+                [(10.98, 193.5), (11.69, 194.64), (13.5, 192.64), (15.34, 195)],
+            ),
+            (
+                17.46,
+                20.11,
+                [(17.6, 483), (18.31, 500), (18.86, 504), (19.46, 511), (20, 520)],
+            ),
+        ],
+    ),
+    (
+        "coupe",
+        1150,
+        3,
+        [
+            (0.267, 3.817, [(1, 64), (3, 65)]),
+            (5.64, 9.24, [(5.77, 100), (6.61, 103), (8.9, 104)]),
+            (10.09, 14.61, [(10.1, 176.8), (12.1, 178), (13.3, 180), (14.57, 185)]),
+            (
+                16.71,
+                21.55,
+                [
+                    (17, 388),
+                    (17.85, 389),
+                    (18.36, 386),
+                    (18.76, 382),
+                    (19.5, 386),
+                    (21.05, 386),
+                ],
+            ),
         ],
     ),
 ]
-# Measured half-second marks in the V6 sweep. Warp the source clock, leaving
-# intake hiss, firing irregularities and the acoustic space in the recording.
-V6 = [
-    (5.5, 84.0),
-    (6.0, 100.5),
-    (6.5, 117.0),
-    (7.0, 132.0),
-    (7.5, 145.0),
-    (8.0, 158.0),
-    (8.5, 171.0),
-    (9.0, 186.0),
-    (9.5, 203.0),
-    (10.0, 221.0),
-    (10.5, 245.0),
-    (11.0, 267.0),
-    (11.5, 292.0),
-    (12.0, 315.0),
-    (12.5, 343.0),
-    (13.0, 363.0),
-    (13.5, 380.0),
-    (14.0, 397.0),
-    (14.25, 403.0),
-]
 
 
-def gear(i, j):
-    name = KEYS[i]
-    if i == 5:
-        return windup(j)
-    idle, takes = TAKES[i]
-    a, b, source = takes[j]
-    firing = idle * RATIO**j
-    if source:
-        x = cut(name, a, b, firing / source, low=28.0)
-    else:
-        x = unbend(cut(name, a, b), [(t - a, f) for t, f in V6], firing)
-    if i == 0:
-        # Keep the worn intake and tap of the valves in front of the upper whistle.
-        for f in [firing, firing * 2.0, firing * 3.0, firing * (6.0 if j > 0 else 4.0)]:
-            x = notch(x, f, 3.0, 0.43)
-        x += 0.21 * eq(x, 320.0, 3500.0)
-        if j >= 2:
-            # Thin diecast bonnet above a small, round exhaust. The upper take
-            # alone has an abrasive whistle at the fifth and eighth harmonics.
-            body = unit(cut("button", 1.65, 4.52, firing / 166.0, 53.0, 850.0))
-            top = unit(eq(x, 46.0, 1300.0 if j == 2 else 944.0) + 0.129 * x)
-            size = min(len(body), len(top))
-            x = top[:size] + (0.44 if j == 2 else 0.81) * body[:size]
-    elif i == 1:
-        x = eq(x, 35.0, 4400.0) + 0.36 * eq(x, 325.0, 1320.0)
-    elif i == 2:
-        x = x + 0.36 * eq(x, 500.0, 4900.0)
-    elif i == 3:
-        # Retain low fundamentals, add a little saturation to project on laptop speakers.
-        x = unit(x)
-        x = x + 0.48 * eq(np.tanh(x * 1.28 + 0.28), 145.0, 1900.0)
-    else:
-        x = notch(x, firing, 2.0, 0.40) + 0.44 * eq(x, 710.0, 4500.0)
-    return x
-
-
-def windup(j):
-    if j == 0:
-        # The winding key is loud but the wound escapement is almost silent. Build the
-        # tiny idle movement with two actual clicks, at slightly uneven intervals.
-        click = unit(transient(cut("frank", 5.822, 5.996, 1.27, 230.0, 8200.0)))
-        pawl = unit(transient(cut("runninggear", 0.055, 0.231, 0.94)))
-        room = unit(cut("roller", 3.459, 6.122, 0.87, 181.0, 7100.0))
-        return mix(
-            (0, 0.104, room),
-            *[
-                (
-                    0.127 + i * 0.337 + (i % 2) * 0.036,
-                    0.72 if i % 2 else 0.98,
-                    pawl if i % 2 else click,
-                )
-                for i in range(7)
-            ],
-        )
-    a, b, s = [(6.39, 8.94, 0.76), (9.05, 11.88, 0.94), (12.1, 14.94, 1.212)][j - 1]
-    drive = unit(cut("frank", a, b, s, 120.0, 9400.0))
-    whirr = unit(cut("roller", 3.51, 5.92, s * 0.74, 160.0, 7200.0))
-    size = min(len(drive), len(whirr))
-    return eq(drive[:size], 96.0, 3710.0) + (0.37 + j * 0.13) * eq(
-        whirr[:size], 119.0, 4850.0
-    )
+def pull(i, j, firing):
+    clip, _, _, regions = TAKES[i]
+    a, b, pitch = regions[j]
+    return unbend(cut(clip, a, b, low=28), [(s - a, f) for s, f in pitch], firing)
 
 
 def loaded(i, j):
-    # Keep the individual motor, with a much closer, darker second mic.
-    # Grape uses the large intake at low pitch. Button and Red Racer use
-    # a brighter header. Top Dog keeps its spring and escapement clicks.
-    original = unit(gear(i, j))
-    mic = "headers" if i in (0, 2, 4) else "intake"
-    a, b = {
-        "headers": [(0.56, 3.55), (4.39, 7.6), (8.35, 11.67), (12.52, 15.71)],
-        "intake": [(0.66, 4.01), (4.85, 8.22), (9.17, 12.52), (13.18, 16.65)],
-    }[mic][j]
-    rate = (0.86, 0.94, 1.13, 0.76, 1.02, 1.19)[i]
-    mic = cut(mic, a, b, rate, 43., 1680. + 310.*j)
-    thump = unit(eq(mic, 49., 291. + j*44.))
-    rasp = unit(eq(mic, 197., 3200.))
-    # Gentle compression of the pair makes the pulses read at low volume.
-    body = np.tanh(.78*thump + (.19 + .045*j)*rasp)
-    n = min(len(original), len(body))
-    mass = (1.1, .95, .88, 1.24, .93, .56)[i]
-    return unit(original[:n]) + mass * unit(body[:n])
+    clip, idle, pulses, regions = TAKES[i]
+    firing = idle * pulses / 60 * RATIO**j
+    take = unit(pull(i, j, firing))
+    # A second perspective picks up the lower orders separately. Two
+    # banks and four strokes give a different rhythm in the cabin than
+    # the complete set of pulses at the collector. Keep the two in tune
+    # but use a different section of the pull so it is not a sub-octaver.
+    body_firing = firing / ([1, 1, 1.0, 2][j] if i in (0, 1, 3, 5) else [1, 1, 2, 2][j])
+    donor = [0, 0, 1, 2][j]
+    lower = pull(i, donor, body_firing) if j >= 2 else take
+    if i == 0 and j == 2:
+        lower = pull(i, 1, body_firing * 0.5)
+    n = min(len(take), len(lower))
+    take = take[:n]
+    lower = lower[:n]
+    # Gentle compression of the collector, an uncompressed valve tick
+    # and a deliberately narrow chest resonance. Leave room for tyre air.
+    bass = unit(eq(lower, 48.0, 181.0 + 19 * j, 3))
+    throat = unit(eq(take, 139.0, 563.0 + 61 * j))
+    grit = unit(eq(take, 546.0, 4710.0))
+    air = unit(eq(take, 3576.0, 13504.0))
+    mass = [0.83, 1.13, 0.68, 1.14, 0.86, 0.92][i]
+    cutthrough = [0.64, 0.52, 0.71, 0.46, 0.54, 0.58][i]
+    # Project the exhaust attack through a small laptop speaker.
+    close = np.tanh(0.98 * bass + 0.47 * throat + 0.18) - 0.15
+    bloom = unit(0.34 * bass + 0.56 * close)
+    bright = (0.44 + 0.19 * j) * cutthrough * grit + (0.062 + 0.034 * j) * air
+    return mass * bloom + 0.67 * throat + bright + 0.38 * take
 
 
 def launch(bank):
-    def take(name, a, b, rate=1.):
-        return unit(transient(cut(name, a, b, rate)))
-    bank.add("clutch", mix(
-        (0., .86, take("ignition", .17, .73)),
-        (.012, 1., take("ignition", 8.05, 8.96, .91)),
-        (.064, .53, take("ignition", 2., 2.48, 1.12))),
-        "ignition", "Drive dogs bite, rubber chirp and first pull")
-    bank.add("rocket", mix(
-        (0., .87, take("afterburner", .18, 1.36)),
-        (.028, .65, take("ignition", 6.03, 6.78, .82))),
-        "afterburner + ignition", "Boost pressure front")
-    bank.add("rush", take("afterburner", 8.69, 10.37, 1.26),
-        "afterburner", "Close boosted pass")
-    bank.add("pressure", cut("afterburner", 2.64, 5.79, 1., 55., 10900.),
-        "afterburner", "Sustained rocket pressure", loop=True)
+    # The shoulders of the transient are more important than its peak.
+    # Engage with a short thud, then let the live tyres and engine take
+    # over. Reserve the rising pressure surge for the boost button.
+    gear = unit(transient(cut("dogs", 0.1, 0.48, 0.81, 46, 5800)))
+    catch = unit(transient(cut("ignition", 8.06, 8.35, 1.14, 146.0, 7100.0)))
+    bank.add(
+        "clutch",
+        mix((0.0, 1.0, gear), (0.023, 0.16, catch)),
+        "dogs + ignition",
+        "Clutch grabs, shaft takes up the slack",
+    )
+    whoom = unit(fade(cut("charge", 0.227, 0.94, 1.17, 47, 1330), 0.007, 0.094))
+    rise = unit(fade(cut("charge", 3.685, 4.52, 1.36), 0.022, 0.03))
+    bank.add(
+        "rocket",
+        mix((0.0, 0.77, whoom), (0.025, 0.75, rise)),
+        "charge",
+        "Push into the seat followed by intake howl",
+    )
+    rush = fade(cut("charge", 19.478, 20.268, 1.19, 68, 9500), 0.08, 0.165)
+    bank.add("rush", rush, "charge", "Close boosted pass")
+    bank.add(
+        "pressure",
+        cut("charge", 10.7, 13.114, 1.027, 41.0, 4500.0),
+        "charge",
+        "Warm supercharger pressure",
+        loop=True,
+    )
 
 
 def engines(bank):
@@ -214,29 +231,21 @@ def engines(bank):
         (0.538, 1.431, 1.197),
         (0.35, 1.176, 1.0),
     ]
-    lift = [
-        (14.962, 16.182, 1.35),
-        (14.81, 16.34, 1.53),
-        (15.11, 16.477, 1.32),
-        (14.573, 16.219, 1.35),
-        (14.075, 15.88, 1.83),
-        (14.757, 15.71, 1.09),
-    ]
     snap = [
-        (4.542, 5.34, 1.238),
-        (4.5, 5.4, 1.167),
-        (4.51, 5.234, 1.25),
-        (11.469, 12.148, 0.926),
-        (4.56, 5.407, 1.537),
-        (1.54, 2.38, 1.7),
+        (3.77, 4.143, 1.148),
+        (4.13, 4.44, 1.205),
+        (4.02, 4.466, 1.276),
+        (6.637, 7.122, 1.37),
+        (4.167, 4.542, 1.315),
+        (4.31, 4.66, 1.18),
     ]
     shift = [
-        (2.14, 2.62, 1.31),
-        (4.22, 4.81, 1.13),
-        (2.14, 2.55, 1.057),
-        (4.222, 4.814, 0.89),
-        (2.14, 2.48, 1.68),
-        (11.788, 12.119, 1.07),
+        (0.116, 0.38, 1.09),
+        (0.978, 1.313, 0.957),
+        (2.081, 2.4, 1.21),
+        (1.0, 1.298, 0.751),
+        (0.119, 0.373, 1.28),
+        (2.045, 2.343, 0.985),
     ]
     for i, name in enumerate(KEYS):
 
@@ -247,11 +256,10 @@ def engines(bank):
             emit(
                 key,
                 loaded(i, j),
-                key + " • " + ("gear train" if i == 5 else "loaded engine"),
-                ("frank + roller + runninggear" if i == 5 else name) +
-                (" + headers" if i in (0, 2, 4) else " + intake"),
+                key + " • loaded engine",
+                TAKES[i][0],
                 loop=True,
-                target=-18.7 if i == 5 else -17.9,
+                target=-18.15,
             )
         emit(
             "start",
@@ -259,24 +267,42 @@ def engines(bank):
             "key wind" if i == 5 else "starter catches",
             threshold=-38.0,
         )
+        # Separate the little burble on the overrun from the gear
+        # mechanism. Do not double the engine sweep on a gear change.
+        clip = TAKES[i][0]
+        off = [21.893, 21.334, 21.775, 21.634, 21.25, 21.848][i]
+        tail = unit(fade(cut(clip, off, off + 0.484, 0.94, 77.0, 6590.0), 0.008, 0.111))
+        air = unit(
+            fade(cut("charge", 16.627, 17.146, 1.38, 88.0, 4800.0), 0.033, 0.105)
+        )
         emit(
             "lift",
-            fade(cut(name, *lift[i]), 0.029, 0.165),
-            "overrun on throttle release",
-            threshold=-42.0,
+            mix(
+                (0.0, 0.93, tail), (0.024, [0.38, 0.69, 0.14, 0.12, 0.19, 0.05][i], air)
+            ),
+            "overrun and compressor flutter",
+            clip + " + charge",
         )
-        emit("blip", fade(cut(name, *snap[i]), 0.012, 0.092), "short downshift blip")
-        lever = unit(transient(cut("runninggear", *shift[i])))
-        if i == 5:
-            lever = mix(
-                (0.0, 0.73, lever),
-                (0.025, 0.85, unit(transient(cut("roller", 14.38, 14.834, 1.5)))),
-            )
+        in_gear = [0.94, 0.76, 1.23, 0.71, 1.129, 1.01][i]
+        acc = unit(fade(cut(clip, *snap[i]), 0.026, 0.092))
+        drop = unit(
+            transient(cut("dogs", 12.855, 13.277, in_gear * 1.35, 53.0, 4157.0))
+        )
+        emit(
+            "blip",
+            mix((0.02, 0.52, acc), (0.0, 0.48, drop)),
+            "heel-and-toe",
+            clip + " + dogs",
+        )
+        knock = unit(transient(cut("dogs", *shift[i], low=47.0, high=5417.0)))
+        lever = unit(
+            transient(cut("dogs", 3.723, 4.154, in_gear * 1.47, 230.0, 6134.0))
+        )
         emit(
             "shift",
-            lever,
-            "gate and linkage",
-            "runninggear" + (" + roller" if i == 5 else ""),
+            mix((0.0, 1.0, knock), (0.012, 0.247, lever), (0.045, 0.171, tail)),
+            "shift cut, gate, exhaust catch",
+            "dogs + " + clip,
         )
 
 

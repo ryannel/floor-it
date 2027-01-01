@@ -19,6 +19,9 @@ const RATIOS: [[f32; 5]; 6] = [
     [9.5, 17.4, 26.8, 36.3, 43.],
 ];
 // Seconds from disengagement to the next bite, or one catch of Top Dog's ratchet.
+// See tools/motors.py. Every car is sampled at four shaft speeds
+// starting at its own idle, each at 1.8 times the previous RPM.
+const BAND_STEP: f32 = 1.8;
 const SHIFT: [f32; 6] = [0.122, 0.18, 0.151, 0.208, 0.089, 0.123];
 
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
@@ -38,6 +41,7 @@ pub struct Voice {
     pub wind: f32,
     pub flight: f32,
     pub boost: f32,
+    pub pressure: f32,
     pub rough: f32,
     pub mesh: f32,
     pub shifts: u32,
@@ -221,26 +225,12 @@ impl Voice {
                 0.
             })
         };
-        let ratio = if toy == 5 {
-            // A spring unloads for a moment, with a much smaller speed drop.
-            if bench || grid {
-                loaded
-            } else {
-                loaded * 0.282 + s * 0.718
-            }
-        } else {
-            loaded
-        };
         let multiplier = if physical {
-            let motor = k.motor();
-            let rise = (p.power.shaft.rpm - motor.engine.idle)
-                / (motor.engine.redline - motor.engine.idle);
-            1. + rise.clamp(0., 1.05) * 3.096
+            p.power.shaft.rpm / k.motor().engine.idle
         } else {
-            1. + (ratio * 3.096).max(0.)
+            1. + (loaded * (BAND_STEP.powi(3) - 1.)).max(0.)
         };
-        // At anchor j, pitch is exactly 1 for the j-th recording. See tools/motors.py.
-        let target = (multiplier.ln() / 1.6f32.ln()).clamp(0., 3.315);
+        let target = (multiplier.max(1.).ln() / BAND_STEP.ln()).min(3.315);
         let lag = if physical {
             0.031
         } else if bench {
@@ -272,7 +262,9 @@ impl Voice {
         self.drive = rev * playing * return_gain * burden;
         if physical {
             self.drive *= if grid {
-                0.92 + 0.29 * p.power.rev
+                // Lifting the fuel as the standstill limiter catches
+                // should be audible beneath a held pedal too.
+                0.81 + 0.18 * p.power.rev + 0.50 * p.power.shaft.throttle
             } else {
                 1. + (p.power.pull * 0.022).clamp(0., 0.33)
             };
@@ -357,6 +349,13 @@ impl Voice {
             0.083,
         );
         follow(&mut self.boost, if boosted { 1. } else { 0. }, 0.053, 0.079);
+        // A feathered boost keeps the pressure in the pipes. Restarting
+        // mid-vent should not fire another full ignition transient.
+        self.pressure = if boosted {
+            1.
+        } else {
+            (self.pressure - STEP / 0.738).max(0.)
+        };
         let moving = !bench && !grid;
         follow(
             &mut self.flight,
@@ -390,6 +389,6 @@ impl Voice {
         };
         let turn = self.age * (5.17 + seat as f32 * 0.91) + 1.71 * seat as f32;
         let breath = 1. + 0.009 * turn.sin() + 0.004 * (2.92 * turn).cos() + 0.006 * seat as f32;
-        (gain, breath * 1.6f32.powf(d.clamp(-1., 1.)))
+        (gain, breath * BAND_STEP.powf(d.clamp(-1., 1.)))
     }
 }

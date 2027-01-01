@@ -162,7 +162,7 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
                 send(
                     audio,
                     crate::art::motors::CLUTCH,
-                    0.49,
+                    0.327,
                     [1.01, 0.89, 1.14, 0.78, 1.18, 1.08][toy],
                 );
             }
@@ -188,19 +188,24 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
                 send(audio, car.start, if v.bench { 0.283 } else { 0.424 }, 1.);
             }
             if v.shifts > b.shifts {
-                send(audio, car.shift, 0.304, 0.99 + 0.013 * v.gear as f32);
+                send(audio, car.shift, 0.253, 0.99 + 0.013 * v.gear as f32);
             }
             if v.blips > b.blips {
-                send(audio, car.blip, 0.286, 1.03);
+                send(audio, car.blip, 0.176, 1.03);
             }
             if v.releases > b.releases {
-                send(audio, car.lift, 0.343, 0.76 + 0.113 * v.rpm);
+                send(
+                    audio,
+                    car.lift,
+                    0.19 * crate::track::smooth(v.rpm / 2.1),
+                    0.76 + 0.113 * v.rpm,
+                );
             }
             if v.catches > b.catches {
                 if v.speed < 5. {
                     send(audio, f::SLIP, 0.182, 0.91);
                 } else {
-                    send(audio, car.bite, 0.101, 0.81 + 0.006 * v.speed);
+                    send(audio, car.bite, 0.122, 0.687 + 0.006 * v.speed);
                 }
             }
         }
@@ -292,11 +297,12 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
             }
         }
         if p.bursts > prev.bursts {
-            send(audio, car.ignite, 0.52, 1.);
+            let surge = 1. - crate::track::smooth(b.pressure);
+            send(audio, car.ignite, 0.213 * surge, 1.);
             send(
                 audio,
                 crate::art::motors::ROCKET,
-                0.442,
+                0.396 * surge,
                 0.88 + 0.041 * toy as f32,
             );
             if toy == 1 {
@@ -304,8 +310,36 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
             }
         }
         if !p.burn && prev.burn {
-            send(audio, car.spit, 0.213, 1.);
+            send(audio, car.spit, 0.153 * b.boost, 1.);
         }
+    }
+}
+
+// The same visitor has the same underlying engine on the line and in a
+// pass. Keep these voices out of the two human channels.
+fn rival(kit: crate::race::Kit) -> (usize, f32) {
+    if kit.guest {
+        let i = kit.toy;
+        (
+            [0, 1, 4, 3, 2, 5, 3, 4, 3, 5, 5, 1, 5, 0][i],
+            [
+                1.136, 0.915, 1.231, 0.812, 1.062, 0.76, 0.712, 1.322, 1.241, 1.307, 0.984, 0.866,
+                0.703, 1.282,
+            ][i],
+        )
+    } else {
+        (kit.toy, 1.)
+    }
+}
+
+fn grid_level(r: &Race) -> f32 {
+    if r.course != 0 {
+        return 0.;
+    }
+    match r.stage {
+        Phase::Grid => crate::track::smooth((3.14 - r.countdown) / 0.26),
+        Phase::Run => 1. - crate::track::smooth((r.elapsed - 0.073) / 1.31),
+        _ => 0.,
     }
 }
 
@@ -331,12 +365,15 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
         0 if ride == 4 => (c::BOAT, 0.184 * v.drive, gear * (0.795 + 0.176 * v.rpm)),
         0..=3 => {
             let (amount, rate) = v.band(index, i);
-            let character = [0.947, 1.119, 1., 1.092, 0.98, 0.799][v.toy];
-            let engine = character * v.drive * (1. - 0.172 * v.boost);
+            let character = [0.983, 1.05, 0.944, 1.048, 0.958, 1.013][v.toy];
+            let engine = character
+                * v.drive
+                * (1. + 0.042 * v.boost)
+                * (1. - 0.18 * v.corner.max(v.braking).max(v.scrape).min(1.));
             (
                 car.rev[index],
                 if ride < 3 {
-                    amount * engine * 0.568
+                    amount * engine * 0.815
                 } else {
                     0.
                 },
@@ -345,47 +382,42 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
         }
         4 => (
             car.roll,
-            0.112 * v.roll * ground * (1. - 0.49 * v.rough),
+            0.18 * v.roll * ground * (1. - 0.49 * v.rough),
             wheel,
         ),
-        5 => (car.spin, 0.209 * v.spin * slip, wheel + 0.122),
-        6 => (car.corner, 0.212 * v.corner * slip, 0.751 + 0.36 * speed),
-        7 => (car.brake, 0.241 * v.braking * ground, wheel),
+        5 => (
+            car.spin,
+            0.247 * v.spin * slip,
+            (wheel + 0.042 + 0.12 * v.spin).min(1.32),
+        ),
+        6 => (
+            car.corner,
+            0.344 * v.corner * slip,
+            0.682 + 0.34 * speed + 0.136 * v.corner,
+        ),
+        7 => (car.brake, 0.308 * v.braking * slip, wheel + 0.117),
         8 if ride >= 3 => (
             if ride == 3 { f::AIR } else { c::FOAM },
             0.215 * v.scrape,
             0.77 + 0.35 * speed,
         ),
-        8 => (car.scrape, 0.298 * v.scrape, 0.74 + 0.452 * speed),
-        9 => (car.burn, 0.326 * v.boost, 0.901 + 0.186 * speed),
+        8 => (car.scrape, 0.386 * v.scrape, 0.74 + 0.452 * speed),
+        9 => (car.burn, 0.208 * v.boost, 0.901 + 0.186 * speed),
         10 => (
             f::AERO,
-            0.141 * v.wind * (1. - v.flight * 0.49),
+            0.178 * v.wind * (1. - v.flight * 0.49),
             0.72 + 0.421 * speed,
         ),
         11 if ride < 3 && v.boost > 0.01 => {
-            (crate::art::motors::PRESSURE, 0.341 * v.boost, gear * 0.944)
+            (crate::art::motors::PRESSURE, 0.246 * v.boost, gear * 0.944)
         }
         11 => (f::AIR, 0.157 * v.flight, 0.873 + 0.307 * speed),
         12 if !v.bench && ride == 0 && v.traffic.seat.is_some() => {
             let other = r.kit[v.traffic.seat.unwrap_or(0)];
-            let id = other.toy;
-            let voice = if other.guest {
-                [0, 1, 4, 3, 2, 5, 3, 4, 3, 5, 5, 1, 5, 0][id]
-            } else {
-                id
-            };
-            let speed = if other.guest {
-                [
-                    1.136, 0.915, 1.231, 0.812, 1.062, 0.76, 0.712, 1.322, 1.241, 1.307, 0.984,
-                    0.866, 0.703, 1.282,
-                ][id]
-            } else {
-                1.
-            };
+            let (voice, speed) = rival(other);
             (
                 CARS[voice].rev[2],
-                0.229 * v.traffic.level,
+                0.276 * v.traffic.level * (1. - grid_level(r)),
                 v.traffic.rate.clamp(0.621, 1.576) * speed,
             )
         }
@@ -400,6 +432,31 @@ pub fn motors(s: Screen<Session>, sources: Query<(Entity, &Source)>, mut shown: 
         if source.0 == 36 {
             let (clip, level) = house::stereo(r);
             shown.of(e).clip(clip).volume(level);
+            continue;
+        }
+        if source.0 > 36 {
+            // Shared stereo perspective on the pack. Give each AI its
+            // own intake pulse from the very same crank that starts it
+            // moving. As the grid spreads, cross to the closest pursuers.
+            let j = (source.0 - 36) as usize;
+            let grid = grid_level(r);
+            if j < r.humans() || j >= r.active() || grid <= 0. {
+                shown.of(e).off();
+                continue;
+            }
+            let p = &r.players[j];
+            let (n, ratio) = rival(r.kit[j]);
+            let q = (p.x * 0.59).clamp(-2.39, 2.39);
+            let u = p.power.rev.clamp(0.11, 1.);
+            let load = p.power.shaft.throttle.max(p.power.pedal * 0.87);
+            let gain = (0.127 + 0.183 * load + 0.167 * u) * grid;
+            shown
+                .of(e)
+                .clip(CARS[n].rev[1])
+                .pitch((ratio * (0.344 + 2.17 * u)).clamp(0.507, 1.93))
+                .muffled(0.117)
+                .at([q, 0., -2.6])
+                .volume(gain);
             continue;
         }
         let i = (source.0 % 2) as usize;
@@ -420,7 +477,9 @@ pub fn motors(s: Screen<Session>, sources: Query<(Entity, &Source)>, mut shown: 
         if !v.bench {
             cloth += 0.071 * v.road.cloth;
         }
-        let pan = if j == 12 {
+        let pan = if j == 8 && r.course == 0 && !v.bench && r.players[i].contact.grind > 0. {
+            r.players[i].contact.wall_side * 0.934
+        } else if j == 12 {
             v.traffic.pan
         } else if j == 14
             && r.course == 0

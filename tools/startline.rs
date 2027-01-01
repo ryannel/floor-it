@@ -18,6 +18,9 @@ fn main() {
     let on = number(3, 60.) as usize;
     let press = number(4, 0.62);
     let kick = number(5, -1.);
+    // Override the hold in frames at argument 9. A press now powers
+    // the car only while the driver holds the button.
+    let hold = number(8, 104.) as usize;
     let k = if id < 6 {
         Kit::new(id)
     } else {
@@ -151,7 +154,7 @@ fn main() {
         if scenario == "lift" && n >= on {
             pad.gas = 0.;
         }
-        if ["start", "driftboost", "boost"].contains(&scenario) && n == on {
+        if ["start", "driftboost", "boost"].contains(&scenario) && n >= on && n - on < hold {
             pad.a = true;
         }
         r.tick([

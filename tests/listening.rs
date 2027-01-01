@@ -34,7 +34,7 @@ fn six_rpm_banks_morph_without_a_gain_hole_or_a_pitch_jump() {
                 let a = v.band(j - 1, 0);
                 let b = v.band(j, 0);
                 if a.0 * b.0 > 0.001 {
-                    assert!((a.1 / b.1 - 1.6).abs() < 0.0001);
+                    assert!((a.1 / b.1 - 1.8).abs() < 0.0001);
                 }
             }
         }
@@ -316,4 +316,79 @@ fn overtake_signatures_have_a_cooldown_and_ignore_the_parallel_tunnel() {
     listen(&r, &mut v, 70);
     assert_eq!(v.traffic.passes, 1);
     assert!(v.traffic.level > 0.39 && v.traffic.pan > 0.);
+}
+
+#[test]
+fn the_count_has_headroom_even_with_a_key_held_from_the_start() {
+    for n in 0..6 {
+        let mut r = Race {
+            extras: false,
+            ..Default::default()
+        };
+        let car = Kit::new(n);
+        r.kit = [car; SLOTS];
+        r.start(true);
+        let mut v = Voice::default();
+        let mut early = 0f32;
+        let mut top = 0f32;
+        let pedal = Input {
+            gas: 1.,
+            ..Default::default()
+        };
+        let mut t = 0;
+        while r.stage == Phase::Grid {
+            r.tick([pedal, Input::default()]);
+            v.tick(&r, 0);
+            let p = r.players[0];
+            top = top.max(p.power.rev);
+            assert_eq!(p.speed, 0.);
+            assert!(r.players[1].power.rev < 0.24);
+            if t == 90 {
+                early = p.power.rev;
+            }
+            t += 1;
+        }
+        let staged = r.players[0].power.rev;
+        assert!(
+            early > 0.30 && staged > early + 0.07 && staged < 0.81 && top < 0.84,
+            "{} {early} {staged} {top}",
+            car.name()
+        );
+        // Acceleration, rather than a count-in beep, must carry the
+        // audible climb into the first actual upshift.
+        let mut first = 0f32;
+        for _ in 0..184 {
+            r.tick([pedal, Input::default()]);
+            v.tick(&r, 0);
+            first = first.max(r.players[0].power.rev);
+            if v.shifts > 0 {
+                break;
+            }
+        }
+        assert!(
+            v.shifts == 1 && first > top + 0.08 && v.road.bumps == 0,
+            "{} {first} {top} {} {}",
+            car.name(),
+            v.shifts,
+            v.road.bumps
+        );
+    }
+}
+
+#[test]
+fn ignition_recovers_between_pushes_even_when_the_player_feathers_the_button() {
+    let mut r = drive(1);
+    let mut v = Voice::default();
+    r.players[0].burn = true;
+    listen(&r, &mut v, 31);
+    assert!(v.boost > 0.94 && v.pressure == 1.);
+    r.players[0].burn = false;
+    listen(&r, &mut v, 21);
+    assert!(v.boost < 0.16 && v.pressure > 0.7);
+    r.players[0].burn = true;
+    listen(&r, &mut v, 1);
+    assert!(v.pressure == 1.);
+    r.players[0].burn = false;
+    listen(&r, &mut v, 124);
+    assert_eq!(v.pressure, 0.);
 }

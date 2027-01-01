@@ -3,7 +3,7 @@
 import math
 import numpy as np
 from house_audio import house
-from motors import engines
+from motors import engines, launch
 from runninggear import wheels
 from score import score
 from soundkit import Library, SR, eq, ramp, time, unit
@@ -40,6 +40,7 @@ def circuits():
 if __name__ == "__main__":
     drives = Library("motors")
     engines(drives)
+    launch(drives)
     drives.save()
     wheels()
     house()

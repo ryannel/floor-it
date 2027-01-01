@@ -53,6 +53,14 @@ fn init(mut e: Entities) {
             ));
         }
     }
+    // Seven shared motors cover an eight-car grid even in solo play.
+    for j in 1..8 {
+        e.spawn((
+            Transform3d::at(0, 0, -2),
+            Source(36 + j),
+            Sound::looping(BUTTON_IDLE).radius(15),
+        ));
+    }
     // A single, unplaced stereo field around both players.
     e.spawn((
         Source(36),
