@@ -1,0 +1,201 @@
+//! Shadows, trails and thrown material share actual suspension contact points.
+use super::{UV, blob, line, spot};
+use crate::{
+    car::Car,
+    marks::{self, Marks, Strip},
+    paint::*,
+    race::{Driver, Kit, road::Surface},
+    track::*,
+};
+use glam::{Vec3 as V, vec3 as v};
+
+pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
+    let tire = c.spec();
+    let dark = v(0.013, 0.005, 0.002);
+    let known = p
+        .ground
+        .iter()
+        .filter(|f| f.material != Surface::Air)
+        .count();
+    // In a high jump the short sweep deliberately misses the floor. Keep
+    // a diffuse landing cue on the lower route, never attached to the car.
+    if known == 0 {
+        let f = w.route(p.d, p.x, p.shortcut);
+        let fade = 0.516 / (1. + 0.34 * p.height);
+        spot(
+            g,
+            f.at + f.up * 0.024,
+            f.right * (1.44 + 0.06 * p.height),
+            f.forward * 1.95,
+            dark,
+            fade,
+        );
+        return;
+    }
+    let corners: [marks::Print; 4] = std::array::from_fn(|i| marks::print(p, k, w, i));
+    if known == 4 {
+        let fade = 1. / (1. + 0.89 * corners.iter().map(|t| t.gap).sum::<f32>() * 0.25);
+        // Fit a soft occlusion patch to a possibly twisted contact rectangle.
+        // Taper each end on its own tangent so the lip doesn't hang in space.
+        for (extent, opacity) in [(0.96, 0.54), (0.52, 0.72)] {
+            let pts = [0, 1, 3, 2].map(|i| {
+                let a = corners[i];
+                let axis = a.up.cross(a.across);
+                let d = if i < 2 { 1. } else { -1. };
+                let side = if i % 2 == 0 { -1. } else { 1. };
+                a.at + extent * (a.across * side * 0.65 + axis * d * 1.22)
+            });
+            g.alpha = opacity * fade;
+            g.tile(pts, UV, 8, 1., [dark; 4]);
+            g.alpha = 1.;
+        }
+    }
+    for (i, f) in corners.into_iter().enumerate() {
+        if p.ground[i].material == Surface::Air || f.gap > 0.59 {
+            continue;
+        }
+        let y = f.up.cross(f.across);
+        let load = c.springs.load[i].min(1.33);
+        let fade = 1. - smooth(f.gap / 0.55);
+        let x = f.across * tire.h;
+        let z = y * tire.radius(i);
+        spot(
+            g,
+            f.at,
+            x * (2.25 + f.gap),
+            z * (1.54 + f.gap),
+            dark,
+            fade * 0.78,
+        );
+        spot(
+            g,
+            f.at + f.up * 0.002,
+            x * 1.47,
+            z * (0.62 + load * 0.12),
+            dark,
+            fade * (0.51 + 0.34 * load),
+        );
+    }
+}
+
+pub fn tracks(g: &mut Canvas, traces: &Marks, t: f32) {
+    use Surface::*;
+    for s in traces.trail.iter().rev() {
+        let age = t - s.step;
+        if !(0.0..4.5).contains(&age) {
+            continue;
+        }
+        let dist = s.b.at - g.eye;
+        if dist.length_squared() > 39. * 39. || g.forward.dot(dist) < -0.8 {
+            continue;
+        }
+        let (col, duration, density) = match s.tint {
+            Turf => (v(0.051, 0.077, 0.013), 1.76, 0.69),
+            Soil => (v(0.07, 0.033, 0.009), 3.12, 0.49),
+            Cloth => (v(0.83, 0.78, 0.58), 0.94, 0.51),
+            Milk => (v(1.94, 1.77, 1.5), 1.1, 0.67),
+            _ => (v(0.026, 0.017, 0.019), 4.5, 0.48),
+        };
+        if age >= duration {
+            continue;
+        }
+        let x = s.a.across * s.half;
+        let y = s.b.across * s.half;
+        let pos = s.a.at;
+        let end = s.b.at;
+        let amount = density * s.force * (1. - smooth(age / duration));
+        g.alpha = amount * 0.77;
+        g.quad(pos - x, pos + x, end + y, end - y, col);
+        if dist.length_squared() < 22. * 22. {
+            g.alpha = amount;
+            if s.truck && matches!(s.tint, Turf | Soil) {
+                // Wide alternating lugs leave a short chevron on soft ground.
+                let a = pos.lerp(end, 0.39);
+                let b = pos.lerp(end, 0.72);
+                let edge = x.lerp(y, 0.55);
+                let knee = (end - pos) * 0.18;
+                for u in [-edge, edge] {
+                    g.quad(a + knee, b + knee, b + u, a + u, col);
+                }
+            } else if s.force > 0.14 {
+                for (a, b) in [(-0.88, -0.61), (0.18, 0.66)] {
+                    g.quad(pos + a * x, pos + b * x, end + b * y, end + a * y, col);
+                }
+            }
+        }
+        g.alpha = 1.;
+        if age < 0.56 && s.fling > 0.05 && dist.length_squared() < 26. * 26. {
+            scatter(g, s, age);
+        }
+    }
+    g.alpha = 1.;
+}
+
+fn scatter(g: &mut Canvas, s: &Strip, t: f32) {
+    use Surface::*;
+    let (tint, bits, size, speed) = match s.tint {
+        Milk => (v(1.98, 2.01, 1.93), 7, 0.068, 1.21),
+        Soil => (v(0.397, 0.169, 0.057), 6, 0.061, 1.15),
+        Turf => (v(0.47, 0.732, 0.094), 4, 0.046, 0.798),
+        Cloth => (v(0.988, 0.85, 0.58), 2, 0.037, 0.62),
+        _ => (v(0.678, 0.61, 0.542), 1, 0.032, 0.49),
+    };
+    let p = s.b;
+    let back = p.across.cross(p.up);
+    let out = p.across * s.side;
+    if (s.heat > 0.21 || s.tint == Soil) && s.tint != Milk && s.seed % 3 == 0 {
+        let gain = if s.tint == Soil { 0.20 } else { 0.163 * s.heat };
+        let at = p.at + (back * 1.83 + out * 0.87 + p.up * 0.74) * t + p.up * 0.056;
+        let col = if s.tint == Soil {
+            v(0.64, 0.398, 0.154)
+        } else {
+            v(0.988, 1.018, 1.184)
+        };
+        g.vapor(
+            at,
+            0.22 + t * 1.31,
+            0.17 + t * 0.97,
+            col,
+            (1. - smooth(t / 0.56)) * gain,
+        );
+    }
+    if t > 0.49 || bits == 1 && s.heat < 0.53 {
+        return;
+    }
+    for j in 0..bits {
+        let seed = s.seed + j * 137;
+        if noise(seed + 8) > s.fling {
+            continue;
+        }
+        let life = t / (0.187 + 0.279 * noise(seed + 1));
+        if life > 1. {
+            continue;
+        }
+        let h = life * (1. - life) * (0.556 + 2.314 * noise(seed + 2)) * speed;
+        let a = p.at
+            + (back * (0.681 + noise(seed + 5) * 3.54) + out * (0.52 + noise(seed + 4) * 3.7))
+                * t
+                * speed
+            + p.up * (h + 0.035);
+        let r = size * (0.45 + noise(seed + 7));
+        let color = tint * (0.78 + 0.71 * noise(seed + 3));
+        if s.tint == Turf || s.tint == Soil {
+            let (sin, cos) = (seed as f32 * 2.7 + t * 23.73).sin_cos();
+            let e = a + r * (sin * out + cos * p.up) * if s.tint == Turf { 2.52 } else { 1.19 };
+            g.alpha = 1. - life * 0.83;
+            line(g, a, e, r * 0.46, color * 0.56, color * 1.27);
+            g.alpha = 1.;
+        } else {
+            blob(g, a, r, color, 0.87 * (1. - life));
+            if s.tint == Milk {
+                blob(
+                    g,
+                    a + g.up * r * 0.228,
+                    r * 0.57,
+                    v(3.21, 2.96, 2.68),
+                    0.84 * (1. - life),
+                );
+            }
+        }
+    }
+}
