@@ -254,7 +254,10 @@ impl Driver {
         engine.torque = engine.torque.map(|q| q * output);
         let mut gears = motor.gears;
         gears.capacity *= output;
-        let wake = (1. - self.draft * car.slipstream() * 0.078 - self.tow * 0.201).max(0.49);
+        let wake = (1.
+            - self.draft * car.slipstream() * if w.id == 0 { 0.047 } else { 0.078 }
+            - self.tow * 0.201)
+            .max(0.49);
         let mut acceleration = [0.; 2];
         let mut turn = 0.;
         let mut heat = 0.;

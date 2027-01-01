@@ -4,6 +4,8 @@ use crate::track::*;
 #[path = "bench.rs"]
 mod bench;
 pub use bench::Bench;
+#[path = "bodies.rs"]
+pub mod bodies;
 #[path = "cards.rs"]
 pub mod cards;
 #[path = "charge.rs"]
@@ -273,6 +275,7 @@ pub struct Driver {
     pub drift: driving::Drift,
     pub contact: scenery::Contact,
     pub cards: u32,
+    pub rub: bodies::Rub,
     pub follow: driving::Follow,
     pub approach: road::Line,
     pub lights: bool,
@@ -1180,11 +1183,15 @@ impl Race {
             let kit = self.kit[i];
             let p = &mut self.players[i];
             let mut draft = 0_f32;
+            let mut next = f32::INFINITY;
             for (j, other) in old[..n].iter().enumerate() {
                 if i == j || other.finish.is_some() || other.shortcut != p.shortcut {
                     continue;
                 }
                 let dist = other.d - p.d;
+                if dist > 0. {
+                    next = next.min(dist)
+                }
                 if dist > 1.3
                     && dist < 19.2
                     && other.route == p.route
@@ -1207,7 +1214,16 @@ impl Race {
             } else {
                 1.
             };
-            p.tow += (chase * smooth((gap - 3.) / 20.) - p.tow) * STEP * 2.58;
+            // Leave room to run nose to tail without turning a short
+            // gap into a pile-up. The reserve builds for a genuine chase.
+            let tow = if w.id == 0 {
+                let air = smooth((next - 1.65) / 8.57);
+                let isolated = smooth((gap - 3.) / 20.) * air;
+                isolated.max(smooth((gap - 9.) / 46.))
+            } else {
+                smooth((gap - 3.) / 20.)
+            };
+            p.tow += (chase * tow - p.tow) * STEP * 2.58;
             if p.recover(w, kit, tap.previous) {
                 roads[i].braking = 1.;
                 continue;
@@ -1281,7 +1297,11 @@ impl Race {
         }
         self.turn_cards(w);
         self.turn_letters(w);
-        self.contacts();
+        if w.id == 0 {
+            self.bodywork(w, &mut roads);
+        } else {
+            self.contacts();
+        }
         for (i, road) in roads[..n].iter().enumerate() {
             let kit = self.kit[i];
             let p = &mut self.players[i];
@@ -1476,6 +1496,17 @@ impl Race {
 fn decay(t: &mut f32) {
     *t = (*t - STEP).max(0.);
 }
+// An observer can estimate the landing from the same lip and speed.
+pub fn launch_impulse(s: f32, v: f32) -> f32 {
+    if (s - RAIL).abs() < 9. {
+        (v * 0.52).min(16.7)
+    } else if s < 36. {
+        (v * 0.395).min(9.27)
+    } else {
+        (v * 0.416).min(11.6)
+    }
+}
+
 fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Road {
     let prior = *p;
     let before = p.d;
@@ -1695,15 +1726,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
             .any(|j| s0 <= j.lip && s > j.lip && (p.x - j.x).abs() < j.half);
         let impulse = if over_lip {
             if w.id == 0 {
-                let crossing = (s - RAIL).abs() < 9.;
-                let first = s < 36.;
-                if crossing {
-                    (p.speed * 0.52).min(16.7)
-                } else if first {
-                    (p.speed * 0.395).min(9.27)
-                } else {
-                    (p.speed * 0.416).min(11.6)
-                }
+                launch_impulse(s, p.speed)
             } else {
                 if w.id < 3 {
                     (p.speed * 0.397).min(9.8)

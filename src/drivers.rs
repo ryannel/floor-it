@@ -111,6 +111,52 @@ struct Traffic {
     closing: f32,
     width: f32,
     roof: f32,
+    falling: f32,
+}
+
+fn landing_in(p: &Driver) -> f32 {
+    if p.grounded() {
+        return 0.;
+    }
+    let g = crate::suspension::GRAVITY;
+    (p.vy + (p.vy * p.vy + 2. * g * p.height.max(0.)).sqrt()) / g
+}
+
+// At a ramp, price the piece of floor the wheels will actually land on.
+// It can be several lanes outside the centre of a bend. A rival is free
+// to take a risk, wait or pick the road beside the jump.
+#[derive(Clone, Copy)]
+struct Landing {
+    x: f32,
+    half: f32,
+    time: f32,
+    to_lip: f32,
+    drift: f32,
+}
+fn forecast(w: &crate::track::Track, p: &Driver) -> Option<Landing> {
+    if w.id != 0 || !p.grounded() || p.speed < 8. {
+        return None;
+    }
+    let s = w.wrap(p.d);
+    let lip = w
+        .jumps
+        .iter()
+        .find(|j| (0. ..p.speed * 1.72).contains(&(j.lip - s)))?;
+    let time = (lip.lip - s) / p.speed;
+    let v = super::launch_impulse(lip.lip, p.speed);
+    let g = crate::suspension::GRAVITY;
+    let flight = (v + (v * v + 2. * g * lip.h).sqrt()) / g;
+    let span = flight * p.speed;
+    let start = w.frame(lip.lip, lip.x);
+    let end = w.frame(lip.lip + span, lip.x);
+    let outside = (start.at + start.forward * span - end.at).dot(end.right);
+    Some(Landing {
+        x: lip.x,
+        half: lip.half,
+        to_lip: time,
+        time: time + flight,
+        drift: outside.clamp(-5.4, 5.4),
+    })
 }
 
 const LANES: [f32; 11] = [
@@ -286,6 +332,7 @@ impl Brain {
             self.vault = 0;
         }
         let mut other = [Traffic::default(); SLOTS];
+        let jump = forecast(w, p);
         let mut n = 0;
         for (j, q) in r.players[..r.active()].iter().enumerate() {
             let ahead = q.d - p.d;
@@ -293,8 +340,12 @@ impl Brain {
                 || q.finish.is_some()
                 || !(-17.5..34.).contains(&ahead)
                 || q.shortcut != p.shortcut
+                    && (w.id != 0
+                        || p.shortcut
+                        || w.cut_limits().0 - s > 7.5
+                        || s > w.cut_limits().0)
                 || q.route * p.route < 0
-                || (q.rise(w) - p.rise(w)).abs() > 2.86
+                || w.id != 0 && (q.rise(w) - p.rise(w)).abs() > 2.86
             {
                 continue;
             }
@@ -309,6 +360,7 @@ impl Brain {
                     1.96
                 },
                 roof: (q.rise(w) - p.rise(w)).abs(),
+                falling: if w.id == 0 { landing_in(q) } else { 0. },
             };
             n += 1;
         }
@@ -319,7 +371,7 @@ impl Brain {
         let later = w.bend(p.d + speed * 0.94);
         let line = ((bend * 0.78 + later * 0.22) * 91.).clamp(-4.3, 4.3);
         let mut target = (line + self.roll * (1.9 - bend.abs() * 26.).max(0.59)).clamp(-4.68, 4.68);
-        let mut limits = [-5.62, 5.62];
+        let mut limits: [f32; 2] = [-5.62, 5.62];
         if p.route != 0 && (p.shortcut || w.moon(s) || s < w.merge - 1.) {
             if p.route > 0 {
                 limits[0] = 1.41;
@@ -350,6 +402,35 @@ impl Brain {
             strength = 3.36;
             hint = Goal::Bridge;
             limits[0] = if p.shortcut { 1.43 } else { 3.58 };
+        }
+        // Two small cars can just share the ruler. Before committing
+        // to an already full mouth, go round on the wood or tuck in.
+        // Look across the seam while the other car is still on the ramp.
+        let approach = w.id == 0 && (0. ..speed * 1.24).contains(&(entry - s));
+        let queued = approach
+            && traffic.iter().any(|q| {
+                let time = ((entry - s) / speed).min(0.38);
+                let across = q.x + q.dx * time;
+                let near = q.ahead - q.closing * time;
+                (0. ..5.15).contains(&near)
+                    && (2.49..7.8).contains(&across)
+                    && ((across - 5.06).abs() < q.width * 0.68 || q.width > 2.19)
+            });
+        if approach && queued && p.x + 0.24 * p.dx < 3.6 && entry - s > 3. {
+            target = target.min(0.47);
+            limits[1] = 1.55;
+            strength = 2.51;
+            hint = Goal::Racing;
+        } else if approach && entry - s < 8.82 {
+            let margin = k.footprint()[0] + 0.18;
+            if p.x > 3. && p.x < 7.18 {
+                limits = [2.98 + margin, 7.18 - margin];
+                target = target.clamp(limits[0], limits[1]);
+            } else if p.x < 3. {
+                limits[0] = -5.62;
+                limits[1] = 2.98 - margin;
+                target = target.min(limits[1]);
+            }
         }
         if r.paw_warning(*p) && p.route > 0 && self.dodge {
             target = 1.48;
@@ -438,6 +519,21 @@ impl Brain {
             }
         }
 
+        if let Some(j) = jump
+            && j.to_lip < 0.44
+        {
+            let outer = p.x - j.x;
+            let clearance = k.footprint()[0] + 0.16;
+            // Do not call for a lane change across a guard already in reach.
+            if outer.abs() < j.half {
+                limits[0] = limits[0].max(j.x - j.half + clearance);
+                limits[1] = limits[1].min(j.x + j.half - clearance);
+            } else if outer > 0. {
+                limits[0] = limits[0].max((j.x + j.half + clearance).min(5.24));
+            } else {
+                limits[1] = limits[1].min((j.x - j.half - clearance).max(-5.24));
+            }
+        }
         // Cost each lane for travel, time on the inside, another car's
         // evolving footprint, and the next energy or route opportunity.
         let mut best = f32::INFINITY;
@@ -462,6 +558,14 @@ impl Brain {
                 + (if overtaking { 0.51 } else { 0.27 }) * (self.aim - x).abs()
                 + 0.26 * (x - p.x).abs()
                 + 0.63 * (x.abs() - 4.76).max(0.);
+            if let Some(j) = jump
+                && (x - j.x).abs() <= j.half
+            {
+                // Both the run-up and the exit need a car's width to spare.
+                let shoulder = (x + j.drift).abs() - 5.31;
+                cost += 2.63 * shoulder.max(0.);
+                cost += (k.footprint()[0] + 0.22 - j.half + (x - j.x).abs()).max(0.) * 4.54;
+            }
             let mut why = hint;
             for q in traffic {
                 // Closing speed decides when to leave a slipstream to pass.
@@ -494,7 +598,37 @@ impl Brain {
                         * (1. - smooth((dx - q.width + 0.52) / 1.86));
                     risk = risk.max(weight * (1.16 - 0.58 * t));
                 }
-                cost += risk * (7.23 + 9.5 * self.caution) * (1. - smooth((q.roof - 0.57) / 1.59));
+                // The other car is above us now. It could be level
+                // with our front axle before the next bend.
+                let mut airborne = 1. - smooth((q.roof - 0.57) / 1.59);
+                if q.falling > 0. && q.falling < 0.85 {
+                    let x1 = q.x + q.dx * q.falling;
+                    let nearby = (q.ahead - q.closing * q.falling).abs();
+                    risk = risk.max(
+                        (1. - smooth((nearby - 2.) / 3.5))
+                            * (1. - smooth(((x1 - x).abs() - q.width) / 2.)),
+                    );
+                    airborne = 1.;
+                }
+                cost += risk * (7.23 + 9.5 * self.caution) * airborne;
+                if let Some(j) = jump
+                    && (x - j.x).abs() < j.half
+                {
+                    let d = (q.ahead - q.closing * j.time).abs();
+                    let side = (q.x + q.dx * j.time.min(0.26) - x - j.drift).abs();
+                    cost += (1. - smooth((d - 2.28) / 4.92))
+                        * (1. - smooth((side - q.width) / 2.14))
+                        * (5.1 + 4. * self.caution);
+                }
+                // Yield an occupied lane at the B-pillar even if it would
+                // leave a beautiful open road a second later.
+                if w.id == 0
+                    && q.ahead.abs() < 3.68
+                    && (p.x - q.x) * (x - q.x) < 0.
+                    && q.roof < 1.46
+                {
+                    cost += 10.11;
+                }
                 if (1.3..8.36).contains(&q.ahead)
                     && q.closing > 1.2
                     && (p.x - q.x).abs() < 2.3
@@ -520,10 +654,22 @@ impl Brain {
         self.steering = w.bend(p.d + 3.) * 0.075 * p.speed * p.speed;
         let mut brake = 0_f32;
         let mut blocked = false;
-        let mut brake_soon = false;
+        let mut brake_soon = queued && p.x > 3.5;
+        if brake_soon
+            && !p.shortcut
+            && traffic.iter().any(|q| {
+                q.x > 2.8
+                    && q.ahead > 0.
+                    && q.ahead < 3.19 + q.closing.max(0.) * 0.29
+                    && (q.x - p.x).abs() < q.width
+            })
+        {
+            brake = 0.38;
+            blocked = true;
+        }
         let mut opportunity = false;
         for q in traffic {
-            if q.roof > 1.4 {
+            if q.roof > 1.4 && (q.falling == 0. || q.falling > 0.48) {
                 continue;
             }
             let lateral = (p.x - q.x + (p.dx - q.dx) * 0.17).abs();

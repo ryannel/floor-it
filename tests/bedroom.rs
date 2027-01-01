@@ -464,7 +464,7 @@ fn a_ruler_edge_returns_the_displacement_to_the_free_side_even_with_a_wide_buggy
             x: 1.,
             ..Input::default()
         };
-        for _ in 0..39 {
+        for tick in 0..39 {
             r.tick([pressed; 2]);
             let p = r.players[outside];
             let q = r.players[1 - outside];
@@ -474,11 +474,17 @@ fn a_ruler_edge_returns_the_displacement_to_the_free_side_even_with_a_wide_buggy
                 "outside car at {} against the visible edge",
                 p.x
             );
-            assert!(
-                p.x - q.x >= clear - 0.001,
-                "room {} need {clear}",
-                p.x - q.x
-            );
+            // The first push must leave the entire lane width clear.
+            // Further round the bend the two noses have different angles
+            // and the inside car is pulling ahead. Measure the actual
+            // oriented bodies, including their corners, at every step.
+            if tick == 0 {
+                assert!(p.x - q.x >= clear - 0.001);
+            }
+            assert!(p.x > q.x);
+            let overlap =
+                super::race::bodies::penetration(w, (&p, r.kit[outside]), (&q, r.kit[1 - outside]));
+            assert!(overlap < 0.001, "body overlap {overlap} on tick {tick}");
         }
     }
 }
@@ -512,5 +518,95 @@ fn back_and_menu_adjustments_have_no_racing_effect_for_either_seat() {
             }
         }
         assert_eq!(r.stage, Phase::Run);
+    }
+}
+
+#[test]
+fn the_heavier_truck_moves_the_van_further_and_neither_driver_loses_the_wheel() {
+    fn push(toy: usize, seat: usize) -> f32 {
+        let mut r = go(0, false);
+        let w = r.track();
+        r.kit[seat] = Kit::new(toy);
+        r.kit[1 - seat] = Kit::new(1);
+        let spacing = r.kit[seat].footprint()[1] + r.kit[1 - seat].footprint()[2] + 0.29;
+        for i in [0, 1] {
+            let hitter = i == seat;
+            let p = &mut r.players[i];
+            *p = Driver {
+                fuel: 1.,
+                clean: 2.,
+                ..Default::default()
+            };
+            p.d = 5. - if hitter { spacing } else { 0. };
+            p.x = 0.;
+            p.speed = if hitter { 31. } else { 19. };
+            p.repose(w, r.kit[i]);
+        }
+        let mut inputs = [Input {
+            gas: 1.,
+            ..Default::default()
+        }; 2];
+        inputs[seat].a = true;
+        for _ in 0..19 {
+            r.tick(inputs);
+            for p in &r.players[..2] {
+                assert!(p.speed > 18. && p.stun == 0.);
+            }
+        }
+        assert!(r.players.iter().take(2).all(|p| p.rub.count == 1));
+        r.players[1 - seat].speed
+    }
+    for i in [0, 1] {
+        let roadster = push(2, i);
+        let truck = push(3, i);
+        assert!(
+            roadster > 21. && truck > roadster + 1.6,
+            "{roadster} {truck}"
+        );
+        assert!((truck - push(3, 1 - i)).abs() < 0.001);
+    }
+}
+
+#[test]
+fn coming_down_on_another_toy_rolls_over_the_roof_and_lands_without_a_second_jump() {
+    for toy in 0..6 {
+        let mut r = go(0, false);
+        let w = r.track();
+        r.kit[0] = Kit::new(toy);
+        r.kit[1] = Kit::new((toy + 2) % 6);
+        for i in [0, 1] {
+            let p = &mut r.players[i];
+            p.x = if i == 0 { 0.12 } else { -0.12 };
+            p.d = 37.;
+            p.speed = if i == 0 { 23. } else { 18. };
+            if i == 0 {
+                p.air = 0.5;
+                p.height = r.kit[1].roof(0) + 0.16;
+                p.vy = -12.5;
+            }
+            p.repose(w, r.kit[i]);
+        }
+        let gas = Input {
+            gas: 1.,
+            ..Default::default()
+        };
+        for t in 0..205 {
+            let before = r.players[0].frame(w).at;
+            r.tick([gas; 2]);
+            let (top, base) = (r.players[0], r.players[1]);
+            assert!(
+                top.vy <= 0.01 && top.stun == 0. && base.stun == 0. && top.speed > 13.,
+                "toy {toy}, tick {t}"
+            );
+            assert!(top.frame(w).at.distance(before) < top.speed * STEP + 0.12);
+            if top.height < r.kit[1].roof(0) - 0.02 {
+                let overlap =
+                    super::race::bodies::penetration(w, (&top, r.kit[0]), (&base, r.kit[1]));
+                assert!(overlap < 0.014, "toy {toy}, tick {t} overlap {overlap}");
+            }
+        }
+        let car = r.players[0];
+        assert_eq!(car.rub.roofs, 1);
+        assert!(car.grounded() && car.launches == 0);
     }
 }

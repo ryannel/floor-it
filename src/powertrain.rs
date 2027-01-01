@@ -338,7 +338,7 @@ impl Voice {
             0.132,
         );
         follow(&mut self.mesh, if bench { s } else { 0. }, 0.04, 0.061);
-        if !bench && !grid && p.rubbing && speed > 1.9 {
+        if !bench && !grid && (p.rubbing || p.rub.sliding > 0.13) && speed > 1.9 {
             if self.scrape_time == 0. && p.wall > 0.31 {
                 self.strikes += 1;
                 self.force = (s + 0.21).min(1.);

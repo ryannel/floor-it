@@ -410,7 +410,13 @@ fn show(
         let p = r.players[i];
         let b = before.players[i];
         if let Some(id) = s.ids[i].filter(|_| !s.keyboard[i]) {
-            if p.hits > b.hits {
+            if p.rub.count > b.rub.count {
+                seats.pulse(
+                    id,
+                    0.154 + 0.407 * p.rub.intensity,
+                    0.06 + 0.049 * p.rub.intensity,
+                );
+            } else if p.hits > b.hits {
                 seats.pulse(id, 0.766, 0.215);
             } else if p.land > b.land {
                 seats.pulse(id, 0.526, 0.102);

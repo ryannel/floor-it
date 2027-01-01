@@ -203,6 +203,7 @@ impl Driver {
         self.cool = 0.16;
         self.drift = Default::default();
         self.tyres = Default::default();
+        self.rub = Default::default();
         self.stun = 0.;
         self.skid = 0.;
         self.wall = 0.;
@@ -237,15 +238,19 @@ impl Driver {
         if w.id > 2 {
             return (w.edge() - self.x * dir).max(0.);
         }
+        self.push_room(w, k, xz(self.frame(w).right) * dir, want)
+    }
+
+    pub(super) fn push_room(&self, w: &Track, k: Kit, axis: V, want: f32) -> f32 {
         let body = Body::new(self, w, k);
         let field = map(w);
         let mut space = want;
         for at in body.axis() {
-            let to = at + body.right * dir * space;
+            let to = at + axis * space;
             if let Some(hit) = field.sweep(at.to_array(), to.to_array(), body.margin[0], |tag| {
                 body.faces(tag)
             }) {
-                if V::from_array(hit.normal).dot(body.right) * dir > 0.019 {
+                if V::from_array(hit.normal).dot(axis) > 0.019 {
                     space *= hit.time;
                 }
             }

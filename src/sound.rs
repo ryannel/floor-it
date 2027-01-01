@@ -229,8 +229,11 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
         }
         let impact = p.hits > prev.hits;
         let bumped = v.strikes > b.strikes;
-        if (impact && p.struck == Impact::Body) || bumped {
-            let force = if impact {
+        let traded = p.rub.count > prev.rub.count;
+        if traded || (impact && p.struck == Impact::Body) || bumped {
+            let force = if traded {
+                p.rub.intensity
+            } else if impact {
                 (prev.speed - p.speed).max(0.) * 0.065 + p.stun
             } else {
                 0.157 + 0.15 * v.force
@@ -245,7 +248,11 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
             send(
                 audio,
                 sound,
-                0.328 + 0.181 * force.min(1.),
+                if traded && !impact {
+                    0.146 + 0.17 * force
+                } else {
+                    0.328 + 0.181 * force.min(1.)
+                },
                 0.96 + 0.11 * force.min(1.),
             );
             send(audio, car.loose, 0.168 + 0.13 * force.min(1.), 1.);
