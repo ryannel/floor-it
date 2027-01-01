@@ -1,0 +1,53 @@
+{
+  "executable": "fdebd270facfb511b94ff0ea1937f4976c372cf406efd08e24ed1d8748285888",
+  "triangles": 97324,
+  "reference": 1710258,
+  "archives": [
+    {
+      "name": "Floor It - Mac.zip",
+      "bytes": 181908237,
+      "sha256": "2a73fad58c576f479ba8c750ccd9d263e52afc82034fcb5eea50a2ae1f8d24d9"
+    },
+    {
+      "name": "Floor It - Six cars.zip",
+      "bytes": 12194503,
+      "sha256": "f13f1827ed0cd900e519377951ccabb77cf876a86fde590b547c92115618d690"
+    },
+    {
+      "name": "Floor It - toy workshop.zip",
+      "bytes": 356005720,
+      "sha256": "21dc45a8cea0c39ed575e13a83d00488924459307d281208b9a3c46d4f9c5f76"
+    },
+    {
+      "name": "Floor It - Source (private).zip",
+      "bytes": 87953900,
+      "sha256": "e99c1e994a07b587cbaf23792556f97aa45aed138a0f328e91e0e7f27c8012ef"
+    }
+  ],
+  "films": [
+    {
+      "name": "Floor It - Test bench.mp4",
+      "sha256": "fe4ef1c12c10a1b006012d06d02636ff91c1a44f1ba4ca391c4f22d2517546cc",
+      "frames": 960,
+      "seconds": 32.0
+    },
+    {
+      "name": "Floor It - Pillow Fort.mp4",
+      "sha256": "6c71115f2815655e1c7d9a21b19b0f92bfca71bdc43456e95b22fa571991affa",
+      "frames": 1355,
+      "seconds": 45.166667
+    },
+    {
+      "name": "Floor It - Five rooms.mp4",
+      "sha256": "dec45c06445f1eb305236468bb17d11b0cfec5c38ec44357d7d5faba84101f59",
+      "frames": 960,
+      "seconds": 32.0
+    },
+    {
+      "name": "Floor It - rolling road.mp4",
+      "sha256": "0a6f476434a3564447f2860218684c62a9befcf1e09333ce9a12ff1045960b87",
+      "frames": 582,
+      "seconds": 24.25
+    }
+  ]
+}

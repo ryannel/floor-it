@@ -1,0 +1,5 @@
+Input | firsts / races | human podiums | average 1st human gap | typical winning margin between people
+coast              14/150 ( 9.3%)      9      0.318 s     0.092 s
+occasional boost  105/150 (70.0%)    120      0.053 s     0.157 s
+hold A            138/150 (92.0%)    143      0.010 s     0.108 s
+active            137/150 (91.3%)    141      0.005 s     0.179 s

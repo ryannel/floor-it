@@ -1,0 +1,80 @@
+[
+  {
+    "name": "button",
+    "tracks": 47,
+    "seeks": 199,
+    "animatedLightsAndLenses": 6,
+    "maxError": {
+      "translation": 0,
+      "rotation": 6.025824961231052e-08,
+      "emission": 0,
+      "intensity": 0,
+      "scale": 0
+    }
+  },
+  {
+    "name": "parcel",
+    "tracks": 47,
+    "seeks": 199,
+    "animatedLightsAndLenses": 6,
+    "maxError": {
+      "translation": 0,
+      "rotation": 5.72200665738265e-08,
+      "emission": 0,
+      "intensity": 0,
+      "scale": 0
+    }
+  },
+  {
+    "name": "comet",
+    "tracks": 47,
+    "seeks": 199,
+    "animatedLightsAndLenses": 6,
+    "maxError": {
+      "translation": 0,
+      "rotation": 5.500317790119169e-08,
+      "emission": 0,
+      "intensity": 0,
+      "scale": 0
+    }
+  },
+  {
+    "name": "grape",
+    "tracks": 47,
+    "seeks": 199,
+    "animatedLightsAndLenses": 6,
+    "maxError": {
+      "translation": 0,
+      "rotation": 6.085716297565824e-08,
+      "emission": 0,
+      "intensity": 0,
+      "scale": 0
+    }
+  },
+  {
+    "name": "tango",
+    "tracks": 49,
+    "seeks": 199,
+    "animatedLightsAndLenses": 7,
+    "maxError": {
+      "translation": 0,
+      "rotation": 5.8778196421194195e-08,
+      "emission": 0,
+      "intensity": 0,
+      "scale": 0
+    }
+  },
+  {
+    "name": "frank",
+    "tracks": 50,
+    "seeks": 199,
+    "animatedLightsAndLenses": 6,
+    "maxError": {
+      "translation": 0,
+      "rotation": 6.268483998539409e-08,
+      "emission": 0,
+      "intensity": 0,
+      "scale": 0
+    }
+  }
+]

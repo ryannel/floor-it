@@ -1,0 +1,21 @@
+Coast after release • 1.75 s held brake on the grid, both seats on auto drive
+Room | back within 5 units | by 12 s | wins | release gap | finish p50 / p95 | typical bursts | shortest quiet interval
+Pillow Fort        72/72 66/72 00/72    26.41   0.094s / 0.096s    0    --
+Breakfast Dash     72/72 72/72 20/72    26.25   0.089s / 0.093s    0    --
+Dandelion Downs    72/72 08/72 14/72    26.32   0.094s / 0.095s    0    --
+Up & Away          72/72 70/72 00/72    21.32   0.095s / 0.099s    0    --
+Bubble Rapids      72/72 72/72 00/72    26.44   0.095s / 0.096s    0    --
+Tap when charged • 1.75 s held brake on the grid, both seats on auto drive
+Room | back within 5 units | by 12 s | wins | release gap | finish p50 / p95 | typical bursts | shortest quiet interval
+Pillow Fort        72/72 44/72 14/72    50.60   0.137s / 0.532s    5    4.08s
+Breakfast Dash     72/72 72/72 40/72    48.95   0.092s / 0.640s    6    4.14s
+Dandelion Downs    72/72 51/72 40/72    50.27   0.103s / 1.051s    6    4.04s
+Up & Away          72/72 58/72 21/72    47.11   0.153s / 1.068s    5    4.08s
+Bubble Rapids      72/72 70/72 11/72    50.19   0.100s / 0.886s    4    4.14s
+Tap when charged vs active rival • 1.75 s held brake on the grid, both seats on auto drive
+Room | back within 5 units | by 12 s | wins | release gap | finish p50 / p95 | typical bursts | shortest quiet interval
+Pillow Fort        72/72 24/72 43/72    50.62   0.544s / 1.191s    5    3.71s
+Breakfast Dash     72/72 72/72 18/72    49.03   0.301s / 1.035s    6    3.88s
+Dandelion Downs    72/72 34/72 33/72    50.19   0.165s / 0.863s    6    3.68s
+Up & Away          72/72 06/72 45/72    47.07   0.372s / 0.710s    5    3.53s
+Bubble Rapids      72/72 36/72 41/72    49.94   0.226s / 0.725s    5    3.14s

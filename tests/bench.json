@@ -1,0 +1,124 @@
+{
+  "steps": [
+    {
+      "frame": 0,
+      "pad": 1
+    },
+    {
+      "frame": 0,
+      "pad": 2
+    },
+    {
+      "frame": 5,
+      "pad": 2,
+      "buttons": [
+        "DPAD_DOWN"
+      ]
+    },
+    {
+      "frame": 10,
+      "pad": 2
+    },
+    {
+      "frame": 14,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1
+      }
+    },
+    {
+      "frame": 18,
+      "pad": 2
+    },
+    {
+      "frame": 22,
+      "pad": 2,
+      "buttons": [
+        "NORTH"
+      ]
+    },
+    {
+      "frame": 28,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ]
+    },
+    {
+      "frame": 32,
+      "pad": 2,
+      "buttons": [
+        "SOUTH",
+        "WEST"
+      ],
+      "axes": {
+        "LEFT_STICK_X": -0.32
+      }
+    },
+    {
+      "frame": 48,
+      "pad": 2,
+      "buttons": [
+        "SOUTH",
+        "WEST"
+      ]
+    },
+    {
+      "frame": 72,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ]
+    },
+    {
+      "frame": 80,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "LEFT_STICK_X": 1
+      }
+    },
+    {
+      "frame": 105,
+      "pad": 2
+    },
+    {
+      "frame": 111,
+      "pad": 2,
+      "buttons": [
+        "LEFT_SHOULDER"
+      ]
+    },
+    {
+      "frame": 115,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "LEFT_STICK_X": 1
+      }
+    },
+    {
+      "frame": 144,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ]
+    },
+    {
+      "frame": 165,
+      "pad": 2
+    },
+    {
+      "frame": 176,
+      "pad": 2,
+      "buttons": [
+        "EAST"
+      ]
+    },
+    {
+      "frame": 179,
+      "pad": 2
+    }
+  ]
+}

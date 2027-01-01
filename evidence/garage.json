@@ -1,0 +1,109 @@
+{
+  "sha256": "4955eae2aa8cb8b8697a319b16de1837f305f97ae114c1969e5523733c0261a9",
+  "size": 16876277,
+  "assets": [
+    {
+      "name": "Button",
+      "triangles": 23991,
+      "controls": 15,
+      "hinges": {
+        "checks": 78,
+        "worst": 2.980232238769531e-07
+      },
+      "joints_checked": 112,
+      "worst_error": 1.341104507446289e-07,
+      "live_lenses": 2,
+      "lights": 4,
+      "preview": [
+        256,
+        170
+      ]
+    },
+    {
+      "name": "Special Delivery",
+      "triangles": 23630,
+      "controls": 16,
+      "hinges": {
+        "checks": 117,
+        "worst": 4.172325134277344e-07
+      },
+      "joints_checked": 112,
+      "worst_error": 1.3328003749250113e-07,
+      "live_lenses": 2,
+      "lights": 4,
+      "preview": [
+        256,
+        170
+      ]
+    },
+    {
+      "name": "Red Racer",
+      "triangles": 14325,
+      "controls": 12,
+      "hinges": {
+        "checks": 13,
+        "worst": 4.76837158203125e-07
+      },
+      "joints_checked": 112,
+      "worst_error": 1.3328003749250113e-07,
+      "live_lenses": 2,
+      "lights": 4,
+      "preview": [
+        256,
+        170
+      ]
+    },
+    {
+      "name": "Grape Stomper",
+      "triangles": 22421,
+      "controls": 15,
+      "hinges": {
+        "checks": 78,
+        "worst": 1.1026859283447266e-06
+      },
+      "joints_checked": 112,
+      "worst_error": 1.1944189326376765e-07,
+      "live_lenses": 2,
+      "lights": 4,
+      "preview": [
+        256,
+        170
+      ]
+    },
+    {
+      "name": "Tangerine",
+      "triangles": 16583,
+      "controls": 15,
+      "hinges": {
+        "checks": 78,
+        "worst": 4.172325134277344e-07
+      },
+      "joints_checked": 112,
+      "worst_error": 1.4975481660844222e-07,
+      "live_lenses": 3,
+      "lights": 4,
+      "preview": [
+        256,
+        170
+      ]
+    },
+    {
+      "name": "Top Dog",
+      "triangles": 19779,
+      "controls": 12,
+      "hinges": {
+        "checks": 52,
+        "worst": 2.1457672119140625e-06
+      },
+      "joints_checked": 112,
+      "worst_error": 3.03925246810483e-07,
+      "live_lenses": 2,
+      "lights": 4,
+      "preview": [
+        256,
+        170
+      ]
+    }
+  ],
+  "packed": 34
+}

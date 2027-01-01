@@ -1,0 +1,16 @@
+{
+  "driver": {
+    "controlled": 2,
+    "mean_rgb_difference": [
+      0.037661,
+      46.423266
+    ]
+  },
+  "behind": {
+    "controlled": 1,
+    "mean_rgb_difference": [
+      42.609799,
+      0.014969
+    ]
+  }
+}

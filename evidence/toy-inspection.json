@@ -1,0 +1,421 @@
+[
+  {
+    "name": "Button",
+    "reference": 239886,
+    "triangles": 19623,
+    "static": 14999,
+    "articulated": 23991,
+    "tyre": 812,
+    "suspension": 252,
+    "views": {
+      "side": {
+        "iou": 0.9219573724894078,
+        "common": 28506,
+        "median": 0.019363664090633392,
+        "p90": 0.14681903831660748
+      },
+      "roof": {
+        "iou": 0.9702127659574468,
+        "common": 20976,
+        "median": 0.021260574460029602,
+        "p90": 0.1061972826719284
+      },
+      "nose": {
+        "iou": 0.9449317738791423,
+        "common": 9695,
+        "median": 0.025850653648376465,
+        "p90": 0.10874999016523362
+      },
+      "tail": {
+        "iou": 0.9449317738791423,
+        "common": 9695,
+        "median": 0.033856168389320374,
+        "p90": 0.20119776725769092
+      }
+    },
+    "cabin": {
+      "bucket_rays": 18,
+      "wheel_angles": 37,
+      "detail_angles": 37,
+      "detail_triangles": 1646
+    },
+    "packing": {
+      "display_poses": 3,
+      "steer_poses": 18,
+      "intersections": 0
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    }
+  },
+  {
+    "name": "Special Delivery",
+    "reference": 230306,
+    "triangles": 19343,
+    "static": 14759,
+    "articulated": 23630,
+    "tyre": 802,
+    "suspension": 252,
+    "views": {
+      "side": {
+        "iou": 0.9214110525491833,
+        "common": 35314,
+        "median": 0.01911238208413124,
+        "p90": 0.10771737173199654
+      },
+      "roof": {
+        "iou": 0.9567068843151171,
+        "common": 18872,
+        "median": 0.03516864776611328,
+        "p90": 0.1756841272115711
+      },
+      "nose": {
+        "iou": 0.8914918539026728,
+        "common": 8372,
+        "median": 0.036720193922519684,
+        "p90": 0.10880869925022128
+      },
+      "tail": {
+        "iou": 0.8914918539026728,
+        "common": 8372,
+        "median": 0.037282586097717285,
+        "p90": 0.2685367040336132
+      }
+    },
+    "cabin": {
+      "bucket_rays": 18,
+      "wheel_angles": 37,
+      "detail_angles": 37,
+      "detail_triangles": 1646
+    },
+    "packing": {
+      "display_poses": 3,
+      "steer_poses": 18,
+      "intersections": 0
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    }
+  },
+  {
+    "name": "Red Racer",
+    "reference": 230666,
+    "triangles": 11574,
+    "static": 6446,
+    "articulated": 14325,
+    "tyre": 812,
+    "suspension": 252,
+    "views": {
+      "side": {
+        "iou": 0.9185644449743651,
+        "common": 23112,
+        "median": 0.021744209341704845,
+        "p90": 0.21067276075482372
+      },
+      "roof": {
+        "iou": 0.8870455937204254,
+        "common": 15934,
+        "median": 0.016992390155792236,
+        "p90": 0.17069688737392433
+      },
+      "nose": {
+        "iou": 0.8346063046799056,
+        "common": 6010,
+        "median": 0.04714156687259674,
+        "p90": 0.16057713627815265
+      },
+      "tail": {
+        "iou": 0.8346063046799056,
+        "common": 6010,
+        "median": 0.05531824380159378,
+        "p90": 0.15338423550128946
+      }
+    },
+    "cabin": {
+      "bucket_rays": 9,
+      "wheel_angles": 37,
+      "detail_angles": 37,
+      "detail_triangles": 1646
+    },
+    "packing": {
+      "display_poses": 3,
+      "steer_poses": 18,
+      "intersections": 0
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    }
+  },
+  {
+    "name": "Grape Stomper",
+    "reference": 444692,
+    "triangles": 19286,
+    "static": 11702,
+    "articulated": 22421,
+    "tyre": 1230,
+    "suspension": 528,
+    "views": {
+      "side": {
+        "iou": 0.9332698023733351,
+        "common": 41132,
+        "median": 0.05138260871171951,
+        "p90": 0.2650252096354962
+      },
+      "roof": {
+        "iou": 0.9439444940578416,
+        "common": 27482,
+        "median": 0.029087752103805542,
+        "p90": 0.21212526559829714
+      },
+      "nose": {
+        "iou": 0.9162333544705137,
+        "common": 14449,
+        "median": 0.03799663484096527,
+        "p90": 0.19274141788482668
+      },
+      "tail": {
+        "iou": 0.9162333544705137,
+        "common": 14449,
+        "median": 0.05100467801094055,
+        "p90": 0.16351468563079835
+      }
+    },
+    "cabin": {
+      "bucket_rays": 18,
+      "wheel_angles": 37,
+      "detail_angles": 37,
+      "detail_triangles": 1646
+    },
+    "packing": {
+      "display_poses": 3,
+      "steer_poses": 18,
+      "intersections": 0
+    },
+    "clearance": {
+      "poses": 1152,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    }
+  },
+  {
+    "name": "Tangerine",
+    "reference": 229042,
+    "triangles": 13584,
+    "static": 8960,
+    "articulated": 16583,
+    "tyre": 812,
+    "suspension": 252,
+    "views": {
+      "side": {
+        "iou": 0.9155299055613851,
+        "common": 17450,
+        "median": 0.018146544694900513,
+        "p90": 0.11570600271224993
+      },
+      "roof": {
+        "iou": 0.9502876141221173,
+        "common": 18007,
+        "median": 0.011759042739868164,
+        "p90": 0.05139817595481872
+      },
+      "nose": {
+        "iou": 0.9119083712312616,
+        "common": 5414,
+        "median": 0.022767074406147003,
+        "p90": 0.14232083857059477
+      },
+      "tail": {
+        "iou": 0.9119083712312616,
+        "common": 5414,
+        "median": 0.03777483105659485,
+        "p90": 0.17856958806514717
+      }
+    },
+    "cabin": {
+      "bucket_rays": 18,
+      "wheel_angles": 37,
+      "detail_angles": 37,
+      "detail_triangles": 1646
+    },
+    "packing": {
+      "display_poses": 3,
+      "steer_poses": 18,
+      "intersections": 0
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "Top Dog",
+    "reference": 335666,
+    "triangles": 14872,
+    "static": 9744,
+    "articulated": 19779,
+    "tyre": 812,
+    "suspension": 252,
+    "views": {
+      "side": {
+        "iou": 0.9165153166242886,
+        "common": 30278,
+        "median": 0.04514866881072521,
+        "p90": 0.1289914011955261
+      },
+      "roof": {
+        "iou": 0.8715999829198514,
+        "common": 20412,
+        "median": 0.04079839587211609,
+        "p90": 0.20733531415462494
+      },
+      "nose": {
+        "iou": 0.8619577655258505,
+        "common": 8286,
+        "median": 0.04921867325901985,
+        "p90": 0.660915195941925
+      },
+      "tail": {
+        "iou": 0.8619577655258505,
+        "common": 8286,
+        "median": 0.030032441020011902,
+        "p90": 0.18081552535295486
+      }
+    },
+    "cabin": {
+      "bucket_rays": 9,
+      "wheel_angles": 37,
+      "detail_angles": 37,
+      "detail_triangles": 1646
+    },
+    "packing": {
+      "display_poses": 3,
+      "steer_poses": 18,
+      "intersections": 0
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    }
+  }
+]

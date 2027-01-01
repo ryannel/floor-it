@@ -1,0 +1,5 @@
+{"toy":"Static","hz":120,"runs_per_course":4,"contacts_by_surface":[0, 111568, 75822, 80115, 22140, 26969, 8194, 956, 10583, 285, 2165],"courses":[
+{"track":0,"positions":164372,"airborne":6688,"off_road":59,"loaded":151951,"over_tolerance":0,"hub_error":0.00000011920929,"side_motion":0.04721439,"piston_out":0,"bottomed":0,"penetration":0,"loaded_error":0.000016272068,"largest_swing":0.52544326,"peak":[0,0,0,0,0]},
+{"track":1,"positions":98512,"airborne":4680,"off_road":40,"loaded":88648,"over_tolerance":0,"hub_error":0.00000011920929,"side_motion":0.046569586,"piston_out":0,"bottomed":0,"penetration":0,"loaded_error":0.000017842733,"largest_swing":0.52175856,"peak":[0,0,0,0,0]},
+{"track":2,"positions":108504,"airborne":3920,"off_road":41,"loaded":98198,"over_tolerance":0,"hub_error":0.00000017881393,"side_motion":0.047188282,"piston_out":0,"bottomed":0,"penetration":0.000003862152,"loaded_error":0.000017628074,"largest_swing":0.52529424,"peak":[945.45404,1.2931759,0,5307,2]}
+]}

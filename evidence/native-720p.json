@@ -1,0 +1,194 @@
+{
+  "adapter": "Apple M3 Max",
+  "points": [
+    640,
+    360
+  ],
+  "pixels": [
+    1280,
+    720
+  ],
+  "measured_fps": 25.53182102532404,
+  "proof": {
+    "driving_pulses": [
+      25,
+      20
+    ],
+    "hud_coverage": {
+      "grid": [
+        [
+          0.956,
+          0.99
+        ],
+        [
+          0.868,
+          0.99
+        ]
+      ],
+      "race": [
+        [
+          0.897,
+          0.99
+        ],
+        [
+          0.838,
+          0.99
+        ]
+      ],
+      "ruler": [
+        [
+          0.794,
+          0.99
+        ],
+        [
+          0.868,
+          0.99
+        ]
+      ],
+      "blocks": [
+        [
+          0.897,
+          0.99
+        ],
+        [
+          0.838,
+          0.99
+        ]
+      ],
+      "domino": [
+        [
+          0.794,
+          0.99
+        ],
+        [
+          0.868,
+          0.99
+        ]
+      ],
+      "lap": [
+        [
+          0.838,
+          0.99
+        ],
+        [
+          0.794,
+          0.99
+        ]
+      ],
+      "fort": [
+        [
+          0.794,
+          0.99
+        ],
+        [
+          0.838,
+          0.99
+        ]
+      ],
+      "return": [
+        [
+          0.838,
+          0.99
+        ],
+        [
+          0.794,
+          0.99
+        ]
+      ],
+      "home": [
+        [
+          0.794,
+          0.99
+        ],
+        [
+          0.838,
+          0.99
+        ]
+      ]
+    }
+  },
+  "app_sha256": "fdebd270facfb511b94ff0ea1937f4976c372cf406efd08e24ed1d8748285888",
+  "profile": false,
+  "development": false,
+  "observations": {
+    "start": {
+      "submission": 0,
+      "tick": 0,
+      "observed_seconds": 0.03653725,
+      "encode_cpu_ms": 12.406625,
+      "rgba_sha256": "77f74e1e647a1a00b604582e7d2aeee9c897ff0616bfdbc4a5695651f3aba093"
+    },
+    "grid": {
+      "submission": 68,
+      "tick": 119,
+      "observed_seconds": 2.767664292,
+      "encode_cpu_ms": 2.3267499999999997,
+      "rgba_sha256": "253096ce8a2e5d0b3d082f5e54b7e6bc29cb82f9dee55897b997c7e70e219c27"
+    },
+    "race": {
+      "submission": 139,
+      "tick": 288,
+      "observed_seconds": 5.587519917,
+      "encode_cpu_ms": 2.8688339999999997,
+      "rgba_sha256": "f4ff11c787398bfc321b0cf136d63d77da60bb34865e9943194e37b7170b5261"
+    },
+    "ruler": {
+      "submission": 211,
+      "tick": 478,
+      "observed_seconds": 8.758296209000001,
+      "encode_cpu_ms": 2.9428750000000004,
+      "rgba_sha256": "02e37e718cb7e24fe3d1a638ab0efdf1475fcc9abed52124a6296e40d7791abc"
+    },
+    "blocks": {
+      "submission": 285,
+      "tick": 658,
+      "observed_seconds": 11.743555542,
+      "encode_cpu_ms": 2.538917,
+      "rgba_sha256": "a58da71a40bf9d8d8674334233953a378f0ff38a2fd66fba12e3f62102668e5a"
+    },
+    "domino": {
+      "submission": 387,
+      "tick": 901,
+      "observed_seconds": 15.805262625,
+      "encode_cpu_ms": 2.997833,
+      "rgba_sha256": "2bfe90b4f2f28a36237b9c24f2ad53c08ca6b95250cae949861bfb239ed95ecd"
+    },
+    "lap": {
+      "submission": 562,
+      "tick": 1321,
+      "observed_seconds": 22.80001475,
+      "encode_cpu_ms": 2.896041,
+      "rgba_sha256": "6418559c3fb49391af1adc9eb04d2acb30fd69bf8aa25276fb2253d233ad113b"
+    },
+    "fort": {
+      "submission": 676,
+      "tick": 1625,
+      "observed_seconds": 27.862129917,
+      "encode_cpu_ms": 2.9966250000000003,
+      "rgba_sha256": "c1432a0206674facd361cf58e1df2278a70b9af577d650c7e2f6ea1ec268d4f5"
+    },
+    "return": {
+      "submission": 845,
+      "tick": 1980,
+      "observed_seconds": 33.783122459,
+      "encode_cpu_ms": 3.500874,
+      "rgba_sha256": "75d88ea0da89b1bf9d9f4ab8dbd32879485386521e2da7ff66af0213262c3de8"
+    },
+    "home": {
+      "submission": 987,
+      "tick": 2279,
+      "observed_seconds": 38.761963292,
+      "encode_cpu_ms": 2.838958,
+      "rgba_sha256": "a8f5ddda002cdf3b1875db94207029be09b0d03e8f0b3bc212148496682bd214"
+    },
+    "results": {
+      "submission": 1218,
+      "tick": 3790,
+      "observed_seconds": 63.946203542,
+      "encode_cpu_ms": 2.942375,
+      "rgba_sha256": "dc94a7e17767dad34374467cbcd587255e9a3447b7782f6442b61af1f5c946c1"
+    }
+  },
+  "audio": false,
+  "controllers": "two scripted gamepads"
+}

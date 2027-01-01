@@ -1,0 +1,81 @@
+{
+  "album": {
+    "name": "Floor It - Saturday Morning.zip",
+    "sha256": "3a19ab60d9a2734bfe7331a20d1e7f622748abeca39bfaa5c14f77cb27610047",
+    "bytes": 119981521,
+    "files": 20
+  },
+  "stems": {
+    "name": "Floor It - Audio stems.zip",
+    "sha256": "c878de99973bae3a040f4f2d06710efe05277944da5e1cee35ff65d4a6ac32a8",
+    "bytes": 193770794,
+    "files": 253
+  },
+  "room": {
+    "name": "Floor It Sound Room.html",
+    "sha256": "e2e27511e9e046991c574a8064de07f37ad3c494d0dc72cd4562a2a3ab1549e7"
+  },
+  "effects": 221,
+  "demo": {
+    "channels": {
+      "Mix": {
+        "file": "Mix.wav",
+        "sha256": "0d9b630475aac97575538d5093809860eea201295c0a798b260b73b2b595b396",
+        "rms_db": -21.95,
+        "k_db": -19.413,
+        "peak_db": -5.34
+      },
+      "Motors": {
+        "file": "Motors.wav",
+        "sha256": "b810ee719d9561ac458148f7dd3314b99fe593dbf06adf80ce94e8a5da329173",
+        "rms_db": -27.786,
+        "k_db": -25.67,
+        "peak_db": -9.66
+      },
+      "Running gear": {
+        "file": "Running gear.wav",
+        "sha256": "5523bf9ac908e7e71c4003af4110892af12ad39a105ff702e54b98b1d53f95f0",
+        "rms_db": -30.503,
+        "k_db": -27.519,
+        "peak_db": -9.24
+      },
+      "Room": {
+        "file": "Room.wav",
+        "sha256": "6ceeb580aac7953453e345525ad311f93ae7c8c202034bdc79c92efb68116ad8",
+        "rms_db": -42.336,
+        "k_db": -38.889,
+        "peak_db": -28.52
+      },
+      "Course": {
+        "file": "Course.wav",
+        "sha256": "115e9c8e156966fd53750f2aba7c52730d14c2e3d6af3177eccf97ae62b85b68",
+        "rms_db": -32.22,
+        "k_db": -28.568,
+        "peak_db": -10.06
+      },
+      "Signals": {
+        "file": "Signals.wav",
+        "sha256": "0dbb05e8aaff1e8476db336a0f7d1e635703809f28625ecae912c71203722e4e",
+        "rms_db": -35.932,
+        "k_db": -33.062,
+        "peak_db": -9.72
+      },
+      "Music": {
+        "file": "Music.wav",
+        "sha256": "24724c32268d20efd5397921021996002e66c47990cbc9f94f5e36fba70ba3a4",
+        "rms_db": -25.389,
+        "k_db": -23.075,
+        "peak_db": -9.06
+      }
+    },
+    "rate": 48000,
+    "frames": 971200,
+    "residual": {
+      "rms_db": -93.776,
+      "k_db": -87.631,
+      "peak_db": -80.77
+    },
+    "input": "5ddb9ceb5861c6590a69b4f112f1914453ca419e684dc1da05f1f7362d6ca1d0",
+    "executable": "427bcfa4dabaa3229b4ee65794ac05bf7bc6e934085a27f61bccc7eea7eaf9dc"
+  }
+}

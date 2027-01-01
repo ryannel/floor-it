@@ -1,0 +1,28 @@
+{
+  "file": "frank.blend",
+  "models": [
+    "Top Dog"
+  ],
+  "controllers": {
+    "Top Dog": [
+      "rack",
+      "distance",
+      "ride",
+      "pitch",
+      "roll",
+      "lamps",
+      "brake",
+      "open_bonnet",
+      "travel_FL",
+      "travel_FR",
+      "travel_RL",
+      "travel_RR"
+    ]
+  },
+  "packed_images": 52,
+  "animated": true,
+  "keys": 97,
+  "max_link_error": 1.3498382230211783e-05,
+  "max_spin_error": 9.82640421346092e-05,
+  "max_light_error": 6.077407344040608e-08
+}

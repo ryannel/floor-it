@@ -1,0 +1,128 @@
+{
+  "steps": [
+    {
+      "frame": 0,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 0,
+      "pad": 2,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 32,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 34,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 36,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 38,
+      "pad": 2,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 66,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 68,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 155,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 156,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 176,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 177,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 182,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 183,
+      "pad": 2,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 211,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "LEFT_STICK_X": -0.821
+      }
+    },
+    {
+      "frame": 226,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 239,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 240,
+      "pad": 2,
+      "buttons": [],
+      "axes": {}
+    }
+  ]
+}

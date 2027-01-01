@@ -1,0 +1,226 @@
+[
+  {
+    "model": "alarm",
+    "frames": 97,
+    "hinges": {
+      "checks": 582,
+      "worst": 2.980232238769531e-07
+    },
+    "maximum_travel_error": 1.491078054293784e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 2.853718264036173e-06,
+    "instances": 6,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.34231728315353394,
+    "minimum_coil_length": 0.31249895691871643
+  },
+  {
+    "model": "cabbie",
+    "frames": 97,
+    "hinges": {
+      "checks": 582,
+      "worst": 2.682209014892578e-07
+    },
+    "maximum_travel_error": 1.3657139822709083e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 5.522363189479014e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.3438243865966797,
+    "minimum_coil_length": 0.3067312240600586
+  },
+  {
+    "model": "chomp",
+    "frames": 97,
+    "hinges": {
+      "checks": 194,
+      "worst": 2.980232238769531e-07
+    },
+    "maximum_travel_error": 1.3657139822709083e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 1.3086176792912878e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.4842405915260315,
+    "minimum_coil_length": 0.40399977564811707
+  },
+  {
+    "model": "dodgem",
+    "frames": 97,
+    "hinges": {
+      "checks": 97,
+      "worst": 2.384185791015625e-07
+    },
+    "maximum_travel_error": 1.3657139822709083e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 5.419199419599484e-06,
+    "instances": 4,
+    "window": false,
+    "steering": true,
+    "maximum_coil_length": 0.33742472529411316,
+    "minimum_coil_length": 0.2945750653743744
+  },
+  {
+    "model": "kickflip",
+    "frames": 97,
+    "hinges": {
+      "checks": 97,
+      "worst": 2.384185791015625e-07
+    },
+    "maximum_travel_error": 1.739355553676002e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 4.471942603280298e-06,
+    "instances": 4,
+    "window": false,
+    "steering": true,
+    "maximum_coil_length": 0.2646805942058563,
+    "minimum_coil_length": 0.23707975447177887
+  },
+  {
+    "model": "matchstick",
+    "frames": 97,
+    "hinges": {
+      "checks": 485,
+      "worst": 2.682209014892578e-07
+    },
+    "maximum_travel_error": 1.7896908744371404e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 1.4167999199691429e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.43085649609565735,
+    "minimum_coil_length": 0.3960801661014557
+  },
+  {
+    "model": "orbit",
+    "frames": 97,
+    "hinges": {
+      "checks": 194,
+      "worst": 2.086162567138672e-07
+    },
+    "maximum_travel_error": 1.522427574729275e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 1.51962787529574e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.20282648503780365,
+    "minimum_coil_length": 0.1762910634279251
+  },
+  {
+    "model": "rally",
+    "frames": 97,
+    "hinges": {
+      "checks": 970,
+      "worst": 2.980232238769531e-07
+    },
+    "maximum_travel_error": 1.3328003749250113e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 3.203185212327504e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.36496686935424805,
+    "minimum_coil_length": 0.333557665348053
+  },
+  {
+    "model": "scoops",
+    "frames": 97,
+    "hinges": {
+      "checks": 873,
+      "worst": 3.2782554626464844e-07
+    },
+    "maximum_travel_error": 1.3328003749250113e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 5.946441593117381e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.39300337433815,
+    "minimum_coil_length": 0.3573766052722931
+  },
+  {
+    "model": "skipper",
+    "frames": 97,
+    "hinges": {
+      "checks": 97,
+      "worst": 1.7881393432617188e-07
+    },
+    "maximum_travel_error": 1.3328003749250113e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 1.22878230270109e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.4935367703437805,
+    "minimum_coil_length": 0.44814878702163696
+  },
+  {
+    "model": "soapbox",
+    "frames": 97,
+    "hinges": {
+      "checks": 194,
+      "worst": 2.384185791015625e-07
+    },
+    "maximum_travel_error": 1.341104507446289e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 2.499889110813789e-06,
+    "instances": 4,
+    "window": false,
+    "steering": true,
+    "maximum_coil_length": 0.27216702699661255,
+    "minimum_coil_length": 0.2429090440273285
+  },
+  {
+    "model": "static",
+    "frames": 97,
+    "hinges": {
+      "checks": 291,
+      "worst": 2.384185791015625e-07
+    },
+    "maximum_travel_error": 4.823963260726441e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 1.2577331829877593e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.5198564529418945,
+    "minimum_coil_length": 0.43840357661247253
+  },
+  {
+    "model": "sunset",
+    "frames": 97,
+    "hinges": {
+      "checks": 1067,
+      "worst": 3.427267074584961e-07
+    },
+    "maximum_travel_error": 1.3047120922899024e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 5.792471630296489e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.3647080063819885,
+    "minimum_coil_length": 0.3259945511817932
+  },
+  {
+    "model": "whistle",
+    "frames": 97,
+    "hinges": {
+      "checks": 194,
+      "worst": 2.682209014892578e-07
+    },
+    "maximum_travel_error": 1.812804499357408e-07,
+    "maximum_light_error": 5.781450040931446e-08,
+    "maximum_spin_error": 1.4058479971483295e-06,
+    "instances": 4,
+    "window": true,
+    "steering": true,
+    "maximum_coil_length": 0.6343056559562683,
+    "minimum_coil_length": 0.6029785871505737
+  }
+]

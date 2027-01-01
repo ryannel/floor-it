@@ -1,0 +1,28 @@
+{
+  "file": "comet.blend",
+  "models": [
+    "Red Racer"
+  ],
+  "controllers": {
+    "Red Racer": [
+      "rack",
+      "distance",
+      "ride",
+      "pitch",
+      "roll",
+      "lamps",
+      "brake",
+      "open_bonnet",
+      "travel_FL",
+      "travel_FR",
+      "travel_RL",
+      "travel_RR"
+    ]
+  },
+  "packed_images": 53,
+  "animated": true,
+  "keys": 97,
+  "max_link_error": 3.529286703373535e-05,
+  "max_spin_error": 8.845330356235296e-05,
+  "max_light_error": 6.077407344040608e-08
+}

@@ -1,0 +1,69 @@
+{
+  "movie": "Floor It - Five rooms.mp4",
+  "sha256": "dec45c06445f1eb305236468bb17d11b0cfec5c38ec44357d7d5faba84101f59",
+  "app_sha256": "fdebd270facfb511b94ff0ea1937f4976c372cf406efd08e24ed1d8748285888",
+  "video": [
+    1536,
+    900
+  ],
+  "frames": 960,
+  "channels": 2,
+  "seconds": 32.0,
+  "takes": [
+    {
+      "course": "Pillow Fort",
+      "start": 0.0,
+      "first": 279,
+      "rendered": 471,
+      "pad_ids": [
+        1,
+        2
+      ],
+      "frames": 192
+    },
+    {
+      "course": "Breakfast Dash",
+      "start": 6.4,
+      "first": 228,
+      "rendered": 420,
+      "pad_ids": [
+        1,
+        2
+      ],
+      "frames": 192
+    },
+    {
+      "course": "Dandelion Downs",
+      "start": 12.8,
+      "first": 213,
+      "rendered": 405,
+      "pad_ids": [
+        1,
+        2
+      ],
+      "frames": 192
+    },
+    {
+      "course": "Up & Away",
+      "start": 19.200000000000003,
+      "first": 218,
+      "rendered": 410,
+      "pad_ids": [
+        1,
+        2
+      ],
+      "frames": 192
+    },
+    {
+      "course": "Bubble Rapids",
+      "start": 25.6,
+      "first": 216,
+      "rendered": 408,
+      "pad_ids": [
+        1,
+        2
+      ],
+      "frames": 192
+    }
+  ]
+}

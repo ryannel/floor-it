@@ -1,0 +1,282 @@
+{
+  "source": "native-proof-t9o_btt_",
+  "frames": 1313,
+  "seconds": 33.877,
+  "per_second": {
+    "display_link_callbacks": 44.96,
+    "render_callbacks": 44.96,
+    "drawable_acquisitions": 38.23,
+    "present_calls": 38.23
+  },
+  "present": {
+    "n": 1297,
+    "p50": 16.742,
+    "p95": 93.97
+  },
+  "cpu_ms": {
+    "tick": {
+      "n": 1313,
+      "p50": 0.064,
+      "p95": 0.134
+    },
+    "encode": {
+      "n": 1313,
+      "p50": 2.697,
+      "p95": 3.385
+    },
+    "extract": {
+      "n": 1313,
+      "p50": 0.04,
+      "p95": 0.048
+    },
+    "upload": {
+      "n": 1313,
+      "p50": 1.254,
+      "p95": 3.561
+    },
+    "render": {
+      "n": 1313,
+      "p50": 4.079,
+      "p95": 6.574
+    }
+  },
+  "gpu_overlapping_ms": {
+    "secondary view opaque 1": {
+      "n": 1313,
+      "p50": 3.018,
+      "p95": 8.597
+    },
+    "camera bloom downsample 1": {
+      "n": 1313,
+      "p50": 2.222,
+      "p95": 7.961
+    },
+    "camera bloom downsample 2": {
+      "n": 1313,
+      "p50": 2.213,
+      "p95": 7.919
+    },
+    "camera bloom downsample 0": {
+      "n": 1313,
+      "p50": 2.212,
+      "p95": 7.977
+    },
+    "camera bloom downsample 3": {
+      "n": 1313,
+      "p50": 2.188,
+      "p95": 7.809
+    },
+    "effect after 1: effect 3: independent views": {
+      "n": 1313,
+      "p50": 2.186,
+      "p95": 7.522
+    },
+    "temporal exposure texture": {
+      "n": 1313,
+      "p50": 2.159,
+      "p95": 8.063
+    },
+    "camera bloom downsample 4": {
+      "n": 1313,
+      "p50": 2.152,
+      "p95": 7.571
+    },
+    "camera bloom downsample 5": {
+      "n": 1313,
+      "p50": 2.015,
+      "p95": 7.626
+    },
+    "camera bloom downsample 6": {
+      "n": 1313,
+      "p50": 1.93,
+      "p95": 7.356
+    },
+    "secondary view opaque 0": {
+      "n": 1313,
+      "p50": 1.914,
+      "p95": 6.126
+    },
+    "camera bloom downsample 7": {
+      "n": 1313,
+      "p50": 1.903,
+      "p95": 6.86
+    },
+    "camera bloom upsample 6": {
+      "n": 1313,
+      "p50": 1.831,
+      "p95": 6.623
+    },
+    "camera bloom upsample 5": {
+      "n": 1313,
+      "p50": 1.654,
+      "p95": 5.882
+    },
+    "camera bloom upsample 4": {
+      "n": 1313,
+      "p50": 1.472,
+      "p95": 5.58
+    },
+    "synthetic forward opaque": {
+      "n": 1313,
+      "p50": 1.436,
+      "p95": 6.337
+    },
+    "camera bloom upsample 3": {
+      "n": 1313,
+      "p50": 1.395,
+      "p95": 5.495
+    },
+    "camera bloom upsample 2": {
+      "n": 1313,
+      "p50": 1.361,
+      "p95": 5.367
+    },
+    "camera bloom upsample 1": {
+      "n": 1313,
+      "p50": 1.344,
+      "p95": 5.666
+    },
+    "secondary view Sun cascade 1 0": {
+      "n": 1313,
+      "p50": 1.267,
+      "p95": 4.499
+    },
+    "camera bloom upsample 0": {
+      "n": 1313,
+      "p50": 1.025,
+      "p95": 4.36
+    },
+    "synthetic tone encode": {
+      "n": 1313,
+      "p50": 1.009,
+      "p95": 5.184
+    },
+    "synthetic Sun air shadow heights": {
+      "n": 335,
+      "p50": 0.392,
+      "p95": 2.105
+    },
+    "secondary view Sun cascade 0 0": {
+      "n": 1313,
+      "p50": 0.332,
+      "p95": 1.238
+    },
+    "synthetic Sun cascade 9": {
+      "n": 1312,
+      "p50": 0.202,
+      "p95": 1.642
+    },
+    "synthetic Sun cascade 8": {
+      "n": 1312,
+      "p50": 0.196,
+      "p95": 1.533
+    },
+    "synthetic Sun cascade 6": {
+      "n": 844,
+      "p50": 0.191,
+      "p95": 1.191
+    },
+    "synthetic Sun cascade 7": {
+      "n": 1312,
+      "p50": 0.188,
+      "p95": 1.0
+    },
+    "secondary view aerial perspective 1": {
+      "n": 1313,
+      "p50": 0.18,
+      "p95": 0.519
+    },
+    "synthetic Sun horizon heights": {
+      "n": 335,
+      "p50": 0.178,
+      "p95": 2.117
+    },
+    "secondary view aerial perspective 0": {
+      "n": 1313,
+      "p50": 0.155,
+      "p95": 0.479
+    },
+    "synthetic Sun caster cull": {
+      "n": 1312,
+      "p50": 0.052,
+      "p95": 0.167
+    },
+    "V1 surface present": {
+      "n": 1313,
+      "p50": 0.031,
+      "p95": 3.968
+    },
+    "camera visibility": {
+      "n": 1313,
+      "p50": 0.021,
+      "p95": 0.044
+    },
+    "secondary view visibility 1": {
+      "n": 1313,
+      "p50": 0.019,
+      "p95": 0.07
+    },
+    "secondary view visibility 0": {
+      "n": 1313,
+      "p50": 0.018,
+      "p95": 0.043
+    },
+    "secondary view Sun caster cull 0": {
+      "n": 1313,
+      "p50": 0.016,
+      "p95": 0.04
+    },
+    "secondary view Sun caster cull 1": {
+      "n": 1313,
+      "p50": 0.016,
+      "p95": 0.071
+    },
+    "interface stage": {
+      "n": 1313,
+      "p50": 0.012,
+      "p95": 4.286
+    },
+    "synthetic exposure resolve": {
+      "n": 1313,
+      "p50": 0.007,
+      "p95": 0.014
+    }
+  },
+  "intervals": {
+    "5": {
+      "rows": 130,
+      "median_render_ms": 4.788,
+      "median_upload_bytes": 0
+    },
+    "10": {
+      "rows": 141,
+      "median_render_ms": 4.302,
+      "median_upload_bytes": 0
+    },
+    "15": {
+      "rows": 228,
+      "median_render_ms": 3.964,
+      "median_upload_bytes": 0
+    },
+    "20": {
+      "rows": 222,
+      "median_render_ms": 3.979,
+      "median_upload_bytes": 0
+    },
+    "25": {
+      "rows": 219,
+      "median_render_ms": 4.208,
+      "median_upload_bytes": 0
+    },
+    "30": {
+      "rows": 226,
+      "median_render_ms": 3.981,
+      "median_upload_bytes": 0
+    },
+    "35": {
+      "rows": 133,
+      "median_render_ms": 3.985,
+      "median_upload_bytes": 0
+    }
+  }
+}

@@ -1,0 +1,12 @@
+Traffic lift only. Same 10 seat paths. Grounded endpoints. Game units per 100 ms.
+Instant is the original 1.88-unit lift. Spring uses the current target and 0.51 s response.
+Model, not physical screen latency or camera travel on an actual Mac.
+Cadence  Model    Samples     P95     P99     Max
+ 20 Hz   instant    6818     0.450   0.935   1.628
+ 20 Hz   spring     6818     0.093   0.149   0.209
+ 30 Hz   instant   10229     0.451   0.919   1.636
+ 30 Hz   spring    10229     0.092   0.152   0.214
+ 60 Hz   instant   20465     0.451   0.930   1.679
+ 60 Hz   spring    20465     0.093   0.152   0.215
+120 Hz   instant   40939     0.451   0.929   1.697
+120 Hz   spring    40939     0.093   0.151   0.215

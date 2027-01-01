@@ -1,0 +1,95 @@
+{
+  "adapter": "Apple M3 Max",
+  "points": [
+    800,
+    450
+  ],
+  "pixels": [
+    1600,
+    900
+  ],
+  "measured_fps": 38.060096658981685,
+  "profile": true,
+  "development": false,
+  "observations": {
+    "start": {
+      "submission": 0,
+      "tick": 0,
+      "observed_seconds": 0.029640625,
+      "encode_cpu_ms": 12.1875,
+      "rgba_sha256": "e8deafa4f66938c20b22c383e7e334ad675aac8f70b6c874a9d55953e165f412"
+    },
+    "grid": {
+      "submission": 112,
+      "tick": 133,
+      "observed_seconds": 2.768270542,
+      "encode_cpu_ms": 2.293708,
+      "rgba_sha256": "170e03a3a47afb037b13b33fc5c6ec153b30e97601bbac0105c55942baa36bdb"
+    },
+    "race": {
+      "submission": 203,
+      "tick": 300,
+      "observed_seconds": 5.554550375,
+      "encode_cpu_ms": 2.676001,
+      "rgba_sha256": "9f33e1ffcc849a2116d4f0d0d629d7676082dde777f9a789032bfaae2b82d068"
+    },
+    "ruler": {
+      "submission": 304,
+      "tick": 491,
+      "observed_seconds": 8.734695958,
+      "encode_cpu_ms": 2.363959,
+      "rgba_sha256": "a0898f7f9ed8b3e9abe2df1a3cfeab66dd37c21de518f24e60ad9658668038f7"
+    },
+    "blocks": {
+      "submission": 417,
+      "tick": 671,
+      "observed_seconds": 11.73806325,
+      "encode_cpu_ms": 3.202334,
+      "rgba_sha256": "429b128066b62bbb449839effb867bbd973f2b4fa2731126b5c5bc8d0b57b3dd"
+    },
+    "domino": {
+      "submission": 606,
+      "tick": 913,
+      "observed_seconds": 15.772336667,
+      "encode_cpu_ms": 2.229751,
+      "rgba_sha256": "212f369822cfe5d37c269da44fc96fe1d88d9933dcff90a94c4c4a7077ca31e5"
+    },
+    "lap": {
+      "submission": 932,
+      "tick": 1330,
+      "observed_seconds": 22.729842917,
+      "encode_cpu_ms": 2.864458,
+      "rgba_sha256": "79cc5dea4b950195e8f34217bfa1992c568a00e4090641ee260ea24f1e5acb48"
+    },
+    "fort": {
+      "submission": 1076,
+      "tick": 1632,
+      "observed_seconds": 27.750214833,
+      "encode_cpu_ms": 2.803126,
+      "rgba_sha256": "62d4d2a5b6f1f94a82f3163405a4cec1ce9ead7af6792d9be7640e2f621878f9"
+    },
+    "return": {
+      "submission": 1293,
+      "tick": 1991,
+      "observed_seconds": 33.733789083,
+      "encode_cpu_ms": 2.391166,
+      "rgba_sha256": "7dad57f07f5a0e1eb9fa2d6d39b65cce7f78a35712be2c41b77a7a653ca2f66c"
+    },
+    "home": {
+      "submission": 1481,
+      "tick": 2291,
+      "observed_seconds": 38.737701,
+      "encode_cpu_ms": 2.681542,
+      "rgba_sha256": "e1ce06772455fe09b9e8257ed3b456791ca62c02dec9afbbba7d857d9498b458"
+    },
+    "results": {
+      "submission": 2365,
+      "tick": 3791,
+      "observed_seconds": 63.7337555,
+      "encode_cpu_ms": 2.882666,
+      "rgba_sha256": "dd8e579af3c66ec073f803b961665a8a616e7957c3dcd723c3dcbb0c4f3393fc"
+    }
+  },
+  "audio": false,
+  "controllers": "two scripted gamepads"
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "asset": "sounds/count.wav",
+    "purpose": "Toy countdown speaker",
+    "from": "circuit",
+    "loop": false,
+    "duration": 0.426,
+    "peak_db": -3.85,
+    "k_db": -17.88,
+    "sha256": "1270c0521a491ad3fd1cf662e53abaa63046372fe64bdc7dcd9c614bfd3e646e",
+    "onset_ms": 0.35
+  },
+  {
+    "asset": "sounds/zip.wav",
+    "purpose": "Air lifts off a ramp",
+    "from": "circuit",
+    "loop": false,
+    "duration": 0.68198,
+    "peak_db": -3.0,
+    "k_db": -18.47,
+    "sha256": "a84024dc1e5ab9c81d6575a1055a53f6d879eb254da4c1d0befc379814e41d3b",
+    "onset_ms": 4.54
+  }
+]

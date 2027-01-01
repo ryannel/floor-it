@@ -1,0 +1,401 @@
+//! Same race and inputs as the app. No teleportation in the full replay test.
+use super::*;
+use race::{
+    railway::{self, Railway},
+    saturday::*,
+};
+use track::{MOON, RAIL, REWIND, SNOOZE};
+
+#[test]
+fn the_box_has_six_choices_and_rematches_deal_new_toys() {
+    use std::collections::BTreeSet;
+    let mut r = Race::default();
+    let mut pick = BTreeSet::new();
+    for y in [0., -1.] {
+        if y != 0. {
+            once(
+                &mut r,
+                Input {
+                    y,
+                    ..Input::default()
+                },
+            );
+        }
+        for _ in 0..3 {
+            pick.insert(r.kit[0].name());
+            once(
+                &mut r,
+                Input {
+                    x: 1.,
+                    ..Input::default()
+                },
+            );
+        }
+    }
+    assert_eq!(pick, TOYS.into_iter().collect());
+    r.kit[0] = r.kit[1];
+    r.tick(
+        [Input {
+            a: true,
+            ..Input::default()
+        }; 2],
+    );
+    assert_eq!(r.stage, Phase::Map);
+    r.tick([Input::default(); 2]);
+    assert_eq!(r.pace, Pace::Club);
+    let change = Input {
+        setup: true,
+        ..Input::default()
+    };
+    for mode in [Pace::Quick, Pace::Easy, Pace::Club] {
+        once(&mut r, change);
+        assert_eq!(r.pace, mode);
+    }
+    let grid = Input {
+        gear: true,
+        ..Input::default()
+    };
+    once(&mut r, grid);
+    assert_eq!(r.active(), 2);
+    for expected in [20, 12, 8] {
+        once(&mut r, grid);
+        assert_eq!(r.active(), expected);
+    }
+    once(
+        &mut r,
+        Input {
+            a: true,
+            ..Input::default()
+        },
+    );
+    assert_eq!(r.stage, Phase::Grid);
+    assert_eq!((r.active(), r.humans(), r.laps()), (8, 2, 2));
+    assert_eq!(r.kit[1], r.kit[0]);
+    let guests: BTreeSet<_> = r.kit[2..r.active()].iter().map(|k| k.name()).collect();
+    assert_eq!(guests.len(), 6);
+    assert!(guests.iter().all(|n| RIVALS.contains(n)));
+    assert!(r.kit[2..r.active()].iter().all(|k| k.guest && !k.auto));
+    let order = r.kit;
+    let heat = r.heat;
+    r.start(false);
+    assert_eq!((r.heat, r.kit), (heat, order));
+    r.start(true);
+    assert_ne!(order[2..], r.kit[2..]);
+    assert_eq!(order[..2], r.kit[..2]);
+    assert!(
+        r.kit[2..r.active()]
+            .iter()
+            .all(|k| !guests.contains(k.name()))
+    );
+    let mut shows = [0; 14];
+    for _ in 0..7 {
+        r.start(true);
+        for guest in &r.kit[2..r.active()] {
+            shows[guest.toy] += 1;
+        }
+    }
+    assert_eq!(shows, [3; 14]);
+    r.field = 20;
+    r.kit[1] = Kit::new(4);
+    r.start(true);
+    assert_eq!(r.active(), 20);
+    assert_eq!(
+        r.kit
+            .iter()
+            .map(|k| k.name())
+            .collect::<BTreeSet<_>>()
+            .len(),
+        20
+    );
+    for (i, p) in r.players.iter().enumerate() {
+        for q in &r.players[i + 1..] {
+            assert!((p.d - q.d).abs() > 3.5 || (p.x - q.x).abs() > 2.24);
+        }
+    }
+    for course in 1..5 {
+        r.course = course;
+        r.start(true);
+        assert_eq!(r.active(), 4);
+        assert!(r.kit[..4].iter().all(|k| !k.guest))
+    }
+    r.cup = true;
+    r.course = 0;
+    r.start(true);
+    assert_eq!((r.active(), r.laps()), (4, 1));
+}
+
+#[test]
+fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
+    // Drop a complete, controlled AI in favour of a human input stream. All
+    // other opponents, the train and the two physical forks remain enabled.
+    let mut solo = Race {
+        cpu: true,
+        ..Race::default()
+    };
+    solo.start(true);
+    let mut pads = solo.clone();
+    pads.cpu = false;
+    assert!(!pads.kit[1].auto);
+    let mut presses = [0; 2];
+    let mut braking = 0;
+    let mut edge = Input::default();
+    let mut frames = 0;
+    for _ in 0..(120 * 118) {
+        let player = Input {
+            a: solo.elapsed > 1.3 && (solo.elapsed % 7.21) < 0.14,
+            b: solo.elapsed > 4. && (solo.elapsed % 8.23) < 0.129,
+            ..Input::default()
+        };
+        solo.tick([player, Input::default()]);
+        let pad = solo.brains[1].pad;
+        assert!(
+            pad.x.abs() <= 1. && (0.0..=1.).contains(&pad.brake) && (0.0..=1.).contains(&pad.gas)
+        );
+        let taps = pad.edge(edge);
+        presses[0] += taps.a as i32;
+        presses[1] += taps.b as i32;
+        braking += i32::from(pad.brake > 0.05);
+        edge = pad;
+        pads.tick([player, pad]);
+        for (a, b) in solo.players.iter().zip(pads.players.iter()) {
+            assert_eq!(
+                [a.d, a.x, a.speed, a.fuel, a.height, a.stun],
+                [b.d, b.x, b.speed, b.fuel, b.height, b.stun]
+            );
+            assert_eq!(
+                (a.place, a.bursts, a.hits, a.finish),
+                (b.place, b.bursts, b.hits, b.finish)
+            );
+            assert_eq!(a.springs.travel, b.springs.travel);
+            assert_eq!(
+                a.tyres.wheel.map(|q| q.tread),
+                b.tyres.wheel.map(|q| q.tread)
+            );
+        }
+        frames += 1;
+        if pads.stage == Phase::Results {
+            break;
+        }
+    }
+    assert!(frames > 120 * 60 && frames < 120 * 98);
+    assert!(
+        presses[0] >= 5 && presses[1] > 0 && braking > 2,
+        "{presses:?} brakes={braking}"
+    );
+    assert!(
+        pads.players[..pads.active()]
+            .iter()
+            .all(|p| p.finish.is_some())
+    );
+    assert_eq!(pads.results_order(), solo.results_order());
+    for (ai, p) in solo.brains[1..solo.active()]
+        .iter()
+        .zip(&solo.players[1..solo.active()])
+    {
+        assert!(ai.decisions > 160 && p.bursts >= 5 && p.bursts < 16);
+    }
+}
+
+#[test]
+fn no_cued_jump_once_the_player_has_chosen_the_ground_lane() {
+    let mut r = go(0, false);
+    let w = r.track();
+    let at = railway::commit(w);
+    r.players[0].d = RAIL - railway::SIGNS + 0.2;
+    assert_eq!(r.guide(0), Some(Guide::Train));
+    assert!((at - r.players[0].d) / 41.86 > 1.15);
+    r.players[0].d = at + 0.22;
+    assert_ne!(r.guide(0), Some(Guide::Train));
+    let mut t = Railway::default();
+    for lap in [0, 1] {
+        let home = w.length * (lap as f32);
+        t.tick(home + RAIL - railway::WIND - 0.1, w);
+        assert!(t.lap < lap);
+        t.tick(home + RAIL - railway::WIND + 0.01, w);
+        assert_eq!(t.lap, lap);
+        assert!(t.warning() && t.visible(0));
+        assert_eq!(t.sign(), if lap == 0 { 1. } else { -1. });
+        for _ in 0..228 {
+            t.tick(home + RAIL, w);
+        }
+        assert!(t.near(0., 0., 0.));
+        let k = Kit::new(0);
+        let mut p = Driver {
+            d: home + RAIL,
+            speed: 30.,
+            ..Driver::default()
+        };
+        let mut high = p;
+        high.height = 3.12;
+        high.vy = -1.;
+        t.interact(&mut p, k, w);
+        assert_eq!((p.trip.knocks, p.hits), (1, 1));
+        assert_eq!(p.struck, Impact::Rail);
+        assert_eq!(p.launches, 0);
+        t.interact(&mut p, k, w);
+        assert_eq!(p.hits, 1);
+        t.interact(&mut high, k, w);
+        high.d += 2.21;
+        t.interact(&mut high, k, w);
+        assert_eq!((high.trip.jumps, high.hits), (1, 0));
+        assert!(high.fuel > 0.);
+    }
+}
+
+#[test]
+fn snooze_is_shared_and_rewind_is_per_car_per_lap() {
+    let mut r = go(0, false);
+    let w = r.track();
+    let [station, x] = SNOOZE;
+    let mut p = Driver {
+        d: station + 0.02,
+        x,
+        ..Driver::default()
+    };
+    r.morning.press(w, 1, &mut p, station - 0.21, 1., false);
+    assert!(!r.morning.asleep());
+    r.players[0].d = w.length + station - 55.;
+    r.players[1].d = w.length + station - 4.;
+    assert!(r.ringing());
+    assert_eq!(r.guide(0), Some(Guide::Snooze));
+    p.d += w.length;
+    p.height = 3.;
+    r.morning
+        .press(w, 1, &mut p, w.length + station - 0.15, 3., false);
+    assert!(!r.morning.asleep());
+    p.height = 0.;
+    r.morning
+        .press(w, 1, &mut p, w.length + station - 0.15, 4., false);
+    r.morning
+        .press(w, 0, &mut p, w.length + station - 0.04, 5., false);
+    assert_eq!((r.morning.by, r.morning.snoozed), (Some(1), Some(4.)));
+    assert!(r.morning.asleep() && !r.ringing() && p.trip.snoozed);
+    for driver in 0..2 {
+        let mut one = Driver {
+            d: w.length + w.paw - 8.,
+            x: 4.,
+            ..Driver::default()
+        };
+        assert!(!r.paw_warning(one));
+        for lap in [0, 1] {
+            let at = w.length * lap as f32 + REWIND;
+            one.trick_cd = 3.;
+            one.d = at + 0.03;
+            one.x = -key(lap);
+            r.morning.press(w, driver, &mut one, at - 0.12, 6., false);
+            assert_eq!(one.trick_cd, 3.);
+            one.x = key(lap);
+            r.morning.press(w, driver, &mut one, at - 0.12, 6., false);
+            one.trick_cd = 5.;
+            r.morning.press(w, driver, &mut one, at + 0.01, 6., false);
+            assert_eq!(one.trick_cd, 5.);
+            assert_eq!(one.trip.rewinds, (lap + 1) as u8);
+        }
+        assert_eq!(one.trip.restored, 6.);
+    }
+}
+
+#[test]
+fn split_routes_are_real_separation_for_magnets() {
+    let mut r = go(0, false);
+    for i in [0, 1] {
+        let p = &mut r.players[i];
+        p.d = MOON[0] + 12. + 4. * i as f32;
+        p.route = if i == 0 { -1 } else { 1 };
+        p.x = 3.5 * p.route as f32;
+        p.speed = 21.;
+    }
+    let pull = Input {
+        b: true,
+        ..Input::default()
+    };
+    once(&mut r, pull);
+    assert_eq!(r.players[0].magnet, 0.);
+    assert_eq!(r.players[0].trick_cd, 0.);
+    assert_eq!(r.players[1].dazzle, 0.);
+    r.players[1].route = -1;
+    r.players[1].x = -3.6;
+    once(&mut r, pull);
+    assert!(r.players[0].magnet > 1. && r.players[1].dazzle > 0.);
+}
+
+#[test]
+fn race_time_freezes_for_both_screens_and_restart_returns_the_train_to_the_station() {
+    let mut r = go(0, true);
+    let w = r.track();
+    r.train.tick(RAIL - 3., w);
+    r.morning.snoozed = Some(0.35);
+    r.pause();
+    let state = (r.train.time, r.elapsed, r.brains[6].decisions);
+    for _ in 0..126 {
+        r.tick([Input::default(); 2]);
+    }
+    assert_eq!(state, (r.train.time, r.elapsed, r.brains[6].decisions));
+    r.start(false);
+    assert!(!r.train.warning() && r.train.lap < 0 && !r.morning.asleep());
+    assert!(r.players.iter().all(|p| p.trip.rewinds == 0));
+}
+#[test]
+fn a_ruler_edge_returns_the_displacement_to_the_free_side_even_with_a_wide_buggy() {
+    for outside in 0..2 {
+        let mut r = go(0, false);
+        let w = r.track();
+        r.kit[outside] = Kit::guest(0);
+        r.kit[1 - outside] = Kit::guest(4);
+        for i in [0, 1] {
+            let p = &mut r.players[i];
+            p.d = w.bridge + 49.;
+            p.x = if i == outside { 6.51 } else { 4.78 };
+            p.route = 1;
+            p.shortcut = true;
+            p.speed = 23.76;
+            p.repose(w, r.kit[i]);
+        }
+        let clear = r.kit[0].footprint()[0] + r.kit[1].footprint()[0];
+        let pressed = Input {
+            gas: 1.,
+            x: 1.,
+            ..Input::default()
+        };
+        for _ in 0..39 {
+            r.tick([pressed; 2]);
+            let p = r.players[outside];
+            let q = r.players[1 - outside];
+            assert!(p.shortcut && q.shortcut);
+            assert!(
+                p.x <= 7.176 - r.kit[outside].footprint()[0] + 0.004,
+                "outside car at {} against the visible edge",
+                p.x
+            );
+            assert!(
+                p.x - q.x >= clear - 0.001,
+                "room {} need {clear}",
+                p.x - q.x
+            );
+        }
+    }
+}
+
+#[test]
+fn mischief_gives_the_driver_over_a_quarter_second_to_steer() {
+    let mut r = go(0, false);
+    r.kit[0].trick = 1;
+    let [lead, other, ..] = &mut r.players;
+    lead.x = 0.;
+    lead.d = 138.;
+    other.x = 0.;
+    other.d = 135.33;
+    r.tick([
+        Input {
+            b: true,
+            ..Input::default()
+        },
+        Input::default(),
+    ]);
+    assert!(r.traps[0].arm >= 0.25);
+    for _ in 0..28 {
+        assert_ne!(r.players[1].struck, Impact::Marbles);
+        r.tick([Input::default(); 2]);
+    }
+    assert!(r.traps.iter().any(|q| q.life > 4. && q.arm > 0.));
+}

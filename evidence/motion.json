@@ -1,0 +1,74 @@
+[
+  {
+    "toy": "Button",
+    "poses": 5660,
+    "detailed": true,
+    "peak_pitch_and_roll": [
+      0.20618935,
+      0.28738904
+    ],
+    "failed": 0,
+    "materials": {},
+    "examples": []
+  },
+  {
+    "toy": "Special Delivery",
+    "poses": 5716,
+    "detailed": true,
+    "peak_pitch_and_roll": [
+      0.1848731,
+      0.23697108
+    ],
+    "failed": 0,
+    "materials": {},
+    "examples": []
+  },
+  {
+    "toy": "Red Racer",
+    "poses": 5516,
+    "detailed": true,
+    "peak_pitch_and_roll": [
+      0.17832227,
+      0.28112438
+    ],
+    "failed": 0,
+    "materials": {},
+    "examples": []
+  },
+  {
+    "toy": "Grape Stomper",
+    "poses": 5652,
+    "detailed": true,
+    "peak_pitch_and_roll": [
+      0.21421866,
+      0.23885687
+    ],
+    "failed": 0,
+    "materials": {},
+    "examples": []
+  },
+  {
+    "toy": "Tangerine",
+    "poses": 5644,
+    "detailed": true,
+    "peak_pitch_and_roll": [
+      0.17842732,
+      0.33352628
+    ],
+    "failed": 0,
+    "materials": {},
+    "examples": []
+  },
+  {
+    "toy": "Top Dog",
+    "poses": 5592,
+    "detailed": true,
+    "peak_pitch_and_roll": [
+      0.16753313,
+      0.25401202
+    ],
+    "failed": 0,
+    "materials": {},
+    "examples": []
+  }
+]

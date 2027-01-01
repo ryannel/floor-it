@@ -1,0 +1,131 @@
+{
+  "steps": [
+    {
+      "frame": 0,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 0,
+      "pad": 2,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 32,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 34,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 36,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 38,
+      "pad": 2,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 41,
+      "pad": 1,
+      "buttons": [
+        "RIGHT_SHOULDER"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 43,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 66,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 68,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 155,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 156,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 241,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {}
+    },
+    {
+      "frame": 242,
+      "pad": 2,
+      "buttons": [],
+      "axes": {}
+    },
+    {
+      "frame": 315,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "LEFT_STICK_X": 0.623
+      }
+    },
+    {
+      "frame": 320,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "LEFT_STICK_X": 0.623,
+        "LEFT_TRIGGER": 1.0
+      }
+    },
+    {
+      "frame": 323,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "LEFT_STICK_X": 0.623
+      }
+    },
+    {
+      "frame": 390,
+      "pad": 1,
+      "buttons": [],
+      "axes": {}
+    }
+  ]
+}

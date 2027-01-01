@@ -1,0 +1,1540 @@
+[
+  {
+    "name": "Skipper",
+    "reference_triangles": 495032,
+    "articulated": 19536,
+    "road": 18984,
+    "shape": {
+      "side": {
+        "iou": 0.7954773239789527,
+        "common": 25398,
+        "median": 0.08181998506188393,
+        "p90": 0.5097956009209154
+      },
+      "roof": {
+        "iou": 0.9387300675190346,
+        "common": 26138,
+        "median": 0.09520658850669861,
+        "p90": 0.3234739584848284
+      },
+      "nose": {
+        "iou": 0.8486357170567697,
+        "common": 13125,
+        "median": 0.08585245907306671,
+        "p90": 0.7839814066886902
+      },
+      "tail": {
+        "iou": 0.8486357170567697,
+        "common": 13125,
+        "median": 0.06716558337211609,
+        "p90": 0.5281673356890678
+      }
+    },
+    "clearance": {
+      "poses": 1536,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 2025,
+      "panels": [
+        {
+          "key": "bonnet",
+          "name": "Bonnet",
+          "pivot": [
+            0.0,
+            0.918,
+            -1.216
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 1.064650843716541,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Scoops",
+    "reference_triangles": 347122,
+    "articulated": 19460,
+    "road": 19332,
+    "shape": {
+      "side": {
+        "iou": 0.9020740845136589,
+        "common": 38404,
+        "median": 0.019156320951879025,
+        "p90": 0.16299684196710587
+      },
+      "roof": {
+        "iou": 0.9186559679037112,
+        "common": 18318,
+        "median": 0.05098581314086914,
+        "p90": 0.3177368640899658
+      },
+      "nose": {
+        "iou": 0.8772066257096197,
+        "common": 11280,
+        "median": 0.03486267849802971,
+        "p90": 0.0970455676317215
+      },
+      "tail": {
+        "iou": 0.8772066257096197,
+        "common": 11280,
+        "median": 0.04351980239152908,
+        "p90": 0.18205193877220155
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 11815,
+      "panels": [
+        {
+          "key": "left",
+          "name": "Cab left",
+          "pivot": [
+            -0.663,
+            0.89,
+            -0.723
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "right",
+          "name": "Cab right",
+          "pivot": [
+            0.663,
+            0.89,
+            -0.723
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "back_left",
+          "name": "Rear left",
+          "pivot": [
+            -0.456,
+            0.987,
+            1.281
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.5009831567151235,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "back_right",
+          "name": "Rear right",
+          "pivot": [
+            0.456,
+            0.987,
+            1.281
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.5009831567151235,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "bell",
+          "name": "Service bell",
+          "pivot": [
+            -0.774,
+            1.294,
+            -0.142
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 0.42,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Orbit",
+    "reference_triangles": 309324,
+    "articulated": 15176,
+    "road": 15176,
+    "shape": {
+      "side": {
+        "iou": 0.8940371302706105,
+        "common": 22730,
+        "median": 0.02960038185119629,
+        "p90": 0.05983966812491419
+      },
+      "roof": {
+        "iou": 0.8875695269045685,
+        "common": 14202,
+        "median": 0.03229576349258423,
+        "p90": 0.13980428129434583
+      },
+      "nose": {
+        "iou": 0.8404845300642149,
+        "common": 5759,
+        "median": 0.05958329141139984,
+        "p90": 0.22599589526653283
+      },
+      "tail": {
+        "iou": 0.8404845300642149,
+        "common": 5759,
+        "median": 0.06988266110420227,
+        "p90": 0.28931618928909303
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 2025,
+      "panels": [
+        {
+          "key": "bubble",
+          "name": "Bubble canopy",
+          "pivot": [
+            0.0,
+            0.907,
+            0.639
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 1.117010721276371,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Chomp",
+    "reference_triangles": 446712,
+    "articulated": 18128,
+    "road": 18128,
+    "shape": {
+      "side": {
+        "iou": 0.8581046961790945,
+        "common": 35686,
+        "median": 0.05603048577904701,
+        "p90": 0.21498739533126354
+      },
+      "roof": {
+        "iou": 0.8627269433597681,
+        "common": 21431,
+        "median": 0.04824662208557129,
+        "p90": 0.2548900842666626
+      },
+      "nose": {
+        "iou": 0.8381535831315002,
+        "common": 11766,
+        "median": 0.047840870916843414,
+        "p90": 0.3251991868019104
+      },
+      "tail": {
+        "iou": 0.8381535831315002,
+        "common": 11766,
+        "median": 0.0762796372291632,
+        "p90": 0.5696909427642822
+      }
+    },
+    "clearance": {
+      "poses": 1152,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 4219,
+      "panels": [
+        {
+          "key": "jaw",
+          "name": "Dinosaur jaw",
+          "pivot": [
+            0.0,
+            1.13,
+            -0.769
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 0.17453292519943295,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "hatch",
+          "name": "Cab roof",
+          "pivot": [
+            0.0,
+            1.896,
+            -0.531
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 1.1519173063162575,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Cabbie",
+    "reference_triangles": 222558,
+    "articulated": 17632,
+    "road": 15287,
+    "shape": {
+      "side": {
+        "iou": 0.8355169971671388,
+        "common": 18876,
+        "median": 0.02231849730014801,
+        "p90": 0.19816334545612335
+      },
+      "roof": {
+        "iou": 0.9686103262265605,
+        "common": 18854,
+        "median": 0.038207948207855225,
+        "p90": 0.09475260376930236
+      },
+      "nose": {
+        "iou": 0.8869367170977712,
+        "common": 5452,
+        "median": 0.05253908038139343,
+        "p90": 0.22701042890548745
+      },
+      "tail": {
+        "iou": 0.8869367170977712,
+        "common": 5452,
+        "median": 0.03626668453216553,
+        "p90": 0.1604241132736206
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 9114,
+      "panels": [
+        {
+          "key": "left",
+          "name": "Front left",
+          "pivot": [
+            -0.627,
+            0.512,
+            -0.47000000000000003
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "right",
+          "name": "Front right",
+          "pivot": [
+            0.627,
+            0.512,
+            -0.47000000000000003
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "bonnet",
+          "name": "Bonnet",
+          "pivot": [
+            0.0,
+            0.727,
+            -0.513
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 1.064650843716541,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "boot",
+          "name": "Luggage compartment",
+          "pivot": [
+            0.0,
+            0.716,
+            0.836
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 1.117010721276371,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Whistle",
+    "reference_triangles": 451716,
+    "articulated": 16724,
+    "road": 16688,
+    "shape": {
+      "side": {
+        "iou": 0.8171667998740585,
+        "common": 33740,
+        "median": 0.04959407448768616,
+        "p90": 0.25622842311859134
+      },
+      "roof": {
+        "iou": 0.8042506130691927,
+        "common": 16726,
+        "median": 0.05304216220974922,
+        "p90": 0.36471524834632874
+      },
+      "nose": {
+        "iou": 0.7862236382946443,
+        "common": 10364,
+        "median": 0.13862746953964233,
+        "p90": 1.0455524109303953
+      },
+      "tail": {
+        "iou": 0.7862236382946443,
+        "common": 10364,
+        "median": 0.0661475658416748,
+        "p90": 0.5545878380537034
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 4219,
+      "panels": [
+        {
+          "key": "firebox",
+          "name": "Boiler door",
+          "pivot": [
+            -0.204,
+            0.91,
+            -1.052
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.3439035240356338,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "wind",
+          "name": "Winding bow",
+          "pivot": [
+            -0.476,
+            1.164,
+            0.768
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 6.283185307179586,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": -0.385
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Five Alarm",
+    "reference_triangles": 651484,
+    "articulated": 19686,
+    "road": 19514,
+    "shape": {
+      "side": {
+        "iou": 0.8214473621275171,
+        "common": 34348,
+        "median": 0.07064293697476387,
+        "p90": 0.27322106733918183
+      },
+      "roof": {
+        "iou": 0.9037521777928866,
+        "common": 21268,
+        "median": 0.10363151133060455,
+        "p90": 0.35851987600326535
+      },
+      "nose": {
+        "iou": 0.7947943501821089,
+        "common": 8947,
+        "median": 0.08195421099662781,
+        "p90": 0.4166363775730137
+      },
+      "tail": {
+        "iou": 0.7947943501821089,
+        "common": 8947,
+        "median": 0.048938386142253876,
+        "p90": 0.4557824194431323
+      }
+    },
+    "clearance": {
+      "poses": 624,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 18834,
+      "panels": [
+        {
+          "key": "left",
+          "name": "Cab left",
+          "pivot": [
+            -0.585,
+            0.77,
+            -0.708
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.09,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "right",
+          "name": "Cab right",
+          "pivot": [
+            0.585,
+            0.77,
+            -0.708
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.09,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "bonnet",
+          "name": "Bonnet",
+          "pivot": [
+            0.0,
+            0.956,
+            -0.737
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 1.025,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "ladder",
+          "name": "Ladder",
+          "pivot": [
+            0.0,
+            1.453,
+            1.254
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 1.015,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Static",
+    "reference_triangles": 494114,
+    "articulated": 15581,
+    "road": 15581,
+    "shape": {
+      "side": {
+        "iou": 0.8064984570702487,
+        "common": 22215,
+        "median": 0.05699172616004944,
+        "p90": 0.5047653913497928
+      },
+      "roof": {
+        "iou": 0.7869687162891046,
+        "common": 18238,
+        "median": 0.07685817778110504,
+        "p90": 0.2696478247642517
+      },
+      "nose": {
+        "iou": 0.7738084632516704,
+        "common": 8686,
+        "median": 0.0653170645236969,
+        "p90": 0.6453845500946045
+      },
+      "tail": {
+        "iou": 0.7738084632516704,
+        "common": 8686,
+        "median": 0.08955362439155579,
+        "p90": 0.47958165407180786
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 4219,
+      "panels": [
+        {
+          "key": "bubble",
+          "name": "Lexan canopy",
+          "pivot": [
+            0.0,
+            0.602,
+            -0.963
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 1.04,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "aerial",
+          "name": "Aerial",
+          "pivot": [
+            0.0,
+            0.958,
+            0.763
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 0.178,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Matchstick",
+    "reference_triangles": 533356,
+    "articulated": 16125,
+    "road": 16039,
+    "shape": {
+      "side": {
+        "iou": 0.843859969241196,
+        "common": 32373,
+        "median": 0.057012513279914856,
+        "p90": 0.16560795903205866
+      },
+      "roof": {
+        "iou": 0.8354551379535086,
+        "common": 19228,
+        "median": 0.0413079559803009,
+        "p90": 0.3065091013908386
+      },
+      "nose": {
+        "iou": 0.8482632541133455,
+        "common": 10672,
+        "median": 0.11292894929647446,
+        "p90": 0.9832268476486205
+      },
+      "tail": {
+        "iou": 0.8482632541133455,
+        "common": 10672,
+        "median": 0.0583152249455452,
+        "p90": 0.2994258597493171
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 6582,
+      "panels": [
+        {
+          "key": "left",
+          "name": "Cab left",
+          "pivot": [
+            -0.528,
+            0.809,
+            -0.361
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.04,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "right",
+          "name": "Cab right",
+          "pivot": [
+            0.528,
+            0.809,
+            -0.361
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.04,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "boot",
+          "name": "Boot",
+          "pivot": [
+            0.0,
+            1.29,
+            1.119
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 1.043,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Kickflip",
+    "reference_triangles": 259068,
+    "articulated": 13512,
+    "road": 13452,
+    "shape": {
+      "side": {
+        "iou": 0.8095954027596806,
+        "common": 24232,
+        "median": 0.04370669648051262,
+        "p90": 0.1604405380785469
+      },
+      "roof": {
+        "iou": 0.890194489465154,
+        "common": 15379,
+        "median": 0.10534638166427612,
+        "p90": 0.44847992658615127
+      },
+      "nose": {
+        "iou": 0.7920921138388007,
+        "common": 7292,
+        "median": 0.09342525899410248,
+        "p90": 0.4241628766059876
+      },
+      "tail": {
+        "iou": 0.7920921138388007,
+        "common": 7292,
+        "median": 0.08523309230804443,
+        "p90": 0.22413218021392836
+      }
+    },
+    "clearance": {
+      "poses": 672,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 2997,
+      "panels": [
+        {
+          "key": "tongue",
+          "name": "Tongue",
+          "pivot": [
+            0.0,
+            1.094,
+            -0.639
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 0.937,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Dodgem",
+    "reference_triangles": 257860,
+    "articulated": 19333,
+    "road": 19333,
+    "shape": {
+      "side": {
+        "iou": 0.8068436736197141,
+        "common": 24098,
+        "median": 0.027435149997472763,
+        "p90": 0.12255755811929703
+      },
+      "roof": {
+        "iou": 0.9658996637995022,
+        "common": 22122,
+        "median": 0.0648498684167862,
+        "p90": 0.2665897488594056
+      },
+      "nose": {
+        "iou": 0.8759498870404601,
+        "common": 8530,
+        "median": 0.06679785251617432,
+        "p90": 0.26658413410186776
+      },
+      "tail": {
+        "iou": 0.8759498870404601,
+        "common": 8530,
+        "median": 0.03871273994445801,
+        "p90": 0.19506490230560306
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 2025,
+      "panels": [
+        {
+          "key": "flag",
+          "name": "Pennant",
+          "pivot": [
+            0.0,
+            1.166,
+            0.953
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 0.285,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Sunset",
+    "reference_triangles": 393266,
+    "articulated": 20255,
+    "road": 18178,
+    "shape": {
+      "side": {
+        "iou": 0.7818561970031362,
+        "common": 26924,
+        "median": 0.03388756886124611,
+        "p90": 0.1945891305804253
+      },
+      "roof": {
+        "iou": 0.9705528041761478,
+        "common": 21753,
+        "median": 0.0599745437502861,
+        "p90": 0.31975202485918996
+      },
+      "nose": {
+        "iou": 0.785277979086862,
+        "common": 7585,
+        "median": 0.057265400886535645,
+        "p90": 0.42443201392889024
+      },
+      "tail": {
+        "iou": 0.785277979086862,
+        "common": 7585,
+        "median": 0.07180000841617584,
+        "p90": 0.30817668437957774
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 14685,
+      "panels": [
+        {
+          "key": "left",
+          "name": "Front left",
+          "pivot": [
+            -0.6910000000000001,
+            0.622,
+            -0.571
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "rear_left",
+          "name": "Rear left",
+          "pivot": [
+            -0.6910000000000001,
+            0.622,
+            0.071
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.0297442586766545,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "right",
+          "name": "Front right",
+          "pivot": [
+            0.6910000000000001,
+            0.622,
+            -0.571
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "rear_right",
+          "name": "Rear right",
+          "pivot": [
+            0.6910000000000001,
+            0.622,
+            0.071
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.0297442586766545,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "bonnet",
+          "name": "Bonnet",
+          "pivot": [
+            0.0,
+            0.8650000000000001,
+            -0.6459999999999999
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 1.064650843716541,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "hatch",
+          "name": "Liftgate",
+          "pivot": [
+            0.0,
+            1.176,
+            1.169
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 1.66,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Splinter",
+    "reference_triangles": 436628,
+    "articulated": 14281,
+    "road": 13605,
+    "shape": {
+      "side": {
+        "iou": 0.7957917045110505,
+        "common": 21028,
+        "median": 0.028032511472702026,
+        "p90": 0.3228041250258684
+      },
+      "roof": {
+        "iou": 0.8134999152015376,
+        "common": 14390,
+        "median": 0.14543840289115906,
+        "p90": 0.670444107055664
+      },
+      "nose": {
+        "iou": 0.7598476890756303,
+        "common": 5787,
+        "median": 0.1272670030593872,
+        "p90": 1.097457301616669
+      },
+      "tail": {
+        "iou": 0.7598476890756303,
+        "common": 5787,
+        "median": 0.026693999767303467,
+        "p90": 0.20532184839248677
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 4219,
+      "panels": [
+        {
+          "key": "bonnet",
+          "name": "Battery lid",
+          "pivot": [
+            0.0,
+            1.044,
+            -0.418
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 1.087,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "flag",
+          "name": "Pennant",
+          "pivot": [
+            0.0,
+            1.1789999999999998,
+            1.183
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 0.325,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  },
+  {
+    "name": "Blue Streak",
+    "reference_triangles": 331630,
+    "articulated": 19182,
+    "road": 16795,
+    "shape": {
+      "side": {
+        "iou": 0.817793195276639,
+        "common": 23339,
+        "median": 0.036867327988147736,
+        "p90": 0.2409695148468018
+      },
+      "roof": {
+        "iou": 0.9531476714252282,
+        "common": 20364,
+        "median": 0.0566866397857666,
+        "p90": 0.2703703135251999
+      },
+      "nose": {
+        "iou": 0.901567154513664,
+        "common": 6961,
+        "median": 0.09973824769258499,
+        "p90": 0.5005572140216827
+      },
+      "tail": {
+        "iou": 0.901567154513664,
+        "common": 6961,
+        "median": 0.06998497247695923,
+        "p90": 0.4946405589580536
+      }
+    },
+    "clearance": {
+      "poses": 384,
+      "intersections": 0,
+      "by_material": {},
+      "examples": [],
+      "popup_overlaps": []
+    },
+    "mechanism": {
+      "pairs": 14685,
+      "panels": [
+        {
+          "key": "left",
+          "name": "Front left",
+          "pivot": [
+            -0.675,
+            0.613,
+            -0.434
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "rear_left",
+          "name": "Rear left",
+          "pivot": [
+            -0.675,
+            0.613,
+            0.11800000000000001
+          ],
+          "turns": [
+            {
+              "axis": [
+                -0.0,
+                -1.0,
+                -0.0
+              ],
+              "radians": 1.0297442586766545,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "right",
+          "name": "Front right",
+          "pivot": [
+            0.675,
+            0.613,
+            -0.434
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.0995574287564276,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "rear_right",
+          "name": "Rear right",
+          "pivot": [
+            0.675,
+            0.613,
+            0.11800000000000001
+          ],
+          "turns": [
+            {
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radians": 1.0297442586766545,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "bonnet",
+          "name": "Bonnet",
+          "pivot": [
+            0.0,
+            0.8340000000000001,
+            -0.509
+          ],
+          "turns": [
+            {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "radians": 1.064650843716541,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        },
+        {
+          "key": "boot",
+          "name": "Boot",
+          "pivot": [
+            0.0,
+            0.8340000000000001,
+            1.1190000000000002
+          ],
+          "turns": [
+            {
+              "axis": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "radians": 1.0297442586766545,
+              "start": 0.0,
+              "end": 1.0
+            }
+          ],
+          "ratio": 0.0
+        }
+      ],
+      "intersections": 0,
+      "by_material": {},
+      "examples": {}
+    }
+  }
+]

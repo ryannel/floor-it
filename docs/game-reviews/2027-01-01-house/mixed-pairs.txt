@@ -1,0 +1,30 @@
+Two-player mixed practice runs. Automatic throttle and steering assist on. No guests.
+All 30 assignments of different cars, each from both starting positions. Finishing gaps are absolute seconds.
+Hands off against an active driver
+  Pillow Fort       simple wins  0/60   gap p50 1.092   p95 1.171
+  Breakfast Dash    simple wins  0/60   gap p50 1.056   p95 1.290
+  Dandelion Downs   simple wins  0/60   gap p50 0.684   p95 0.796
+  Up & Away         simple wins  0/60   gap p50 0.659   p95 0.764
+  Bubble Rapids     simple wins  0/60   gap p50 0.969   p95 1.075
+  All                simple wins 0/300    p50 0.881   p95 1.221    P1/P2 0/0
+Occasional A against an active driver
+  Pillow Fort       simple wins 20/60   gap p50 0.267   p95 0.358
+  Breakfast Dash    simple wins  7/60   gap p50 0.381   p95 0.848
+  Dandelion Downs   simple wins  4/60   gap p50 0.122   p95 0.326
+  Up & Away         simple wins  0/60   gap p50 0.301   p95 0.405
+  Bubble Rapids     simple wins  0/60   gap p50 0.674   p95 0.975
+  All                simple wins 31/300    p50 0.294   p95 0.835    P1/P2 16/15
+Hold A against an active driver
+  Pillow Fort       simple wins 15/60   gap p50 0.241   p95 0.545
+  Breakfast Dash    simple wins  7/60   gap p50 0.135   p95 0.319
+  Dandelion Downs   simple wins  2/60   gap p50 0.166   p95 0.400
+  Up & Away         simple wins  0/60   gap p50 0.171   p95 0.379
+  Bubble Rapids     simple wins  1/60   gap p50 0.218   p95 0.467
+  All                simple wins 25/300    p50 0.192   p95 0.481    P1/P2 15/10
+A on the straight against an active driver
+  Pillow Fort       simple wins 25/60   gap p50 0.168   p95 0.317
+  Breakfast Dash    simple wins  3/60   gap p50 0.203   p95 0.529
+  Dandelion Downs   simple wins 18/60   gap p50 0.087   p95 0.332
+  Up & Away         simple wins 41/60   gap p50 0.078   p95 0.417
+  Bubble Rapids     simple wins  0/60   gap p50 0.179   p95 0.390
+  All                simple wins 87/300    p50 0.132   p95 0.418    P1/P2 51/36

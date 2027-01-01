@@ -1,0 +1,31 @@
+{
+  "file": "tango.blend",
+  "models": [
+    "Tangerine"
+  ],
+  "controllers": {
+    "Tangerine": [
+      "rack",
+      "distance",
+      "ride",
+      "pitch",
+      "roll",
+      "lamps",
+      "brake",
+      "open_bonnet",
+      "open_left",
+      "open_right",
+      "open_engine",
+      "travel_FL",
+      "travel_FR",
+      "travel_RL",
+      "travel_RR"
+    ]
+  },
+  "packed_images": 55,
+  "animated": true,
+  "keys": 97,
+  "max_link_error": 2.162742635092012e-05,
+  "max_spin_error": 9.322166442871094e-05,
+  "max_light_error": 6.077407344040608e-08
+}

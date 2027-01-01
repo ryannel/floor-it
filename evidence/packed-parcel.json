@@ -1,0 +1,32 @@
+{
+  "file": "parcel.blend",
+  "models": [
+    "Special Delivery"
+  ],
+  "controllers": {
+    "Special Delivery": [
+      "rack",
+      "distance",
+      "ride",
+      "pitch",
+      "roll",
+      "lamps",
+      "brake",
+      "open_bonnet",
+      "open_left",
+      "open_right",
+      "open_rear_left",
+      "open_rear_right",
+      "travel_FL",
+      "travel_FR",
+      "travel_RL",
+      "travel_RR"
+    ]
+  },
+  "packed_images": 55,
+  "animated": true,
+  "keys": 97,
+  "max_link_error": 2.3082281098537503e-05,
+  "max_spin_error": 7.986946859901592e-05,
+  "max_light_error": 6.077407344040608e-08
+}

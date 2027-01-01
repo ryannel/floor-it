@@ -1,0 +1,43 @@
+Jump on a level stretch with Button. Second tap in milliseconds | first change (tick) | repeated | peak | air time
+    0 ms     1   0     3.77   0.817s
+   42 ms     1   0     3.77   0.817s
+  100 ms     1   0     3.77   0.817s
+  150 ms     1   0     3.77   0.817s
+  200 ms     1   0     3.77   0.817s
+  300 ms     1   0     3.77   0.817s
+  400 ms     1   1     4.75   1.067s
+  500 ms     1   1     4.58   1.158s
+  650 ms     1   1     3.77   1.250s
+  725 ms     1   1     3.77   1.275s
+  775 ms     1   0     3.77   1.592s
+A held    8 ms | 1 burns, active 0.008 s | peak gain +0.36 | distance gained at 2s +0.05
+A held   67 ms | 1 burns, active 0.067 s | peak gain +2.89 | distance gained at 2s +0.74
+A held  200 ms | 1 burns, active 0.200 s | peak gain +7.89 | distance gained at 2s +3.70
+A held 1000 ms | 1 burns, active 1.000 s | peak gain +11.99 | distance gained at 2s +14.55
+A held 2000 ms | 1 burns, active 1.908 s | peak gain +11.99 | distance gained at 2s +20.90
+Mirror Button, two laps, no guests. Both seats use the same inputs, an assisted start and automatic steering.
+coast  0 |  38.6s |  0 manual  7 assists  13% lit |  0.72s median |  7/ 6 stars  0/ 0 hits |  0 swaps 99% close | gap -0.088s
+coast  1 |  48.0s |  0 manual  5 assists   7% lit |  0.72s median |  5/ 4 stars  0/ 0 hits |  0 swaps 100% close | gap -0.088s
+coast  2 |  53.4s |  0 manual  7 assists   9% lit |  0.72s median |  7/ 5 stars  0/ 0 hits |  2 swaps 96% close | gap -0.089s
+coast  3 |  36.9s |  0 manual  7 assists  14% lit |  0.72s median |  7/ 6 stars  0/ 0 hits |  0 swaps 100% close | gap -0.088s
+coast  4 |  33.2s |  0 manual  7 assists  15% lit |  0.72s median |  7/ 6 stars  0/ 0 hits |  0 swaps 100% close | gap -0.090s
+ hold  0 |  36.4s | 14 manual 10 assists  50% lit |  0.79s median |  8/ 4 stars  6/ 4 hits | 15 swaps 81% close | gap +0.038s
+ hold  1 |  44.5s | 18 manual 13 assists  45% lit |  0.96s median |  7/ 5 stars  1/ 8 hits |  7 swaps 77% close | gap +0.253s
+ hold  2 |  50.2s | 17 manual  9 assists  35% lit |  0.87s median |  8/ 7 stars  7/ 2 hits | 13 swaps 79% close | gap +0.202s
+ hold  3 |  35.1s | 15 manual  9 assists  46% lit |  1.12s median |  8/ 4 stars  7/ 2 hits |  4 swaps 79% close | gap -0.101s
+ hold  4 |  31.6s | 11 manual  8 assists  43% lit |  1.25s median |  8/ 7 stars  3/ 3 hits |  9 swaps 92% close | gap +0.095s
+ mash  0 |  36.5s | 122 manual  7 assists  37% lit |  0.08s median |  7/ 5 stars  0/ 1 hits |  0 swaps 82% close | gap -0.096s
+ mash  1 |  44.9s | 150 manual  5 assists  33% lit |  0.08s median |  5/ 4 stars  1/ 0 hits |  1 swaps 100% close | gap -0.096s
+ mash  2 |  49.6s | 166 manual  7 assists  34% lit |  0.08s median |  7/ 5 stars  0/ 0 hits |  2 swaps 93% close | gap -0.094s
+ mash  3 |  34.5s | 115 manual  8 assists  38% lit |  0.08s median |  7/ 6 stars  1/ 0 hits |  0 swaps 100% close | gap -0.094s
+ mash  4 |  31.3s | 105 manual  8 assists  42% lit |  0.08s median |  8/ 7 stars  0/ 2 hits |  1 swaps 86% close | gap +0.117s
+ pick  0 |  36.4s |  6 manual  7 assists  25% lit |  0.72s median |  7/ 6 stars  1/ 0 hits |  0 swaps 100% close | gap -0.088s
+ pick  1 |  48.0s |  7 manual  9 assists  27% lit |  0.85s median |  8/ 5 stars  0/ 1 hits |  4 swaps 99% close | gap -0.046s
+ pick  2 |  52.5s |  7 manual  7 assists  22% lit |  1.17s median |  7/ 4 stars  0/ 0 hits |  4 swaps 98% close | gap -0.089s
+ pick  3 |  34.6s |  5 manual  7 assists  31% lit |  0.72s median |  7/ 6 stars  0/ 0 hits |  0 swaps 97% close | gap -0.098s
+ pick  4 |  31.5s |  6 manual  7 assists  30% lit |  0.72s median |  7/ 6 stars  1/ 0 hits |  0 swaps 99% close | gap -0.081s
+  tap  0 |  38.6s |  5 manual  7 assists  14% lit |  0.72s median |  7/ 6 stars  0/ 0 hits |  0 swaps 99% close | gap -0.088s
+  tap  1 |  47.9s |  7 manual  5 assists   9% lit |  0.08s median |  5/ 4 stars  0/ 0 hits |  0 swaps 100% close | gap -0.091s
+  tap  2 |  53.4s |  7 manual  7 assists  10% lit |  0.72s median |  7/ 5 stars  0/ 0 hits |  2 swaps 96% close | gap -0.089s
+  tap  3 |  36.8s |  5 manual  7 assists  15% lit |  0.72s median |  7/ 6 stars  0/ 0 hits |  0 swaps 100% close | gap -0.088s
+  tap  4 |  33.2s |  5 manual  7 assists  16% lit |  0.72s median |  7/ 6 stars  0/ 0 hits |  0 swaps 100% close | gap -0.089s

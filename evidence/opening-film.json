@@ -1,0 +1,489 @@
+{
+  "width": 1344,
+  "height": 756,
+  "fps": 24,
+  "frames": 720,
+  "inputs": [
+    "5f80d3c0443b7e2ea15f149c5ff9d1281d712c38119b98dadd440bd6af07e760",
+    "d43694c2c48e86a0ff474d95f7996366bb5d19372fc8408d340df24e73f91142",
+    "fc6f04ac6cce54229c1fde01f3b56d0b668697037e5c778669ff724e0b95f620",
+    "2df6e37fe093c05e7b5bc0735c6125438202f75bb23466eda66a820db370e084",
+    "97d4298b352e9dfff2bc2e421cc718c4b127faa242cb611ea5ab5eb77d0fed9b",
+    "93bd8497682faf21f51ee4af49f0fe763524ee8d5e983685724b441b943fc9c4"
+  ],
+  "silent": "52f3d01c307858da46570bf844a3015ed6b3e3be0787ff070f5d99e8a70a6f1c",
+  "music": "Two More Minutes",
+  "master": "a1a4b08e14b67ccd5740ad3f3e999048d4b6cda88f6c9309df45027cf5b359bf",
+  "audio": "532dad1befeb2a2ea0cdc5d972f38d690f336335a72c71b19185b896151d0517",
+  "cues": [
+    {
+      "frame": 9.0,
+      "clip": "open",
+      "pan": -0.36,
+      "level": 0.507,
+      "rate": 1.097
+    },
+    {
+      "frame": 19.57,
+      "clip": "hinge",
+      "pan": -0.36,
+      "level": 0.204,
+      "rate": 1.363571
+    },
+    {
+      "frame": 38.0,
+      "clip": "soft",
+      "pan": -0.36,
+      "level": 0.361,
+      "rate": 1.034471
+    },
+    {
+      "frame": 16.0,
+      "clip": "open",
+      "pan": 0.31,
+      "level": 0.507,
+      "rate": 0.981
+    },
+    {
+      "frame": 26.57,
+      "clip": "hinge",
+      "pan": 0.31,
+      "level": 0.204,
+      "rate": 1.219383
+    },
+    {
+      "frame": 45.0,
+      "clip": "soft",
+      "pan": 0.31,
+      "level": 0.361,
+      "rate": 0.925083
+    },
+    {
+      "frame": 26.0,
+      "clip": "gate",
+      "pan": 0.06,
+      "level": 0.507,
+      "rate": 0.902
+    },
+    {
+      "frame": 36.57,
+      "clip": "strut",
+      "pan": 0.06,
+      "level": 0.204,
+      "rate": 1.121186
+    },
+    {
+      "frame": 55.0,
+      "clip": "gate",
+      "pan": 0.06,
+      "level": 0.361,
+      "rate": 0.850586
+    },
+    {
+      "frame": 64.0,
+      "clip": "catch",
+      "pan": 0.0,
+      "level": 0.507,
+      "rate": 1.02
+    },
+    {
+      "frame": 75.89,
+      "clip": "strut",
+      "pan": 0.0,
+      "level": 0.204,
+      "rate": 1.2678600000000002
+    },
+    {
+      "frame": 97.0,
+      "clip": "soft",
+      "pan": 0.0,
+      "level": 0.361,
+      "rate": 0.9618599999999999
+    },
+    {
+      "frame": 131.0,
+      "clip": "gate",
+      "pan": 0.38,
+      "level": 0.507,
+      "rate": 0.919
+    },
+    {
+      "frame": 141.57,
+      "clip": "pawl",
+      "pan": 0.38,
+      "level": 0.204,
+      "rate": 1.1423170000000002
+    },
+    {
+      "frame": 160.0,
+      "clip": "soft",
+      "pan": 0.38,
+      "level": 0.361,
+      "rate": 0.866617
+    },
+    {
+      "frame": 141.0,
+      "clip": "gate",
+      "pan": -0.38,
+      "level": 0.507,
+      "rate": 1.073
+    },
+    {
+      "frame": 151.57,
+      "clip": "pawl",
+      "pan": -0.38,
+      "level": 0.204,
+      "rate": 1.333739
+    },
+    {
+      "frame": 170.0,
+      "clip": "soft",
+      "pan": -0.38,
+      "level": 0.361,
+      "rate": 1.011839
+    },
+    {
+      "frame": 153.36,
+      "clip": "parcel_loose",
+      "pan": 0.22,
+      "level": 0.234,
+      "rate": 1.0
+    },
+    {
+      "frame": 185.76,
+      "clip": "motors/parcel_start",
+      "pan": 0.12,
+      "level": 0.343,
+      "rate": 1.067
+    },
+    {
+      "frame": 198.24,
+      "clip": "motors/parcel_idle",
+      "pan": 0.06,
+      "level": 0.185,
+      "rate": 1.123
+    },
+    {
+      "frame": 253.0,
+      "clip": "catch",
+      "pan": -0.24,
+      "level": 0.507,
+      "rate": 1.06
+    },
+    {
+      "frame": 263.57,
+      "clip": "strut",
+      "pan": -0.24,
+      "level": 0.204,
+      "rate": 1.3175800000000002
+    },
+    {
+      "frame": 282.0,
+      "clip": "soft",
+      "pan": -0.24,
+      "level": 0.361,
+      "rate": 0.99958
+    },
+    {
+      "frame": 305.76,
+      "clip": "motors/comet_start",
+      "pan": 0.12,
+      "level": 0.343,
+      "rate": 1.067
+    },
+    {
+      "frame": 318.24,
+      "clip": "motors/comet_idle",
+      "pan": 0.06,
+      "level": 0.185,
+      "rate": 1.123
+    },
+    {
+      "frame": 373.0,
+      "clip": "gate",
+      "pan": 0.0,
+      "level": 0.507,
+      "rate": 0.795
+    },
+    {
+      "frame": 383.57,
+      "clip": "strut",
+      "pan": 0.0,
+      "level": 0.204,
+      "rate": 0.9881850000000001
+    },
+    {
+      "frame": 402.0,
+      "clip": "gate",
+      "pan": 0.0,
+      "level": 0.361,
+      "rate": 0.749685
+    },
+    {
+      "frame": 402.48,
+      "clip": "grape_loose",
+      "pan": 0.12,
+      "level": 0.33,
+      "rate": 1.0
+    },
+    {
+      "frame": 424.0,
+      "clip": "catch",
+      "pan": -0.04,
+      "level": 0.507,
+      "rate": 0.846
+    },
+    {
+      "frame": 435.89,
+      "clip": "strut",
+      "pan": -0.04,
+      "level": 0.204,
+      "rate": 1.0515780000000001
+    },
+    {
+      "frame": 457.0,
+      "clip": "soft",
+      "pan": -0.04,
+      "level": 0.361,
+      "rate": 0.797778
+    },
+    {
+      "frame": 425.76,
+      "clip": "motors/grape_start",
+      "pan": 0.12,
+      "level": 0.343,
+      "rate": 1.067
+    },
+    {
+      "frame": 438.24,
+      "clip": "motors/grape_idle",
+      "pan": 0.06,
+      "level": 0.185,
+      "rate": 1.123
+    },
+    {
+      "frame": 489.0,
+      "clip": "open",
+      "pan": -0.44,
+      "level": 0.507,
+      "rate": 1.22
+    },
+    {
+      "frame": 501.88,
+      "clip": "strut",
+      "pan": -0.44,
+      "level": 0.204,
+      "rate": 1.5164600000000001
+    },
+    {
+      "frame": 525.0,
+      "clip": "soft",
+      "pan": -0.44,
+      "level": 0.361,
+      "rate": 1.1504599999999998
+    },
+    {
+      "frame": 496.0,
+      "clip": "open",
+      "pan": 0.44,
+      "level": 0.507,
+      "rate": 1.119
+    },
+    {
+      "frame": 508.88,
+      "clip": "strut",
+      "pan": 0.44,
+      "level": 0.204,
+      "rate": 1.3909170000000002
+    },
+    {
+      "frame": 532.0,
+      "clip": "soft",
+      "pan": 0.44,
+      "level": 0.361,
+      "rate": 1.0552169999999998
+    },
+    {
+      "frame": 544.0,
+      "clip": "catch",
+      "pan": 0.03,
+      "level": 0.507,
+      "rate": 1.071
+    },
+    {
+      "frame": 555.89,
+      "clip": "strut",
+      "pan": 0.03,
+      "level": 0.204,
+      "rate": 1.331253
+    },
+    {
+      "frame": 577.0,
+      "clip": "pawl",
+      "pan": 0.03,
+      "level": 0.361,
+      "rate": 1.0099529999999999
+    },
+    {
+      "frame": 545.76,
+      "clip": "motors/tango_start",
+      "pan": 0.12,
+      "level": 0.343,
+      "rate": 1.067
+    },
+    {
+      "frame": 558.24,
+      "clip": "motors/tango_idle",
+      "pan": 0.06,
+      "level": 0.185,
+      "rate": 1.123
+    },
+    {
+      "frame": 613.0,
+      "clip": "pawl",
+      "pan": 0.05,
+      "level": 0.507,
+      "rate": 1.184
+    },
+    {
+      "frame": 623.57,
+      "clip": "spring",
+      "pan": 0.05,
+      "level": 0.204,
+      "rate": 1.4717120000000001
+    },
+    {
+      "frame": 642.0,
+      "clip": "soft",
+      "pan": 0.05,
+      "level": 0.361,
+      "rate": 1.116512
+    },
+    {
+      "frame": 670.03,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.154,
+      "rate": 1.31
+    },
+    {
+      "frame": 674.56,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.187,
+      "rate": 1.55
+    },
+    {
+      "frame": 677.78,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.22,
+      "rate": 1.31
+    },
+    {
+      "frame": 680.49,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.154,
+      "rate": 1.55
+    },
+    {
+      "frame": 682.92,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.187,
+      "rate": 1.31
+    },
+    {
+      "frame": 685.18,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.22,
+      "rate": 1.55
+    },
+    {
+      "frame": 687.34,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.154,
+      "rate": 1.31
+    },
+    {
+      "frame": 689.44,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.187,
+      "rate": 1.55
+    },
+    {
+      "frame": 691.5,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.22,
+      "rate": 1.31
+    },
+    {
+      "frame": 693.56,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.154,
+      "rate": 1.55
+    },
+    {
+      "frame": 695.66,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.187,
+      "rate": 1.31
+    },
+    {
+      "frame": 697.82,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.22,
+      "rate": 1.55
+    },
+    {
+      "frame": 700.08,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.154,
+      "rate": 1.31
+    },
+    {
+      "frame": 702.51,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.187,
+      "rate": 1.55
+    },
+    {
+      "frame": 705.22,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.22,
+      "rate": 1.31
+    },
+    {
+      "frame": 708.44,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.154,
+      "rate": 1.55
+    },
+    {
+      "frame": 712.97,
+      "clip": "switch",
+      "pan": 0.16,
+      "level": 0.187,
+      "rate": 1.31
+    },
+    {
+      "frame": 713.28,
+      "clip": "pawl",
+      "pan": 0.113,
+      "level": 0.325,
+      "rate": 0.85
+    }
+  ]
+}

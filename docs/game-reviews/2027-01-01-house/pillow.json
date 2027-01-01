@@ -1,0 +1,5026 @@
+{
+  "movie": "Floor It - Pillow Fort.mp4",
+  "frames": 1355,
+  "rate": 30,
+  "sha256": "6c71115f2815655e1c7d9a21b19b0f92bfca71bdc43456e95b22fa571991affa",
+  "app_sha256": "fdebd270facfb511b94ff0ea1937f4976c372cf406efd08e24ed1d8748285888",
+  "pad_script": [
+    {
+      "frame": 0,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 0,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 14,
+      "pad": 2,
+      "buttons": [
+        "RIGHT_SHOULDER"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 18,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 26,
+      "pad": 1,
+      "buttons": [
+        "RIGHT_SHOULDER"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 28,
+      "pad": 2,
+      "buttons": [
+        "RIGHT_SHOULDER"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 31,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 32,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 40,
+      "pad": 2,
+      "buttons": [
+        "RIGHT_SHOULDER"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 44,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 46,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 51,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 58,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 59,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 108,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 109,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 161,
+      "pad": 2,
+      "buttons": [
+        "NORTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 167,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 202,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 202,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 210,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 212,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 215,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 222,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 232,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 233,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 235,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 237,
+      "pad": 1,
+      "buttons": [
+        "EAST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 238,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 239,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 244,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 261,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 262,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 264,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 266,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 266,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 273,
+      "pad": 1,
+      "buttons": [
+        "SOUTH",
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 274,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 274,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 277,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 278,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 281,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 286,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 289,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 292,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 292,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 293,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 295,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 298,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 298,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 306,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 312,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 313,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 314,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 315,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 317,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 318,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 321,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 322,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 325,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 328,
+      "pad": 2,
+      "buttons": [
+        "EAST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 329,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 331,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 352,
+      "pad": 1,
+      "buttons": [
+        "NORTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 355,
+      "pad": 1,
+      "buttons": [
+        "NORTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 356,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 360,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 361,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 366,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 373,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 374,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 386,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 387,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 401,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 402,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 408,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 410,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 414,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 418,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 419,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 421,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 422,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 423,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 424,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 428,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 430,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 433,
+      "pad": 1,
+      "buttons": [
+        "SOUTH",
+        "EAST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 434,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 434,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 436,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 436,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 438,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 440,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 441,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 443,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 443,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 446,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 447,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 449,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 451,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 453,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 454,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 455,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 458,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 468,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 472,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 475,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 476,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 477,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 478,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 483,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 483,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 486,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 487,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 489,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 494,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 501,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 501,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 504,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 508,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 509,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 515,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 522,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 526,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 527,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 527,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 528,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 529,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 532,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 536,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 539,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 542,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 543,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 545,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 546,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 553,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 557,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 559,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 560,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 561,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 562,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 575,
+      "pad": 2,
+      "buttons": [
+        "SOUTH",
+        "EAST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 576,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 579,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 580,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 582,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 583,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 587,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 588,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 588,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 589,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 592,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 605,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 610,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 611,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 625,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 626,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 627,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 629,
+      "pad": 1,
+      "buttons": [
+        "EAST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 630,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 630,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 631,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 633,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 634,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 634,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 637,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 637,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 640,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 641,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 642,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 644,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 644,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 645,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 646,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 648,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 650,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 650,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 651,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 652,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 654,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 655,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 658,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 659,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 659,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 660,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 661,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 662,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 662,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 665,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 666,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 668,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 668,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 669,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 669,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 670,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 671,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 671,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 673,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 674,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 674,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 677,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 681,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 684,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 686,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 688,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 689,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 689,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 690,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 691,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 691,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 692,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 692,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 693,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 694,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 694,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 695,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 697,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 699,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 701,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 703,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 704,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 705,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 706,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 707,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 708,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 710,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 710,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 712,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 714,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 715,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 719,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 719,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 721,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 725,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 727,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 728,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 731,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 734,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 740,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 740,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 742,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 743,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 744,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 746,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 749,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 751,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 754,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 756,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 758,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 758,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 760,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 760,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 762,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 767,
+      "pad": 1,
+      "buttons": [
+        "SOUTH",
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 767,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 768,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 772,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 774,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 781,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 782,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 786,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 791,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 792,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 793,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 795,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 795,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 796,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 799,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 802,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 802,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 807,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 808,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 811,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 812,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 813,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 816,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 816,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 817,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 817,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 818,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 819,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 820,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 822,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 824,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 825,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 826,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 836,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 858,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 859,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 861,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 872,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 873,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 873,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 904,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 909,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 910,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 911,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 913,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 914,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 916,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 918,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 920,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 922,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 926,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 930,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 932,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 933,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 934,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 935,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 937,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 938,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 938,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 941,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 945,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 947,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 949,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 951,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 951,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 952,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 954,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 955,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 956,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 957,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 957,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 962,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 963,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 963,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 965,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 968,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 971,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 974,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 975,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 977,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 979,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 981,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 982,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 984,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 986,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 987,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 988,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 989,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 989,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 990,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 995,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1001,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1007,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1010,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1012,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1024,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1025,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1026,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1027,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1027,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1029,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1035,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1038,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1038,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1039,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1040,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1042,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1046,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1050,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1054,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1055,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1061,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1066,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1075,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1078,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1084,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1085,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1088,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1089,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1089,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1091,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1092,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1092,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1093,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1094,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1094,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1095,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1099,
+      "pad": 2,
+      "buttons": [
+        "EAST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1100,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1101,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1101,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1105,
+      "pad": 1,
+      "buttons": [
+        "EAST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1105,
+      "pad": 2,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1106,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1106,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1108,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1110,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1111,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1117,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1134,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1135,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1136,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1137,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1138,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1138,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1139,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1140,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1140,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1142,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1143,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1144,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1147,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1148,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1149,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1150,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1152,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1158,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1159,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1163,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1163,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1164,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1165,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1168,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1169,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1170,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1171,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1171,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1172,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1173,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1174,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1174,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1175,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1175,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1177,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1178,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1179,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1182,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1183,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1184,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1184,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1188,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1189,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1190,
+      "pad": 1,
+      "buttons": [
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1191,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1196,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1197,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1197,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1198,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1199,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1200,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1200,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1201,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1205,
+      "pad": 1,
+      "buttons": [
+        "SOUTH",
+        "WEST"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -1.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1205,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1206,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.915,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1207,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.83,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1208,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.745,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1208,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1209,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.66,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1211,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.575,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1212,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.49,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1213,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1214,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1216,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1218,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.235,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1223,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.405,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1224,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1225,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": 0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1240,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_STICK_X": -0.32,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1240,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    },
+    {
+      "frame": 1242,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.0,
+        "LEFT_STICK_Y": 0.0
+      }
+    }
+  ],
+  "proofs": {
+    "toy-selection": {
+      "frame": 12,
+      "sha256": "4049bae612ab247a8b12a70a7e850e27e3d7f34a144c831dcb4f4c60eb91d6c9"
+    },
+    "choose-course": {
+      "frame": 83,
+      "sha256": "8c4be54c7927e198ccb107199f46e053600cb8ed5f817cc61ca196a41b0f18e8"
+    },
+    "grid": {
+      "frame": 143,
+      "sha256": "6e7ef0ed3b13dc3c5e7f0510d95751de811f4cc308bd33db12dafd167d127523"
+    },
+    "pick-up": {
+      "frame": 240,
+      "sha256": "ed39c1bc1d51ffc4d5e0fc364492a9c20f829796e8b32f6c1bbc78bbd4efebda"
+    },
+    "cardboard": {
+      "frame": 263,
+      "sha256": "4a03928fcde90563430966f502b9349d715c2b3cef45d59616b773d9bc260762"
+    },
+    "fork": {
+      "frame": 322,
+      "sha256": "62a8ac236186ac234b7aa9205696560b4ad2b84029e12ca6626cce4954c8733d"
+    },
+    "paw": {
+      "frame": 370,
+      "sha256": "bf0c798cbddc6fa6a22b3897aba57e9ba8ce61ecd8689671d3a787a796d028a0"
+    },
+    "bridge": {
+      "frame": 667,
+      "sha256": "926a7f0c3151120ca5997122fe7167e4e3d82cad7e1920dad16bf870ffbbc112"
+    },
+    "second-lap": {
+      "frame": 806,
+      "sha256": "cb633ec00bf9e5e9cbb3e9ce031c25fd36b8727aa039b456d787dc124293f80b"
+    },
+    "results": {
+      "frame": 1335,
+      "sha256": "0f0c40c9f1a0aa3cdfd82a09879e2f3938e2c0e97461c82818da4ae5be8fa2d0"
+    }
+  }
+}

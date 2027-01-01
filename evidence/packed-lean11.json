@@ -1,0 +1,31 @@
+{
+  "file": "lean11.blend",
+  "models": [
+    "Grape Stomper"
+  ],
+  "controllers": {
+    "Grape Stomper": [
+      "rack",
+      "distance",
+      "ride",
+      "pitch",
+      "roll",
+      "lamps",
+      "brake",
+      "open_tailgate",
+      "open_bonnet",
+      "open_left",
+      "open_right",
+      "travel_FL",
+      "travel_FR",
+      "travel_RL",
+      "travel_RR"
+    ]
+  },
+  "packed_images": 54,
+  "animated": true,
+  "keys": 97,
+  "max_link_error": 1.5531578071464944e-05,
+  "max_spin_error": 7.367143738996495e-05,
+  "max_light_error": 6.077407344040608e-08
+}

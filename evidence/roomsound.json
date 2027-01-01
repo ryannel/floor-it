@@ -1,0 +1,57 @@
+[
+  {
+    "asset": "roomsound/bedroom.wav",
+    "purpose": "Window ajar \u2022 cloth and a hint of outside",
+    "from": "nursery + hedges",
+    "loop": true,
+    "duration": 11.77354,
+    "peak_db": -9.11,
+    "k_db": -22.2,
+    "sha256": "41c172451263bb6016c972a0f71cbe348060ca7a74ba3819695fc6fd24c03f71",
+    "join_step": 0.009
+  },
+  {
+    "asset": "roomsound/breakfast.wav",
+    "purpose": "By the cabinets \u2022 cutlery and fridge hum",
+    "from": "kitchen",
+    "loop": true,
+    "duration": 14.14681,
+    "peak_db": -3.95,
+    "k_db": -22.4,
+    "sha256": "65610dc4e7b88541747dfcd43dc3411d73b34ced5c49f5dd42521a0d444a2193",
+    "join_step": 0.001
+  },
+  {
+    "asset": "roomsound/garden.wav",
+    "purpose": "Under the hedge \u2022 breeze and birds",
+    "from": "hedges",
+    "loop": true,
+    "duration": 16.70154,
+    "peak_db": -1.07,
+    "k_db": -26.75,
+    "sha256": "88741cbf7320ddf773fb751f8e96a0245324b747f78b93d15857d31311c71878",
+    "join_step": 0.005
+  },
+  {
+    "asset": "roomsound/loft.wav",
+    "purpose": "Over the playroom \u2022 tall airy ceiling",
+    "from": "loft + nursery",
+    "loop": true,
+    "duration": 10.76527,
+    "peak_db": -7.55,
+    "k_db": -22.4,
+    "sha256": "e31d1d848da1fef02d3be84b73fceee2a2f35244b3186f92c4a38412d7850072",
+    "join_step": 0.015
+  },
+  {
+    "asset": "roomsound/bath.wav",
+    "purpose": "Inside the tub \u2022 tiny drips and tiled reflections",
+    "from": "tub + waterline",
+    "loop": true,
+    "duration": 16.76142,
+    "peak_db": -6.5,
+    "k_db": -22.9,
+    "sha256": "cbcb884c3ddb3fc042b698e439bbdefb17d9080b38aa35b3f771864d856e2e8e",
+    "join_step": 0.008
+  }
+]

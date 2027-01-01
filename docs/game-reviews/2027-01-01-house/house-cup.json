@@ -1,0 +1,53 @@
+{
+  "input": "house-cup.json",
+  "app_sha256": "fdebd270facfb511b94ff0ea1937f4976c372cf406efd08e24ed1d8748285888",
+  "device": "Apple M3 Max",
+  "plan": {
+    "rate": 12,
+    "seconds": 210,
+    "every": 24
+  },
+  "recorded": 105,
+  "pictures": {
+    "1-drive.png": {
+      "second": 14,
+      "sha256": "bd94608b802691bb06c8ea49e51c5201070b9a8146eb66a611e16d91f364d85d"
+    },
+    "1-result.png": {
+      "second": 42,
+      "sha256": "155e576d18d74124279ed412bb6949e117e0d3b2bfb2c97fee3e99c105860a46"
+    },
+    "2-drive.png": {
+      "second": 56,
+      "sha256": "0da970d0847c133c5e6e411d36313734d361e7a3543dd1fa14b36ee8f14c41f9"
+    },
+    "2-result.png": {
+      "second": 84,
+      "sha256": "10dadab0ae893d20d346deab2baa6691838105dc0f07cefe43145613c3dfbd35"
+    },
+    "3-drive.png": {
+      "second": 98,
+      "sha256": "d3774eb2b0f00cb484924daea324add9d2f92db8ff13ebea9cb5138bf3370277"
+    },
+    "3-result.png": {
+      "second": 126,
+      "sha256": "046ef6dc60f623fbf847d1bb305d895f0fe8efca0003f3bb6ba6c23aa5519617"
+    },
+    "4-drive.png": {
+      "second": 140,
+      "sha256": "a74bf9c154d6e60313b99c99c08cab49bf82a1986c1715c2dd878c0a2f1fb870"
+    },
+    "4-result.png": {
+      "second": 168,
+      "sha256": "ff84fb5bdb4c5a65598917678d6140bfe5315fc5563e22d5cb66a7e030050065"
+    },
+    "5-drive.png": {
+      "second": 182,
+      "sha256": "0f2573a8c72d7fd7e1349de153e30f5866f9a1cf7a2b2cfb871bda80953fdce0"
+    },
+    "5-result.png": {
+      "second": 210,
+      "sha256": "f74dfa7694f0ef7b331fc8ecfddfc9f3bbbb4a2c9941eba80c9247ae2f599843"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "steps": [
+    {
+      "frame": 0,
+      "pad": 1
+    },
+    {
+      "frame": 0,
+      "pad": 2
+    },
+    {
+      "frame": 5,
+      "pad": 1,
+      "axes": {
+        "RIGHT_TRIGGER": 1
+      }
+    },
+    {
+      "frame": 9,
+      "pad": 1
+    },
+    {
+      "frame": 13,
+      "pad": 1,
+      "buttons": [
+        "NORTH"
+      ],
+      "axes": {
+        "LEFT_TRIGGER": 0.91
+      }
+    },
+    {
+      "frame": 18,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ]
+    },
+    {
+      "frame": 42,
+      "pad": 1,
+      "buttons": [
+        "SOUTH",
+        "WEST"
+      ],
+      "axes": {
+        "LEFT_STICK_X": 0.21
+      }
+    },
+    {
+      "frame": 58,
+      "pad": 1
+    },
+    {
+      "frame": 77,
+      "pad": 1,
+      "axes": {
+        "LEFT_TRIGGER": 1
+      }
+    },
+    {
+      "frame": 82,
+      "pad": 1
+    }
+  ]
+}

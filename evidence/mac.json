@@ -1,0 +1,11 @@
+{
+  "signature": "verified after extraction",
+  "files": 1129,
+  "architecture": "arm64",
+  "zip_bytes": 187215360,
+  "sha256": "8086eaff6aebeabd26c4ae81e6af98dcf411bd28422aa4c2d062571340855776",
+  "binary": "b90c4b4b12dbb6dd07048e0617481c24891092602700397e89218c5602fa450d",
+  "frame": "3265e75c4e82758aa190ca609b01ca3dbd3868be4291e7d29456099c8afb1650",
+  "pads": 2,
+  "mean_rgb_difference": 49.196
+}

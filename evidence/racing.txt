@@ -1,0 +1,59 @@
+
+running 39 tests
+test a_solo_guest_borrows_then_returns_player_twos_seat ... ok
+test companion_tag_stays_in_the_correct_view_and_on_the_same_route ... ok
+test dimming_the_room_and_powering_the_lamps_are_independent ... ok
+test each_player_keeps_equipment_for_each_toy_in_the_box_and_on_the_bench ... ok
+test extra_charge_goes_to_the_trailer_without_holding_the_leader_back ... ok
+test gears_do_not_reverse_at_a_wheel_angle_wrap ... ok
+test airborne_traps_and_bumps_respect_visible_altitude ... ok
+test checking_behind_has_a_momentary_camera_on_the_correct_screen ... ok
+test menu_confirm_is_consumed_and_only_a_nearly_ready_tap_is_buffered ... ok
+test catchup_offers_a_real_way_back_and_just_braking_stops ... ok
+test playthings::a_bubble_gets_you_through_a_whole_family_of_ducks ... ok
+test playthings::pausing_preserves_both_the_punch_and_the_shared_obstacles ... ok
+test pause_freezes_inputs_and_holding_boost_does_not_repeat ... ok
+test a_ramp_lip_is_the_only_launch_source_and_landing_is_single ... ok
+test playthings::the_gold_hoop_moves_to_the_low_line_on_the_return_flight ... ok
+test playthings::both_seats_get_the_same_deflection_and_bumpers_soften_it ... ok
+test playthings::lap_change_cannot_move_a_hazard_in_front_of_a_driver ... ok
+test shield_stops_the_first_hit_and_recovery_prevents_chains ... ok
+test suspension::tests::a_single_wheel_strike_recovers_then_all_four_extend_and_land ... ok
+test one_frame_and_long_press_commit_the_same_burst ... ok
+test playthings::the_fast_lane_has_a_gap_and_the_model_is_solid_on_both_laps ... ok
+test suspension::tests::neutral_sits_on_all_four_and_parts_point_the_right_way ... ok
+test the_bench_has_six_interior_views_and_the_driver_can_look_around ... ok
+test route_advice_takes_priority_and_tracks_the_inside_lane ... ok
+test the_cup_belongs_to_the_points_leader_and_tied_players_share_it ... ok
+test the_direction_of_a_rear_bump_is_independent_of_the_seat ... ok
+test the_rear_axle_uses_its_own_radius_for_contact_and_spin ... ok
+test the_wake_reaches_an_adjacent_toy_only_on_the_same_path ... ok
+test the_leader_opens_a_working_shortcut_only_for_followers ... ok
+test the_rollers_drive_the_real_mechanisms_and_leave_the_other_choice_intact ... ok
+test the_twenty_two_pins_have_nineteen_manual_controls_and_three_linked_shafts ... ok
+test two_people_pick_the_same_car_then_have_independent_glass_lights_and_wheels ... ok
+test each_player_can_choose_a_seat_without_moving_the_other_camera_or_car ... ok
+test you_can_dodge_the_swipe_or_take_the_other_road ... ok
+Pillow Fort 41.2s [Some(41.226147), Some(40.796833), Some(40.546448), Some(40.36713)] [3, 4, 2, 3]
+Pillow Fort 41.4s [Some(40.582584), Some(41.012398), Some(40.89323), Some(40.579914)] [3, 4, 2, 2]
+test all_five_cup_rounds_preserve_loadouts_and_score_once ... ok
+test the_cat_cue_leaves_time_to_steer ... ok
+Pillow Fort 40.8s [Some(40.83053), Some(40.75149), Some(39.841656), Some(40.22031)] [4, 4, 2, 2]
+test the_paw_retracts_before_it_reaches_the_chase_camera ... ok
+Breakfast Dash 51.7s [Some(51.22644), Some(51.14396), Some(50.872066), Some(50.96953)] [5, 6, 5, 2]
+Breakfast Dash 50.7s [Some(50.699135), Some(50.57586), Some(50.682003), Some(49.69199)] [4, 6, 6, 3]
+Breakfast Dash 51.8s [Some(51.5642), Some(51.47147), Some(50.976574), Some(50.970882)] [6, 5, 6, 3]
+Dandelion Downs 55.1s [Some(54.837067), Some(54.789467), Some(54.267803), Some(54.497505)] [4, 3, 4, 3]
+test setup_button_never_changes_a_race_even_in_the_air ... ok
+Dandelion Downs 56.4s [Some(55.818504), Some(55.669033), Some(55.61877), Some(55.537117)] [4, 4, 4, 3]
+Dandelion Downs 56.2s [Some(55.683777), Some(55.776093), Some(55.83376), Some(55.33051)] [3, 4, 3, 3]
+Up & Away 37.8s [Some(37.715164), Some(37.795902), Some(37.31608), Some(36.807034)] [0, 0, 0, 0]
+Up & Away 37.7s [Some(37.7399), Some(37.636898), Some(37.698563), Some(36.631393)] [0, 0, 0, 0]
+Up & Away 38.0s [Some(37.652416), Some(37.9736), Some(37.30285), Some(36.810707)] [0, 0, 0, 0]
+Bubble Rapids 36.6s [Some(36.229298), Some(36.2964), Some(35.70558), Some(35.76152)] [2, 2, 4, 4]
+Bubble Rapids 36.5s [Some(36.25811), Some(35.59116), Some(36.132736), Some(35.648815)] [2, 3, 4, 4]
+Bubble Rapids 36.7s [Some(35.90499), Some(36.027668), Some(35.930573), Some(35.78752)] [3, 2, 4, 4]
+test no_buttons_anywhere_with_assist_finishes_all_cars_and_tracks ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+

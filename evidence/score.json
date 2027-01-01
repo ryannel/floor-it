@@ -1,0 +1,200 @@
+[
+  {
+    "name": "Two More Minutes",
+    "cue": "minutes",
+    "course": "Toy box",
+    "description": "An upright bass, two little mallets and a jazz guitar taking turns.",
+    "bpm": 112,
+    "assets": [
+      {
+        "asset": "music/minutes_rhythm.wav",
+        "sha256": "91effbb5c4f3ab741c36efd9615d5b2d5f8e319430875ae999024c9dffffe3a8",
+        "part": "rhythm",
+        "k_db": -25.83,
+        "join": 0.117
+      },
+      {
+        "asset": "music/minutes_tune.wav",
+        "sha256": "9b59210d1b952a18a040078dc6b6d72e40786a84445a1b037d390f8826af6137",
+        "part": "tune",
+        "k_db": -19.73,
+        "join": 0.0
+      }
+    ],
+    "frames": 3291428,
+    "loop_from": 0,
+    "joins": [
+      3291428
+    ],
+    "reconstruction_db": -98.0867,
+    "duration": 68.57142,
+    "k_db": -18.3,
+    "peak_db": -2.48
+  },
+  {
+    "name": "Pocket Rockets",
+    "cue": "pocket",
+    "course": "Pillow Fort",
+    "description": "A bright two-horn answer to a tiny wooden pickup. The guitar sneaks around behind them.",
+    "bpm": 150,
+    "assets": [
+      {
+        "asset": "music/pocket_rhythm.wav",
+        "sha256": "b5c3af2441c05b53928ad389ddda03e553b607f62499f5acd9b9011a83560b08",
+        "part": "rhythm",
+        "k_db": -19.49,
+        "join": 0.213
+      },
+      {
+        "asset": "music/pocket_tune.wav",
+        "sha256": "0b2d3c97cf3e9b22cfa77875ff44bb8522d4374595949addff486bea009d3004",
+        "part": "tune",
+        "k_db": -23.78,
+        "join": 0.0
+      }
+    ],
+    "frames": 3148800,
+    "loop_from": 0,
+    "joins": [
+      768000,
+      1228800,
+      3148800
+    ],
+    "reconstruction_db": -98.0907,
+    "duration": 65.6,
+    "k_db": -17.15,
+    "peak_db": -2.69
+  },
+  {
+    "name": "Toast to Go",
+    "cue": "breakfast",
+    "course": "Breakfast Dash",
+    "description": "Low sax, a very springy guitar, slap bass and a piano that takes over halfway.",
+    "bpm": 162,
+    "assets": [
+      {
+        "asset": "music/breakfast_rhythm.wav",
+        "sha256": "d2724b3cd897e63370804648ed3e16062de12bedf0dc09e0bd13779d47ff3878",
+        "part": "rhythm",
+        "k_db": -20.06,
+        "join": 0.222
+      },
+      {
+        "asset": "music/breakfast_tune.wav",
+        "sha256": "451a12f14e49dcfb16cffff296120983256cab2d3c96ac07ecf18a44a2f065c7",
+        "part": "tune",
+        "k_db": -22.75,
+        "join": 0.0
+      }
+    ],
+    "frames": 2880000,
+    "loop_from": 35556,
+    "joins": [
+      604445,
+      2880000
+    ],
+    "reconstruction_db": -98.098,
+    "duration": 60.0,
+    "k_db": -17.15,
+    "peak_db": -5.26
+  },
+  {
+    "name": "Saturday Socks",
+    "cue": "socks",
+    "course": "Dandelion Downs",
+    "description": "Bubbling organ, high guitar, a round bass line and handclaps out in the sun.",
+    "bpm": 138,
+    "assets": [
+      {
+        "asset": "music/socks_rhythm.wav",
+        "sha256": "334b570c4436fb4dae19360aab9245a240a3ba890c7f1669f31529a8a9df6973",
+        "part": "rhythm",
+        "k_db": -19.97,
+        "join": 0.82
+      },
+      {
+        "asset": "music/socks_tune.wav",
+        "sha256": "008a284350ca6a33875e6adc8926b00a3f7f521ecc97e6592c16b3286453b2b9",
+        "part": "tune",
+        "k_db": -22.51,
+        "join": 0.0
+      }
+    ],
+    "frames": 4082922,
+    "loop_from": 75965,
+    "joins": [
+      409878,
+      4082922
+    ],
+    "reconstruction_db": -98.0913,
+    "duration": 85.06087,
+    "k_db": -17.15,
+    "peak_db": -4.38
+  },
+  {
+    "name": "Top Shelf",
+    "cue": "wings",
+    "course": "Up & Away",
+    "description": "A little swing band. The reeds swoop under the trumpets, the snare gets a solo.",
+    "bpm": 172,
+    "assets": [
+      {
+        "asset": "music/wings_rhythm.wav",
+        "sha256": "0c4b4ffd45f63d74be026a2cd0587519191018e7451d72f05c2e81ef5cf8cf68",
+        "part": "rhythm",
+        "k_db": -20.76,
+        "join": 5.088
+      },
+      {
+        "asset": "music/wings_tune.wav",
+        "sha256": "e21fa52e9679bed3c0f767400cc8b645ec918efd2bb0114292335c19c6525dc6",
+        "part": "tune",
+        "k_db": -21.67,
+        "join": 0.0
+      }
+    ],
+    "frames": 3849153,
+    "loop_from": 31479,
+    "joins": [
+      567293,
+      3849153
+    ],
+    "reconstruction_db": -98.0873,
+    "duration": 80.19069,
+    "k_db": -17.15,
+    "peak_db": -2.02
+  },
+  {
+    "name": "Rubber Armada",
+    "cue": "bubble",
+    "course": "Bubble Rapids",
+    "description": "A pan tune with soft brass replies. Samba players get the bridge to themselves.",
+    "bpm": 146,
+    "assets": [
+      {
+        "asset": "music/bubble_rhythm.wav",
+        "sha256": "4fa48abedb09cdfb26f52dd656d32463018b62efc6a30781396e8b338d1be456",
+        "part": "rhythm",
+        "k_db": -20.71,
+        "join": 0.479
+      },
+      {
+        "asset": "music/bubble_tune.wav",
+        "sha256": "532b16580f4cd58f88938783329e26be730cdaeb0e4bbb7606d4794c76ba49b5",
+        "part": "tune",
+        "k_db": -21.78,
+        "join": 0.0
+      }
+    ],
+    "frames": 2564383,
+    "loop_from": 39452,
+    "joins": [
+      670685,
+      2564383
+    ],
+    "reconstruction_db": -98.0927,
+    "duration": 53.42465,
+    "k_db": -17.15,
+    "peak_db": -6.07
+  }
+]

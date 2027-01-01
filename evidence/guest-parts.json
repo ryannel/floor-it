@@ -1,0 +1,1109 @@
+[
+  {
+    "name": "Skipper",
+    "triangles": 11469,
+    "bytes": 2981088,
+    "sha256": "ff5126defabb90dd25bc7b75fe757ae82e8513a62e0af3d2694cde0708309525",
+    "model": "skipper",
+    "primitives": 8,
+    "authoring_primitives": 26
+  },
+  {
+    "name": "Balloon",
+    "triangles": 1560,
+    "bytes": 956360,
+    "sha256": "2ba9b90a15a457830c00faf346d104bb9c61ead3c2290c6bd6a147305e5006c8",
+    "model": "tyre0",
+    "primitives": 3,
+    "authoring_primitives": 6
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 10992,
+    "sha256": "acfe630f8e0ca07ab474af5bd1086f8c26e90ffbdaaeb67f58cf566a20d6205d",
+    "model": "coil0",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3196,
+    "sha256": "878d300ddb9ab3a611e7ce42906d54e02faf53f493bc96dec74d6434c68081d2",
+    "model": "hub0",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "bdad23b065e1d3da9bb337688a6121e6da6465409301a9aab1f0af4568d3f528",
+    "model": "arm0",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320044,
+    "sha256": "ae125f7bc114f38f3b945e861844f78dd17c0bbb632b06f200be61a653aef55b",
+    "model": "steer0",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 474,
+    "bytes": 91136,
+    "sha256": "981b69556b6bfa7d053ba5c79fe1b5a0c75596ee93142e21d068713e7cb8cea2",
+    "model": "head0",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 130,
+    "bytes": 4756,
+    "sha256": "0ce5f3b89460f8997fdd556224f436568d2202cf53217ce21cd772edcabadf5f",
+    "model": "stop0",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Scoops",
+    "triangles": 13793,
+    "bytes": 3589412,
+    "sha256": "590d90d3fd3166b16d67b0319e3f9485b07101e086e98b2695174cff1a2b1c60",
+    "model": "scoops",
+    "primitives": 9,
+    "authoring_primitives": 35
+  },
+  {
+    "name": "Rolled tyre",
+    "triangles": 802,
+    "bytes": 1148300,
+    "sha256": "79b8a0387cf2f6ba7dad934ac96dfbcfe94e7bd359e7a63c883f6fabe69602a4",
+    "model": "tyre1",
+    "primitives": 4,
+    "authoring_primitives": 7
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322128,
+    "sha256": "52cb52441fee638672d461aa080b93403fe53ac1dc0b49e5d7ceb8e510ddbff0",
+    "model": "coil1",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3200,
+    "sha256": "fc3863406e445e30bd3f0313e27d74bea37254efe691130b69d988959282555f",
+    "model": "hub1",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2060,
+    "sha256": "250e030befecd2218e5136505a2db640218429bd1431e01d9a425cb522800a03",
+    "model": "arm1",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320044,
+    "sha256": "12d3c1a3b1e999f85aff3cea4105d7f9f53d85438df24fbcd17b3176e37562f5",
+    "model": "steer1",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 252,
+    "bytes": 81368,
+    "sha256": "c6404c43c438ff4fb4f7bce17aa1d301363bd19e74924d083b8ee557f9dc2b2b",
+    "model": "head1",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 100,
+    "bytes": 4000,
+    "sha256": "474849bbe9223ab9dcdba1616fb54062ab3d106821bfdfff7eace59c9739cdaa",
+    "model": "stop1",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Service bell",
+    "triangles": 279,
+    "bytes": 8568,
+    "sha256": "7655b4f36e44cfbb28bccc106e289640a0117bdc7809397c83463bec164789dd",
+    "model": "act1",
+    "primitives": 2,
+    "authoring_primitives": 2
+  },
+  {
+    "name": "Orbit",
+    "triangles": 8788,
+    "bytes": 1967208,
+    "sha256": "ee43a1aab35297e49e75e1264a085f43da029a7a9a3f3a63f75f2135ab82fe57",
+    "model": "orbit",
+    "primitives": 6,
+    "authoring_primitives": 21
+  },
+  {
+    "name": "Rolled tyre",
+    "triangles": 812,
+    "bytes": 894132,
+    "sha256": "38b789a2c2c4c3b363496bfed6c90331b1ca5b55a3d08cacd60dc6ce628108f3",
+    "model": "tyre2",
+    "primitives": 3,
+    "authoring_primitives": 7
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 10988,
+    "sha256": "83639cf250ed596af3ef1e491c00317ba80f61f99da43ec9958f061850202d37",
+    "model": "coil2",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 194,
+    "bytes": 9796,
+    "sha256": "eab809415596e2ad2353414db07b1d4903c5df91ab7d343a8f82794fa254e83e",
+    "model": "hub2",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2060,
+    "sha256": "e3b4aeb9ceb68c530a7a2daf231092add69060d80cfab8b0efcb2c11dde128c4",
+    "model": "arm2",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320044,
+    "sha256": "12d3c1a3b1e999f85aff3cea4105d7f9f53d85438df24fbcd17b3176e37562f5",
+    "model": "steer2",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 162,
+    "bytes": 77464,
+    "sha256": "fcb6265bf66156ca4d0b679282da4489483e7ed540500288242e94391cfa9958",
+    "model": "head2",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 110,
+    "bytes": 4256,
+    "sha256": "a53726fe74c19cc6773ed386df65072b9fdb27981e17ac7ad68c73e96c949eaf",
+    "model": "stop2",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Chomp",
+    "triangles": 8912,
+    "bytes": 2398244,
+    "sha256": "4fc64f30c09b697e9a448829a233f7257bf088f4632255e08b4ce1acab89d99f",
+    "model": "chomp",
+    "primitives": 7,
+    "authoring_primitives": 24
+  },
+  {
+    "name": "Rolled tyre",
+    "triangles": 1230,
+    "bytes": 631504,
+    "sha256": "43fdd11c68ae2a758ce45ca70938ab2626e1159aaa878c054357b1900a1f1c8f",
+    "model": "tyre3",
+    "primitives": 2,
+    "authoring_primitives": 7
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 528,
+    "bytes": 17836,
+    "sha256": "10baa7453896e8c24ad2888ba96bc004567eaaf0cf387f98d0679910d7258f8d",
+    "model": "coil3",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 114,
+    "bytes": 6620,
+    "sha256": "870e5dfa2fd9909bbba2d0af0893ad873095eac56a676e2f4ecc434a68dad7e7",
+    "model": "hub3",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "13897e9964f203a295d1fca103908b38034206f239988fd8ac3e0edfc036c288",
+    "model": "arm3",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320044,
+    "sha256": "b651266a770e4a4575ebb9b584ae93bcf32b1459d0ac53f14c72b1a62a9ce4b1",
+    "model": "steer3",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 84,
+    "bytes": 74592,
+    "sha256": "e1eb68a425ee0d7b015846a4923042f3a0f358f992dee189642ad227dfc45a80",
+    "model": "head3",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 100,
+    "bytes": 4004,
+    "sha256": "f3779840b570a50dd9f17290d08c860f5caf577b548988068d344db297564f53",
+    "model": "stop3",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Dinosaur jaw",
+    "triangles": 1160,
+    "bytes": 512576,
+    "sha256": "1d23fa6aa120397cacebbea0bbb5be39965c4388817fd1e1da7f9fa44b78465b",
+    "model": "act3",
+    "primitives": 2,
+    "authoring_primitives": 5
+  },
+  {
+    "name": "Cabbie",
+    "triangles": 11800,
+    "bytes": 1693704,
+    "sha256": "ce2ddb8ea5c2bd13f3243bba2f26ae70769ffab20bb004b2055df736f8d9c21e",
+    "model": "cabbie",
+    "primitives": 8,
+    "authoring_primitives": 23
+  },
+  {
+    "name": "City whitewall",
+    "triangles": 948,
+    "bytes": 1154008,
+    "sha256": "3789bc6c3730a59ecf507b6ccf586d06e577497c03dadbb42ec78397e3f8c731",
+    "model": "tyre4",
+    "primitives": 4,
+    "authoring_primitives": 7
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322128,
+    "sha256": "228ee9f17b7cb686db04b50fb2d2b36e4c64e278e31ec38b3cd7935db96e7bad",
+    "model": "coil4",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3196,
+    "sha256": "41d845b26e8dbc491b0e498e91309dd574b8bad3d34944a235d5fa28a75dad9b",
+    "model": "hub4",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2060,
+    "sha256": "fd81624136d406f550f9b8491b7e6bf5f214de4b42052247d4022b4ffc4c679f",
+    "model": "arm4",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320048,
+    "sha256": "a4b209452551f87e98fe28e9859ff99cd34354ef72256bf556afe17d3a7cb0c1",
+    "model": "steer4",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 528,
+    "bytes": 94628,
+    "sha256": "dd2f647cd712b796c3f99f479ab664b3d5e515ca567cd68faa222fa6ef901cf9",
+    "model": "head4",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 216,
+    "bytes": 8184,
+    "sha256": "eaef30fbc5da6210ebdd874f8adbf4263821be4f166726e6f18bcc98d4476f6e",
+    "model": "stop4",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Whistle",
+    "triangles": 12233,
+    "bytes": 2947340,
+    "sha256": "581b443f2c4b271399498962b0fe9549e52302e115ac0e034fab92ad5e81e346",
+    "model": "whistle",
+    "primitives": 7,
+    "authoring_primitives": 26
+  },
+  {
+    "name": "Locomotive balloon",
+    "triangles": 1462,
+    "bytes": 955476,
+    "sha256": "a963f83a9296fb9d75a47ae7dbe4690ce9a633396b37ac223668eb8f9dfd50ba",
+    "model": "tyre5",
+    "primitives": 3,
+    "authoring_primitives": 5
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 10988,
+    "sha256": "41f3e118667d01e94a66e662aeb9eb11c38ecaa6b64f43fcd6f7b671f8ffd236",
+    "model": "coil5",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 194,
+    "bytes": 9792,
+    "sha256": "4621916a16577337c6c766851c9d2aef3790b5bac6ad19906376b47f024737ea",
+    "model": "hub5",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2060,
+    "sha256": "01152ee63d07a8c446c97d542677f416c2bc376111cf7ac8635fbd799ff652f2",
+    "model": "arm5",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320044,
+    "sha256": "37f70901691536de7717bd52ec7ab41db09074d4acd1d05c6043f09c73c1b4d8",
+    "model": "steer5",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 153,
+    "bytes": 76740,
+    "sha256": "1512a9e04aac04e251a45fe8fa22712e5f4aa491e836137fcf0f40e2e985e37b",
+    "model": "head5",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 120,
+    "bytes": 4508,
+    "sha256": "1b1f245aff5c10574acd65e98dad8fdd12f52220712a1fb216e57418be315265",
+    "model": "stop5",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Winding bow",
+    "triangles": 697,
+    "bytes": 17844,
+    "sha256": "adc91dd25ed533e3c78c803ed6c906c57ae5c57ddf25a1f77c2978dd42b7015a",
+    "model": "act5",
+    "primitives": 2,
+    "authoring_primitives": 2
+  },
+  {
+    "name": "Five Alarm",
+    "triangles": 18107,
+    "bytes": 2514416,
+    "sha256": "4b99f4da4f9a8db292717a118e9284ff3d81557242dc4bb2bd06d68916b7678d",
+    "model": "alarm",
+    "primitives": 6,
+    "authoring_primitives": 26
+  },
+  {
+    "name": "Pumper balloon",
+    "triangles": 640,
+    "bytes": 888548,
+    "sha256": "fbf89e2233928bdf9ad4d71913020313f44b4489fc6e17272804f6824dc3944a",
+    "model": "tyre6",
+    "primitives": 3,
+    "authoring_primitives": 5
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322124,
+    "sha256": "528b52b6240e5744646270d21243c45d5786be8d93c33412982df524bcaf47dd",
+    "model": "coil6",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3200,
+    "sha256": "4ff2258dd34ead3557237fa3a02cb577b3422fe409598de70a37a4e41ee8365b",
+    "model": "hub6",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "ce2c64f1e4a91516ab63b4a3c304508995db41688cdc6c2750a3a0bb6da5d040",
+    "model": "arm6",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320048,
+    "sha256": "a57bff64218698ccc14819df45394dcfc330fc74ea90fbe0438c69fe7b8e4b87",
+    "model": "steer6",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 362,
+    "bytes": 86140,
+    "sha256": "31a93066848aa738cd854a291ed4bd77a943ec908a6626e4f44301e3d6bf5e7d",
+    "model": "head6",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 130,
+    "bytes": 4756,
+    "sha256": "9e10dec42c7f34252809fda4540f5f9583a2301df21b27675d61dd6d46489d5e",
+    "model": "stop6",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Equaliser",
+    "triangles": 200,
+    "bytes": 12912,
+    "sha256": "00e1f67467e31b8468cbb51add28df4615bd28e775a02d821445be4f7f4859a6",
+    "model": "beam6",
+    "primitives": 1,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Static",
+    "triangles": 7663,
+    "bytes": 2415948,
+    "sha256": "5db05255c601422cb31609d29556865cce1a7d9d7494169f15430ef22f75f279",
+    "model": "static",
+    "primitives": 6,
+    "authoring_primitives": 19
+  },
+  {
+    "name": "Pin tyre",
+    "triangles": 1428,
+    "bytes": 637508,
+    "sha256": "57be0b6202d5b6586ade6291e6057cea7c34ceea8aa132f92f238dc31735ab40",
+    "model": "tyre7",
+    "primitives": 2,
+    "authoring_primitives": 5
+  },
+  {
+    "name": "Big bore spring",
+    "triangles": 670,
+    "bytes": 16428,
+    "sha256": "fa09b65b8dd58963061e440aa7e8b8067558b4518bc456fee5c6b556dfa0eed7",
+    "model": "coil7",
+    "primitives": 2,
+    "authoring_primitives": 2
+  },
+  {
+    "name": "Steering upright",
+    "triangles": 108,
+    "bytes": 316824,
+    "sha256": "a25b4bb0f18419adbfbd2541a1d01f25d30094b9dc4a5345a31210cc30ee0752",
+    "model": "hub7",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Lower wishbone",
+    "triangles": 136,
+    "bytes": 7772,
+    "sha256": "19e3d9e9c07bf75d13f1a6a763f63d39998070b7a87c15106051e83133727a9c",
+    "model": "arm7",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320048,
+    "sha256": "7f59e299718a56369f20514d5d1b14b2082f820875215070d2d4b35fb04f7464",
+    "model": "steer7",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 180,
+    "bytes": 78244,
+    "sha256": "1982fcff351fde9ac6cab08961547ffaeede62b155f44bd00b56068e484d00fd",
+    "model": "head7",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 110,
+    "bytes": 4252,
+    "sha256": "5da8e3a0fd4c82a266e7e71293cc028b35e23ec153979b6cc0e68de3b77bf52d",
+    "model": "stop7",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Aerial",
+    "triangles": 395,
+    "bytes": 325976,
+    "sha256": "97cf57578b9382c5270d77ab1c83ef39c3d99ea44ad3b2d05e3648dd38a9f48c",
+    "model": "act7",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Upper wishbone",
+    "triangles": 96,
+    "bytes": 5452,
+    "sha256": "45cdf19d57714fe6c1ecaaa88da2863b51bd825e4404b4c2d3fda5c31e4e3532",
+    "model": "upper7",
+    "primitives": 2,
+    "authoring_primitives": 2
+  },
+  {
+    "name": "Shock barrel",
+    "triangles": 176,
+    "bytes": 7196,
+    "sha256": "9d2012b0f5026f6512431c0fb88351dff47f53e6b9ebcc48f4435edd9d77fd2b",
+    "model": "sleeve7",
+    "primitives": 1,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Piston rod",
+    "triangles": 78,
+    "bytes": 314364,
+    "sha256": "26741952998ad4634bb7d4c045e9e8a4a13cd64395878a5273dfa7a2c2f6ad05",
+    "model": "rod7",
+    "primitives": 2,
+    "authoring_primitives": 2
+  },
+  {
+    "name": "Matchstick",
+    "triangles": 13201,
+    "bytes": 2358592,
+    "sha256": "3d1f968149b528d78a3893dad1b5dd979166bd95129a072f7a54eea14e0bae54",
+    "model": "matchstick",
+    "primitives": 6,
+    "authoring_primitives": 25
+  },
+  {
+    "name": "Rolled tyre",
+    "triangles": 1057,
+    "bytes": 902308,
+    "sha256": "87b7a36035da10d1fb6944bcf301d07781c402c0bf38404b21ffb0e04109c88a",
+    "model": "tyre8",
+    "primitives": 3,
+    "authoring_primitives": 7
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322124,
+    "sha256": "a77b35d5ed935c4f6b553714d78f6bae4c4f7616233c15141eef8de0df3d7480",
+    "model": "coil8",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3196,
+    "sha256": "ef3c24f49cb9ba0c900b7c1f921bf4fe6fd577e7768259028d08e24210e1ce17",
+    "model": "hub8",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "2ebba33b1c4f1b7bb84c8ab57cce8f04273669d6defa8e7f1c7b26a4c1478fd7",
+    "model": "arm8",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320040,
+    "sha256": "4f759021e88afdae304fa89ce7604b22c9fd985e3ac19f469f9a8b47d3c4013b",
+    "model": "steer8",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 250,
+    "bytes": 81628,
+    "sha256": "b218ffdbb760bf21bdc0ed716835b396f437782c696ac895885a8e2ee881c1d8",
+    "model": "head8",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 110,
+    "bytes": 4252,
+    "sha256": "3b491724cd44342c3e150ef5d6dd92b0e899931f3eee0e8e45c1d69f58842971",
+    "model": "stop8",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Rear whitewall",
+    "triangles": 144,
+    "bytes": 258324,
+    "sha256": "5a3ed3d02e20efc1d7d544418a41f590c5ba682201058162d7fe6f1218b1df56",
+    "model": "painted8",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Kickflip",
+    "triangles": 15516,
+    "bytes": 2345328,
+    "sha256": "e327f1e52b2186aa4b15a4f96e296943d49aa90c151db178973d4f5a58e54829",
+    "model": "kickflip",
+    "primitives": 7,
+    "authoring_primitives": 27
+  },
+  {
+    "name": "Orange roller",
+    "triangles": 723,
+    "bytes": 20756,
+    "sha256": "23c865f933c1ac3db248a1ca8f69a09e9e893b07d7ed4b433130aac23361f898",
+    "model": "tyre9",
+    "primitives": 1,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322132,
+    "sha256": "4a9eda7002527160f1076c159f23386d07153a080c8ff167d704012517a082d6",
+    "model": "coil9",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3200,
+    "sha256": "627a86b627b3635651f050511cf36d4e965036f2af86f275d11036061aaefb9e",
+    "model": "hub9",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "42cde64e0b9fad84c5c902de417fb1e52b537a94d36e47a164460c9d0af099f3",
+    "model": "arm9",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320048,
+    "sha256": "325fb01a45a762588849a28ac6dda1076efa5829210ce6654d80c6c7630f4df3",
+    "model": "steer9",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 306,
+    "bytes": 83884,
+    "sha256": "6d1bb65c25337ed2bc8c550c3f53da7c73a7839d70dad49c1130ecc2ab39378e",
+    "model": "head9",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 120,
+    "bytes": 4504,
+    "sha256": "3b68ed5bba00b1b55b4df8a5c4a098d856148a06d5674fe6d67001a6091346b5",
+    "model": "stop9",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Dodgem",
+    "triangles": 13275,
+    "bytes": 2679120,
+    "sha256": "105409435637ede0b0654ef12a4d13aaadf65055a1ebd73b3f4dd3d5b64bc832",
+    "model": "dodgem",
+    "primitives": 7,
+    "authoring_primitives": 23
+  },
+  {
+    "name": "Rolled tyre",
+    "triangles": 812,
+    "bytes": 894040,
+    "sha256": "e79aa774aa531c4c7f42fbd2f93b676746601605f77837ab175ac5a5fcd9d572",
+    "model": "tyre10",
+    "primitives": 3,
+    "authoring_primitives": 6
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322128,
+    "sha256": "37dcf4b1be1f39b7b06d5abff449212aceb09d1eaeebf6d1760c98653c1ecaf6",
+    "model": "coil10",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3200,
+    "sha256": "39a892ca07a69de58af94138638247cfe8e2cd66884591101fc8e09d07edcf5b",
+    "model": "hub10",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2060,
+    "sha256": "e57c691d87c075170d37f8f3365eb9097179236e7a32c866fe2cbe8b36b67fc8",
+    "model": "arm10",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320044,
+    "sha256": "442194e967f0867afd1c329d7187f7b63427c063291405d2f7d88d522f596633",
+    "model": "steer10",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 252,
+    "bytes": 81368,
+    "sha256": "77988cc069c40235c29d3361f1de081ea87e2ff2dff12dc9c4456dc6767ee51a",
+    "model": "head10",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 100,
+    "bytes": 4000,
+    "sha256": "ebcc6f20f79f4bf27fcea352d93a630122743a2d2999dba01ab843572ea41a31",
+    "model": "stop10",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Pennant",
+    "triangles": 854,
+    "bytes": 836284,
+    "sha256": "f947490c88c2324798ac8257a399b60cea54f05a46c6d746971b7be6c98468d4",
+    "model": "act10",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Sunset",
+    "triangles": 14206,
+    "bytes": 2981932,
+    "sha256": "54d6bc730c0489457ed00936b7ed61d4179dedcc5048ba2391ef795fb7a836a2",
+    "model": "sunset",
+    "primitives": 10,
+    "authoring_primitives": 32
+  },
+  {
+    "name": "City whitewall",
+    "triangles": 840,
+    "bytes": 837356,
+    "sha256": "831a8093f0bc00c49f39010113cc32fb570af3978c702e7745143064a56251b3",
+    "model": "tyre11",
+    "primitives": 3,
+    "authoring_primitives": 7
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322132,
+    "sha256": "7e2384a91287cf48c6632e8854952ce35bb43a0b43716cb9d3942b5c6b9f512d",
+    "model": "coil11",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3200,
+    "sha256": "7beae32e53dd16d2d0adfde73a6198488184afd6d43f85a1486a316d9bea5766",
+    "model": "hub11",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "42cde64e0b9fad84c5c902de417fb1e52b537a94d36e47a164460c9d0af099f3",
+    "model": "arm11",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320048,
+    "sha256": "b5a6b93ac45eca07ab19cd7e1c917512ff5e1fbec56fe77e5a0c7ff28d38a00f",
+    "model": "steer11",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 280,
+    "bytes": 82016,
+    "sha256": "be544b68d002ba91c924436b4e5147b8049b249f78f8b9597ccf138d3879fb6e",
+    "model": "head11",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 216,
+    "bytes": 8184,
+    "sha256": "bf806f5eed178959aa1d199e50cb0baf3298fae9e91d5092cfe497633851ddeb",
+    "model": "stop11",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Splinter",
+    "triangles": 9595,
+    "bytes": 2227824,
+    "sha256": "0cacf9c7f7960b1455af15b59c3fbd36200906a6eb9cae00412d10453f853410",
+    "model": "soapbox",
+    "primitives": 8,
+    "authoring_primitives": 23
+  },
+  {
+    "name": "Pram wheel",
+    "triangles": 1707,
+    "bytes": 924660,
+    "sha256": "7ab710f1435beb90f46b8b0878f38e8367627e169f2323298afaaa42da2c901f",
+    "model": "tyre12",
+    "primitives": 3,
+    "authoring_primitives": 5
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322132,
+    "sha256": "979d532494c313ebe0e12562f969452235c99f5ac59f9ca6ac4105e86de9e5cf",
+    "model": "coil12",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3200,
+    "sha256": "62ae2dc9116cc2abe02f47274a07057f3b5eb6fd9ab1f5230b488a2af067394d",
+    "model": "hub12",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "42cde64e0b9fad84c5c902de417fb1e52b537a94d36e47a164460c9d0af099f3",
+    "model": "arm12",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320040,
+    "sha256": "6741530a0eb9f6082753a90eb8a94d57a664bf1cd10d88376986702e742e7384",
+    "model": "steer12",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 334,
+    "bytes": 85012,
+    "sha256": "89c0e5dd5f63e3c463eda131a094d1aa15d9383790b65275990bf5feafaca86d",
+    "model": "head12",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 120,
+    "bytes": 4504,
+    "sha256": "6b507b43f97d25dbc24cf440db6cc45cb161caaf0f093e8fac9e155e04f45f62",
+    "model": "stop12",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Pennant",
+    "triangles": 222,
+    "bytes": 966740,
+    "sha256": "d3e8a481db201c4bf8d65e77937628a639277c1741010e147d1e2f2e323f85c5",
+    "model": "act12",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Blue Streak",
+    "triangles": 13630,
+    "bytes": 1986784,
+    "sha256": "5a6ef39b4b7ec1217a977314992f506d8c2ba9372ada7ea97e5299833bb82f52",
+    "model": "rally",
+    "primitives": 7,
+    "authoring_primitives": 22
+  },
+  {
+    "name": "Spoked wheel",
+    "triangles": 1052,
+    "bytes": 592832,
+    "sha256": "37843da7c9c3087db7f1e4c49233ce0cbc3719a8ce3aa003b2f81a9e885c821e",
+    "model": "tyre13",
+    "primitives": 2,
+    "authoring_primitives": 6
+  },
+  {
+    "name": "Spring and damper",
+    "triangles": 252,
+    "bytes": 322132,
+    "sha256": "d05bfeb8283e0ca18df6a107bb9f860a144fa0928cf1ae0a76912f20c7b064e6",
+    "model": "coil13",
+    "primitives": 3,
+    "authoring_primitives": 3
+  },
+  {
+    "name": "Hub carrier",
+    "triangles": 68,
+    "bytes": 3200,
+    "sha256": "6ff30c0d1d703e131a7628568e6afc8607b83ba0749b092020bd7d11219caef1",
+    "model": "hub13",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Wishbone",
+    "triangles": 24,
+    "bytes": 2056,
+    "sha256": "42cde64e0b9fad84c5c902de417fb1e52b537a94d36e47a164460c9d0af099f3",
+    "model": "arm13",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Bakelite steering",
+    "triangles": 228,
+    "bytes": 320044,
+    "sha256": "504a93ee8976ba78bbfbe102f3fcd75a5bf2e38499ebc81df8cf39b99af29c8f",
+    "model": "steer13",
+    "primitives": 2,
+    "authoring_primitives": 4
+  },
+  {
+    "name": "Driving lights",
+    "triangles": 300,
+    "bytes": 87132,
+    "sha256": "b712993744982934cd38439586102454aea831e3c9d6fe43b0e4c75d60888b49",
+    "model": "head13",
+    "primitives": 1,
+    "authoring_primitives": 1
+  },
+  {
+    "name": "Brake lamps",
+    "triangles": 72,
+    "bytes": 3588,
+    "sha256": "3ea448c693df1997fcffe64f2025caa13dcfacc7d1ab75286426941d803e779d",
+    "model": "stop13",
+    "primitives": 1,
+    "authoring_primitives": 1
+  }
+]

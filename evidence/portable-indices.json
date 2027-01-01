@@ -1,0 +1,44 @@
+[
+  {
+    "file": "button.glb",
+    "old": 2498892,
+    "new": 2403508,
+    "index_buffers": 18,
+    "attributes_images_indices_animation_match": true
+  },
+  {
+    "file": "comet.glb",
+    "old": 2198688,
+    "new": 2155924,
+    "index_buffers": 16,
+    "attributes_images_indices_animation_match": true
+  },
+  {
+    "file": "frank.glb",
+    "old": 2331304,
+    "new": 2271476,
+    "index_buffers": 15,
+    "attributes_images_indices_animation_match": true
+  },
+  {
+    "file": "grape.glb",
+    "old": 2644704,
+    "new": 2561308,
+    "index_buffers": 16,
+    "attributes_images_indices_animation_match": true
+  },
+  {
+    "file": "parcel.glb",
+    "old": 2814276,
+    "new": 2720668,
+    "index_buffers": 18,
+    "attributes_images_indices_animation_match": true
+  },
+  {
+    "file": "tango.glb",
+    "old": 2045496,
+    "new": 1989012,
+    "index_buffers": 21,
+    "attributes_images_indices_animation_match": true
+  }
+]

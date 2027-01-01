@@ -1,0 +1,864 @@
+[
+  {
+    "name": "Button",
+    "panels": [
+      {
+        "key": "bonnet",
+        "name": "Bonnet",
+        "pivot": [
+          0.0,
+          1.0119733600616454,
+          -0.669
+        ],
+        "turns": [
+          {
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "radians": 1.1344640137963142,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 1048,
+        "witness": [
+          [
+            0.053,
+            1.03,
+            -0.991
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          0.17
+        ]
+      },
+      {
+        "key": "left",
+        "name": "Left door",
+        "pivot": [
+          -0.755,
+          0.664,
+          -0.351
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.16892355748629284,
+              -0.9384642082571825,
+              0.30124701085055555
+            ],
+            "radians": 1.0995574287564276,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 657,
+        "witness": [
+          [
+            -0.853,
+            0.704,
+            0.155
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          0.30199999999999994
+        ]
+      },
+      {
+        "key": "right",
+        "name": "Right door",
+        "pivot": [
+          0.755,
+          0.664,
+          -0.351
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.16892355748629284,
+              0.9384642082571825,
+              -0.30124701085055555
+            ],
+            "radians": 1.0995574287564276,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 657,
+        "witness": [
+          [
+            0.853,
+            0.704,
+            0.155
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          0.30199999999999994
+        ]
+      },
+      {
+        "key": "boot",
+        "name": "Drop boot",
+        "pivot": [
+          0.0,
+          0.478,
+          1.347
+        ],
+        "turns": [
+          {
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "radians": 1.5184364492350666,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 498,
+        "witness": [
+          [
+            0,
+            0.621,
+            1.386
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          0.213
+        ]
+      }
+    ],
+    "drives": [],
+    "steps": 81,
+    "wheel_poses": 24,
+    "pair_checks": 1014,
+    "gear_checks": 0,
+    "lamp_poses": 0,
+    "faults": 0
+  },
+  {
+    "name": "Special Delivery",
+    "panels": [
+      {
+        "key": "bonnet",
+        "name": "Bonnet",
+        "pivot": [
+          0.0,
+          0.9426169781684876,
+          -0.825
+        ],
+        "turns": [
+          {
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "radians": 1.1344640137963142,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 992,
+        "witness": [
+          [
+            0.053,
+            0.97,
+            -1.136
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          0.178
+        ]
+      },
+      {
+        "key": "left",
+        "name": "Left door",
+        "pivot": [
+          -0.688,
+          0.613,
+          -0.55
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.16892355748629284,
+              -0.9384642082571825,
+              0.30124701085055555
+            ],
+            "radians": 1.1868238913561442,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 587,
+        "witness": [
+          [
+            -0.853,
+            0.628,
+            -0.094
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          0.347
+        ]
+      },
+      {
+        "key": "right",
+        "name": "Right door",
+        "pivot": [
+          0.688,
+          0.613,
+          -0.55
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.16892355748629284,
+              0.9384642082571825,
+              -0.30124701085055555
+            ],
+            "radians": 1.1868238913561442,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 587,
+        "witness": [
+          [
+            0.853,
+            0.628,
+            -0.094
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          0.347
+        ]
+      },
+      {
+        "key": "rear_left",
+        "name": "Left cargo door",
+        "pivot": [
+          -0.403,
+          0.491,
+          1.3445680000000002
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.0,
+              -0.9827830655313158,
+              0.18476321631988737
+            ],
+            "radians": 1.6406094968746698,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 308,
+        "witness": [
+          [
+            -0.179,
+            0.666,
+            1.399
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          0.241
+        ]
+      },
+      {
+        "key": "rear_right",
+        "name": "Right cargo door",
+        "pivot": [
+          0.403,
+          0.491,
+          1.3445680000000002
+        ],
+        "turns": [
+          {
+            "axis": [
+              0.0,
+              0.9827830655313158,
+              -0.18476321631988737
+            ],
+            "radians": 1.6406094968746698,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 308,
+        "witness": [
+          [
+            0.179,
+            0.666,
+            1.399
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          0.241
+        ]
+      }
+    ],
+    "drives": [],
+    "steps": 81,
+    "wheel_poses": 24,
+    "pair_checks": 1690,
+    "gear_checks": 0,
+    "lamp_poses": 0,
+    "faults": 0
+  },
+  {
+    "name": "Red Racer",
+    "panels": [
+      {
+        "key": "bonnet",
+        "name": "Engine cowling",
+        "pivot": [
+          2.5650325978345928e-17,
+          0.9790670590400696,
+          -0.291
+        ],
+        "turns": [
+          {
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "radians": 1.0471975511965976,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 732,
+        "witness": [
+          [
+            0.053,
+            1.004,
+            -0.78
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          0.212
+        ]
+      }
+    ],
+    "drives": [],
+    "steps": 81,
+    "wheel_poses": 24,
+    "pair_checks": 0,
+    "gear_checks": 0,
+    "lamp_poses": 0,
+    "faults": 0
+  },
+  {
+    "name": "Grape Stomper",
+    "panels": [
+      {
+        "key": "tailgate",
+        "name": "Tailgate",
+        "pivot": [
+          0.0,
+          1.343,
+          1.446
+        ],
+        "turns": [
+          {
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "radians": 1.5707963267948966,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 212,
+        "witness": [
+          [
+            0,
+            1.486,
+            1.543
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          0.264
+        ]
+      },
+      {
+        "key": "bonnet",
+        "name": "Bonnet",
+        "pivot": [
+          0.0,
+          1.6907034683227542,
+          -0.711
+        ],
+        "turns": [
+          {
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "radians": 1.1344640137963142,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 420,
+        "witness": [
+          [
+            0.053,
+            1.758,
+            -0.983
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          0.192
+        ]
+      },
+      {
+        "key": "left",
+        "name": "Left door",
+        "pivot": [
+          -0.666,
+          1.456,
+          -0.331
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.11010198368756816,
+              -0.9330676583692218,
+              0.34243583062150434
+            ],
+            "radians": 1.0995574287564276,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 480,
+        "witness": [
+          [
+            -0.853,
+            1.399,
+            0.04
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          0.32399999999999995
+        ]
+      },
+      {
+        "key": "right",
+        "name": "Right door",
+        "pivot": [
+          0.666,
+          1.456,
+          -0.331
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.11010198368756816,
+              0.9330676583692218,
+              -0.34243583062150434
+            ],
+            "radians": 1.0995574287564276,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 480,
+        "witness": [
+          [
+            0.853,
+            1.399,
+            0.04
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          0.32399999999999995
+        ]
+      }
+    ],
+    "drives": [],
+    "steps": 81,
+    "wheel_poses": 24,
+    "pair_checks": 1014,
+    "gear_checks": 0,
+    "lamp_poses": 0,
+    "faults": 0
+  },
+  {
+    "name": "Tangerine",
+    "panels": [
+      {
+        "key": "bonnet",
+        "name": "Front boot",
+        "pivot": [
+          0.0,
+          0.5918535847663879,
+          -0.66
+        ],
+        "turns": [
+          {
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "radians": 1.0471975511965976,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 584,
+        "witness": [
+          [
+            0.053,
+            0.561,
+            -1.022
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          0.18
+        ]
+      },
+      {
+        "key": "left",
+        "name": "Left scissor door",
+        "pivot": [
+          -0.635,
+          0.606,
+          -0.384
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.0,
+              -1.0,
+              -0.0
+            ],
+            "radians": 0.29670597283903605,
+            "start": 0.0,
+            "end": 0.28
+          },
+          {
+            "axis": [
+              -1.0,
+              -0.0,
+              -0.0
+            ],
+            "radians": 1.1519173063162575,
+            "start": 0.28,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 531,
+        "witness": [
+          [
+            -0.853,
+            0.461,
+            0.18
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          0.33299999999999996
+        ]
+      },
+      {
+        "key": "right",
+        "name": "Right scissor door",
+        "pivot": [
+          0.635,
+          0.606,
+          -0.384
+        ],
+        "turns": [
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "radians": 0.29670597283903605,
+            "start": 0.0,
+            "end": 0.28
+          },
+          {
+            "axis": [
+              -1.0,
+              -0.0,
+              -0.0
+            ],
+            "radians": 1.1519173063162575,
+            "start": 0.28,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 12,
+        "triangles": 531,
+        "witness": [
+          [
+            0.853,
+            0.461,
+            0.18
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          0.33299999999999996
+        ]
+      },
+      {
+        "key": "engine",
+        "name": "Engine cover",
+        "pivot": [
+          0.0,
+          0.894,
+          0.633
+        ],
+        "turns": [
+          {
+            "axis": [
+              -1.0,
+              -0.0,
+              -0.0
+            ],
+            "radians": 1.0995574287564276,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 204,
+        "witness": [
+          [
+            0.096,
+            0.861,
+            0.961
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          0.119
+        ]
+      }
+    ],
+    "drives": [],
+    "steps": 81,
+    "wheel_poses": 24,
+    "pair_checks": 1014,
+    "gear_checks": 0,
+    "lamp_poses": 141,
+    "faults": 0
+  },
+  {
+    "name": "Top Dog",
+    "panels": [
+      {
+        "key": "bonnet",
+        "name": "Mustard lid",
+        "pivot": [
+          2.0103187416103437e-17,
+          1.0996519090909092,
+          -1.2226363636363635
+        ],
+        "turns": [
+          {
+            "axis": [
+              -1.0,
+              -0.0,
+              -0.0
+            ],
+            "radians": 0.9773843811168246,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass_triangles": 0,
+        "triangles": 1836,
+        "witness": [
+          [
+            0.053,
+            1.306,
+            -0.324
+          ],
+          [
+            0,
+            -1,
+            0
+          ],
+          0.211
+        ]
+      }
+    ],
+    "drives": [
+      {
+        "key": "gear_1",
+        "name": "18 tooth wheel",
+        "pivot": [
+          0.032,
+          0.932,
+          -0.857
+        ],
+        "turns": [
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "radians": 6.283185307179586,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.5
+      },
+      {
+        "key": "gear_2",
+        "name": "12 tooth wheel",
+        "pivot": [
+          0.032,
+          0.932,
+          -0.617
+        ],
+        "turns": [
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "radians": 6.283185307179586,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": -0.75
+      },
+      {
+        "key": "gear_3",
+        "name": "16 tooth wheel",
+        "pivot": [
+          0.032,
+          0.932,
+          -0.393
+        ],
+        "turns": [
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "radians": 6.283185307179586,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.5625
+      }
+    ],
+    "steps": 81,
+    "wheel_poses": 24,
+    "pair_checks": 0,
+    "gear_checks": 81,
+    "lamp_poses": 0,
+    "faults": 0
+  }
+]
