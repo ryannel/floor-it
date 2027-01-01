@@ -186,6 +186,10 @@ def street(a, w):
     from kerbs import rails
     if w.k < 3:
         rails(a, w)
+    # A strip on the parquet is a few hundredths of the tyre radius.
+    # The wheel sweep uses these triangles too. A thick decal turns
+    # the seam into an unintended bump stop at launch.
+    paper = 0.008 if w.k == 0 else 0.037
     for side in (-1, 1):
         for i, s in enumerate(np.arange(1.0, w.length, 5.6)):
             # Short torn pieces of tape mark both sides, through both forks.
@@ -194,13 +198,13 @@ def street(a, w):
             open_floor = w.k < 3 and not (w.start-6 < s < w.end+4 or w.k==0 and MOON[0]-6<s<MOON[1]+4)
             if not open_floor or i%3!=2:
                 span=2.28 if open_floor else 4.16
-                strip(a, w, s, s + span, side * 7.52, 0.524, tape if i % 3 else pale_blue)
+                strip(a, w, s, s + span, side * 7.52, 0.524, tape if i % 3 else pale_blue, paper)
             if (
                 w.start + 4.0 < s < w.end - 5.0
                 or w.k == 0
                 and MOON[0] + 3.0 < s < MOON[1] - 5.0
             ):
-                strip(a, w, s, s + 3.75, side * 0.334, 0.512, tape, 0.052)
+                strip(a, w, s, s + 3.75, side * 0.334, 0.512, tape, 0.012 if w.k==0 else 0.052)
     for i, s in enumerate(np.arange(2.0, w.length, 11.3)):
         if w.k == 0 and (MOON[0] - 6.0 < s < MOON[1] + 4.0 or abs(s - RAIL) < 4.0):
             continue
@@ -224,7 +228,7 @@ def street(a, w):
                 0.74 * i + 0.37,
                 0.744,
                 pen if (k + i) % 2 else pale,
-                0.057,
+                0.009 if w.k==0 else 0.057,
             )
     for j in w.jumps:
         if w.k != 4:
