@@ -16,10 +16,7 @@ fn start(k: Kit) -> Race {
         ..Default::default()
     };
     r.kit[0] = k;
-    r.kit[1] = Kit {
-        auto: false,
-        ..Kit::new(0)
-    };
+    r.kit[1] = Kit::new(0);
     r.start(true);
     while r.stage != Phase::Run {
         r.tick([Input::default(); 2]);

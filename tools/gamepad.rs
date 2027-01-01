@@ -5,24 +5,19 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
 
-fn start(auto: bool) -> Race {
+fn start() -> Race {
     let mut r = Race {
         course: 0,
         extras: false,
         ..Race::default()
     };
-    r.kit[0] = Kit {
-        auto,
-        ..Kit::new(0)
-    };
-    r.kit[1] = Kit {
-        auto: false,
-        ..Kit::new(0)
-    };
+    r.kit[0] = Kit::new(0);
+    r.kit[1] = Kit::new(0);
     r.start(true);
     while r.stage != Phase::Run {
         r.tick([Input::default(); 2]);
@@ -40,7 +35,7 @@ fn pad(r: &mut Race, a: Input) {
 }
 fn main() {
     for style in ["coast", "burst", "sweep"] {
-        let mut r = start(true);
+        let mut r = start();
         let mut top = 0f32;
         let mut vmax = 0f32;
         let mut wall = 0;
@@ -49,17 +44,19 @@ fn main() {
         let mut to10 = 0.;
         for n in 0..(180 * 120) {
             let t = n as f32 * STEP;
-            let x = if style == "sweep" {
+            let lane = if style == "sweep" {
                 (t * 1.72).sin() * 0.72
             } else {
                 0.
             };
             let a = style != "coast" && n % (12 * 120) == 150;
+            let x = test_drive::lane(&r, 0, -1.87 + lane * 3.);
             pad(
                 &mut r,
                 Input {
                     x,
                     a,
+                    gas: 1.,
                     ..Default::default()
                 },
             );
@@ -98,7 +95,7 @@ fn main() {
         );
     }
     for turn in [0.35, 0.65, 1.] {
-        let mut r = start(false);
+        let mut r = start();
         r.players[0].x = 0.;
         r.players[0].d = 4.;
         r.players[0].speed = 21.;

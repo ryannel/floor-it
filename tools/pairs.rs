@@ -5,6 +5,7 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
@@ -35,7 +36,7 @@ fn racing(r: &Race, i: usize) -> Input {
         aim = a.clean_x();
     }
     Input {
-        x: ((aim - p.x - 0.09 * p.dx) * 0.27).clamp(-1., 1.),
+        x: test_drive::lane(r, i, aim),
         y: if w.id == 3 {
             piece.map_or((r.elapsed * 1.12).sin() * 0.32, |gate| gate.y / 3.97)
         } else {
@@ -51,21 +52,18 @@ fn racing(r: &Race, i: usize) -> Input {
                 > 0.937
                 || p.tow > 0.16
                 || p.d > r.distance() - 49.),
-        b: p.trick_cd <= 0. && r.elapsed > 3.5,
         ..Input::default()
     }
 }
 fn main() {
-    println!(
-        "Two-player mixed practice runs. Automatic throttle and steering assist on. No guests."
-    );
+    println!("Two-player mixed practice runs. Both pads apply throttle and steer. No guests.");
     println!(
         "All 30 assignments of different cars, each from both starting positions. Finishing gaps are absolute seconds."
     );
     for style in 0..4 {
         println!(
             "{} against an active driver",
-            ["Hands off", "Occasional A", "Hold A", "A on the straight"][style]
+            ["No boost", "Occasional A", "Hold A", "A on the straight"][style]
         );
         let mut total = vec![];
         let mut wins = 0;
@@ -91,6 +89,7 @@ fn main() {
                         for frame in 0..115 * 120 {
                             if frame % 4 == 0 {
                                 let p = r.players[seat];
+                                keys[seat] = test_drive::pedals(&r, seat);
                                 keys[seat].a =
                                     r.stage == Phase::Run
                                         && match style {

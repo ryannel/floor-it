@@ -6,6 +6,7 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
@@ -16,7 +17,7 @@ fn percentile(xs: &[f32], p: f32) -> f32 {
 fn main() {
     for mode in 0..3 {
         println!(
-            "{} • 1.75 s held brake on the grid, both seats on auto drive",
+            "{} • 1.75 s held brake on the grid, then both pads steer under throttle",
             [
                 "Coast after release",
                 "Tap when charged",
@@ -79,11 +80,11 @@ fn main() {
                                     } else if active {
                                         r.bot(i)
                                     } else {
-                                        Input::default()
+                                        test_drive::pedals(&r, i)
                                     };
                                     keys[i].a = false;
                                     // Allow 0.23 to 0.57 s to notice a full meter. The
-                                    // other driver picks up stars and uses their trick.
+                                    // other driver picks a racing line and manages boost.
                                     if mode > 0 && p.charged() && !wait {
                                         let reaction = 28
                                             + ((r.kit[i].toy * 7 + frame / 41 + course * 3) % 41);

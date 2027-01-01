@@ -27,7 +27,7 @@ def cook(key):
     out = trial / "src"
     src = ROOT / "src"
     out.mkdir(parents=True, exist_ok=True)
-    for pattern in ("**/*.rs", "*.road", "*.bin"):
+    for pattern in ("**/*.rs", "*.road", "*.bin", "*.edges"):
         for f in src.glob(pattern):
             if f.name in (
                 "art.rs",
@@ -43,7 +43,8 @@ def cook(key):
             shutil.copyfile(f, g)
     tools = trial / "tools"
     tools.mkdir(exist_ok=True)
-    shutil.copyfile(ROOT / "tools" / "fort_meter.rs", tools / "fort_meter.rs")
+    for helper in ("fort_meter.rs","test_drive.rs"):
+        shutil.copyfile(ROOT / "tools" / helper, tools / helper)
     p.HOME = surface.HOME = cut.HOME = trial
     p.write()
     w = p.WAYS[0]

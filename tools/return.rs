@@ -6,6 +6,7 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
@@ -33,9 +34,12 @@ fn main() {
                     }
                     for tick in 0..2600 {
                         let gap = r.players[1 - seat].d - r.players[seat].d;
-                        let mut keys = [Input::default(); 2];
+                        let mut keys = std::array::from_fn(|i| test_drive::pedals(&r, i));
                         if tick < 210 {
-                            keys[seat].brake = 1.;
+                            keys[seat] = Input {
+                                brake: 1.,
+                                ..Default::default()
+                            };
                         } else if gap <= 5. {
                             at.push(tick as f32 * STEP);
                             break;

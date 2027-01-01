@@ -15,12 +15,6 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
     let mut a = Input::default();
     match r.stage {
         Phase::Box => {
-            // Beginners can race using just the default set. Here both make a gear selection.
-            a.gear = if i == 0 {
-                (26..=30).contains(&f)
-            } else {
-                (14..=17).contains(&f) || (28..=31).contains(&f) || (40..=43).contains(&f)
-            };
             a.a = if i == 0 {
                 (46..=50).contains(&f)
             } else {
@@ -146,12 +140,6 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
                     || (w.id != 0 && ((198.0..248.).contains(&s) || (278.0..351.).contains(&s)))
                     || s > w.length - 64.
                     || q.d - p.d > 10.);
-            a.b = p.trick_cd <= 0.
-                && if i == 0 {
-                    q.d > p.d + 2.55 && q.d < p.d + 38.
-                } else {
-                    r.elapsed > 1.50 && s > 60. && p.d > q.d + 0.6
-                };
             a.solo = i == 0 && r.elapsed > 5. && r.elapsed < 5.12;
         }
         _ => {}
@@ -174,7 +162,6 @@ fn tour(r: &Race, i: usize, f: i32, course: usize, a: &mut Input) {
         if (11..14).contains(&f) && wanted >= 3 {
             a.y = -1.;
         }
-        a.gear = false;
     } else if matches!(r.stage, Phase::Grid | Phase::Run) {
         assert_eq!(r.kit[i].toy, pair[i]);
         // At entry, P2 looks through the windscreen. P1 joins briefly.
@@ -193,27 +180,7 @@ fn tour(r: &Race, i: usize, f: i32, course: usize, a: &mut Input) {
 
 // Round-trip through the same four-decimal pad script and radial dead zone
 // as PadReading. A one-ULP difference can change a later eight-toy pile-up.
-fn stick(input: Input) -> ([f32; 2], Input) {
-    let v = [input.x, input.y];
-    let length = v[0].hypot(v[1]);
-    let raw = if length <= 0.05 {
-        [0., 0.]
-    } else {
-        let scale = (0.15 + 0.85 * length.min(1.)) / length;
-        v.map(|x| format!("{:.4}", x * scale).parse::<f32>().unwrap())
-    };
-    let length = raw[0].hypot(raw[1]);
-    let scale = if length <= 0.15 {
-        0.
-    } else {
-        ((length - 0.15) / (1. - 0.15)).min(1.) / length
-    };
-    let [x, y] = raw.map(|x| {
-        let a = x * scale;
-        if a.abs() > 0.05 { a.clamp(-1., 1.) } else { 0. }
-    });
-    (raw, Input { x, y, ..input })
-}
+mod pad_take;
 fn main() {
     let out = std::env::args_os()
         .nth(1)
@@ -236,7 +203,7 @@ fn main() {
     let mut lift = (std::env::args().nth(4).as_deref() == Some("camera"))
         .then(|| String::from("seat,seconds,height,lift\n"));
     let mut record = String::from(
-        "frame,player,d,x,height,speed,place,press,launches,attack,route,shortcut,boost,stunned,toast\n",
+        "frame,player,d,x,height,speed,place,press,launches,pedal,route,shortcut,boost,stunned,toast\n",
     );
     while f < end {
         let mut input = std::array::from_fn(|i| {
@@ -246,34 +213,7 @@ fn main() {
             }
             a
         });
-        for (i, a) in input.iter_mut().enumerate() {
-            let mut buttons = vec![];
-            for (b, key) in [
-                (a.a, "SOUTH"),
-                (a.b, "EAST"),
-                (a.setup, "WEST"),
-                (a.solo, "NORTH"),
-                (a.gear, "RIGHT_SHOULDER"),
-                (a.rear, "RIGHT_STICK_CLICK"),
-            ] {
-                if b {
-                    buttons.push(key)
-                }
-            }
-            let ([sx, sy], keys) = stick(*a);
-            *a = keys;
-            let data = format!(
-                r#""buttons":{buttons:?},"axes":{{"RIGHT_TRIGGER":{},"LEFT_STICK_X":{:.4},"LEFT_STICK_Y":{:.4}}}"#,
-                a.gas, sx, sy
-            );
-            if data != prev[i] {
-                if !steps.is_empty() {
-                    steps.push_str(",\n");
-                }
-                write!(&mut steps, "{{\"frame\":{f},\"pad\":{},{data}}}", i + 1).unwrap();
-                prev[i] = data;
-            }
-        }
+        pad_take::append(&mut input, &mut prev, &mut steps, f);
         for _ in 0..4 {
             r.tick(input);
             if let Some(log) = &mut lift
@@ -305,7 +245,7 @@ fn main() {
                     p.place,
                     a.a,
                     p.launches,
-                    a.b,
+                    a.gas,
                     p.route,
                     p.shortcut,
                     p.burn,
@@ -314,7 +254,7 @@ fn main() {
                 )
                 .unwrap();
                 let zone = (p.d / 50.) as i32;
-                if zone != last[i] || a.b || p.vy > 12. && p.air <= 1. / 30. {
+                if zone != last[i] || p.vy > 12. && p.air <= 1. / 30. {
                     println!(
                         "{f:4} P{}  {:>6.1}  x {:>5.2}   {}  {}",
                         i + 1,

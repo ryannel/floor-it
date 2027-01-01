@@ -1,7 +1,7 @@
 """Film a few pictures of actual AppKit play on Thrum's unattended display.
 
-Both drivers pick an upgrade and confirm with one-frame pad taps.
-No real pad, dev bypass or throttle samples are involved.
+Both drivers confirm with one-frame taps, feed in throttle on the grid and
+boost separately. This native timing check uses two scripted controllers.
 """
 
 from pathlib import Path
@@ -71,7 +71,7 @@ def run(full):
 
         sdk.wait_for(opened, "native window", timeout=60)
         first = time.monotonic()
-        # Pillow Fort now runs two 36–42 s laps plus the starting countdown.
+        # Pillow Fort now runs two 42–50 s laps plus the starting countdown.
         # The timed interval must end while both players are still driving.
         checkpoints = [(0, "start"), (3.0, "grid"), (5.8, "race"), (9, "alarm")]
         if full:

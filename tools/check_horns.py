@@ -19,7 +19,7 @@ def tape():
     s.axis(58, 62, 1, "RIGHT_STICK_Y", 1.0)  # bench owner only
     s.axis(58, 62, 2, "RIGHT_STICK_Y", 1.0)
     s.tap(91, 1, "EAST")
-    s.tap(98, 1, "WEST")  # trick, not a horn
+    s.tap(98, 1, "WEST")  # The box only previews a horn on LT.
     s.tap(108, 1, "SOUTH")
     s.tap(113, 2, "SOUTH")
     s.tap(122, 1, "SOUTH")

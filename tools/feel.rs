@@ -5,6 +5,7 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
@@ -30,7 +31,7 @@ fn go(course: usize) -> Race {
     r
 }
 fn tick(r: &mut Race, a: Input) {
-    r.tick([a, Input::default()]);
+    r.tick([Input { gas: 1., ..a }, Input::default()]);
 }
 fn timings() {
     println!(
@@ -105,9 +106,9 @@ fn timings() {
 }
 fn laps() {
     println!(
-        "Mirror Button, two laps, no guests. Both seats use the same inputs, an assisted start and automatic steering."
+        "Mirror Button, two laps, no guests. Both pads use the same button timings, apply throttle and steer their own line."
     );
-    for style in ["coast", "hold", "mash", "pick", "tap", "ready"] {
+    for style in ["plain", "hold", "mash", "pick", "tap", "ready"] {
         for course in 0..5 {
             let mut r = Race {
                 course,
@@ -140,11 +141,11 @@ fn laps() {
                     "pick" => frame % 942 < 140,
                     _ => false,
                 };
-                let a = Input {
+                let pad = std::array::from_fn(|i| Input {
                     a: key,
-                    ..Input::default()
-                };
-                r.tick([a, a]);
+                    ..test_drive::pedals(&r, i)
+                });
+                r.tick(pad);
                 let p = r.players[0];
                 let q = r.players[1];
                 if p.finish.is_some() && q.finish.is_some() {
@@ -185,7 +186,7 @@ fn laps() {
             let other = r.players[1];
             m.sort_by(f32::total_cmp);
             println!(
-                "{style:>5}  {course} | {:>5.1}s | {burns:>2} manual {flares:>2} ramps {:>3.0}% lit | {:>5.2}s median | {:>2}/{:>2} stars {:>2}/{:>2} hits | {swaps:>2} swaps {:>2.0}% close | gap {:+.3}s",
+                "{style:>5}  {course} | {:>5.1}s | {burns:>2} manual {flares:>2} ramps {:>3.0}% lit | {:>5.2}s median | {:>2}/{:>2} pickups {:>2}/{:>2} hits | {swaps:>2} swaps {:>2.0}% close | gap {:+.3}s",
                 p.finish.unwrap_or(200.),
                 100. * active as f32 / interval as f32,
                 m.get(m.len() / 2).unwrap_or(&0.),

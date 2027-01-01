@@ -216,7 +216,12 @@ if __name__ == "__main__":
     assert not any(row.get("axes", [0] * 6)[-1] for row in taps)
     from drive_check import confirm
 
-    confirm([OUT / "quick-taps.png"], OUT / "quick-taps.jsonl")
+    # A ready tap cannot move a car. The two idle players must receive
+    # their joining pulse and no driving pulses. Compare with the same
+    # dashboard under RT, where each pad must report driving feedback.
+    assert not any(row["frame"] > 40 and "rumble" in row for row in taps)
+    live = confirm([OUT / "quick-taps.png", OUT / "launch.png"], OUT / "launch.jsonl")
+    assert min(live["driving_pulses"]) > 0, live
     sp.run(
         [
             BIN,

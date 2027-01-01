@@ -14,10 +14,7 @@ fn start(k: Kit) -> Race {
         ..Default::default()
     };
     r.kit[0] = k;
-    r.kit[1] = Kit {
-        auto: false,
-        ..Kit::new(0)
-    };
+    r.kit[1] = Kit::new(0);
     r.start(true);
     while r.stage != Phase::Run {
         r.tick([Input::default(); 2]);
@@ -31,12 +28,11 @@ fn main() {
         "car,line,power,entry,seal,apex,exit,pull,station,offset,angle,loose,hit,wide,energy,heat,scrub,peak,catch,spurts"
     );
     for idx in 0..20 {
-        let mut kit = if idx < 6 {
+        let kit = if idx < 6 {
             Kit::new(idx)
         } else {
             Kit::guest(idx - 6)
         };
-        kit.auto = false;
         for power in ["gas", "boost", "lift"] {
             for line in ["normal", "tap", "drift"] {
                 let mut r = start(kit);
@@ -53,10 +49,17 @@ fn main() {
                 let mut read = [0f32; 5];
                 let mut q = [0f32; 10];
                 for n in 0..390 {
-                    let press = if line == "drift" && (12..264).contains(&n) {
-                        0.62
-                    } else {
+                    let line_x = drivers::aim_stick(&r.players[0], kit, w, 0., 1.);
+                    let press = if line == "drift" {
+                        match n {
+                            12..264 => line_x.clamp(0.39, 0.84),
+                            264..284 => 0.,
+                            _ => line_x,
+                        }
+                    } else if line == "tap" && (24..36).contains(&n) {
                         0.
+                    } else {
+                        line_x
                     };
                     let brake = if line != "normal" && (24..36).contains(&n) {
                         1.

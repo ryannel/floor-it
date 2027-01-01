@@ -17,8 +17,6 @@ fn main() {
         for firm in [false, true] {
             let k = Kit {
                 firm,
-                gear: 1,
-                auto: false,
                 ..Kit::new(i)
             };
             let [_, _, yaw, _] = stop(k, [Oak, Milk, Oak, Milk], 0.);

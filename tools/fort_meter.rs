@@ -5,12 +5,13 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
 use std::fmt::Write as _;
 use track::{MOON, RAIL, REWIND, SNOOZE, TV};
-const STYLE: [&str; 6] = ["watch", "tap", "read", "mixed", "delay", "mirror"];
+const STYLE: [&str; 6] = ["steady", "tap", "read", "mixed", "delay", "mirror"];
 const MODES: [Pace; 3] = [Pace::Easy, Pace::Club, Pace::Quick];
 fn press(r: &Race, i: usize, style: usize) -> Input {
     if r.stage != Phase::Run {
@@ -20,7 +21,7 @@ fn press(r: &Race, i: usize, style: usize) -> Input {
     let w = r.track();
     let s = w.wrap(p.d);
     let elapsed = r.elapsed;
-    let mut a = Input::default();
+    let mut a = test_drive::pedals(r, i);
     let player = (r.heat as usize - 1) % 2;
     let active = match style {
         0 => return a,
@@ -78,17 +79,10 @@ fn press(r: &Race, i: usize, style: usize) -> Input {
                 -3.13
             };
         }
-        a.x = ((x - p.x - 0.088 * p.dx) * 0.292).clamp(-1., 1.);
+        a.x = test_drive::lane(r, i, x);
         a.a = p.charged()
             && elapsed > 0.93
             && (w.bend(p.d + 10.).abs() < 0.033 || p.tow > 0.29 || r.distance() - p.d < 62.);
-        a.b = elapsed > 4.5
-            && p.trick_cd <= 0.
-            && match r.kit[i].trick {
-                0 => p.place != 1 && !p.burn && !a.a && (elapsed * 2.).fract() < 0.19,
-                1 => p.place < r.active() && p.route == 0,
-                _ => p.place > 1 || p.route == 1,
-            };
     }
     a
 }
@@ -113,8 +107,6 @@ struct Record {
     high: u32,
     low: u32,
     paw: u32,
-    dirty: u32,
-    pumps: u32,
     burns: u32,
     left: u32,
     braked: u32,
@@ -149,33 +141,11 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
     r.kit[n % 2] = Kit::new(car);
     r.kit[1 - n % 2] = Kit::new(if style == 5 { car } else { opp });
     if calibrate {
-        // Cross-over design. Swap ONLY the accessory or the car. Equal
-        // samples per seat, heat, toy and opponent, grid seed unchanged.
-        let code = task / count;
-        let mut a = Kit::new((code / 12) % 6);
-        let mut b = a;
-        match code % 12 {
-            pair @ 0..=5 => {
-                let route = pair % 3;
-                let other = (route + 1) % 3;
-                if pair < 3 {
-                    a.trick = route;
-                    b.trick = other;
-                } else {
-                    a.gear = route;
-                    b.gear = other;
-                }
-            }
-            6 => {
-                b.firm = true;
-            }
-            _ => {
-                b = Kit::new((a.toy + code % 12 - 6) % 6);
-            }
-        }
-        let swap = code / 72;
-        r.kit[swap] = a;
-        r.kit[1 - swap] = b;
+        // Run the same pair both ways round at each seed, including
+        // mirror matches to expose an advantage from a starting slot.
+        let pair = task / count;
+        r.kit[0] = Kit::new(pair / 6);
+        r.kit[1] = Kit::new(pair % 6);
     }
     r.start(true);
     let mut record = [Record::default(); SLOTS];
@@ -213,9 +183,6 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
                     m.first = now
                 }
             }
-            if p.trick_cd > old.trick_cd {
-                m.pumps += 1
-            }
             if p.shortcut && !old.shortcut {
                 m.cuts += 1
             }
@@ -226,7 +193,6 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
             if p.hits > old.hits {
                 match p.struck {
                     Impact::Paw => m.paw += 1,
-                    Impact::Mustard | Impact::Marbles => m.dirty += 1,
                     _ => (),
                 }
             }
@@ -244,7 +210,7 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
                 m.cruise += 1
             }
             if trace && (step % 12 == 0 || p.finish.is_some()) {
-                writeln!(output,"{now:0.3},{i},{:0.3},{:0.2},{:0.2},{},{:0.2},{},{},{},{},{},{:0.2},{:?},{:0.2},{:0.2},{},{},{},{},{},{:0.2},{:0.2},{:0.2},{:0.2},{},{},{},{},{},{},{},{},{},{},{},{},{},{:0.2},{:0.2},{:0.2}",p.d,p.x,p.speed,p.place,p.fuel,p.burn as u8,p.hits,p.route,p.shortcut as u8,p.pads,r.brains[i].aim,r.brains[i].goal,key.gas,key.brake,key.a as u8,key.b as u8,p.bursts,p.launches,p.trick_cd,p.tow,p.draft,p.height,p.tyres.scrub,p.toast,if p.say>0.{1}else{0},r.kit[i].toy,r.kit[i].guest as u8,r.ringing() as u8,r.morning.asleep() as u8,p.trip.snoozed as u8,p.trip.rewinds,p.trip.jumps,p.trip.knocks,p.drift.caught,p.trip.express,p.springs.contacts,p.boost_age,key.x,p.dx).unwrap();
+                writeln!(output,"{now:0.3},{i},{:0.3},{:0.2},{:0.2},{},{:0.2},{},{},{},{},{},{:0.2},{:?},{:0.2},{:0.2},{},{},{},{},{},{:0.2},{:0.2},{:0.2},{:0.2},{},{},{},{},{},{},{},{},{},{},{},{},{},{:0.2},{:0.2},{:0.2}",p.d,p.x,p.speed,p.place,p.fuel,p.burn as u8,p.hits,p.route,p.shortcut as u8,p.pads,r.brains[i].aim,r.brains[i].goal,key.gas,key.brake,key.a as u8,p.drift.loose,p.bursts,p.launches,p.power.rev,p.tow,p.draft,p.height,p.tyres.scrub,p.toast,if p.say>0.{1}else{0},r.kit[i].toy,r.kit[i].guest as u8,r.ringing() as u8,r.morning.asleep() as u8,p.trip.snoozed as u8,p.trip.rewinds,p.trip.jumps,p.trip.knocks,p.drift.caught,p.trip.express,p.springs.contacts,p.boost_age,key.x,p.dx).unwrap();
             }
             if now < 2.25 {
                 continue;
@@ -342,7 +308,6 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
         .unwrap();
         for v in [
             p.bursts,
-            m.pumps,
             p.pads,
             p.launches,
             p.hits,
@@ -350,14 +315,12 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
             m.low,
             m.cuts,
             m.paw,
-            m.dirty,
             p.trip.express as u32,
             p.drift.caught as u32,
             p.trip.jumps as u32,
             p.trip.knocks as u32,
             p.trip.snoozed as u32,
             p.trip.rewinds as u32,
-            (p.trip.restored * 1000.) as u32,
             m.swaps,
             m.tap,
             m.passes,
@@ -383,20 +346,11 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
         ] {
             write!(output, ",{:0.4}", v).unwrap()
         }
-        let test = match (task / count) % 12 {
-            0..=2 => "trick",
-            3..=5 => "gear",
-            6 => "spring",
-            _ => "body",
-        };
         writeln!(
             output,
-            ",{},{},{},{},{},{}",
-            if calibrate { test } else { "grid" },
+            ",{},{},{}",
+            if calibrate { "body" } else { "grid" },
             task,
-            t.trick,
-            t.gear,
-            t.firm as u8,
             r.heat
         )
         .unwrap();
@@ -408,7 +362,7 @@ fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|s| s == "--trace") {
         println!(
-            "time,car,d,x,speed,place,fuel,burn,hits,route,cut,stars,aim,intent,gas,brake,a,b,boosts,launches,cooldown,tow,draft,height,scrub,toast,visible,toy,guest,alarm,asleep,pressed,rewinds,vaults,rail,pairs,tubes,contacts,age,stick,dx"
+            "time,car,d,x,speed,place,fuel,burn,hits,route,cut,pads,aim,intent,gas,brake,a,drift,boosts,launches,rev,tow,draft,height,scrub,toast,visible,toy,guest,alarm,asleep,pressed,rewinds,vaults,rail,pairs,tubes,contacts,age,stick,dx"
         );
         let run_id: usize = args[1].parse().unwrap();
         let style: usize = args[2].parse().unwrap();
@@ -433,10 +387,7 @@ fn main() {
         .flat_map(|l| l * STYLE.len() * count..(l + 1) * STYLE.len() * count)
         .collect();
     if calibrate {
-        // Ordered car matchups already include the reversed seats.
-        tasks = (0..144 * count)
-            .filter(|&j| j / count < 72 || (j / count) % 12 <= 6)
-            .collect()
+        tasks = (0..36 * count).collect();
     }
     let threads = args.get(2).map_or(Ok(4), |t| t.parse()).unwrap();
     let mut parts: Vec<(usize, String)> = std::thread::scope(|s| {
@@ -459,7 +410,7 @@ fn main() {
             .collect()
     });
     println!(
-        "pace,style,race,seat,effort,toy,place,time,first,lap,launch,boosts,tricks,stars,jumps,hits,high,low,cuts,paws,dirty,tubes,pairs,vaults,rail,snoozed,rewinds,restored_ms,changes,switches,passes,lost,wall,decisions,duel,near,crowd,tow,overlap,jam,boxed,burn,brake,skid,draft,lead,trial,task,trick,gear,firm,heat"
+        "pace,style,race,seat,effort,toy,place,time,first,lap,launch,boosts,pads,jumps,hits,high,low,cuts,paws,tubes,pairs,vaults,rail,snoozed,rewinds,changes,switches,passes,lost,wall,decisions,duel,near,crowd,tow,overlap,jam,boxed,burn,brake,skid,draft,lead,trial,task,heat"
     );
     parts.sort_unstable_by_key(|(id, _)| *id);
     for (_, msg) in parts {

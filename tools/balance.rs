@@ -4,6 +4,7 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
@@ -34,7 +35,7 @@ fn main() {
                     for _ in 0..120 * 115 {
                         let keys = std::array::from_fn(|i| {
                             let p = r.players[i];
-                            let mut a = Input::default();
+                            let mut a = test_drive::pedals(&r, i);
                             let phase = r.elapsed + i as f32 * 1.1;
                             if r.stage != Phase::Run {
                                 return a;
@@ -45,7 +46,6 @@ fn main() {
                                 2 => a.a = true,
                                 _ => {
                                     a.a = p.charged() && phase > 1.1;
-                                    a.b = p.trick_cd <= 0. && r.elapsed > 3.5 + i as f32;
                                     let bot = r.bot(i);
                                     a.x = bot.x;
                                     a.y = bot.y;
@@ -77,7 +77,7 @@ fn main() {
         gaps.sort_by(|a, b| a.total_cmp(b));
         println!(
             "{:17} {:>3}/{count} ({:>4.1}%)    {podium:3}      {:.3} s     {:.3} s",
-            ["coast", "occasional boost", "hold A", "active"][play],
+            ["no boost", "occasional boost", "hold A", "active"][play],
             win,
             win as f32 * 100. / count as f32,
             delay / count as f32,

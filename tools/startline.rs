@@ -28,14 +28,8 @@ fn main() {
         extras: false,
         ..Default::default()
     };
-    r.kit[0] = Kit {
-        auto: scenario == "start" && kick < 0.,
-        ..k
-    };
-    r.kit[1] = Kit {
-        auto: false,
-        ..Kit::new(0)
-    };
+    r.kit[0] = k;
+    r.kit[1] = Kit::new(0);
     r.start(true);
     println!(
         "i d x speed accel u dx yaw vel slip rate stick rack ff fr rf rr lat pull boost rpm gear shift pedal torque cut spin bf bl br heave pitch roll contact grip s1 s2 sat front rear angle aim corner anglefront anglerear fire trans slipcrank crank"

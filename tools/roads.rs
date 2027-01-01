@@ -8,10 +8,7 @@ pub fn count() -> usize {
 /// Exercise visitors with the same controller tape without adding them to the selectable tray.
 pub fn driver(k: usize) -> Kit {
     if cfg!(guests) {
-        Kit {
-            auto: true,
-            ..Kit::guest(k)
-        }
+        Kit::guest(k)
     } else {
         Kit::new(k)
     }
@@ -50,9 +47,15 @@ pub fn drive(
                             _ => 0.,
                         };
                         Input {
-                            x,
+                            x: drivers::aim_stick(
+                                &p,
+                                r.kit[seat],
+                                r.track(),
+                                (if seat == 0 { -1.9 } else { 1.9 }) + x * 3.,
+                                1.,
+                            ),
+                            gas: 1.,
                             a: mode != 0 && p.fuel > 0.998 && r.elapsed > 0.75,
-                            b: mode >= 2 && p.trick_cd <= 0. && r.elapsed > 3.,
                             brake: if mode >= 2 && t % 7.25 < 0.27 {
                                 0.99
                             } else {

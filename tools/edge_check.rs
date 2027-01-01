@@ -5,6 +5,7 @@
 mod race;
 #[path = "../src/suspension.rs"]
 mod suspension;
+mod test_drive;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
@@ -49,7 +50,7 @@ fn main() {
                     let t = r.elapsed;
                     let old = r.players;
                     let key = std::array::from_fn(|i| {
-                        let mut a = Input::default();
+                        let mut a = test_drive::pedals(&r, i);
                         let sign = if i == 0 { -1. } else { 1. };
                         match mode {
                             0 => {}

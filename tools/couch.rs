@@ -9,7 +9,7 @@ mod suspension;
 mod track;
 use race::*;
 
-fn drive(r: &Race, seat: usize, manner: usize) -> Input {
+fn drive(r: &Race, seat: usize, manner: usize, swap: bool) -> Input {
     let p = r.players[seat];
     let mut a = Input::default();
     if p.finish.is_some() {
@@ -17,7 +17,7 @@ fn drive(r: &Race, seat: usize, manner: usize) -> Input {
     }
     match r.stage {
         Phase::Grid => {
-            if manner > 0 && r.countdown < 1.32 && seat == 0 {
+            if !swap && manner > 0 && r.countdown < 1.32 && seat == 0 {
                 a.gas = 0.7;
             }
         }
@@ -27,9 +27,15 @@ fn drive(r: &Race, seat: usize, manner: usize) -> Input {
             let t = r.elapsed;
             let w = r.track();
             let s = w.wrap(p.d);
-            let mut lane = if seat == 0 { -1.97 } else { 1.97 };
+            // In mirror runs swap racing lines while keeping grid, pace and motors fixed.
+            let side = if swap && manner % 2 == 1 {
+                1 - seat
+            } else {
+                seat
+            };
+            let mut lane = if side == 0 { -1.97 } else { 1.97 };
             if (w.fork - 26.0..w.merge).contains(&s) {
-                lane = if seat == 0 { -3.62 } else { 3.65 };
+                lane = if side == 0 { -3.62 } else { 3.65 };
             }
             if manner == 4 {
                 if r.paw_warning(p) {
@@ -43,19 +49,24 @@ fn drive(r: &Race, seat: usize, manner: usize) -> Input {
                 } else if let Some(item) = r.obstacle_ahead(p) {
                     lane = item.clean_x();
                 }
-                a.b = p.trick_cd <= 0. && t > 4. && (t + seat as f32) % 2.8 < 0.24;
+            }
+            // The folding ruler is on the right, with a solid edge.
+            // Both drivers have to stay on the plank until the exit.
+            if p.shortcut {
+                lane = if seat == 0 { 2.43 } else { 5.05 };
             }
             let steer = drivers::aim_stick(&p, r.kit[seat], w, lane, 1.);
             a.x = (steer * 6.).round() / 6.;
-            a.gas = if manner == 0 && steer.abs() > 0.63 {
+            a.gas = if (manner == 0 || swap && manner == 1) && steer.abs() > 0.63 {
                 0.64
             } else {
                 1.
             };
-            if manner == 1 {
+            if swap {
+                a.a = manner >= 2 && p.charged() && p.grounded() && t > 1.12;
+            } else if manner == 1 {
                 a.a = (t - [0.40, 1.26][seat]).abs() < 0.108;
-            }
-            if manner == 2 || manner == 3 && seat == 0 || manner == 4 {
+            } else if manner == 2 || manner == 3 && seat == 0 || manner == 4 {
                 a.a = p.charged() && p.grounded() && t > 0.65 + 0.38 * seat as f32;
             }
         }
@@ -64,7 +75,7 @@ fn drive(r: &Race, seat: usize, manner: usize) -> Input {
     a
 }
 
-fn race_one(heat: usize, mode: usize, pace: Pace) -> String {
+fn race_one(heat: usize, mode: usize, pace: Pace, swap: bool) -> String {
     let mut r = Race {
         pace,
         heat: heat as u32,
@@ -72,7 +83,11 @@ fn race_one(heat: usize, mode: usize, pace: Pace) -> String {
     };
     let first = 2 * (heat % 3);
     for seat in 0..2 {
-        r.kit[seat] = Kit::new(first + (seat + (heat / 3)) % 2);
+        r.kit[seat] = Kit::new(if swap {
+            heat % 6
+        } else {
+            first + (seat + (heat / 3)) % 2
+        });
     }
     let idle = [Input::default(); 2];
     let ok = Input {
@@ -94,7 +109,7 @@ fn race_one(heat: usize, mode: usize, pace: Pace) -> String {
     for f in 0..120 * 170 {
         // React at a human scale rather than tracking the line at 120 Hz.
         if f % 18 == 0 {
-            pad = std::array::from_fn(|i| drive(&r, i, mode));
+            pad = std::array::from_fn(|i| drive(&r, i, mode, swap));
         }
         r.tick(pad);
         if r.stage == Phase::Results {
@@ -165,6 +180,7 @@ fn main() {
         .nth(1)
         .map(|s| s.parse().unwrap())
         .unwrap_or(6);
+    let swap = std::env::args().any(|a| a == "swap");
     let all = std::env::args().any(|a| a == "all");
     let list = if all {
         vec![Pace::Easy, Pace::Club, Pace::Quick]
@@ -175,11 +191,11 @@ fn main() {
         "pace,heat,run,left,right,t1,t2,p1,p2,near,passes,max_gap,lap_gap,boost1,boost2,hits1,hits2,rewind1,rewind2,finishers"
     );
     for pace in list {
-        let runs: Vec<_> = (0..5)
+        let runs: Vec<_> = (0..if swap { 4 } else { 5 })
             .map(|mode| {
                 std::thread::spawn(move || {
                     (0..n)
-                        .map(|heat| race_one(heat, mode, pace))
+                        .map(|heat| race_one(heat, mode, pace, swap))
                         .collect::<Vec<_>>()
                 })
             })

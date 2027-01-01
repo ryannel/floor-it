@@ -97,7 +97,8 @@ fn main() {
         for t in 0..120 * 120 {
             let steer = (t as f32 * 0.0093).sin() * 0.708;
             let a = Input {
-                x: steer,
+                x: race::drivers::aim_stick(&r.players[0], r.kit[0], r.track(), steer * 3., 1.),
+                gas: 1.,
                 a: t % 360 < 210,
                 lights: t % 905 == 1,
                 ..Input::default()

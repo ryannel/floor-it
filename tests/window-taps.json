@@ -20,28 +20,6 @@
       "pad": 2
     },
     {
-      "frame": 5,
-      "pad": 1,
-      "buttons": [
-        "RIGHT_SHOULDER"
-      ]
-    },
-    {
-      "frame": 6,
-      "pad": 1
-    },
-    {
-      "frame": 7,
-      "pad": 2,
-      "buttons": [
-        "WEST"
-      ]
-    },
-    {
-      "frame": 8,
-      "pad": 2
-    },
-    {
       "frame": 11,
       "pad": 1,
       "buttons": [
@@ -73,6 +51,200 @@
     {
       "frame": 48,
       "pad": 1
+    },
+    {
+      "frame": 95,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0.82,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 137,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 190,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 222,
+      "pad": 1,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 226,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 265,
+      "pad": 2,
+      "buttons": [
+        "SOUTH"
+      ],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 270,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 325,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": -0.28
+      }
+    },
+    {
+      "frame": 346,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": -0.26
+      }
+    },
+    {
+      "frame": 363,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0.65,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": -0.73
+      }
+    },
+    {
+      "frame": 385,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0.7,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": -0.71
+      }
+    },
+    {
+      "frame": 397,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0.85,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": -0.58
+      }
+    },
+    {
+      "frame": 414,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0.81,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": -0.53
+      }
+    },
+    {
+      "frame": 432,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.04
+      }
+    },
+    {
+      "frame": 457,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.08
+      }
+    },
+    {
+      "frame": 476,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0.84,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.61
+      }
+    },
+    {
+      "frame": 492,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 0.81,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0.68
+      }
+    },
+    {
+      "frame": 538,
+      "pad": 1,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
+    },
+    {
+      "frame": 556,
+      "pad": 2,
+      "buttons": [],
+      "axes": {
+        "RIGHT_TRIGGER": 1,
+        "LEFT_TRIGGER": 0,
+        "LEFT_STICK_X": 0
+      }
     }
   ]
 }

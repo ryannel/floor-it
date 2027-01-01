@@ -1,4 +1,4 @@
-"""Run all five rooms through the signed app. The only race assist is the default auto drive."""
+"""Run a two-controller, manually steered House Cup through the signed app."""
 
 import json
 import os
@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from drive_check import on_track
+from verify import compile_tool
 
 
 def standings(picture, final):
@@ -65,22 +66,23 @@ program = app / "Contents/MacOS/floor-it"
 sp.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
 capture = home / "captures/house-cup"
 capture.mkdir(exist_ok=True, parents=True)
-inputs = home / "tests/house-cup.json"
+take = home / "target/cup"
+sp.run([compile_tool("cup", "tools/cup.rs"), take], check=True)
+inputs = take / "pads.json"
+checkpoints = json.loads((take / "checkpoints.json").read_text())
 steps = json.loads(inputs.read_text())["steps"]
-# Zero steering, no boost. An alternate player confirms each round.
-assert [
-    s["pad"] for s in steps if s.get("buttons") == ["SOUTH"] and s["frame"] >= 14
-] == [1, 2, 1, 2, 1]
-permissions = {"SOUTH", "DPAD_LEFT"}
-assert all(
-    set(s.get("buttons", [])) <= permissions and not s.get("axes") for s in steps
-)
-
+# Each pad steers and accelerates. Alternate the person advancing the cup.
+assert [s["pad"] for s in steps if "SOUTH" in s["buttons"] and s["frame"] >= 14] == [1, 2, 1, 2, 1]
+for seat in (1, 2):
+    driving = [s["axes"] for s in steps if s["pad"] == seat and s["axes"]["RIGHT_TRIGGER"] > 0]
+    assert any(d["LEFT_STICK_X"] > 0.3 for d in driving)
+    assert any(d["LEFT_STICK_X"] < -0.3 for d in driving)
+assert all(set(s["buttons"]) <= {"SOUTH"} for s in steps)
 (home / "target/checks").mkdir(parents=True, exist_ok=True)
 (home / "evidence").mkdir(exist_ok=True)
 with TemporaryDirectory(dir=home / "target", prefix="cup-check-") as tmp:
     path = Path(tmp)
-    plan = {"rate": 12, "seconds": 210, "every": 24}
+    plan = {"rate": 12, "frames": (checkpoints["frames"] // 24) * 24, "every": 24}
     script = path / "plan.json"
     script.write_text(json.dumps(plan))
     trace = path / "trace.jsonl"
@@ -105,10 +107,12 @@ with TemporaryDirectory(dir=home / "target", prefix="cup-check-") as tmp:
     stats = json.loads((folder / "frames.json").read_text())
     rows = [json.loads(line) for line in trace.read_text().splitlines()]
     assert not stats["tap_omissions"] and not stats["discards"] and not stats["dropped"]
-    assert len(stats["pictures"]) == 105
+    assert len(stats["pictures"]) == plan["frames"] // plan["every"]
     assert {row["pad"] for row in rows if "rumble" in row} == {1, 2}
     report = {
-        "input": inputs.name,
+        "input": "tools/cup.rs",
+        "pad_script_sha256": sha256(inputs.read_bytes()).hexdigest(),
+        "checkpoints": checkpoints,
         "app_sha256": sha256(program.read_bytes()).hexdigest(),
         "device": stats["device"],
         "plan": plan,
@@ -116,8 +120,9 @@ with TemporaryDirectory(dir=home / "target", prefix="cup-check-") as tmp:
         "pictures": {},
     }
     for room in range(5):
-        for kind, index in (("drive", 6), ("result", 20)):
-            frame = room * 21 + index
+        for kind, tick in (("drive", checkpoints["starts"][room] + 124),
+                           ("result", checkpoints["finishes"][room] + 26)):
+            frame = round(tick / plan["every"]) - 1
             name = f"{room + 1}-{kind}.png"
             file = capture / name
             shutil.copyfile(folder / f"{frame:04d}.png", file)

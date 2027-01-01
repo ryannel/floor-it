@@ -68,7 +68,7 @@ pub fn start(k: Kit, material: [Surface; 4]) -> [f32; 3] {
     let mut spin = 0.0_f32;
     let mut time = 0.;
     let mut droop = 0.0_f32;
-    for _ in 0..660 {
+    for _ in 0..1440 {
         roll(&mut p, k, 24., 0.);
         spin = spin.max(p.tyres.spin);
         time += STEP;
