@@ -180,12 +180,6 @@ def continuous(bank):
         "wind",
     )
     sustain(
-        "reel",
-        smear("roller", 3.34, 6.016, 1.224, 210.0, 6900.0),
-        "Magnet spool turning",
-        "roller",
-    )
-    sustain(
         "train",
         smear("propeller", 3.51, 7.88, 0.665, 143.0, 4510.0),
         "Train running below",
@@ -236,14 +230,6 @@ def touches(bank):
         ("spray", "waterline", 13.234, 14.812, 0.873, "Splashes against the tile wall"),
         ("splash", "waterline", 10.071, 10.989, 1.033, "Splash down"),
         ("gap", "wind", 13.222, 15.085, 1.194, "Toy flying past"),
-        ("magnet", "tricks", 0.073, 0.821, 1.051, "Magnets connect"),
-        ("pull", "tricks", 2.363, 3.485, 0.989, "Magnetic pull on target"),
-        ("marbles", "tricks", 4.648, 6.187, 1.076, "Marble spill"),
-        ("tangle", "tricks", 5.033, 6.166, 0.831, "Marbles under tyres"),
-        ("squirt", "tricks", 7.471, 8.693, 0.862, "Mustard squirts"),
-        ("sticky", "playthings", 5.441, 6.529, 1.238, "Sticky mustard"),
-        ("shield", "tricks", 10.078, 11.922, 1.481, "Inflate shield"),
-        ("pop", "tricks", 12.474, 13.614, 1.156, "Bubble pops"),
         ("bell", "podium", 0.06, 2.181, 1.2, "Final lap"),
         ("hoop", "podium", 2.369, 3.76, 1.09, "Gold in the flying ring"),
         ("chirp", "podium", 5.168, 5.978, 1.052, "Taking the ruler shortcut"),

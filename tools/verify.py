@@ -22,6 +22,16 @@ if "--dev" in sys.argv:
 def check_signature():
     if "--dev" not in sys.argv:
         sp.run(["codesign", "--verify", "--deep", "--strict", APP], check=True)
+        resources = APP / "Contents" / "Resources"
+        if (resources / "README.md").read_bytes() != (ROOT / "README.md").read_bytes():
+            raise ValueError("Repackage Floor It to include the current driving instructions")
+        catalog = json.loads((resources / "sdk/floor-it/catalog.json").read_text())
+        packaged = {
+            row["sound"] for row in catalog if row.get("sound", "").startswith("course/")
+        }
+        expected = {"course/" + p.stem for p in (ROOT / "assets/course").glob("*.wav")}
+        if packaged != expected:
+            raise ValueError(f"Stale course sound list in app: {sorted(packaged ^ expected)}")
 
 
 def compile_tool(name, source, *extra):

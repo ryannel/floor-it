@@ -322,10 +322,6 @@ pub mod r#course {
     pub const JET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/jet");
     /// course/leaves.
     pub const LEAVES: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/leaves");
-    /// course/magnet.
-    pub const MAGNET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/magnet");
-    /// course/marbles.
-    pub const MARBLES: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/marbles");
     /// course/mew.
     pub const MEW: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/mew");
     /// course/pack.
@@ -363,22 +359,16 @@ pub mod r#course {
     pub const PASS_SUNSET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/pass_sunset");
     /// course/pass_whistle.
     pub const PASS_WHISTLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/pass_whistle");
-    /// course/pop.
-    pub const POP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/pop");
     /// course/prop.
     pub const PROP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/prop");
     /// course/puff.
     pub const PUFF: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/puff");
-    /// course/pull.
-    pub const PULL: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/pull");
     /// course/purr.
     pub const PURR: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/purr");
     /// course/quack.
     pub const QUACK: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/quack");
     /// course/rattle.
     pub const RATTLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/rattle");
-    /// course/reel.
-    pub const REEL: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/reel");
     /// course/release.
     pub const RELEASE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/release");
     /// course/rewind.
@@ -399,8 +389,6 @@ pub mod r#course {
     pub const SECOND: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/second");
     /// course/set.
     pub const SET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/set");
-    /// course/shield.
-    pub const SHIELD: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/shield");
     /// course/slipstream.
     pub const SLIPSTREAM: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/slipstream");
     /// course/snooze.
@@ -413,20 +401,14 @@ pub mod r#course {
     pub const SPRAY: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/spray");
     /// course/sprinkler.
     pub const SPRINKLER: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/sprinkler");
-    /// course/squirt.
-    pub const SQUIRT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/squirt");
     /// course/star.
     pub const STAR: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/star");
     /// course/steam.
     pub const STEAM: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/steam");
-    /// course/sticky.
-    pub const STICKY: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/sticky");
     /// course/swat.
     pub const SWAT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/swat");
     /// course/swish.
     pub const SWISH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/swish");
-    /// course/tangle.
-    pub const TANGLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/tangle");
     /// course/television.
     pub const TELEVISION: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/television");
     /// course/thud.

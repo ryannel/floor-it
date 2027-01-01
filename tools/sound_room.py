@@ -48,7 +48,7 @@ HOUSE = (
         "The five stereo backgrounds. Listen for the outside air in the bedroom.",
     ),
     ("bench", "Workshop", "Latches, springs, hinges and little switches on the bench."),
-    ("world", "Around the house", "Surfaces, toys, shortcuts, race cues and tricks."),
+    ("world", "Around the house", "Tyres, room sounds, shortcuts and race cues."),
     ("circuit", "Signals", "The start speaker and the rush over a ramp."),
 )
 MIX = (

@@ -143,17 +143,6 @@
     "join_step": 0.011
   },
   {
-    "asset": "course/reel.wav",
-    "purpose": "Magnet spool turning",
-    "from": "roller",
-    "loop": true,
-    "duration": 1.89952,
-    "peak_db": -1.07,
-    "k_db": -19.4,
-    "sha256": "ee7ed448f5d6c45ff0fb8a5d2e5592afb3b0d13b94f0f7f71076be1e0fd31260",
-    "join_step": 0.469
-  },
-  {
     "asset": "course/train.wav",
     "purpose": "Train running below",
     "from": "propeller",
@@ -394,94 +383,6 @@
     "k_db": -19.04,
     "sha256": "335a97362b3a7fbddcc56fa250755c411171b1990652f33ad378fc52e1c91ad2",
     "onset_ms": 0.4
-  },
-  {
-    "asset": "course/magnet.wav",
-    "purpose": "Magnets connect",
-    "from": "tricks",
-    "loop": false,
-    "duration": 0.2779,
-    "peak_db": -1.38,
-    "k_db": -16.77,
-    "sha256": "0647ef4e8e94b9ee9b4a3e025e2e87eff5303f17fafc9239044b445921622727",
-    "onset_ms": 4.85
-  },
-  {
-    "asset": "course/pull.wav",
-    "purpose": "Magnetic pull on target",
-    "from": "tricks",
-    "loop": false,
-    "duration": 1.13446,
-    "peak_db": -1.07,
-    "k_db": -24.18,
-    "sha256": "d1c3844c938d4d04785e8a42a8abebfd75123d14aa624275e755ec8bb937fc65",
-    "onset_ms": 1.06
-  },
-  {
-    "asset": "course/marbles.wav",
-    "purpose": "Marble spill",
-    "from": "tricks",
-    "loop": false,
-    "duration": 1.39308,
-    "peak_db": -2.11,
-    "k_db": -19.9,
-    "sha256": "f132eb03baf3b23b661a197b90f44683c667b2eb2b9149b485ff2c3cf98bf006",
-    "onset_ms": 5.15
-  },
-  {
-    "asset": "course/tangle.wav",
-    "purpose": "Marbles under tyres",
-    "from": "tricks",
-    "loop": false,
-    "duration": 1.3634,
-    "peak_db": -2.37,
-    "k_db": -20.8,
-    "sha256": "ade77d06394af5825c3963da5abe1f014b81d4cc56b499be7d78622804a3c316",
-    "onset_ms": 0.4
-  },
-  {
-    "asset": "course/squirt.wav",
-    "purpose": "Mustard squirts",
-    "from": "tricks",
-    "loop": false,
-    "duration": 0.84835,
-    "peak_db": -3.79,
-    "k_db": -21.57,
-    "sha256": "f56dc5677351e489ed8efbede3c699b65a8ccff6ab3be3089baf47d749abcf6c",
-    "onset_ms": 5.04
-  },
-  {
-    "asset": "course/sticky.wav",
-    "purpose": "Sticky mustard",
-    "from": "playthings",
-    "loop": false,
-    "duration": 0.80283,
-    "peak_db": -3.53,
-    "k_db": -16.83,
-    "sha256": "9a924598b3761950b83824a5c48ec1ad6ef565421e69bea8dba0cc1da98a5168",
-    "onset_ms": 4.06
-  },
-  {
-    "asset": "course/shield.wav",
-    "purpose": "Inflate shield",
-    "from": "tricks",
-    "loop": false,
-    "duration": 1.22702,
-    "peak_db": -1.82,
-    "k_db": -17.83,
-    "sha256": "8e5f70997f0d6eaaf19f022347d6549c8748459d0f800f1ad05cf5585bd1c8df",
-    "onset_ms": 4.31
-  },
-  {
-    "asset": "course/pop.wav",
-    "purpose": "Bubble pops",
-    "from": "tricks",
-    "loop": false,
-    "duration": 0.89408,
-    "peak_db": -2.62,
-    "k_db": -16.94,
-    "sha256": "5cc8e66393dd21587b12ecff30c1c150501eac482defe222e238c153998fbcae",
-    "onset_ms": 4.06
   },
   {
     "asset": "course/bell.wav",

@@ -524,7 +524,7 @@ fn the_leader_opens_a_working_shortcut_only_for_followers() {
     assert!(!r.players[1].shortcut);
 }
 #[test]
-fn all_five_cup_rounds_preserve_loadouts_and_score_once() {
+fn all_five_cup_rounds_preserve_the_roster_and_score_once() {
     let mut r = Race::default();
     let z = Input::default();
     let accept = Input { a: true, ..z };
