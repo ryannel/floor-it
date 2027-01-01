@@ -77,7 +77,7 @@ fn main() {
                             x: press,
                             brake,
                             gas,
-                            a: power == "boost" && n == 60,
+                            a: power == "boost" && (60..258).contains(&n),
                             ..Default::default()
                         },
                         Input {

@@ -135,6 +135,12 @@ impl Form {
         road.lateral_accel += load.y;
     }
     fn record(self, p: &mut Driver, delta: V, normal: V, closing: f32, slide: f32, hit: bool) {
+        // A stopped neighbour can brace the nose just like a rail.
+        // Leave the choice to pivot or reverse with the driver.
+        if normal.dot(self.nose) < -0.45 && p.speed < 4. {
+            p.contact.recent = p.contact.recent.max(0.30);
+            p.contact.moved = true;
+        }
         let f = &mut p.rub;
         let right = self.nose.perp();
         let local = V::new(delta.dot(self.nose), delta.dot(right));

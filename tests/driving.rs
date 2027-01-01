@@ -472,3 +472,135 @@ fn the_win_blocks_tumble_but_never_stop_a_finishing_toy() {
         }
     }
 }
+
+#[test]
+fn a_tap_turns_while_your_finger_is_down_and_holding_the_key_allows_a_broad_slide() {
+    for toy in 0..6 {
+        let k = Kit::new(toy);
+        for side in [-1_f32, 1.] {
+            let mut r = solo(k, 31., 0., 21.7);
+            for _ in 0..21 {
+                tick(&mut r, 0., 0., false);
+            }
+            let mut early = 0_f32;
+            let mut total = 0_f32;
+            for step in 0..59 {
+                r.tick([
+                    Input {
+                        x: if step < 16 { side } else { 0. },
+                        digital: true,
+                        gas: 1.,
+                        ..Default::default()
+                    },
+                    Input::default(),
+                ]);
+                total -= side * r.players[0].tyres.yaw_rate.to_degrees() * STEP;
+                if step == 15 {
+                    early = total;
+                }
+            }
+            assert!(
+                (1.5..6.3).contains(&total) && early > total * 0.32,
+                "{} {side} {early}/{total}",
+                k.name()
+            );
+        }
+        let mut r = solo(k, 748.6, 0., 22.);
+        for _ in 0..31 {
+            tick(&mut r, 0.64, 0., false);
+        }
+        for offset in [0, 18] {
+            let mut hold = r;
+            let mut wide = 0_f32;
+            let mut angle = 0_f32;
+            let mut sideways = 0.;
+            for n in 0..352 {
+                let key = n < 292;
+                hold.tick([
+                    Input {
+                        x: if key { 1. } else { 0. },
+                        digital: true,
+                        gas: 1.,
+                        brake: if (offset..offset + 12).contains(&n) {
+                            1.
+                        } else {
+                            0.
+                        },
+                        ..Default::default()
+                    },
+                    Input::default(),
+                ]);
+                let p = hold.players[0];
+                if key {
+                    let beta = p.slip_angle().abs().to_degrees();
+                    wide = wide.max(p.x.abs());
+                    angle = angle.max(beta);
+                    if beta > 17. {
+                        sideways += STEP;
+                    }
+                    assert!(
+                        p.speed > 12. && !p.rubbing && p.stun == 0.,
+                        "{} {offset} at {n}",
+                        k.name()
+                    );
+                }
+            }
+            let p = hold.players[0];
+            assert!(
+                wide < 8.5 && (20. ..30.).contains(&angle) && sideways > 1.82,
+                "{} wide {wide} angle {angle} duration {sideways}",
+                k.name()
+            );
+            assert!(
+                p.drift.caught == 1 && p.slip_angle().abs().to_degrees() < 5.,
+                "{} {offset} {}",
+                k.name(),
+                p.slip_angle().to_degrees()
+            );
+        }
+    }
+}
+
+#[test]
+fn full_lock_releases_a_nose_braced_against_a_parked_truck() {
+    for side in [-1_f32, 1.] {
+        for toy in 0..6 {
+            let k = Kit::new(toy);
+            let mut r = solo(k, 42., 0., 3.2);
+            let w = r.track();
+            let truck = Kit::new(3);
+            r.kit[1] = truck;
+            let d = 42. + truck.footprint()[2] + k.footprint()[1] + 0.608;
+            r.players[1] = Driver {
+                d,
+                ..Default::default()
+            };
+            r.players[1].repose(w, truck);
+            let mut turned = 0.;
+            for n in 0..240 {
+                r.tick([
+                    Input {
+                        gas: 1.,
+                        x: if n < 49 || turned > 0.85 { 0. } else { side },
+                        digital: true,
+                        ..Default::default()
+                    },
+                    Input {
+                        brake: 1.,
+                        ..Default::default()
+                    },
+                ]);
+                let p = r.players[0];
+                turned = f32::max(turned, -p.yaw * side);
+                assert!(p.stun == 0. && p.contact.resets == 0);
+            }
+            let p = r.players[0];
+            assert!(
+                turned > 0.4 && p.speed > 2.65,
+                "{} {side} {turned} {}",
+                k.name(),
+                p.speed
+            );
+        }
+    }
+}

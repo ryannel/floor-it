@@ -55,7 +55,7 @@ impl Setup {
         degrees.clamp(23., 28.).to_radians()
     }
     fn steering_time(self) -> f32 {
-        0.068 + 0.062 * ((32. - self.steer) / 22.).clamp(0., 1.)
+        0.042 + 0.038 * ((32. - self.steer) / 22.).clamp(0., 1.)
     }
     pub fn authority(self, speed: f32, brake: f32) -> f32 {
         let lock = (self.turn / 12.49) * self.swing(speed, brake);
@@ -77,8 +77,8 @@ impl Driver {
         let dir = raw.signum();
         self.key_time = dir * ((self.key_time * dir).max(0.) + STEP).min(1.);
         let precision = smooth((self.speed - 6.) / 14.);
-        let start = 0.75 - 0.24 * precision;
-        let lock = smooth(self.key_time.abs() / (0.25 + 0.24 * precision));
+        let start = 0.75 - 0.226 * precision;
+        let lock = smooth(self.key_time.abs() / (0.25 + 0.485 * precision));
         dir * (start + (1. - start) * lock)
     }
     pub fn velocity(&self) -> PathVelocity {
@@ -128,13 +128,7 @@ impl Driver {
                 // driven sideways. Swerving on a straight cannot farm charge.
                 d.earned += STEP * smooth((bend * d.side - 0.006) / 0.013);
             }
-            if turn < -0.16
-                || d.release > 0.083
-                || v < 8.
-                || !clean
-                || self.air > 0.22
-                || (d.trail > 1.1 && bend * d.side < -0.011)
-            {
+            if turn < -0.16 || d.release > 0.123 || v < 8. || !clean || self.air > 0.22 {
                 if clean && ground && v > 10. && d.earned > 0.60 {
                     d.caught += 1;
                     d.flash = 0.51;
@@ -145,7 +139,7 @@ impl Driver {
             }
         }
         let intended = if d.side != 0. {
-            d.side * car.slide() * (0.85 + 0.22 * raw.abs())
+            d.side * car.slide() * (0.867 + 0.138 * raw.abs())
         } else {
             0.
         };
@@ -180,13 +174,11 @@ impl Driver {
         let speed = self.speed;
         let active = smooth((speed - 1.) / 5.8);
         let turn = stick(raw);
-        let unwind = if turn * self.steer < 0. || turn.abs() < self.steer.abs() {
-            1.38
-        } else {
-            1.
-        };
+        let centring = turn * self.steer <= 0. || turn.abs() < self.steer.abs();
+        let unwind = if centring { 2.1 } else { 1. };
         let input = (turn - self.steer) * (1. - (-unwind * STEP / car.steering_time()).exp());
-        self.steer += input.clamp(-6.48 * STEP, 6.48 * STEP);
+        let rate = if centring { 14.5 } else { 7.1 };
+        self.steer += input.clamp(-rate * STEP, rate * STEP);
         let stop = self.breakaway(*car, raw, brake, bend);
         let d = self.drift;
         let curve = if self.shortcut { 0. } else { bend };
@@ -196,7 +188,17 @@ impl Driver {
         let steer = self.steer;
         let slew = car.authority(speed, stop);
         let ordinary = steer * slew * (1. - 0.162 * smooth((speed - 19.) / 17.));
-        let slide = steer * slew * 0.915;
+        // Once the rear steps out, steering describes a radius instead of
+        // asking for a fixed spin rate while speed bleeds off. The tyres
+        // still have to supply every degree of that turn. A held key can
+        // trace a long bend. Pulling harder on the brake tightens it.
+        let reach = steer.signum() * (1. - (1. - steer.abs()).powf(2.4));
+        // Front drive pulls through the front patch. Rear drive already
+        // has the turning moment of throttle through the rear tyres.
+        let curvature =
+            (0.0186 + 0.0136 * car.front + 0.024 * stop + 0.0105 * smooth((speed - 21.) / 10.))
+                * (car.turn / 12.49).sqrt();
+        let slide = reach * speed * curvature;
         let raw_rate = ordinary + (slide - ordinary) * d.loose;
         let request = if self.stun > 0. { 0. } else { raw_rate };
         // Contact normals can deflect the steering as a tyre rubs a real rail.

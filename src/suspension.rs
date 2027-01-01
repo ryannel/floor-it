@@ -193,7 +193,9 @@ impl Springs {
         (0.25 * self.load.iter().map(|n| n.sqrt().min(1.34)).sum::<f32>()).min(1.)
     }
     pub fn steer_next(&self, request: f32, dt: f32) -> f32 {
-        self.rack + (request.clamp(-1., 1.) - self.rack) * (1. - (-17. * dt).exp())
+        let delta = request.clamp(-1., 1.) - self.rack;
+        let rate = 36.4 - 18.1 * (delta.abs() * 2.).min(1.);
+        self.rack + delta * (1. - (-rate * dt).exp())
     }
     pub fn advance(&mut self, s: Spec, r: Road, dt: f32) {
         let accel = if let Some(a) = r.longitudinal {
