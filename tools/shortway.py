@@ -1,0 +1,165 @@
+"""Opening ruler across the last bend. Geometry also used for clearance checks."""
+
+from play import *
+from paths import smooth
+from thrum_pipeline.asset.fabrication.sweep import basis
+from deliver import pack
+from atelier import *
+
+# One straight moving ruler, with cubic approaches tangent to both the
+# ruler and the main lane. Linear blending of two roads can turn the inside
+# edge back on itself even with an apparently gentle centreline.
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def chord(w):
+    a = w.bridge + 21.0
+    b = w.bridge + 78.0
+    l = w.point(a, 3.8)
+    r = w.point(b, 3.8)
+    d0 = (w.point(a + 0.39, 3.8) - w.point(a - 0.39, 3.8)) / 0.78
+    d1 = (w.point(b + 0.39, 3.8) - w.point(b - 0.39, 3.8)) / 0.78
+    sl = l + np.array([0.0, 1.17, 1.5])
+    sr = r + np.array([-2.0, 1.17, 5.0])
+    return a, b, l, r, d0, d1, sl, sr, (sr - sl) / (b - a)
+
+
+def arc(start, end, start_v, end_v, u):
+    return (
+        start
+        + (
+            (end - start) * (3.0 - 2.0 * u) * u
+            + (start_v * (1.0 - u) - end_v * u) * (1.0 - u)
+        )
+        * u
+    )
+
+
+def line_at(w, s, x=3.8):
+    a, b, l, r, d0, d1, sl, sr, d = chord(w)
+    if s < a or s > b:
+        point = w.point(s, 3.8)
+    elif s < a + 17.0:
+        point = arc(l, sl + d * 17.0, d0 * 17.0, d * 17.0, (s - a) / 17.0)
+    elif s > b - 18.0:
+        point = arc(sr - d * 18.0, r, d * 18.0, d1 * 18.0, (s - b + 18.0) / 18.0)
+    else:
+        point = sl + d * (s - a)
+    if x == 3.8:
+        return point
+    right = unit(np.cross(line_at(w, s + 0.27) - line_at(w, s - 0.27), Y))
+    return point + (x - 3.8) * right
+
+
+def bake(w):
+    a, b, *_ = chord(w)
+    row = np.linspace(a, b, 1141)
+    center = np.array([line_at(w, s) for s in row])
+    tangent = np.array([unit(line_at(w, s + 0.27) - line_at(w, s - 0.27)) for s in row])
+    right = np.cross(tangent, Y)
+    right /= np.linalg.norm(right, axis=1)[:, None]
+    for side in (-3.376, 3.376):
+        edge = center + right * side
+        ratio = (np.gradient(edge, axis=0) * tangent).sum(axis=1) / 0.05
+        assert ratio.min() > 0.23, ("ruler edge folds", side, float(ratio.min()))
+        print("ruler inside motion", side, round(ratio.min(), 4))
+    (HOME / "src/shortcut.bin").write_bytes(
+        np.column_stack([center, tangent]).astype("<f4").tobytes()
+    )
+
+
+def board(a, w, begin, end, cover=False):
+    s = np.linspace(begin, end, round((end - begin) * 2.0) + 1)
+    corners = np.array(
+        [[line_at(w, j, x) + Y * 0.026 for j in s] for x in [0.424, 7.176]]
+    )
+    low, high = corners
+    paint = sw("Painted bevel", 0x034E58, 0.285)
+    rim = sw("Measuring edge", 0xFFC72A, 0.4)
+    with lays(a, Coating.CUT):
+        ribbon(a, wood, s, low, high, (7.0, 17.0))
+    ribbon(a, paint, s, low - Y * 0.32, high - Y * 0.32, (7.0, 17.0), reverse=True)
+    for i, edge in enumerate(corners):
+        ribbon(a, paint, s, edge - Y * 0.31, edge, reverse=bool(i))
+        a.hose(rim, edge, 0.048, 6)
+        from kerbs import guard,SHORTCUT
+        guard(a, s, edge, SHORTCUT)
+    for j in range(len(s)):
+        if j == len(s) - 1:
+            break
+        u = 0.477 if j % 2 else (0.926 if j % 10 else 1.416)
+        q = basis(line_at(w, s[j] + 0.271) - line_at(w, s[j] - 0.271))
+        with lays(a, Coating.CUT):
+            a.box(
+                pen, low[j] + q[0] * (0.086 + u * 0.5) + Y * 0.034, (u, 0.038, 0.071), q
+            )
+        if j % 10 == 0:
+            decal(
+                a,
+                label(str(j // 10 + 1)),
+                low[j] + q[0] * 2.05 + Y * 0.061,
+                q[0] * 0.822,
+                -q[2] * 1.12,
+            )
+    if cover:
+        for j in [8, 17, 26, 35]:
+            u = s[j]
+            q = basis(line_at(w, u + 0.27) - line_at(w, u - 0.27))
+            chevron(a, teal, line_at(w, u) + Y * 0.072, -q[2] * 2.0, -q[0] * 3.0)
+        a.bar(chrome, low[0], high[0], 0.115, 16)
+    else:
+        edge = (low + high) * 0.5
+        for j in (0.44, 0.59):
+            pos = edge[round(j * (len(s) - 1))]
+            if pos[1] > 0.6:
+                cyl(
+                    a,
+                    paint,
+                    (pos[0], pos[1] * 0.45, pos[2]),
+                    0.398,
+                    pos[1] * 0.91,
+                    Y,
+                    9,
+                )
+
+
+def domino():
+    a = Assembly("Toppling tile")
+    rounded(a, porcelain, (0.0, 1.62, 0.0), (1.63, 3.24, 0.519), 0.143, q=2)
+    a.box(pen, (0.0, 1.62, 0.259), (1.524, 0.043, 0.046))
+    for x, y in [
+        (-0.416, 0.498),
+        (0.397, 0.516),
+        (-0.391, 1.119),
+        (0.396, 1.131),
+        (-0.433, 1.942),
+        (0.0, 2.452),
+        (0.43, 2.973),
+    ]:
+        cyl(a, pen, (x, y, 0.256), 0.128, 0.036, Z, 10)
+    return a
+
+
+def make():
+    w = WAYS[0]
+    bake(w)
+    a = Course("Stationery cut")
+    b = Course("Bridge")
+    board(a, w, w.bridge + 21.0, w.bridge + 38.0)
+    board(a, w, w.bridge + 60.0, w.bridge + 78.0)
+    board(b, w, w.bridge + 38.0, w.bridge + 60.0, True)
+    at = line_at(w, w.bridge + 38.0)
+    right = basis(line_at(w, w.bridge + 60.0) - at)
+    # Convert the middle piece into hinge-local space.
+    part0 = Assembly("Hinged ruler")
+    part0.join(b, -at @ right.T, right.T)
+    a.bake("shortcut", b)
+    save(pack(a), "places", "shortcut")
+    save(pack(part0), "moving", "bridge")
+    save(pack(domino()), "moving", "domino")
+    print("pivot", at, right)
+
+
+if __name__ == "__main__":
+    make()

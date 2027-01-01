@@ -1,0 +1,78 @@
+"""Loopable streamlines, plume cross section and whitewater opacity maps for Floor It."""
+
+import numpy as np
+
+
+def media(side=256):
+    rng = np.random.default_rng(535)
+    y, x = np.indices((side, side), dtype=np.float32) / side
+
+    def noise(u, v, scale=1, twist=0.0):
+        a = rng.standard_normal(size=(v, u))
+        s = (x + twist) * u
+        t = y * v
+        i, j = np.floor(s).astype(int), np.floor(t).astype(int)
+        f = s - i
+        g = t - j
+        f = f * f * (3 - 2 * f)
+        g = g * g * (3 - 2 * g)
+
+        def h(j):
+            return a[j % v, i % u] * (1 - f) + a[j % v, (i + 1) % u] * f
+
+        return (h(j) * (1 - g) + h(j + 1) * g) * scale
+
+    def layer(alpha, intensity=1.0):
+        a = np.full((side, side, 4), 255, dtype=np.uint8)
+        a[..., :3] = np.clip(np.asarray(intensity)[..., None] * 255, 0, 255)
+        a[..., 3] = np.clip(alpha * 255, 0, 255)
+        return a.tobytes()
+
+    r2 = ((x - 0.5) ** 2 + (y - 0.5) ** 2) * 4
+    grain = noise(175, 151) + 0.5 * noise(221, 227)
+    broad = noise(7, 4) + noise(14, 11, 0.5)
+    body = noise(12, 9) + noise(34, 28, 0.69) + noise(80, 53, 0.28)
+    twist = noise(8, 3, 0.0075) + noise(24, 7, 0.002) + 0.002 * body
+    streams = (
+        noise(28, 5, 0.88, twist)
+        + noise(69, 12, 0.73, twist)
+        + noise(183, 28, 0.47, twist)
+    )
+    radial = layer(np.clip(1.0 - r2, 0, 1) ** 2.1)
+    drop = layer(
+        0.74 + streams * 0.26 + broad * 0.16,
+        0.79 + 0.07 * grain + 0.105 * streams + 0.12 * broad,
+    )
+    foam = layer(
+        np.clip(0.4 + body * 0.42 + 0.16 * grain + 0.2 * broad, 0, 1),
+        0.85 + 0.08 * body + 0.065 * grain,
+    )
+    plume = layer(
+        np.clip(1.0 - r2, 0, 1) ** 1.4
+        * np.clip(0.68 + 0.21 * body + 0.05 * grain + 0.25 * broad, 0.08, 1.0),
+        0.89 + 0.06 * body + 0.029 * grain,
+    )
+    u = abs(2 * (x - 0.5) + twist * 1.5)
+    shock = 0.25 + 0.11 * np.cos(19 * y - 0.3 * body)
+    v = np.clip((1.0 - y) * 1.2, 0, 1)
+    jet = layer(
+        np.exp(-1.3 * (u / (shock + 0.23 - 0.17 * y)) ** 2.4)
+        * v
+        * np.clip(y * 11, 0, 1)
+        * (1.0 + 0.2 * streams),
+        0.9 + 0.08 * streams,
+    )
+    flecks = layer((grain + 0.35 * body > 1.5) * (1 - r2) * 0.92)
+    width = np.clip(4.6 * np.minimum(x, 1.0 - x) - 0.12 + 0.11 * body, 0, 1)
+    wake = layer(
+        width * np.clip(0.68 + body * 0.45 + grain * 0.14, 0, 1),
+        0.87 + 0.09 * body + 0.065 * grain,
+    )
+    return radial + drop + foam + plume + jet + flecks + wake
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    p = Path("src/surface.rgba")
+    p.write_bytes(p.read_bytes()[: 8 * 256 * 256 * 4] + media())
