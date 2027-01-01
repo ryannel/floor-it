@@ -15,6 +15,8 @@ mod horns;
 mod listening;
 #[path = "../src/marks.rs"]
 mod marks;
+#[path = "../src/players.rs"]
+mod players;
 #[path = "playthings.rs"]
 mod playthings;
 #[path = "../src/powertrain.rs"]

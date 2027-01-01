@@ -3,6 +3,7 @@ mod display;
 mod effects;
 mod marks;
 mod paint;
+mod players;
 mod powertrain;
 mod race;
 mod scene;
@@ -78,6 +79,8 @@ struct KeysHere {
     second: Button,
     #[bind(Key::N)]
     back: Button,
+    #[bind(Key::Escape)]
+    escape: Button,
     #[bind(Key::P)]
     pause: Button,
     #[bind(Key::Shift)]
@@ -115,14 +118,11 @@ struct Session {
     film: race::flag::Film,
     voices: [powertrain::Voice; 2],
     horns: powertrain::horns::Horns,
-    ids: [Option<PadId>; 2],
-    // A connected controller may be lying on the table.
-    keyboard: [bool; 2],
+    players: players::Players<PadId>,
     canvas: paint::Canvas,
     remainder: f32,
     marks: marks::Marks,
     init: bool,
-    missing: bool,
     preview: bool,
     pending: Option<[Input; 2]>,
     cars: [Car; crate::race::SLOTS],
@@ -202,6 +202,9 @@ fn sample(
     ];
     let typed = std::array::from_fn::<_, 2, _>(|i| {
         let a = input[i];
+        if session.race.stage == Phase::Bench && session.race.bench.owner != i {
+            return false;
+        }
         a.x != 0.
             || a.y != 0.
             || a.gas > 0.
@@ -211,7 +214,6 @@ fn sample(
             || a.lights
             || a.inspect
             || a.setup
-            || a.pause
             || a.solo
             || a.view
             || a.gear
@@ -219,48 +221,26 @@ fn sample(
             || a.springs
             || a.rear
             || horns[i]
+            || session.race.stage == Phase::Bench && a.panel != [0, 0]
     });
-    for i in 0..2 {
-        if typed[i] {
-            session.keyboard[i] = true;
-        }
-        if let Some(old) = session.ids[i] {
-            if !seats.pads().any(|(id, _)| id == old) {
-                session.ids[i] = None;
-                if !session.keyboard[i] && (i == 0 || !session.race.cpu) {
-                    session.race.pause();
-                    session.missing = true;
-                    session.race.kit[i].ready = false;
-                }
-            }
+    // These are shared, so neither should change a keyboard/pad pair.
+    if held(k.escape) {
+        if racing && !session.race.radio.open {
+            input[0].pause = true;
+        } else {
+            input[0].b = true;
         }
     }
-    // Lock seats at the grid. In the box a single pad takes P1 by default.
-    // Choosing P1 on WASD first leaves the other toy for the pad.
-    if session.race.stage == Phase::Box
-        && seats.pads().count() == 1
-        && !session.race.kit[1].ready
-        && !session.race.kit[0].ready
-        && let Some((id, _)) = seats.pads().next()
-    {
-        if typed[0] && !typed[1] && !input[0].solo {
-            session.ids = [None, Some(id)];
-            session.keyboard[1] = false;
-        } else if typed[1] || input[0].solo {
-            session.ids = [Some(id), None];
-            session.keyboard[0] = typed[0];
-        }
-    }
+    let paused = session.players.arrange(
+        &mut session.race,
+        || seats.pads().map(|(id, _)| id),
+        typed,
+        input[0].solo,
+    );
     for (id, p) in seats.pads() {
-        let Some(i) = session
-            .ids
-            .iter()
-            .position(|v| *v == Some(id))
-            .or_else(|| session.ids.iter().position(Option::is_none))
-        else {
+        let Some(i) = session.players.seat(id) else {
             continue;
         };
-        session.ids[i] = Some(id);
         let a = &mut input[i];
         let button = |key| p.down(key) || seats.pad_pressed(id, key);
         let sign = |n| if button(n) { 1. } else { 0. };
@@ -270,8 +250,16 @@ fn sample(
         if bench && (dx != 0. || dy != 0.) {
             a.panel = [dx as i8, dy as i8];
         }
-        let x = p.travel(Pad::LEFT_STICK_X) + if bench { 0. } else { dx };
-        let y = p.travel(Pad::LEFT_STICK_Y) + if bench { 0. } else { dy };
+        let x = if !bench && dx != 0. {
+            dx
+        } else {
+            p.travel(Pad::LEFT_STICK_X)
+        };
+        let y = if !bench && dy != 0. {
+            dy
+        } else {
+            p.travel(Pad::LEFT_STICK_Y)
+        };
         let used = x.abs() > 0.16
             || y.abs() > 0.24
             || p.travel(Pad::RIGHT_TRIGGER) > 0.08
@@ -285,11 +273,13 @@ fn sample(
                 Pad::LEFT_SHOULDER,
                 Pad::RIGHT_SHOULDER,
                 Pad::SELECT,
+                Pad::LEFT_STICK_CLICK,
+                Pad::RIGHT_STICK_CLICK,
             ]
             .into_iter()
             .any(button);
         if used && !typed[i] {
-            session.keyboard[i] = false;
+            session.players.pad_used(i);
         }
         if x.abs() > 0.05 && !a.digital {
             a.x = x.clamp(-1., 1.);
@@ -320,6 +310,11 @@ fn sample(
         // A diagonal steering input must never touch either pedal.
         a.gas = a.gas.max(p.travel(Pad::RIGHT_TRIGGER));
         a.brake = a.brake.max(p.travel(Pad::LEFT_TRIGGER));
+    }
+    if paused {
+        // A held confirm or pending tap must not dismiss the unplug notice.
+        session.pending = None;
+        session.race.prev = input;
     }
     (input, horns)
 }
@@ -390,13 +385,10 @@ fn show(
         sound::signals(&mut audio, r, &before, horns);
         sound::cues(&mut audio, r, &before, &s.voices, &audible);
     }
-    if r.stage != Phase::Pause || s.ids.iter().all(Option::is_some) {
-        s.missing = false;
-    }
     for i in 0..r.humans() {
         let p = r.players[i];
         let b = before.players[i];
-        if let Some(id) = s.ids[i].filter(|_| !s.keyboard[i]) {
+        if let Some(id) = s.players.pad(i) {
             if p.finish.is_some() && b.finish.is_none() && r.stage == Phase::Run {
                 seats.pulse(id, 0.478, 0.097);
             } else if p.rub.count > b.rub.count {
@@ -508,14 +500,7 @@ fn show(
         s.sight[i] = scene::Sight::from_camera(g, s.cars[watched], frame_race.cockpit(i));
         effects::draw(g, frame_race, &s.cars, i, s.coverage[i], &s.marks);
         if !s.clean {
-            display::view(
-                g,
-                r,
-                &s.cars,
-                i,
-                std::array::from_fn(|j| s.ids[j].is_some() && !s.keyboard[j]),
-                s.missing,
-            );
+            display::view(g, r, &s.cars, i, s.players.labels(), s.players.missing(i));
         }
         if !g.data.is_empty() {
             let ok = d.view_layer(area, &g.data);
