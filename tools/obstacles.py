@@ -111,12 +111,19 @@ def make(w):
     for kind, ss, edges, _ in pieces(w):
         raw.append(strip(kind, edges))
     if w.k == 0:
-        from shortway import line_at, chord
+        from shortway import line_at, chord, inner
 
         a, b, *_ = chord(w)
-        ss = np.linspace(a, b, 115)
-        for side in (0.424, 7.176):
-            raw.append(strip(SHORTCUT, np.array([line_at(w, t, side) for t in ss])))
+        ss = np.linspace(a, b, 131)
+        for right in (False, True):
+            # One rail, two faces. A car on the floor can scrape the outside
+            # just as one on the ruler can skim its inside. The rolled ends
+            # at the two gates are solved with the leading bumper in play.
+            line = np.array(
+                [line_at(w, t, 7.176 if right else inner(w, t)) for t in ss]
+            )
+            raw.append(strip(SHORTCUT, line))
+            # The floor face uses the same skid profile as the deck.
     data = np.concatenate(raw)
     delta = data["points"][:, 0] - data["points"][:, 1]
     data = data[(delta**2).sum(axis=1) > 1.0e-10]

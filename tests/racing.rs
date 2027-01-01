@@ -507,7 +507,7 @@ fn you_can_dodge_the_swipe_or_take_the_other_road() {
     }
 }
 #[test]
-fn the_leader_opens_a_working_shortcut_only_for_followers() {
+fn one_physical_ruler_opens_for_leader_and_chaser_without_a_seat_filter() {
     let mut r = go(0, false);
     let s = r.track().bridge;
     for i in 0..2 {
@@ -516,7 +516,7 @@ fn the_leader_opens_a_working_shortcut_only_for_followers() {
         p.x = 3.831;
         p.speed = 23.46;
     }
-    let mut used = false;
+    let mut used = [false; 2];
     for _ in 0..594 {
         let a = std::array::from_fn(|i| Input {
             x: drivers::aim_stick(&r.players[i], r.kit[i], r.track(), 3.72, 1.),
@@ -524,15 +524,38 @@ fn the_leader_opens_a_working_shortcut_only_for_followers() {
             ..Default::default()
         });
         r.tick(a);
-        assert!(!r.players[0].shortcut);
-        used |= r.players[1].shortcut;
-        if r.players[1].shortcut {
+        for i in 0..2 {
+            used[i] |= r.players[i].shortcut;
+        }
+        if r.players[1].shortcut || r.players[0].shortcut {
             assert_eq!(fold(r.bridge_clock), 1.);
         }
     }
-    assert!(used);
+    assert_eq!(used, [true, true]);
     assert_eq!(r.leader, 0);
     assert!(!r.players[1].shortcut);
+}
+#[test]
+fn the_ruler_reopens_smoothly_for_a_late_starter_and_waits_for_a_stopped_car() {
+    let r = go(0, false);
+    let w = r.track();
+    for clock in [4.899, 5.1, 5.4, 6.12, 12.] {
+        let mut game = r;
+        game.bridge_clock = clock;
+        game.bridge_lap = 0;
+        game.players[1].d = w.bridge + 0.25;
+        game.players[1].x = 0.;
+        let old = fold(clock);
+        game.tick([Input::default(); 2]);
+        assert!((old - fold(game.bridge_clock)).abs() < 0.001);
+        for _ in 0..800 {
+            game.tick([Input::default(); 2]);
+        }
+        let p = game.players[1];
+        assert!((p.d - w.bridge - 0.25).abs() < 0.12, "moved parked car");
+        assert!(game.crossing(p));
+        assert_eq!(fold(game.bridge_clock), 1.);
+    }
 }
 #[test]
 fn all_five_cup_rounds_preserve_the_roster_and_score_once() {

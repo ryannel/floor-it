@@ -4,6 +4,19 @@
 use super::{BOARD, CUT, Driver, Kit, LIP, STEP, Track, smooth};
 use crate::track::MOON;
 
+fn rim(offset: f32) -> [f32; 3] {
+    const DATA: &[u8; 131 * 12] = include_bytes!("ruler.bin");
+    let t = (offset * 2.).clamp(0., 130.);
+    let row = (t as usize).min(129);
+    std::array::from_fn(|i| {
+        let read = |r: usize| {
+            let at = r * 12 + i * 4;
+            f32::from_le_bytes(DATA[at..at + 4].try_into().unwrap())
+        };
+        let a = read(row);
+        a + (read(row + 1) - a) * (t - row as f32)
+    })
+}
 impl Driver {
     pub(super) fn rails(&mut self, w: &Track, k: Kit, old: &Self) {
         let s = w.wrap(self.d);
@@ -56,11 +69,20 @@ impl Driver {
             self.contact.normal = -side;
             self.grinding(tag, -side, closing.max((depth / STEP).min(5.)));
         };
-        if shortcut {
-            let (a, b) = w.cut_limits();
-            rail(CUT, 0.424, a + nose, b, 1.);
-            rail(CUT, 7.176, a + nose, b, -1.);
-            return;
+        let (a, b) = w.cut_limits();
+        if (a - nose..=b + tail).contains(&s) {
+            let [inside, near, far] = rim(s - a);
+            if shortcut {
+                rail(CUT, inside, a + nose, b, 1.);
+                rail(CUT, 7.176, a + nose, b, -1.);
+                return;
+            }
+            if height < 0.43 {
+                // Both faces of the same rolled nose. Before the axle
+                // crosses the fork a car can be on either side of it.
+                rail(BOARD, near, a, b, 0.);
+                rail(BOARD, far, a, b, 0.);
+            }
         }
         for j in w.jumps {
             if s < j.lip - j.ramp - nose || s > j.lip + tail {

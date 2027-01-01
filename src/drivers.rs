@@ -346,10 +346,10 @@ impl Brain {
         if w.id == 0
             && (p.shortcut || (s <= entry && s > entry - speed * 1.31 && self.cuts(r, i, *p, lap)))
         {
-            target = 3.72;
+            target = if p.shortcut { 3.75 } else { 5.05 };
             strength = 3.36;
             hint = Goal::Bridge;
-            limits[0] = 1.43;
+            limits[0] = if p.shortcut { 1.43 } else { 3.58 };
         }
         if r.paw_warning(*p) && p.route > 0 && self.dodge {
             target = 1.48;
@@ -688,16 +688,13 @@ impl Brain {
     }
 
     fn cuts(&self, r: &Race, i: usize, p: Driver, lap: u32) -> bool {
-        if r.bridge_lap == lap as i32 && (r.leader == i || r.bridge_clock >= 4.88) {
-            return false;
-        }
-        // A ruler usually holds three toys abreast. Judge the space on
-        // approach and keep to the floor if a row is already forming.
-        let mut space = 6.75 - 2. * r.kit[i].footprint()[0];
+        // Two toys can fit in the flared mouth. A driver already
+        // positioned on the floor may prefer its long acceleration lane.
+        let mut space = 4.19 - 2. * r.kit[i].footprint()[0];
         for (j, other) in r.players[..r.active()].iter().enumerate() {
             if i != j
                 && other.finish.is_none()
-                && other.x > 0.366
+                && other.x > 2.98
                 && (0.0..4.11).contains(&(other.d - p.d))
             {
                 space -= 2. * r.kit[j].footprint()[0] + 0.19;
@@ -708,7 +705,7 @@ impl Brain {
         }
         let skill = r.pace.pick([0.25, 0.57, 0.87]) + 0.33 * (self.focus - 0.5) + 0.22 * p.tow;
         let confidence = (self.loose + lap as f32 * 0.418).fract();
-        p.place != 1 && confidence < skill
+        confidence < skill * if p.place == 1 { 0.71 } else { 1. }
     }
 }
 pub fn pilot(r: &Race, i: usize) -> Input {

@@ -896,8 +896,11 @@ pub fn reach(clock: f32) -> f32 {
     }
     smooth((clock - 0.56) / 0.187) * (1. - smooth((clock - 1.09) / 0.427))
 }
+const DOWN: f32 = 0.48;
+const CLOSE: f32 = 4.9;
+const RETURN: f32 = 0.73;
 pub fn fold(clock: f32) -> f32 {
-    smooth((clock - 0.467) / 0.358) * (1. - smooth((clock - 4.9) / 0.73))
+    smooth((clock - 0.06) / (DOWN - 0.06)) * (1. - smooth((clock - CLOSE) / RETURN))
 }
 
 impl Race {
@@ -981,11 +984,11 @@ impl Race {
                     Guide::Ruler
                 });
             }
-            if self.bridge_lap == lap && self.leader != i {
+            if self.bridge_lap >= lap {
                 if self.crossing(p) {
                     return Some(Guide::Open);
                 }
-                if self.bridge_clock <= 0.48 {
+                if self.bridge_clock < DOWN {
                     return Some(Guide::Ruler);
                 }
             }
@@ -995,9 +998,8 @@ impl Race {
     pub fn crossing(&self, p: Driver) -> bool {
         let w = self.track();
         self.course == 0
-            && self.bridge_clock > 0.48
-            && self.bridge_clock < 4.88
-            && self.bridge_lap == (p.d / w.length).floor() as i32
+            && (DOWN..=CLOSE).contains(&self.bridge_clock)
+            && self.bridge_lap >= (p.d / w.length).floor() as i32
     }
     pub fn cup_final(&self) -> bool {
         self.stage == Phase::Results && self.cup && !self.more()
@@ -1128,6 +1130,26 @@ impl Race {
                 self.leader = self.sorted()[0];
             }
         }
+        // A stopped car or a late arrival has the same physical ruler.
+        // Leave it down while the field goes by. A separated pair can
+        // trip the dominoes again after it has folded away.
+        if self.course == 0 && self.bridge_clock >= CLOSE {
+            let at_gate = old[..n].iter().any(|p| {
+                p.finish.is_none() && (w.bridge..=w.cut_limits().1).contains(&w.wrap(p.d))
+            });
+            if at_gate {
+                // A returning driver may reach the dominoes as the bridge
+                // swings up. Reverse the hinge from that same angle.
+                let last = self.bridge_clock - STEP;
+                self.bridge_clock = if last <= CLOSE {
+                    CLOSE
+                } else if last >= CLOSE + RETURN {
+                    0.
+                } else {
+                    DOWN - (DOWN - 0.06) * (last - CLOSE) / RETURN
+                };
+            }
+        }
         self.train.tick(lead, w);
         self.turn_page(lead);
         let toys = self.course_toys();
@@ -1149,7 +1171,7 @@ impl Race {
         let mut roads = [Road::default(); SLOTS];
         for i in 0..n {
             let (a, tap) = controls[i];
-            let shortcut = self.crossing(old[i]) && self.leader != i;
+            let shortcut = self.crossing(old[i]);
             let kit = self.kit[i];
             let p = &mut self.players[i];
             let mut draft = 0_f32;
@@ -1594,7 +1616,7 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
         && s >= begin
         && can_cut
         && p.floor.is_none()
-        && (0.53..7.14).contains(&p.x)
+        && (2.98..7.14).contains(&p.x)
     {
         p.take_ruler(w);
         p.charge(0.134);

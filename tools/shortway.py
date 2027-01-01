@@ -29,10 +29,21 @@ def chord(w):
     # tangent approaches leave a radius a racing tyre can actually hold.
     # Speeds below are derivatives per scoring station, not speed boosts.
     # l, r and both directions come from the same horizontal gate.
-    start = np.array([36., 1.17, 43.093])
-    axis = np.array([-np.cos(-0.057), 0., -np.sin(-0.057)])
+    start = np.array([36.0, 1.17, 43.093])
+    axis = np.array([-np.cos(-0.057), 0.0, -np.sin(-0.057)])
     stop = start + axis * 12.425
-    return (a, b, l, r, d0*10.019, d1*36.829, start, stop, axis*7.735,axis*33.164)
+    return (
+        a,
+        b,
+        l,
+        r,
+        d0 * 10.019,
+        d1 * 36.829,
+        start,
+        stop,
+        axis * 7.735,
+        axis * 33.164,
+    )
 
 
 def arc(start, end, start_v, end_v, u):
@@ -47,16 +58,16 @@ def arc(start, end, start_v, end_v, u):
 
 
 def line_at(w, s, x=3.8):
-    a,b,l,r,d0,d1,start,stop,enter,leave=chord(w)
-    first, last = w.bridge+32., w.bridge+48.
-    if s<a or s>b:
-        point=w.point(s,3.8)
-    elif s<first:
-        point=arc(l,start,d0,enter,(s-a)/(first-a))
-    elif s>last:
-        point=arc(stop,r,leave,d1,(s-last)/(b-last))
+    a, b, l, r, d0, d1, start, stop, enter, leave = chord(w)
+    first, last = w.bridge + 32.0, w.bridge + 48.0
+    if s < a or s > b:
+        point = w.point(s, 3.8)
+    elif s < first:
+        point = arc(l, start, d0, enter, (s - a) / (first - a))
+    elif s > last:
+        point = arc(stop, r, leave, d1, (s - last) / (b - last))
     else:
-        point=start+(stop-start)*((s-first)/(last-first))
+        point = start + (stop - start) * ((s - first) / (last - first))
     if x == 3.8:
         return point
     right = unit(np.cross(line_at(w, s + AXIS_STEP) - line_at(w, s - AXIS_STEP), Y))
@@ -65,9 +76,11 @@ def line_at(w, s, x=3.8):
 
 def bake(w):
     a, b, *_ = chord(w)
-    row = np.linspace(a, b, round((b-a)*20)+1)
+    row = np.linspace(a, b, round((b - a) * 20) + 1)
     center = np.array([line_at(w, s) for s in row])
-    tangent = np.array([unit(line_at(w, s + AXIS_STEP) - line_at(w, s - AXIS_STEP)) for s in row])
+    tangent = np.array(
+        [unit(line_at(w, s + AXIS_STEP) - line_at(w, s - AXIS_STEP)) for s in row]
+    )
     right = np.cross(tangent, Y)
     right /= np.linalg.norm(right, axis=1)[:, None]
     for side in (-3.376, 3.376):
@@ -75,15 +88,49 @@ def bake(w):
         ratio = (np.gradient(edge, axis=0) * tangent).sum(axis=1) / 0.05
         assert ratio.min() > 0.23, ("ruler edge folds", side, float(ratio.min()))
         print("ruler inside motion", side, round(ratio.min(), 4))
+    # Each bumper may skim the same rim from the floor or from the deck.
+    # Measure both profiles at the positions used to lay the visible rails.
+    # The second set of stations lives in the floor's coordinate frame.
+    gates = row[::10]
+    inward = np.array([inner(w, s) for s in gates])
+    profiles = [inward]
+    for line in (inward, np.full_like(inward, 7.176)):
+        stations, offsets = [], []
+        for s, x in zip(gates, line):
+            at = line_at(w, s, x)
+            d = s
+            for _ in range(12):
+                ds = w.point(d + 0.03) - w.point(d - 0.03)
+                step = (at - w.point(d)).dot(ds) * 0.06 / ds.dot(ds)
+                if abs(step) < 1e-5:
+                    break
+                d += step
+            stations.append(d)
+            offsets.append((at - w.point(d)).dot(w.point(d, 1.0) - w.point(d)))
+        assert np.min(np.diff(stations)) > 0.09
+        profiles.append(np.interp(gates, stations, offsets))
+    (HOME / "src/ruler.bin").write_bytes(
+        np.column_stack(profiles).astype("<f4").tobytes()
+    )
     (HOME / "src/shortcut.bin").write_bytes(
         np.column_stack([center, tangent]).astype("<f4").tobytes()
     )
 
 
+def inner(w, s):
+    # A flared mouth leaves room for a driver on the ordinary inside line.
+    # Only veering to the right of that first orange cap selects the deck.
+    t = np.clip((s - (w.bridge + 21.0)) / 19.5, 0.0, 1.0)
+    return 2.98 + (0.424 - 2.98) * t * t * (3.0 - 2.0 * t)
+
+
 def board(a, w, begin, end, cover=False):
     s = np.linspace(begin, end, round((end - begin) * 2.0) + 1)
     corners = np.array(
-        [[line_at(w, j, x) + Y * 0.026 for j in s] for x in [0.424, 7.176]]
+        [
+            [line_at(w, j, 7.176 if right else inner(w, j)) + Y * 0.026 for j in s]
+            for right in [False, True]
+        ]
     )
     low, high = corners
     paint = sw("Painted bevel", 0x034E58, 0.285)
@@ -94,7 +141,8 @@ def board(a, w, begin, end, cover=False):
     for i, edge in enumerate(corners):
         ribbon(a, paint, s, edge - Y * 0.31, edge, reverse=bool(i))
         a.hose(rim, edge, 0.048, 6)
-        from kerbs import guard,SHORTCUT
+        from kerbs import guard, SHORTCUT
+
         guard(a, s, edge, SHORTCUT)
     for j in range(len(s)):
         if j == len(s) - 1:
