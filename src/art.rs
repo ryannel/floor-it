@@ -512,7 +512,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/act7", [-0.0395, -0.026, -0.0385], [0.1799, 0.682, 0.5662]);
     /// guests/alarm.
     pub const ALARM: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/alarm", [-0.7291, 0.1795, -1.5555], [0.7291, 1.6971, 1.607]);
+        ::thrum::ModelAsset::new("guests/alarm", [-0.754, 0.107, -1.5655], [0.7506, 1.6971, 1.5955]);
     /// guests/arm0.
     pub const ARM0: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/arm0", [-0.0015, -0.0159, -0.0993], [1.0015, 0.0159, 0.0993]);
@@ -596,7 +596,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/coil5", [-0.057, -0.0105, -0.0555], [0.0543, 1.0105, 0.0555]);
     /// guests/coil6.
     pub const COIL6: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil6", [-0.0376, -0.013, -0.0366], [0.0355, 1.0126, 0.0366]);
+        ::thrum::ModelAsset::new("guests/coil6", [-0.0376, -0.0137, -0.0366], [0.0353, 1.0128, 0.0366]);
     /// guests/coil7.
     pub const COIL7: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/coil7", [-0.0971, 0.023, -0.0969], [0.097, 0.977, 0.0975]);
@@ -641,7 +641,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/head5", [-0.1123, 1.2172, -1.1363], [0.1104, 1.4408, -1.1009]);
     /// guests/head6.
     pub const HEAD6: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/head6", [-0.606, 0.5777, -1.4297], [0.6032, 0.7703, -1.3991]);
+        ::thrum::ModelAsset::new("guests/head6", [-0.6113, 0.58, -1.4327], [0.61, 0.774, -1.4062]);
     /// guests/head7.
     pub const HEAD7: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/head7", [-0.4031, 0.7638, -1.1749], [0.4031, 0.8782, -1.1559]);
@@ -800,7 +800,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/stop5", [-0.339, 0.62, 1.2228], [0.339, 0.79, 1.2496]);
     /// guests/stop6.
     pub const STOP6: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/stop6", [-0.5298, 0.4658, 1.5325], [0.5298, 0.6062, 1.5557]);
+        ::thrum::ModelAsset::new("guests/stop6", [-0.537, 0.5505, 1.4969], [0.539, 0.6875, 1.5187]);
     /// guests/stop7.
     pub const STOP7: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/stop7", [-0.2957, 0.5855, 1.3209], [0.2982, 0.7045, 1.3399]);
@@ -845,7 +845,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/tyre5", [-0.1619, -0.352, -0.3559], [0.1982, 0.352, 0.3559]);
     /// guests/tyre6.
     pub const TYRE6: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/tyre6", [-0.1053, -0.2989, -0.302], [0.1484, 0.2989, 0.302]);
+        ::thrum::ModelAsset::new("guests/tyre6", [-0.1107, -0.3138, -0.317], [0.1591, 0.3138, 0.317]);
     /// guests/tyre7.
     pub const TYRE7: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/tyre7", [-0.1736, -0.3963, -0.3963], [0.194, 0.3963, 0.3963]);
@@ -880,6 +880,8 @@ pub mod r#motors {
     pub const BUTTON_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_shift");
     /// motors/button_start.
     pub const BUTTON_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_start");
+    /// motors/clutch.
+    pub const CLUTCH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/clutch");
     /// motors/comet_blip.
     pub const COMET_BLIP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_blip");
     /// motors/comet_high.
@@ -944,6 +946,12 @@ pub mod r#motors {
     pub const PARCEL_SHIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_shift");
     /// motors/parcel_start.
     pub const PARCEL_START: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_start");
+    /// motors/pressure.
+    pub const PRESSURE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/pressure");
+    /// motors/rocket.
+    pub const ROCKET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/rocket");
+    /// motors/rush.
+    pub const RUSH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/rush");
     /// motors/tango_blip.
     pub const TANGO_BLIP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_blip");
     /// motors/tango_high.

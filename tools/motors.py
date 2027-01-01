@@ -166,6 +166,45 @@ def windup(j):
     )
 
 
+def loaded(i, j):
+    # Keep the individual motor, with a much closer, darker second mic.
+    # Grape uses the large intake at low pitch. Button and Red Racer use
+    # a brighter header. Top Dog keeps its spring and escapement clicks.
+    original = unit(gear(i, j))
+    mic = "headers" if i in (0, 2, 4) else "intake"
+    a, b = {
+        "headers": [(0.56, 3.55), (4.39, 7.6), (8.35, 11.67), (12.52, 15.71)],
+        "intake": [(0.66, 4.01), (4.85, 8.22), (9.17, 12.52), (13.18, 16.65)],
+    }[mic][j]
+    rate = (0.86, 0.94, 1.13, 0.76, 1.02, 1.19)[i]
+    mic = cut(mic, a, b, rate, 43., 1680. + 310.*j)
+    thump = unit(eq(mic, 49., 291. + j*44.))
+    rasp = unit(eq(mic, 197., 3200.))
+    # Gentle compression of the pair makes the pulses read at low volume.
+    body = np.tanh(.78*thump + (.19 + .045*j)*rasp)
+    n = min(len(original), len(body))
+    mass = (1.1, .95, .88, 1.24, .93, .56)[i]
+    return unit(original[:n]) + mass * unit(body[:n])
+
+
+def launch(bank):
+    def take(name, a, b, rate=1.):
+        return unit(transient(cut(name, a, b, rate)))
+    bank.add("clutch", mix(
+        (0., .86, take("ignition", .17, .73)),
+        (.012, 1., take("ignition", 8.05, 8.96, .91)),
+        (.064, .53, take("ignition", 2., 2.48, 1.12))),
+        "ignition", "Drive dogs bite, rubber chirp and first pull")
+    bank.add("rocket", mix(
+        (0., .87, take("afterburner", .18, 1.36)),
+        (.028, .65, take("ignition", 6.03, 6.78, .82))),
+        "afterburner + ignition", "Boost pressure front")
+    bank.add("rush", take("afterburner", 8.69, 10.37, 1.26),
+        "afterburner", "Close boosted pass")
+    bank.add("pressure", cut("afterburner", 2.64, 5.79, 1., 55., 10900.),
+        "afterburner", "Sustained rocket pressure", loop=True)
+
+
 def engines(bank):
     start = [
         (0.51, 1.79, 1.03),
@@ -207,9 +246,10 @@ def engines(bank):
         for j, key in enumerate(BANDS):
             emit(
                 key,
-                gear(i, j),
+                loaded(i, j),
                 key + " • " + ("gear train" if i == 5 else "loaded engine"),
-                "frank + roller + runninggear" if i == 5 else name,
+                ("frank + roller + runninggear" if i == 5 else name) +
+                (" + headers" if i in (0, 2, 4) else " + intake"),
                 loop=True,
                 target=-18.7 if i == 5 else -17.9,
             )
@@ -243,4 +283,5 @@ def engines(bank):
 if __name__ == "__main__":
     bank = Library("motors")
     engines(bank)
+    launch(bank)
     bank.save()

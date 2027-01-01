@@ -1,0 +1,154 @@
+{
+  "headers": {
+    "caption": {
+      "description": "Sound effects only, dry professional motorsport field recording. Very close, clear and visceral combustion and induction sound from a little vintage single-cam four-cylinder rally hatch on a rolling road. Mic on the exhaust manifold with a second low thudding mic near the pipe, abundant chesty 90–230 Hz punch underneath a buzzy metal exhaust bark and air intake rasp. Body panels rattle softly. Steady at each separate speed, no gear change or speeding past. No room tone or music, no voice, no other sounds, no beeps. A real, gritty, full-bodied, compact engine directly in the foreground all the way."
+    },
+    "sections": [
+      [
+        0,
+        3.8,
+        "Throaty uneven idle, steady 1100 RPM, real exhaust puffs."
+      ],
+      [
+        3.8,
+        7.8,
+        "Snap the throttle open and keep the motor loaded at a steady 2800 RPM, gruff low growl."
+      ],
+      [
+        7.8,
+        11.9,
+        "One short rise then hold steady 4600 rpm, full throttle under load with a rounded animal bark."
+      ],
+      [
+        11.9,
+        15.9,
+        "Very quick rise to a constant high, ferocious race rev 6700 RPM, bright intake roar with low-end presence."
+      ],
+      [
+        15.9,
+        18.7,
+        "Close the throttle suddenly. The engine dives, grumbles and crackles with two dry exhaust pops."
+      ]
+    ],
+    "seconds": 18.7
+  },
+  "intake": {
+    "caption": {
+      "description": "Sound effects reel of a real V8 race engine, steady RPM dynamometer recordings at the airbox and exhaust header, throbbing rich low mid bass. Big growling uneven American crossplane exhaust lope, coarse air induction snarl, distinct firing pulses, throaty character. Loud and dry, microphone attached to vehicle, no distance fade, wind, music, radio, voices or ambience. No tires or car passing, engine only."
+    },
+    "sections": [
+      [
+        0,
+        4.2,
+        "Idle 900 rpm. Big uneven burble and bass."
+      ],
+      [
+        4.2,
+        8.5,
+        "Loaded growl, holds a very steady and thick throbbing 2200 rpm under full load."
+      ],
+      [
+        8.5,
+        12.7,
+        "Solid full throttle surge into a steady 3600 rpm, juicy brassy intake snarl. Holds pitch."
+      ],
+      [
+        12.7,
+        16.9,
+        "High sustained even 5400 rpm at full power, big metallic moving machinery, rich open headers rasp."
+      ],
+      [
+        16.9,
+        19.5,
+        "Throttle cuts and the engine descends, pops from exhaust on the fall to idle."
+      ]
+    ],
+    "seconds": 19.5
+  },
+  "ignition": {
+    "caption": {
+      "description": "Eight isolated, separate professional sound effects for a miniature sports car driving game. Touchable, bright, close-up and believable, an exciting compact punch with lots of low end and high-frequency tactile detail. Dry perspective in a quiet workshop, very clear starts with silence before each new sound, no music, no room reverb, no speech or vocal sounds. Only vehicle effects."
+    },
+    "sections": [
+      [
+        0.19,
+        1.22,
+        "A powerful dog clutch bites with a double metallic clunk and spring snap, deep hollow click followed by a tight rattle."
+      ],
+      [
+        1.97,
+        3.12,
+        "Tyres chirp hard on a polished wooden floor, pitch rises for 0.3 seconds and suddenly catch with a small wooden rattle."
+      ],
+      [
+        3.92,
+        5.1,
+        "Driven wheels spin, winding rubber squeak and a snappy dry snap of traction. No crash."
+      ],
+      [
+        6.02,
+        7.22,
+        "Miniature hollow exhaust coughs a deep resonant low thoomp and a quick fizzling spark."
+      ],
+      [
+        8.05,
+        9.43,
+        "Firm rip of acceleration from coupled pushrod engine and transmission, punchy grunt with a rasp."
+      ],
+      [
+        10.2,
+        11.18,
+        "Fast heavy bass thud of a gear shift under load and tiny sharp metallic shnick."
+      ],
+      [
+        12.1,
+        13.43,
+        "Held down racing engine straining against brakes, short rapidly rising warm pre-launch vroom."
+      ],
+      [
+        14.12,
+        15.95,
+        "Vicious little exhaust bark followed by whistling turbo blow-off and three tiny crackles, rapidly decays."
+      ]
+    ],
+    "seconds": 16.5
+  },
+  "afterburner": {
+    "caption": {
+      "description": "Clean separate sound effects for powerful miniature rocket exhausts firing from the back of a little diecast racing car. A tactile mix of sharp ignition, deeply resonant bass power and pressurised burning gas. Huge impact but playful and close. Dry stereo microphone, fresh professional AAA foley, silence between effects, no engine drone between events. No music, speech, voices, announcer or crowd. No explosions."
+    },
+    "sections": [
+      [
+        0.18,
+        1.6,
+        "Starter pin clicks then an instant pressurised rocket ignition. Massive rising thump with a crunchy bright crack."
+      ],
+      [
+        2.25,
+        5.92,
+        "Constant, even, sustained blast of a pair of rocket exhausts, dense warm rolling roar, supercharger whir and small bright crackling sparks."
+      ],
+      [
+        6.57,
+        7.89,
+        "Throttle shuts. Compressed gas chuffs and rasps out with sparkling tail."
+      ],
+      [
+        8.7,
+        10.53,
+        "Extremely close racing car flies by on the left with its boosters lit. Searing Doppler scream with deep engine sound, then quick retreat into the distance."
+      ],
+      [
+        11.46,
+        13.54,
+        "Different rocket car blasts by the listener, from quick high jet whine into thick low swirling wake, sharp short flame crackle."
+      ],
+      [
+        14.43,
+        16.14,
+        "Fast accelerating supercharger whistle of a tuned toy car with giant exhaust. Deep rushing force."
+      ]
+    ],
+    "seconds": 16.7
+  }
+}
