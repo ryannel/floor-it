@@ -173,6 +173,13 @@ impl Kit {
     pub fn model(self) -> usize {
         self.toy + if self.guest { TOYS.len() } else { 0 }
     }
+    pub fn roof(self, room: usize) -> f32 {
+        match room {
+            3 => 0.68,
+            4 => 1.66,
+            _ => sizes::HEIGHT[self.model()],
+        }
+    }
     pub fn footprint(self) -> [f32; 3] {
         if self.guest {
             sizes::GUESTS[self.toy]
@@ -1017,6 +1024,9 @@ impl Race {
                 || self.paw_lap < (p.d / self.track().length) as i32)
     }
     /// The two people have their own score even when a guest wins the race.
+    pub fn shared_finish(&self) -> bool {
+        self.stage == Phase::Results && self.humans() == 2 && !self.cup
+    }
     pub fn duel_winner(&self) -> Option<usize> {
         if self.humans() != 2 {
             return None;

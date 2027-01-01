@@ -13,6 +13,7 @@ HOME = Path(__file__).resolve().parents[1]
 
 def main():
     report = {}
+    heights = []
     code = [
         "//! Measured from the hinged cars in their resting pose by tools/bumpers.py.",
         "//! Half width, front reach, rear reach, in game metres.",
@@ -28,7 +29,10 @@ def main():
                 size < [1.42, 1.91, 1.87]
             ), (key, size)
             size = np.ceil(size * 1000) * 0.001
+            height = float(np.ceil(high[1] * 1000) * 0.001)
+            heights.append((key, height))
             report[key] = dict(
+                height=round(height, 3),
                 half=round(size[0], 3),
                 front=round(size[1], 3),
                 rear=round(size[2], 3),
@@ -36,6 +40,11 @@ def main():
             )
             code.append("    [" + ", ".join(f"{h:.3f}" for h in size) + "], // " + key)
         code.append("];")
+    code.append("/// Tallest point including the roof load, roll bar or spoiler.")
+    code.append(f"pub const HEIGHT: [f32; {len(heights)}] = [")
+    for key, height in heights:
+        code.append(f"    {height:.3f}, // {key}")
+    code.append("];")
     (HOME / "src/sizes.rs").write_text("\n".join(code) + "\n")
     (HOME / "evidence/footprints.json").write_text(json.dumps(report, indent=2) + "\n")
     print("bumper widths from", len(report), "exports")

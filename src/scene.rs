@@ -95,7 +95,11 @@ pub fn paw_pose(r: &Race) -> Pose {
 }
 
 pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown<Model>) {
-    let r = &s.race;
+    let r = if s.race.shared_finish() {
+        s.snap.as_deref().unwrap_or(&s.race)
+    } else {
+        &s.race
+    };
     let cars = &s.cars;
     let tray = r.stage == Phase::Box;
     let props = r.course_toys();
@@ -668,6 +672,85 @@ pub fn camera(
             ) * s;
         let fov = 2. * (span * 500. / (g.span * s)).atan().to_degrees();
         (eye, target, fov, 0., 0.286, 69., s - 0.68)
+    } else if r.shared_finish() {
+        // Compose a still of the real winning instant. Use both vehicles'
+        // swept dimensions in lens space so even the van's rocket and
+        // the truck's tyres clear the caption and score strips.
+        let first = r
+            .duel_winner()
+            .unwrap_or_else(|| usize::from(r.players[1].d > p.d));
+        let near = cars[first].root.at;
+        let far = cars[1 - first].root.at;
+        let both = near.distance(far) < 8.6;
+        let origin = if both { (near + far) * 0.5 } else { near };
+        let line = w.frame(r.players[first].d, 0.);
+        let side = if (if both { near - far } else { near - line.at }).dot(line.right) > 0. {
+            -1.
+        } else {
+            1.
+        };
+        let arm = (line.right * (side * 5.2) + V::Y * 4.86 + line.forward * 6.66).normalize();
+        let right = (-arm).cross(V::Y).normalize();
+        let up = arm.cross(right);
+        let focal = 500. / (19.0f32.to_radians()).tan();
+        let space = if g.span >= 1180. {
+            g.span - crate::display::finish_width(g.span) - 47.
+        } else {
+            g.span
+        };
+        let left = (46. - 0.5 * g.span) / focal;
+        let rightmost = (space - 46. - 0.5 * g.span) / focal;
+        let high = (500. - 230.) / focal;
+        let low = (500. - 801.) / focal;
+        let mut points = [V::ZERO; 16];
+        let mut n = 0;
+        for i in [first, 1 - first] {
+            if i != first && !both {
+                break;
+            }
+            let [mut x, mut nose, mut rear] = r.kit[i].footprint();
+            let (mut y0, mut y1) = (0., r.kit[i].roof(w.id));
+            if w.id == 3 {
+                (x, nose, rear, y0, y1) = (1.68, 1.51, 1.55, -0.41, 0.68);
+            }
+            if w.id == 4 {
+                (x, nose, rear, y0, y1) = (1.01, 1.55, 1.58, -0.08, 1.66);
+            }
+            for a in [-x, x] {
+                for b in [y0, y1] {
+                    for z in [-nose, rear] {
+                        let v0 = cars[i].root.p(v(a, b, z)) - origin;
+                        points[n] = v(v0.dot(right), v0.dot(up), v0.dot(arm));
+                        n += 1;
+                    }
+                }
+            }
+        }
+        // Each corner constrains a range of possible optical centres.
+        // Intersect those ranges to get an off-centre shot without
+        // skewing the castings, cropping the image or changing the race.
+        let range = |d: f32| {
+            let mut x0 = -1.0e3f32;
+            let mut x1 = 1.0e3f32;
+            let mut y0 = x0;
+            let mut y1 = x1;
+            for a in &points[..n] {
+                let depth = d - a.z;
+                x0 = x0.max(a.x - rightmost * depth);
+                x1 = x1.min(a.x - left * depth);
+                y0 = y0.max(a.y - high * depth);
+                y1 = y1.min(a.y - low * depth);
+            }
+            (x0 <= x1 && y0 <= y1, 0.5 * (x0 + x1), 0.5 * (y0 + y1))
+        };
+        let (mut a, mut b) = (6.3, 36.);
+        for _ in 0..11 {
+            let m = (a + b) * 0.5;
+            if range(m).0 { b = m } else { a = m }
+        }
+        let (_, dx, dy) = range(b);
+        let aim = origin + right * dx + up * dy;
+        (aim + arm * b, aim, 38., 0., -0.027, 65., b)
     } else if r.stage == Phase::Map {
         let base = w.frame(9.72, 0.);
         let theta = 1.986 + 0.19 * (r.clock * 0.52).sin();
@@ -819,7 +902,7 @@ pub fn camera(
         if w.id == 3 { 3.08 } else { 1.46 }
     } else if inside {
         0.025
-    } else if tray || r.stage == Phase::Map {
+    } else if tray || r.stage == Phase::Map || r.shared_finish() {
         0.06
     } else if w.id == 3 {
         4.16
@@ -887,7 +970,7 @@ pub fn camera(
             },
         )
         .mist([0.56, 0.355, 0.167], if tray { 0.0 } else { 0.00052 });
-    if !inside && !tray && r.stage != Phase::Map {
+    if !inside && !tray && r.stage != Phase::Map && !r.shared_finish() {
         let k = p.speed / 41.;
         camera = camera.zoom_blur((0.152 + smooth(p.surge) * 0.641) * k * k);
     }
@@ -896,7 +979,11 @@ pub fn camera(
     }
     let ok = d.pane(area, camera);
     debug_assert!(ok);
-    let coverage = if tray || r.stage == Phase::Map || (clean && rig.is_some() && p.speed == 0.) {
+    let coverage = if tray
+        || r.shared_finish()
+        || r.stage == Phase::Map
+        || (clean && rig.is_some() && p.speed == 0.)
+    {
         [1.; crate::race::SLOTS]
     } else {
         traffic_coverage(g, cars, i, w.id, inside)
@@ -1165,6 +1252,8 @@ pub fn preview(r: &mut Race, v: &str) -> bool {
     }
     if mode == "results" {
         r.stage = Phase::Results;
+        r.wins = [2, 1];
+        r.hold = 1.0;
         r.winner = Some(0);
         r.players[0].finish = Some(42.617);
         r.players[1].finish = Some(42.874);

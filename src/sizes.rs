@@ -24,3 +24,26 @@ pub const GUESTS: [[f32; 3]; 14] = [
     [0.810, 1.451, 1.627], // soapbox
     [0.775, 1.537, 1.535], // rally
 ];
+/// Tallest point including the roof load, roll bar or spoiler.
+pub const HEIGHT: [f32; 20] = [
+    1.599, // button
+    1.920, // parcel
+    1.393, // comet
+    2.113, // grape
+    1.020, // tango
+    1.630, // frank
+    1.861, // skipper
+    2.428, // scoops
+    1.392, // orbit
+    1.970, // chomp
+    1.234, // cabbie
+    1.910, // whistle
+    1.684, // alarm
+    1.956, // static
+    1.714, // matchstick
+    1.693, // kickflip
+    1.821, // dodgem
+    1.659, // sunset
+    1.765, // soapbox
+    1.249, // rally
+];

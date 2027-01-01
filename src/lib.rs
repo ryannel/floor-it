@@ -110,6 +110,9 @@ struct KeysHere {
 #[derive(Default)]
 struct Session {
     race: Race,
+    // Preserve the actual instant a player takes the tape. Finish
+    // order, scores and rematches keep running on the live state.
+    snap: Option<Box<Race>>,
     voices: [powertrain::Voice; 2],
     horns: powertrain::horns::Horns,
     ids: [Option<PadId>; 2],
@@ -290,6 +293,18 @@ fn show(
         }
         while s.remainder >= race::STEP {
             s.race.tick(input);
+            if s.race.stage == Phase::Grid {
+                s.snap = None;
+            } else if matches!(s.race.stage, Phase::Run | Phase::Results)
+                && s.snap.is_none()
+                && s.race.humans() == 2
+                && !s.race.cup
+                && s.race.players[..2].iter().any(|p| p.finish.is_some())
+            {
+                let mut photo = Box::new(s.race);
+                photo.stage = Phase::Results;
+                s.snap = Some(photo);
+            }
             s.marks.tick(&s.race);
             for (i, voice) in s.voices.iter_mut().enumerate() {
                 voice.tick(&s.race, i);
@@ -371,10 +386,15 @@ fn show(
             }
         }
     }
-    s.cars = scene::cars(r, s.clean);
-    scene::illuminate(&mut d, r, &s.cars);
+    let frame_race = if r.shared_finish() {
+        s.snap.as_deref().unwrap_or(r)
+    } else {
+        r
+    };
+    s.cars = scene::cars(frame_race, s.clean);
+    scene::illuminate(&mut d, frame_race, &s.cars);
     let [width, height] = d.picture_size().unwrap_or([1600., 900.]);
-    let views = if matches!(r.stage, Phase::Map | Phase::Box | Phase::Bench) {
+    let views = if r.shared_finish() || matches!(r.stage, Phase::Map | Phase::Box | Phase::Bench) {
         1
     } else {
         r.humans()
@@ -398,8 +418,17 @@ fn show(
             Phase::Pause => {}
             _ => *lift = Spring::default(),
         }
-        s.coverage[i] = scene::camera(&mut d, g, r, &s.cars, i, area, s.clean, lift.value());
-        effects::draw(g, r, &s.cars, i, s.coverage[i], &s.marks);
+        s.coverage[i] = scene::camera(
+            &mut d,
+            g,
+            frame_race,
+            &s.cars,
+            i,
+            area,
+            s.clean,
+            lift.value(),
+        );
+        effects::draw(g, frame_race, &s.cars, i, s.coverage[i], &s.marks);
         if !s.clean {
             display::view(g, r, &s.cars, i, s.ids.map(|id| id.is_some()), s.missing);
         }

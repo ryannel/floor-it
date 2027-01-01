@@ -634,7 +634,7 @@ fn chase(g: &mut Canvas, r: &Race, cars: &[Car], i: usize) {
     }
     let gap = q.d - p.d;
     let c = cars[j];
-    let at = c.root.p(v(0., r.kit[j].spec().top + 0.74, 0.));
+    let at = c.root.p(v(0., r.kit[j].roof(r.course) + 0.33, 0.));
     let a = g.project(at, WHITE);
     let z = a[3].max(0.001);
     let x = g.span * 0.5 * (1. + a[0] / z);
@@ -674,6 +674,11 @@ pub fn view(g: &mut Canvas, r: &Race, cars: &[Car], i: usize, pads: [bool; 2], m
     }
     if r.stage == Phase::Map {
         paper_map(g, r, pads.iter().any(|a| *a));
+        return;
+    }
+    if r.shared_finish() && g.span >= 1180. {
+        finish_photo(g, r, cars);
+        results(g, r, i, pads.contains(&true));
         return;
     }
     chase(g, r, cars, i);
@@ -1070,16 +1075,128 @@ fn clock(t: f32) -> String {
     let n = (t * 1000.).round() as u32;
     format!("{}:{:02}.{:03}", n / 60000, n / 1000 % 60, n % 1000)
 }
+
+/// The two pads share one photo and one standings sheet after the duel.
+pub fn finish_width(span: f32) -> f32 {
+    (span * 0.405).clamp(573., 809.)
+}
+
+fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
+    let winner = r.duel_winner();
+    let space = g.span - finish_width(g.span) - 47.;
+    let cx = space * 0.5;
+    let gap = r.players[0]
+        .finish
+        .zip(r.players[1].finish)
+        .map(|(a, b)| (a - b).abs());
+    let title = match winner {
+        None => "Dead heat!",
+        Some(0) if r.winner == Some(0) => "P1 wins it all!",
+        Some(1) if r.winner == Some(1) => "P2 wins it all!",
+        Some(0) => "P1 takes the duel!",
+        Some(_) => "P2 takes the duel!",
+    };
+    let fs = ((space - 85.) / g.width(title, 1.)).min(73.);
+    let col = winner.map_or(BUTTER, |i| SIGNAL[i]);
+    sticker(g, cx, 52., fs, title, col);
+    if let Some(gap) = gap
+        && gap >= 0.0005
+    {
+        let msg = if gap < 0.25 {
+            format!("Photo finish   /   {gap:.3} s")
+        } else {
+            format!("By {gap:.3} s")
+        };
+        let m = g.width(&msg, 27.) + 125.;
+        tag(g, cx - m / 2., 146., m, 58., NAVY);
+        mid(g, cx, 161., 27., &msg, BUTTER);
+        for side in [-1., 1.] {
+            checkers(g, cx + side * (m / 2. - 31.) - 14., 165., 10., 3, PAPER);
+        }
+    }
+    let mut previous: Option<[f32; 2]> = None;
+    for i in [0, 1] {
+        let top = cars[i].root.p(v(0., r.kit[i].roof(r.course) + 0.12, 0.));
+        let p = g.project(top, WHITE);
+        if p[3] < 0.1 {
+            continue;
+        }
+        let (x, y) = (g.span * 0.5 * (1. + p[0] / p[3]), 500. - p[1] * 500. / p[3]);
+        if !(53.0..space - 53.).contains(&x) || !(278.0..780.).contains(&y) {
+            continue;
+        }
+        let offset = if let Some([a, b]) = previous
+            && (a - x).abs() < 88.
+            && (b - y).abs() < 72.
+        {
+            if x > a { 92. - (x - a) } else { -92. + (a - x) }
+        } else {
+            0.
+        };
+        pin(g, top, i, false, offset);
+        previous = Some([x, y]);
+    }
+    // A matched pair of toy-box labels carry the running couch score.
+    let width = ((space - 87.) * 0.5).clamp(212., 436.);
+    for i in [0, 1] {
+        let x = cx + if i == 0 { -width - 8. } else { 8. };
+        let y = 830.;
+        let p = r.players[i];
+        tag(g, x, y, width, 125., PAPER);
+        paper(
+            g,
+            x + 4.,
+            y + 4.,
+            width - 8.,
+            58.,
+            7.,
+            TRIM[i] * 1.18,
+            TRIM[i] * 0.79,
+        );
+        let name = format!("P{}   {}", i + 1, r.kit[i].name());
+        let rank = FLAGS[r.result_rank(i).saturating_sub(1).min(SLOTS - 1)];
+        let available = width - 55. - g.width(rank, 24.);
+        fit(g, x + 18., y + 18., 27., available, &name, LIGHT);
+        g.right_text(
+            x + width - 17.,
+            y + 20.,
+            24.,
+            rank,
+            if p.place == 1 { BUTTER } else { LIGHT },
+        );
+        let wins = format!("{} win{}", r.wins[i], if r.wins[i] == 1 { "" } else { "s" });
+        fit(g, x + 17., y + 82., 22., width * 0.32, &wins, NAVY);
+        let stats = format!(
+            "{} boost{}   {} drift{}",
+            p.bursts,
+            if p.bursts == 1 { "" } else { "s" },
+            p.drift.caught,
+            if p.drift.caught == 1 { "" } else { "s" }
+        );
+        let fs = ((width * 0.54) / g.width(&stats, 1.)).min(18.9);
+        g.right_text(x + width - 16., y + 93. - fs * 0.5, fs, &stats, NAVY);
+    }
+}
 fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let cx = g.span * 0.5;
-    let w = (g.span * 0.885).min(711.);
+    let photo = r.shared_finish() && g.span >= 1180.;
+    let w = if photo {
+        finish_width(g.span)
+    } else {
+        (g.span * 0.885).min(711.)
+    };
+    let cx = if photo { g.span - w * 0.5 - 32. } else { cx };
     let x = cx - w * 0.5;
-    g.alpha = 0.627;
-    g.rect(0., 0., g.span, 1000., INK);
-    g.alpha = 1.;
+    if !photo {
+        g.alpha = 0.627;
+        g.rect(0., 0., g.span, 1000., INK);
+        g.alpha = 1.;
+    }
     let player = r.players[i];
     let duel = r.humans() == 2 && !r.cup && r.players[..2].iter().all(|p| p.finish.is_some());
-    let title = if duel {
+    let title = if photo {
+        r.track().name
+    } else if duel {
         match r.duel_winner() {
             Some(j) if j == i => {
                 if i == 0 {
@@ -1102,11 +1219,13 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         83.,
         57.,
         title,
-        if if duel {
-            r.duel_winner() == Some(i)
-        } else {
-            r.headline_rank(i) == 1
-        } {
+        if photo
+            || if duel {
+                r.duel_winner() == Some(i)
+            } else {
+                r.headline_rank(i) == 1
+            }
+        {
             BUTTER
         } else {
             SIGNAL[i]
@@ -1120,7 +1239,9 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         if full { 811. } else { 666. },
         NAVY,
     );
-    let label = if duel {
+    let label = if photo {
+        format!("Race results    /    {} cars", r.active())
+    } else if duel {
         format!("P1   {}    /    {}   P2", r.wins[0], r.wins[1])
     } else if r.cup_final() {
         "House Cup  /  Final standings".to_string()
@@ -1130,7 +1251,8 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         r.track().name.to_owned()
     };
     mid(g, cx, if full { 181. } else { 215. }, 30., &label, LIGHT);
-    if r.humans() == 2
+    if !photo
+        && r.humans() == 2
         && let (Some(a), Some(b)) = (r.players[0].finish, r.players[1].finish)
     {
         let gap = (a - b).abs();
@@ -1173,8 +1295,10 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
                 r.kit[j].name().to_owned()
             };
             let y = y + h * 0.5 - 10.;
-            fit(g, x + 55., y, 20., wide - 166., &name, LIGHT);
-            g.right_text(x + wide - 17., y, 19., &time, PAPER);
+            let f = (wide * 0.049).clamp(14.1, 18.);
+            let remaining = wide - 88. - g.width(&time, f);
+            fit(g, x + 54., y, 19.5, remaining, &name, LIGHT);
+            g.right_text(x + wide - 17., y + (20. - f) / 2., f, &time, PAPER);
             continue;
         }
         let y = if full {
@@ -1257,6 +1381,21 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             tag(g, cx - w * 0.442, y - 17., w * 0.884, 58., BUTTER)
         }
         mid(g, cx, y, 25., text, if here { NAVY } else { PAPER });
+    }
+    if photo {
+        mid(
+            g,
+            cx,
+            if full { 909. } else { 794. },
+            22.,
+            if pad {
+                "A   Select        B   Toy box"
+            } else {
+                "F or Enter   Select        R   Toy box"
+            },
+            LIGHT,
+        );
+        return;
     }
     mid(
         g,
