@@ -21,6 +21,8 @@ mod players;
 mod playthings;
 #[path = "../src/powertrain.rs"]
 mod powertrain;
+#[path = "../src/split.rs"]
+mod split;
 mod traction;
 #[path = "../tools/tread_check.rs"]
 mod tread_check;

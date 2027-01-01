@@ -8,6 +8,7 @@ mod powertrain;
 mod race;
 mod scene;
 mod sound;
+mod split;
 mod track;
 use thrum::prelude::*;
 mod art;
@@ -116,6 +117,7 @@ struct KeysHere {
 struct Session {
     race: Race,
     film: race::flag::Film,
+    split: split::Split,
     voices: [powertrain::Voice; 2],
     horns: powertrain::horns::Horns,
     players: players::Players<PadId>,
@@ -359,6 +361,7 @@ fn show(
         while s.remainder >= race::STEP {
             s.race.tick(input);
             s.film.record(&s.race);
+            s.split.tick(&s.race);
             s.marks.tick(&s.race);
             for (i, voice) in s.voices.iter_mut().enumerate() {
                 voice.tick(&s.race, i);
@@ -500,7 +503,15 @@ fn show(
         s.sight[i] = scene::Sight::from_camera(g, s.cars[watched], frame_race.cockpit(i));
         effects::draw(g, frame_race, &s.cars, i, s.coverage[i], &s.marks);
         if !s.clean {
-            display::view(g, r, &s.cars, i, s.players.labels(), s.players.missing(i));
+            display::view(
+                g,
+                r,
+                &s.cars,
+                i,
+                s.players.labels(),
+                s.players.missing(i),
+                s.split.seconds(r),
+            );
         }
         if !g.data.is_empty() {
             let ok = d.view_layer(area, &g.data);

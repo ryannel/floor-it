@@ -97,7 +97,11 @@ pub(super) fn shared(audio: &mut Audio, r: &Race, prior: &Race) {
         ui(audio, sounds::COUNT, 0.394, 1.);
     }
     if r.stage == Phase::Run && prior.stage == Phase::Grid {
-        ui(audio, sounds::COUNT, 0.508, 1.61);
+        if r.course == 0 {
+            ui(audio, sounds::GREEN, 0.63, 1.);
+        } else {
+            ui(audio, sounds::COUNT, 0.508, 1.61);
+        }
     }
     if r.stage != Phase::Run || prior.stage != Phase::Run {
         return;

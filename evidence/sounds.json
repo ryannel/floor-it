@@ -20,5 +20,16 @@
     "k_db": -18.47,
     "sha256": "a84024dc1e5ab9c81d6575a1055a53f6d879eb254da4c1d0befc379814e41d3b",
     "onset_ms": 4.54
+  },
+  {
+    "asset": "sounds/green.wav",
+    "purpose": "Starting gate and sustained green signal",
+    "from": "circuit",
+    "loop": false,
+    "duration": 0.53973,
+    "peak_db": -2.75,
+    "k_db": -18.42,
+    "sha256": "86021b9f3b69570a13e2ade5342e438ac423c8fccf3c3b47d1e405d7c773a93a",
+    "onset_ms": 0.17
   }
 ]

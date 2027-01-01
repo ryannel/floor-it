@@ -1169,6 +1169,8 @@ pub mod r#roomsound {
 pub mod r#sounds {
     /// sounds/count.
     pub const COUNT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("sounds/count");
+    /// sounds/green.
+    pub const GREEN: ::thrum::SoundAsset = ::thrum::SoundAsset::new("sounds/green");
     /// sounds/zip.
     pub const ZIP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("sounds/zip");
 }

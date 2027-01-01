@@ -4,6 +4,7 @@ use crate::{car::Car, paint::*, race::*, track::*};
 use glam::{Vec3 as V, vec3 as v};
 use std::f32::consts::TAU;
 mod arrival;
+mod dash;
 const PAPER: C = V::new(1.863, 1.553, 1.132);
 const BUTTER: C = V::new(2.06, 1.12, 0.025);
 const TANGERINE: C = V::new(1.75, 0.142, 0.006);
@@ -626,7 +627,15 @@ fn chase(g: &mut Canvas, r: &Race, cars: &[Car], i: usize) {
         pin(g, at, j, false, 0.);
     }
 }
-pub fn view(g: &mut Canvas, r: &Race, cars: &[Car], i: usize, pads: [bool; 2], missing: bool) {
+pub fn view(
+    g: &mut Canvas,
+    r: &Race,
+    cars: &[Car],
+    i: usize,
+    pads: [bool; 2],
+    missing: bool,
+    split: Option<f32>,
+) {
     if r.radio.open {
         tape_deck(
             g,
@@ -669,7 +678,7 @@ pub fn view(g: &mut Canvas, r: &Race, cars: &[Car], i: usize, pads: [bool; 2], m
         return;
     }
     chase(g, r, cars, i);
-    winner_card(g, r, i, pads[i], missing);
+    winner_card(g, r, i, pads[i], missing, split);
 }
 fn track_ink(g: &mut Canvas, w: &Track, r: &Race, origin: [f32; 2], size: f32, marker: bool) {
     let mut span = [
@@ -1411,160 +1420,6 @@ fn power_bar(g: &mut Canvas, meter: f32, boost: C, start: f32, y: f32, width: f3
     }
 }
 
-// One primary action at each thumb. Leave the dashboard visible in first person.
-fn controls(g: &mut Canvas, r: &Race, i: usize, keys: [&str; 2]) {
-    let p = r.players[i];
-    let kit = r.kit[i];
-    let ready = p.can_boost();
-    let grid = r.stage == Phase::Grid;
-    let waiting = grid && !r.launch_window();
-    let label = if waiting {
-        "Hold on 1"
-    } else if grid && r.prev[i].a && !p.boost_lock {
-        "Keep held!"
-    } else if grid {
-        "Hold to launch"
-    } else if p.burn {
-        "Boosting!"
-    } else if p.boost_lock && r.prev[i].a {
-        "Release"
-    } else if ready {
-        "Hold to boost"
-    } else if p.cool > 0. {
-        "Cooling"
-    } else {
-        "Refilling"
-    };
-    let tint = if waiting {
-        PAPER
-    } else if p.burn {
-        BUTTER
-    } else if p.drift.flash > 0. {
-        BUTTER
-    } else if ready {
-        LIME
-    } else {
-        SKY
-    };
-    let compact = r.seated(i);
-    let span = (g.span - 40.).min(if compact { 452. } else { 511. });
-    let x = (g.span - span) * 0.5;
-    let width = (span * 0.756).round();
-    let centre = if compact { 952. } else { 931. };
-    let height = if compact { 55. } else { 83. };
-    let scale = (span / 490.).min(1.);
-    let button = if keys[0] == "F" { "Space" } else { keys[0] };
-    let key = if button.len() > 1 { 43. } else { 29. } * scale;
-    let dx = key * 2.;
-    let row = centre - if compact { 0. } else { 14. };
-    tag(g, x, centre - height * 0.5, width, height, NAVY);
-    stamp(
-        g,
-        x + key,
-        row,
-        36. * scale,
-        button,
-        if ready && !waiting { LIME } else { DARK },
-    );
-    let bar = width * 0.413;
-    let max = width - dx - if compact { bar + 21. } else { 18. };
-    fit(
-        g,
-        x + dx,
-        row - 11.,
-        22.,
-        max,
-        label,
-        if ready || p.burn { tint } else { PAPER },
-    );
-    if compact {
-        power_bar(
-            g,
-            p.meter(kit),
-            tint,
-            x + width - bar - 11.,
-            centre - 9.,
-            bar,
-            18.,
-        );
-    } else {
-        power_bar(
-            g,
-            p.meter(kit),
-            tint,
-            x + 17.,
-            centre + 10.,
-            width - 32.,
-            17.,
-        );
-    }
-    // Speed in the toy's miniature world, in the same units as its gauge.
-    let dial = span - width - 9.;
-    let cx = x + span - dial * 0.5;
-    tag(
-        g,
-        cx - dial * 0.5,
-        centre - height * 0.5,
-        dial,
-        height,
-        if p.burn {
-            BERRY
-        } else if p.drift.loose > 0.41 {
-            SKY * 0.52
-        } else {
-            NAVY
-        },
-    );
-    if r.course < 3 && !compact && p.finish.is_none() {
-        // A little strip of shift lights sits on the speedo. Even in
-        // neutral it shows which engine is responding to this trigger.
-        let number = 9;
-        let led = dial / number as f32;
-        let rev = p.power.rev.clamp(0., 1.02);
-        let y = centre - height * 0.5 - 12.;
-        for m in 0..number {
-            let at = cx - dial * 0.5 + m as f32 * led;
-            let col = match m {
-                0..=4 => LIME,
-                5..=6 => BUTTER,
-                _ => TANGERINE,
-            };
-            g.rect(at, y, led - 1.6, 9., NAVY);
-            if rev > (m as f32 + 0.38) / number as f32 {
-                g.rect(at + 1., y + 1., led - 3.6, 7., col);
-            }
-        }
-    }
-    let speed = format!("{:.0}", p.speed.max(0.) * 3.6);
-    let h = if compact { 28. } else { 35. } * scale;
-    heavy(
-        g,
-        cx - g.width(&speed, h) * 0.5 - h * 0.06,
-        if compact {
-            centre - h * 0.5
-        } else {
-            centre - h * 0.5 - 10.
-        },
-        h,
-        &speed,
-        if p.burn { BUTTER } else { LIGHT },
-    );
-    if !compact {
-        mid(
-            g,
-            cx,
-            centre + 13.,
-            15. * scale,
-            if p.drift.loose > 0.41 {
-                "DRIFT"
-            } else {
-                "km/h"
-            },
-            PAPER,
-        );
-    }
-}
-
 /// A little enamel wing badge represents the plane on the flight line.
 /// Project from the centre of the actual toy, behind and below the lens.
 fn pilot(g: &mut Canvas, r: &Race, i: usize) {
@@ -1640,14 +1495,13 @@ fn pilot(g: &mut Canvas, r: &Race, i: usize) {
     }
 }
 
-fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
+fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
     let p = r.players[i];
     let w = r.track();
     let cx = g.span * 0.5;
     let z = (g.span / 775.).clamp(0.65, 1.);
     let lap = (1 + (p.d.max(0.) / w.length) as usize).min(r.laps());
     let s = w.wrap(p.d);
-    let keys = input_keys(i, pad);
     g.alpha = 0.78;
     g.panel(0., 0., g.span, 136., NAVY, INK);
     for q in g.data.iter_mut().rev().take(6) {
@@ -1689,7 +1543,18 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         let detail = if q.finish.is_some() {
             format!("{other} finished")
         } else if gap.abs() < 2.12 {
-            "Side by side".into()
+            if p.route == q.route && (p.x - q.x).abs() < 6.2 {
+                "Side by side".into()
+            } else {
+                "Level".into()
+            }
+        } else if lengths >= 5 && w.id == 0 {
+            let who = if gap > 0. { "ahead" } else { "back" };
+            if let Some(time) = split {
+                format!("{other}  {time:.1}s {who}")
+            } else {
+                format!("{other} {who}")
+            }
         } else {
             format!(
                 "{other}  {} {} {}",
@@ -1723,7 +1588,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         tag(g, g.span - 20. - w, 32., w, 52., BUTTER);
         mid(g, g.span - 20. - w * 0.5, 47., 22. * z, "Behind", NAVY);
     }
-    controls(g, r, i, keys);
+    dash::gauges(g, r, i, pad);
     pilot(g, r, i);
     use crate::race::Guide;
     let guide = r.guide(i);
@@ -1760,7 +1625,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             Guide::Cat if r.looking_back(i) => "Cat ahead!".into(),
             Guide::Cat => "<  Paw! Steer left".into(),
             Guide::Moon if r.looking_back(i) => "Space fork ahead".into(),
-            Guide::Moon => "<  Charge    Speed  >".into(),
+            Guide::Moon => "<  Charge     Fast  >".into(),
             Guide::Train if r.looking_back(i) => "Train crossing!".into(),
             Guide::Train => "<   Jump the train".into(),
             Guide::Inside => "Stay left".into(),
@@ -1852,10 +1717,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         );
     }
     if r.stage == Phase::Grid {
-        let n = (r.countdown.ceil() as usize).clamp(1, 3);
-        let h = 121. + r.countdown.fract() * 29.;
-        let cue = if r.launch_window() { LIME } else { BUTTER };
-        sticker(g, cx, 334., h, ["1", "2", "3"][n - 1], cue);
+        dash::grid(g, r, i, pad);
         if r.humans() == 2 && !r.cup && r.wins != [0, 0] {
             // Carry the couch score over from the photo. The live gap
             // takes this same spot once the cars clear the start.
@@ -1872,32 +1734,16 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             tag(g, 21., 107. * z + 6., width, 42. * z, color);
             mid(g, 21. + width / 2., 118. * z + 6., size, &line, LIGHT);
         }
-        coach(g, i, pad, w.id);
-        let pedal = if pad {
-            "Hold RT to drive"
-        } else if w.id == 3 {
-            if i == 0 {
-                "Hold E to fly"
-            } else {
-                "Hold L to fly"
-            }
-        } else if i == 0 {
-            "Hold W to drive"
-        } else {
-            "Hold Up to drive"
-        };
-        tag(g, cx - 159., 567., 318., 58., TRIM[i]);
-        mid(g, cx, 582., 25.7, pedal, LIGHT);
     } else if r.elapsed < 0.655 {
         sticker(g, cx, 279., 84. - r.elapsed * 31., "Go!", LIME)
     }
 }
 
-fn winner_card(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool) {
+fn winner_card(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool, split: Option<f32>) {
     match r.stage {
         Phase::Pause => pause(g, r, i, pad, missing),
         Phase::Results => results(g, r, i, pad),
-        Phase::Grid | Phase::Run => race_hud(g, r, i, pad),
+        Phase::Grid | Phase::Run => race_hud(g, r, i, pad, split),
         _ => {}
     }
     if r.humans() == 2 {

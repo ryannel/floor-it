@@ -146,7 +146,7 @@ The first race downbeat follows the start signal. The tune leaves headroom for a
 
 ## Listening and building
 
-Open **Floor It Sound Room.html** locally in a modern browser. It contains the six album tracks, the 269 dry game sounds and six synchronized channels from an actual two-controller Thrum replay. Music plays through to the next track. Dry loops stay on their selected sound. In Race mix, use Solo on one or several channels, bring any level down and save a stereo WAV. The mixer remembers the last fader settings where the browser permits storage.
+Open **Floor It Sound Room.html** locally in a modern browser. It contains the six album tracks, the 270 dry game sounds and six synchronized channels from an actual two-controller Thrum replay. Music plays through to the next track. Dry loops stay on their selected sound. In Race mix, use Solo on one or several channels, bring any level down and save a stereo WAV. The mixer remembers the last fader settings where the browser permits storage.
 
 **Floor It - Audio stems.zip** contains the lossless dry library, its CSV index, the two-layer game edits, the clock and controllers, the reference mix and six aligned channel prints. The full album in WAV and MP3 is **Floor It - Saturday Morning.zip**. These are local files. The raw source takes and service working data stay outside the listening releases.
 
