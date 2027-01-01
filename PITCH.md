@@ -20,7 +20,7 @@ Balance on a ruler between books and carry speed onto a banked cardboard turn. T
 
 The first car past the bedpost starts a row of falling dominoes. The last one knocks the prop from under a folding ruler bridge. For a few seconds the chasing player can cut straight across the final bend. Both drivers can see and hear it happen.
 
-A shoulder tap can send a rival onto the rug. They lose a little speed, then the soft edge guides them back onto the wood. Each player can switch on auto throttle and steering help independently.
+When a shoulder tap puts a tyre on the rug, you feel the drag. Ease the stick back onto the wood, tuck in behind the other car and save your boost for the exit. Every driver steers, accelerates and brakes. Boost is the only power you can spend.
 
 ## Open the toy box
 
@@ -33,7 +33,7 @@ A shoulder tap can send a rival onto the rug. They lose a little speed, then the
 | Red Racer, the open wheeler | Slips through small gaps between blocks |
 | Grape Stomper, the monster truck | Big tyres ride over rug edges and scattered crayons |
 | Tangerine, the wedge | Rewards a clean run down a long floorboard |
-| Top Dog, the hot rod | Wobbles through corners and squirts a slippery line of mustard |
+| Top Dog, the hot rod | Carries speed out of bends on its big blue rear wheels |
 
 ## Look and feel
 

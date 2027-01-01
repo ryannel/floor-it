@@ -1,18 +1,36 @@
 {
-  "input": "house-cup.json",
-  "app_sha256": "b90c4b4b12dbb6dd07048e0617481c24891092602700397e89218c5602fa450d",
+  "input": "tools/cup.rs",
+  "pad_script_sha256": "67e0e3fd9f9392e5628df10bee0252a37745f3e9b879bc250eea073b18cb91a3",
+  "checkpoints": {
+    "frames": 2328,
+    "starts": [
+      15,
+      697,
+      1156,
+      1651,
+      2006
+    ],
+    "finishes": [
+      643,
+      1102,
+      1597,
+      1952,
+      2275
+    ]
+  },
+  "app_sha256": "3878fad83ced528acf9cd90d50b1f3ffa84060b12a1007559a0a8c8d28e720d8",
   "device": "Apple M3 Max",
   "plan": {
     "rate": 12,
-    "seconds": 210,
+    "frames": 2328,
     "every": 24
   },
-  "recorded": 105,
+  "recorded": 97,
   "pictures": {
     "1-drive.png": {
       "hud": [
         [
-          0.941,
+          0.838,
           0.99
         ],
         [
@@ -20,26 +38,56 @@
           0.99
         ]
       ],
-      "second": 14,
-      "sha256": "ad641348c3c6afdace39988f5a8fc4c79a5561bc1124ab374a4d4f9bde252762"
+      "second": 12,
+      "sha256": "092167c2ba353e5695a41888c5adffa75f05a10bf337a88bd001a97af575f75e"
     },
     "1-result.png": {
       "table": [
         [
           280,
           0.93,
-          930
+          977
         ],
         [
           280,
           0.93,
-          928
+          978
         ]
       ],
-      "second": 42,
-      "sha256": "a29fc56115ec128e816f9bfd0d9968086e8b0798d8052d56e8d6b13b5cc751e7"
+      "second": 56,
+      "sha256": "4fc5705ca000dbd17bc434b6b84dd5082a1fab3632582a769bf2de8ee3796dce"
     },
     "2-drive.png": {
+      "hud": [
+        [
+          0.838,
+          0.99
+        ],
+        [
+          0.897,
+          0.99
+        ]
+      ],
+      "second": 68,
+      "sha256": "54db1ab5f4639e2bb05ae8c41c34f5feb38ab644c49e8760c702ffbb39f407bc"
+    },
+    "2-result.png": {
+      "table": [
+        [
+          280,
+          0.93,
+          990
+        ],
+        [
+          280,
+          0.93,
+          991
+        ]
+      ],
+      "second": 94,
+      "sha256": "bd35de53231bac504c3c9e63c01985156a2a60ebe9dcab1b2ec261364cad0afe"
+    },
+    "3-drive.png": {
       "hud": [
         [
           0.941,
@@ -50,54 +98,24 @@
           0.99
         ]
       ],
-      "second": 56,
-      "sha256": "9734f10d029c47c0440d6817d1935166ff73762bd1bde30eedaf273e6fb66561"
-    },
-    "2-result.png": {
-      "table": [
-        [
-          280,
-          0.93,
-          928
-        ],
-        [
-          280,
-          0.93,
-          926
-        ]
-      ],
-      "second": 84,
-      "sha256": "c89410c80033ee2e6c61e2cae101d816e78f59a8343e33ef9768b52e9665a9ff"
-    },
-    "3-drive.png": {
-      "hud": [
-        [
-          0.941,
-          0.99
-        ],
-        [
-          0.882,
-          0.99
-        ]
-      ],
-      "second": 98,
-      "sha256": "7d82669143387c6fd34df4e8ecb2e151bc983703201f1dc29671649ca45e3fde"
+      "second": 106,
+      "sha256": "e6a422016651b60c5d7e7eaa9d089a2fc8288715619b07c491d9e703b148de69"
     },
     "3-result.png": {
       "table": [
         [
           280,
           0.93,
-          919
+          960
         ],
         [
           280,
           0.93,
-          918
+          961
         ]
       ],
-      "second": 126,
-      "sha256": "744bd0903812da58ac57f76fb7318a9b9db9cc142c303225ab48a023742fa4ed"
+      "second": 136,
+      "sha256": "f8ad6201194b84c8e0d64dd7064488423abe71cbf001e583c19f7936196997b7"
     },
     "4-drive.png": {
       "hud": [
@@ -110,24 +128,24 @@
           0.99
         ]
       ],
-      "second": 140,
-      "sha256": "9aac4db0f18b661140d5eb256c47809277f8999759c78ce42dddadf4b2450783"
+      "second": 148,
+      "sha256": "836696c0329b979c88bcd316426136fa50472af938eddc10b65b935192f67c88"
     },
     "4-result.png": {
       "table": [
         [
           280,
           0.93,
-          904
+          959
         ],
         [
           280,
           0.93,
-          902
+          960
         ]
       ],
-      "second": 168,
-      "sha256": "3336bc159acc04485202fc0b9b9d2f0a90574af609758879b9efbf4074dfebfa"
+      "second": 164,
+      "sha256": "93fb08ac058d7f27a5f24e3d0f7555b0bc835b60c8ceda9d22bc46f53158eaac"
     },
     "5-drive.png": {
       "hud": [
@@ -136,28 +154,28 @@
           0.99
         ],
         [
-          0.838,
+          0.882,
           0.99
         ]
       ],
-      "second": 182,
-      "sha256": "fa2ba1cbe52a9ffd2775cf2f32a6bc899d0507da3aab0b5241a173d20546d11d"
+      "second": 178,
+      "sha256": "8a502b9d0589918dc02271c8898623b568eb6333ff8dbf1d4634a588d63e15f4"
     },
     "5-result.png": {
       "table": [
         [
           352,
           0.875,
-          931
+          979
         ],
         [
           352,
           0.875,
-          930
+          980
         ]
       ],
-      "second": 210,
-      "sha256": "7adb706e22be3e34b4b864a9869cc92208ad0f3b46c082aad05a1420ec7a6a0e"
+      "second": 192,
+      "sha256": "ddb957b5ab34420d490780f9ea3805a0516e2a54bb0b526944419c580da3f3d5"
     }
   }
 }

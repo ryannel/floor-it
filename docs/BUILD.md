@@ -72,9 +72,38 @@ For a shorter edit cycle, change a recipe, run its stage and inspect the result 
 
 ## Evidence and boundaries
 
+### Pillow Fort on 0.18
+
+The first ramp spans the grid. The launch test in [driving.rs](../tests/driving.rs) holds the stick centred until after landing for all six cars, both slots and both boost choices. All 24 starts clear the scenery. Turning remains up to the driver. The same file tests lifting off, braking, recovery and grip through a long slide.
+
+The [two-lap replay](../evidence/pillow.json) contains the controller readings, recording hashes and chapter frames. Both drivers select cars, race six rivals and return to the grid. The van finishes 0.083 seconds ahead of Button. P2 keeps the trigger released after the rematch. The [camera check](../evidence/seat-check.json) records the change in each half of the screen.
+
+| Bedroom check | What varied | Outcome |
+| --- | --- | --- |
+| [180 races](../evidence/couch.csv) | 12 grids, three rival speeds and five driving patterns | Both players finished every race. Median time was 89.80 s and median gap was 0.55 s. All eight finished before results in 177 runs. |
+| [48 comparisons](../evidence/lines.csv) | Same car on both sides, swapping which driver aims left and which aims right | Each seat won 24. Without boost the driver aiming right won 22 of 24. With boost that fell to 16 of 24. |
+
+The five patterns are easing off in turns, a single boost, repeated boosts, only P1 boosting, and choosing a line around hazards while boosting. In the first table sample, the players take different routes and start boosting at different times. Use the paired sample to compare seats. Even there the race includes traffic, collisions and split routes. These scripts supply coarse stick and pedal readings every 150 ms. They exercise race rules and cannot establish how the triggers feel in a person's hands.
+
+After building the game, run the following from the project root. The comparison uses the same Rust physics and track files as the app. The controller scripts live outside the game.
+
+```sh
+PYTHONPATH=tools python3 -c 'from verify import compile_tool; compile_tool("couch", "tools/couch.rs")'
+target/checks/couch 12 all > target/bedroom.csv
+target/checks/couch 12 swap > target/paired.csv
+cmp evidence/couch.csv target/bedroom.csv
+cmp evidence/lines.csv target/paired.csv
+```
+
+![Button and Special Delivery at the line](finish.png)
+
+### Earlier captures and workshop checks
+
+The House Cup capture predates the 0.18 bedroom changes. The cup check now builds its controller tape from [cup.rs](../tools/cup.rs) because the earlier menu-only replay would leave the cars parked.
+
 **evidence/rebuild.json** records a previous comparison between two builds. Some checks in this directory document earlier playtests. It excludes varying Blender save headers, render noise, video encoders and signatures. **toy-inspection.json**, **motion.json**, **clearance.txt**, **portable.json**, **reimport.json**, **garage.json**, **house-cup.json**, **scrub.json**, **workshop.json**, **six-cars.json** and **kit.json** record the geometry, motion, archive and UI checks. Counts use assembled triangles including shared instances. The validator reports informational limits on animation pointers, so both a real Blender re-import and browser seeks check them.
 
-**evidence/mixed-pairs.txt** covers 1,200 two-player simulations. Each of four simple input styles races a driver that aims for star pads, works the forks, steers around hazards and uses tricks. Each of 30 assignments of different cars runs from both starting sides on all five tracks. This is a repeatable comparison of input scripts. It cannot measure the skill or enjoyment of a particular person. **evidence/race-balance.txt** separately reports races with computer guests.
+The old **mixed-pairs.txt** and **race-balance.txt** logs predate manual controls and the stock-car rules. Use the Pillow Fort comparisons above for the current model.
 
 **evidence/camera-response.txt** compares the traffic-induced camera lift on five paired drives. It samples 100 ms changes in a model of the SDK spring at 20, 30, 60 and 120 Hz. Both endpoints must be on the ground. It excludes the first second, terrain height and the rest of the camera rig. This measures a response curve. The signed replays show how much of the route stays visible.
 
