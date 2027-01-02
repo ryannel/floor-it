@@ -31,7 +31,7 @@ fn main() {
     };
     let start = if which == 3 { 3.41 } else { 6.05 };
     print!(
-        "frame,distance,origin,thickness,speed,ride,pitch,roll,rack,lamps,brake,travel_FL,travel_FR,travel_RL,travel_RR,spin_FL,spin_FR,spin_RL,spin_RR,tilt_F,tilt_R,beam_L,beam_R"
+        "frame,distance,origin,thickness,speed,ride,pitch,roll,rack,lamps,brake,travel_FL,travel_FR,travel_RL,travel_RR,spin_FL,spin_FR,spin_RL,spin_RR,tilt_F,tilt_R,beam_L,beam_R,steer_FL,steer_FR,steer_RL,steer_RR"
     );
     if spec.linkage().is_some() {
         for suffix in ["FL", "FR", "RL", "RR"] {
@@ -109,6 +109,9 @@ fn main() {
                 s.rocker[0],
                 s.rocker[1]
             );
+            for i in 0..4 {
+                print!(",{}", spec.steering_angle(i, s.rack));
+            }
             if let Some(links) = spec.linkage() {
                 for i in 0..4 {
                     let k = links.fit(spec, &s, i);

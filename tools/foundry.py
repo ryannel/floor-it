@@ -93,6 +93,12 @@ class Design:
             [self.x * (1 if j % 2 else -1), self.radius(j), self.f if j < 2 else self.b]
         )
 
+    @property
+    def lock(self):
+        # Match Spec::lock. The casting recipe keeps the measured steering
+        # input, the assembled car needs room for the actual steering rack.
+        return max(.397, self.steer)
+
     def pin_x(self):
         return self.x - self.pin
 
@@ -251,7 +257,7 @@ def outline(a, m, c, x, y, w, h, r=0.04, d=0.006, n=2):
     return q
 
 
-def fan(a, m, edge, c, normal=None):
+def fan(a, m, edge, c, normal=None, *, project=None):
     e = np.asarray(edge)
     if np.linalg.norm(e[0] - e[-1]) < 1.0e-6:
         e = e[:-1]
@@ -267,9 +273,8 @@ def fan(a, m, edge, c, normal=None):
     u = unit(e[0] - c)
     v = unit(np.cross(normal, u))
     uv = np.c_[(p - c) @ u, (p - c) @ v]
-    a.mesh(
-        m, p, np.broadcast_to(normal, p.shape), uv / np.max(np.ptp(uv, axis=0)) + 0.5, f
-    )
+    uv = project(p) if project else uv / np.max(np.ptp(uv, axis=0)) + 0.5
+    a.mesh(m, p, np.broadcast_to(normal, p.shape), uv, f)
 
 
 def badge(a, m, c, x, y, w, h, r=0.036, depth=0.016, steps=2):
@@ -441,7 +446,9 @@ def wheel(k, *, design=None, rim=None):
             (socket * 0.716, socket * 0.716),
             (0.0, socket),
             (0.0, r * 0.266),
-            (-h * 1.011, r * 0.459),
+            # The knobbly tyres have the deepest dish. Flare the inner
+            # mouth to clear the fixed stub through full Ackermann lock.
+            (-h * 1.011, r * (0.506 if big and design is not None else 0.459)),
             (-h * 0.97, r * 0.553),
         ],
         X,

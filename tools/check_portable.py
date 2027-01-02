@@ -83,7 +83,8 @@ for path in sorted(folder.glob("*.glb")):
             )
         )
     rest = obs["FL coilover"].scale.z
-    rack = obs["FL knuckle"].rotation_quaternion.copy()
+    steering_errors = []
+    peak_lock = []
     travels = []
     car = families.index(path.stem)
     with (ROOT / f"target/bench/roll-{path.stem if guests else car}.csv").open() as src:
@@ -120,10 +121,6 @@ for path in sorted(folder.glob("*.glb")):
                 fore=Quaternion(twin.matrix_local.to_quaternion())
                 for axis in (v(0,0,1),v(0,1,0)):
                     spin_errors.append(((fore @ axis)-(w.matrix_local.to_quaternion() @ axis)).length)
-            if path.stem=="kickflip":
-                rot=Quaternion((0,0,1),row["rack"]*.221*(1 if c[0]=="F" else -1))
-                facing=obs[c+" knuckle"].matrix_local.to_quaternion()
-                errors.append(((facing @ v(1,0,0))-(rot @ v(1,0,0))).length)
             errors.append((w.matrix_world.translation-expected_wheel).length)
             if path.stem=="static":
                 # These are independent local pin centres from the compiled Rust solver.
@@ -160,6 +157,19 @@ for path in sorted(folder.glob("*.glb")):
                         ((M(c, "lower link") @ v(1, 0, 0)) - now - (lean @ outer)).length,
                     )
                 )
+            # Compare at every instant. A centred steering wheel on the
+            # last sample is legal even if the car has steered a long way.
+            knuckle = obs[c + " knuckle"].matrix_local.to_quaternion()
+            actual_angle = knuckle @ v(1, 0, 0)
+            if path.stem == "kickflip" and c.startswith("R"):
+                # The two trucks must turn by equal and opposite angles
+                # throughout a lean. Check the actual pair as well as the CSV.
+                front = obs["F" + c[1] + " knuckle"].matrix_local.to_quaternion()
+                errors.append((actual_angle - (front.inverted() @ v(1, 0, 0))).length)
+            angle = row["steer_" + c]
+            peak_lock.append(abs(angle))
+            expected_axis = Quaternion((0, 0, 1), angle) @ v(1, 0, 0)
+            steering_errors.append((actual_angle - expected_axis).length)
             rotation = Quaternion((1, 0, 0), -row["spin_" + c]) @ q
             for axis in (v(0, 0, 1), v(0, 1, 0)):
                 spin_errors.append(
@@ -188,7 +198,8 @@ for path in sorted(folder.glob("*.glb")):
     assert max(errors) < 0.0001, (path.name, max(errors))
     assert max(spin_errors) < 0.0001, (path.name, max(spin_errors))
     assert max(glow_errors) < 0.0001, (path.name, max(glow_errors))
-    assert rack.rotation_difference(obs["FL knuckle"].rotation_quaternion).angle > 0.08
+    assert max(peak_lock) > 0.08, path.name
+    assert max(steering_errors) < 0.0001, (path.name, max(steering_errors))
     if path.stem == "tango":
         assert obs["Hinged buckets"].rotation_quaternion.angle > 0.71
         assert obs["Raised headlamps"].parent == obs["Hinged buckets"]
@@ -200,6 +211,8 @@ for path in sorted(folder.glob("*.glb")):
             maximum_travel_error=max(errors),
             maximum_light_error=max(glow_errors),
             maximum_spin_error=max(spin_errors),
+            peak_steering_angle=max(peak_lock),
+            maximum_steering_error=max(steering_errors),
             instances=6 if tandem else 4,
             window=enclosed,
             steering=True,

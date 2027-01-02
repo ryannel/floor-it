@@ -17,7 +17,7 @@ from motion import validate, gap
 from mathutils import Quaternion, Vector
 from foundry import TITLES, DESIGNS
 import csv
-from math import atan2, tan, pi
+from math import pi
 
 scene = bpy.context.scene
 is_main = "Floor It" in Path(bpy.data.filepath).stem
@@ -85,8 +85,7 @@ else:
         for j, c in enumerate(["FL", "FR", "RL", "RR"]):
             wheel = world(" / " + c + " • Tyre")
             x, y, z = spec.hub(j)
-            ack = tan(r["rack"] * spec.steer)
-            angle = atan2(ack, 1 + x * ack / (spec.b - spec.f)) if j < 2 else 0.0
+            angle = r["steer_" + c]
             expected = (
                 Quaternion((0, 1, 0), -r["tilt_" + c[0]])
                 @ Quaternion((0, 0, 1), angle)

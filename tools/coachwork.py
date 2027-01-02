@@ -268,7 +268,7 @@ def motor(a, c, scale=1.0, colour=turquoise, v=False):
     a.join(sub, c, np.eye(3) * scale)
 
 
-def well(a, outline, down, bottom, m=base, bead=0.019):
+def well(a, outline, down, bottom, m=base, bead=0.019, *, floor_width=1.0):
     """A recess bounded by a folded edge, a smaller inner lip and a tray."""
     q = np.asarray(outline)
     p = q + down
@@ -277,6 +277,7 @@ def well(a, outline, down, bottom, m=base, bead=0.019):
     skin(a, m, [p, q])
     a.grid(soot, [p, lip])
     low = lip.copy()
+    low[:, 0] = centre[0] + (lip[:, 0] - centre[0]) * floor_width
     low[:, 1] = bottom
     a.grid(m, [lip, low])
     fan(a, carpet, low, np.mean(low[:-1], axis=0), Y)
@@ -660,6 +661,17 @@ def side_posts(a, k, s, p):
     chip(a, [p[0] + s * X * 0.031, p[1] + s * X * 0.031], 31, 6, 0.004, s * X)
 
 
+@memo(None)
+def boot_paint():
+    return worn("Lagoon", "paint", 0, 0x048995, stripes=True)
+
+
+def closed_boot_uv(p):
+    # All the brasswork and the lining are separate from this surface.
+    # X here is measured on the car, before any hinge rotations.
+    return np.asarray(p)[..., :2] * [0.689, -0.707] + [0.5, 0.76]
+
+
 def rear_surround(a, k, p, last, w, low, high):
     m = finish[k]
 
@@ -733,16 +745,23 @@ def rear_surround(a, k, p, last, w, low, high):
             a.plate(m, anchor, trim[0], ledge[0], roll[0])
     inner = np.array([[x, y, aft(y)] for x, y in inner])
     for s in (-1, 1):
+        rim = np.stack([outside, inner]) * [s, 1, 1]
         a.grid(
-            m,
-            [outside * [s, 1, 1], inner * [s, 1, 1]],
-            np.stack([outside, inner])[:, :, :2] * [0.673, -0.701],
+            m if k else boot_paint(),
+            rim,
+            np.stack([outside, inner])[:, :, :2] * [0.673, -0.701]
+            if k
+            else closed_boot_uv(rim),
             flip=s < 0,
         )
     # Flat threshold under the opening. The jamb is returned into the luggage bay.
     outer = np.stack((outside[0] * [-1, 1, 1], outside[0]))
     inside = np.stack((inner[0] * [-1, 1, 1], inner[0]))
-    skin(a, m, [outer, inside])
+    if k:
+        skin(a, m, [outer, inside])
+    else:
+        ledge = [outer, inside]
+        a.grid(boot_paint(), ledge, closed_boot_uv(ledge))
     contour = np.vstack((inner, inner[-2::-1] * [-1, 1, 1], inner[:1]))
     rear = returned(a, m, contour, -0.087 * Z, True)
     q = rear.copy()
@@ -771,8 +790,8 @@ def rally_boot(a, p, last):
         shape(0.438, 0.111, 0.023, 0.591, 1.298),
     ]
     q = np.asarray(rear)
-    leaf.grid(m, q, q[:, :, :2] * [0.689, -0.707] + [0.431, 0.726])
-    fan(leaf, m, q[-1], [0, 0.591, 1.298], Z)
+    leaf.grid(boot_paint(), q, closed_boot_uv(q))
+    fan(leaf, boot_paint(), q[-1], [0, 0.591, 1.298], Z, project=closed_boot_uv)
     # A shallow stamped inner pan, the edge remains body colour.
     rear_trim = shape(0.639, 0.229, 0.036, 0.617, 1.256)
     skin(leaf.inside, m, [q[0], rear_trim])

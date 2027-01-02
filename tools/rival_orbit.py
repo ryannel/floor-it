@@ -26,7 +26,10 @@ SHAPE = PchipInterpolator(STATIONS[:, 0], STATIONS[:, 1:], axis=0)
 
 def point(z, t, h=0.0):
     y, w, r = SHAPE(z)
-    return np.array([(w + h) * sin(t), y + (r + h) * cos(t), z])
+    # The outer edge of the steered tyre sweeps back past the side flash.
+    # Roll the chine in beneath the canopy so its brass follows the body.
+    waist = .044 * np.exp(-((z+.282)/.161)**2) * sin(t)**8
+    return np.array([(w + h - waist) * sin(t), y + (r + h) * cos(t), z])
 
 
 def fuselage(a):

@@ -42,61 +42,94 @@ def stock(
     )
 
 
-def worn(name, sheet, slot, col, rough=0.288):
-    # Die-cast paint. Desaturated places in the original colour map reveal zinc.
+def worn(name, sheet, slot, col, rough=0.288, *, stripes=False):
+    """Fired enamel, worn through the cream primer into a dull zinc casting.
+
+    Keep the chips from the material scan. Abrasion broadens some of them and
+    breaks the coating around the crater. The silvery centre stays darker in
+    the deepest pits. The same pits interrupt any printed racing stripes.
+    """
     raw = scan(sheet, slot)
     val = raw.mean(axis=-1)
     chroma = np.ptp(raw, axis=2)
-    nick = saturation(
-        (np.percentile(chroma, 56) * 0.87 - chroma) / np.percentile(chroma, 56) * 1.84
+    ref = np.percentile(chroma, 56)
+    distress = saturation((0.89 - chroma / ref) * 2.08).astype(np.float32)
+    # The different batches in the toy box have seen different amounts of play.
+    wear = {
+        "Lagoon": 1.0,
+        "Sunflower": 0.83,
+        "Vermilion": 0.97,
+        "Cherry": 0.65,
+        "Blackberry": 0.59,
+        "Pump red": 0.49,
+        "Signal red": 0.43,
+        "Coal": 0.36,
+        "Black cherry": 0.34,
+        "Firebox": 0.33,
+        "Works cobalt": 0.57,
+        "Pewter": 0.41,
+        "Candy pink": 0.58,
+        "Carnival": 0.54,
+        "Petrol blue": 0.62,
+        "Plum rim": 0.52,
+        "Citrus": 0.65,
+        "Milk": 0.52,
+    }.get(name, 0.72)
+    fine = scatter(len(val), 861 + slot, (40, 100, 242, 447))
+    rim = cv2.dilate(distress, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    flake = saturation((distress + rim * (0.66 + 0.11 * fine)) * wear - 0.041)
+    tooth = np.clip((val - cv2.GaussianBlur(val, (0, 0), 2.0)) / 33.0, -0.8, 0.8)
+    pattern = np.clip((val / np.median(val)), 0.74, 1.28)
+    paint = np.array(rgb(col)) * pattern[..., None]
+    if stripes:
+        # Projected onto the pressings in their closed pose. Narrow feathering
+        # and a little offset at the ink boundary are from the pad print.
+        x = (np.arange(len(val)) + 0.5) / len(val)
+        edge = np.abs(np.abs((x - 0.5) / 0.689) - 0.14)
+        print_mask = saturation((0.089 - edge) * 420 + 0.5 + fine * 0.21)
+        paint = mix(
+            paint,
+            np.array([249, 230, 190]) * (1 + 0.036 * tooth[..., None]),
+            print_mask,
+        )
+    zinc = (
+        np.array([182.0, 164.0, 139.0])
+        + np.clip((val - np.median(val)) * 0.69 + fine * 7, -66, 66)[..., None]
     )
-    if name in ('Signal red','Pump red','Pewter','Coal','Petrol blue','Plum rim','Candy pink','Carnival','Surf blue','Works cobalt'):
-        nick=saturation((nick-.46)*.925)
-    if name in ('Signal red','Pump red','Works cobalt'):
-        nick = saturation((nick-.356)*1.31)
-    if name in ('Pump red','Signal red'):
-        nick *= .49
-    t = np.array(rgb(col))
-    paint = mix(
-        t * np.clip((val / np.median(val))[..., None], 0.65, 1.41),
-        np.clip(raw * 0.376 + np.array((144.0, 124.0, 91.0)), 0.0, 255.0),
-        nick,
-    )
-    if name in ('Pump red','Signal red'):
-        paint = mix(paint,t,.32)
-    if name == "Blackberry":
-        paint = mix(paint, t, 0.42 * nick)
-    d = np.clip((val - cv2.GaussianBlur(val, (0, 0), 2.0)) / 33.0, -0.48, 0.84)
+    chips = saturation(distress * (wear + 0.36) + 0.13 * fine - 0.16)
+    paint = mix(paint, mix(0xE2B888, zinc, chips), flake)
     orm = (
         np.stack(
             [
-                np.ones_like(d),
-                0.66 + np.clip(0.11 * d + 0.156 * nick, -0.166, 0.275),
-                0.256 + 0.686 * nick,
+                1.0 - 0.086 * chips,
+                np.clip(
+                    0.691 + 0.082 * tooth + 0.192 * flake + 0.09 * chips, 0.53, 1.0
+                ),
+                0.168 + 0.092 * flake + 0.60 * chips,
             ],
             axis=-1,
         )
         * 255.0
     )
     return Finish(
-        "Enamel / " + name,
-        roughness=rough * 1.2,
-        metal=0.91,
+        "Enamel / " + name + (" / stripes" if stripes else ""),
+        roughness=rough * 1.17,
+        metal=0.89,
         diffuse=paint,
         orm=orm,
-        normal=relief(d * 0.2 - nick * 0.54, 0.76),
+        normal=relief(0.084 * tooth - 0.31 * flake - 0.47 * chips + 0.017 * fine, 0.74),
     )
 
 
 @memo(None)
 def cast():
     return (
-        worn("Lagoon", "paint", 0, 0x006876),
-        worn("Sunflower", "paint", 1, 0xFFBF00),
-        worn("Vermilion", "paint", 2, 0xAD1009),
-        worn("Blackberry", "paint", 3, 0x732389),
+        worn("Lagoon", "paint", 0, 0x048995),
+        worn("Sunflower", "paint", 1, 0xFFBD0B),
+        worn("Vermilion", "paint", 2, 0xC6150E),
+        worn("Blackberry", "paint", 3, 0x823391),
         worn("Citrus", "shop", 0, 0xFD6603),
-        worn("Cherry", "paint", 2, 0xB01B09),
+        worn("Cherry", "paint", 2, 0xC31A0F),
     )
 
 
@@ -167,7 +200,15 @@ def shader(mat, finish, bs, node, link):
             plus = node("Math", -771.0, 936.0)
             plus.operation = "MULTIPLY_ADD"
             plus.inputs[1].default_value = (
-                0.073 if "Coal" in name else 0.076 if name.endswith(('Pump red','Signal red')) else 0.086 if "Works cobalt" in name else 0.127 if "Blackberry" in name or "Citrus" in name else 0.155
+                0.073
+                if "Coal" in name
+                else 0.076
+                if name.endswith(("Pump red", "Signal red"))
+                else 0.086
+                if "Works cobalt" in name
+                else 0.127
+                if "Blackberry" in name or "Citrus" in name
+                else 0.155
             )
             link(curvature.outputs[0], plus.inputs[0])
             link(dust.outputs[0], plus.inputs[2])
@@ -193,9 +234,9 @@ def shader(mat, finish, bs, node, link):
         # both sides of the single-pane window and the interior align.
         transparent = node("BsdfTransparent", -260.0, -189.0)
         transparent.inputs["Color"].default_value = (0.876, 0.851, 0.82, 1.0)
-        if name=="Atomic acrylic":
-            set_value("Base Color",(.817,.147,.872,1.))
-            transparent.inputs["Color"].default_value=(.94,.388,.958,1.)
+        if name == "Atomic acrylic":
+            set_value("Base Color", (0.817, 0.147, 0.872, 1.0))
+            transparent.inputs["Color"].default_value = (0.94, 0.388, 0.958, 1.0)
         fresnel = node("Fresnel", -705.0, -65.0)
         fresnel.inputs[0].default_value = 1.48
         blend = node("Math", -288.0, 106.0)

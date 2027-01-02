@@ -33,14 +33,16 @@ def fit(data, side):
 @memo(None)
 def map_size(m):
     # Preserve close details on worn enamel. Ornament maps are shared by hash.
-    width = 512 if m.name.startswith("Enamel") or m.name == "Soft rubber" else 256
+    width = 640 if m.name.startswith("Enamel") else 256
+    if m.name in {"Soft rubber", "Rubber tyre", "Ivory coating", "Polished nickel"}:
+        width = 512
     if m.name in ["Kraft fibres", "Chestnut oak", "Blue rug"]:
         width = 768
     return replace(
         m,
         diffuse=fit(m.diffuse, width),
-        normal=fit(m.normal, min(256, width)),
-        orm=fit(m.orm, min(256, width)),
+        normal=fit(m.normal, min(512, width)),
+        orm=fit(m.orm, min(512, width)),
     )
 
 

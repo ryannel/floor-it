@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import os
 import json
 from pathlib import Path
 import struct
@@ -97,7 +98,7 @@ def describe(i, entry, name, data, model=None):
         wheelbase=d.b - d.f,
         half_track=d.x,
         tyre_half_width=d.h,
-        max_steer=d.steer,
+        max_steer=d.lock,
         bump=d.up,
         droop=d.drop,
         exhaust=EXHAUST[i] if model is None else model.exhaust,
@@ -134,7 +135,7 @@ def package(guests=False):
         "ROBOTO-LICENSE.txt",
     ]:
         inputs[key] = (root / key).read_bytes()
-    engine = root.parents[1] / "thrum-studio/engine"
+    engine = Path(os.environ.get("FLOOR_IT_ENGINE", root.parents[1] / "thrum-studio/engine"))
     inputs["tools/rig_sdk.rs"] = b"pub mod ride;\n"
     inputs["tools/ride.rs"] = (
         engine / "crates/thrum-game/src/ride/suspension.rs"

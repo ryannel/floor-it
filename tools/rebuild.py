@@ -11,7 +11,8 @@ home = Path(__file__).resolve().parents[1]
 studio = (home.parents[1] / "thrum-studio").resolve()
 craft = studio / "world-builder/craft"
 python = craft / ".venv/bin/python"
-thrum = studio / "engine/target/debug/thrum"
+engine = Path(os.environ.get("FLOOR_IT_ENGINE", studio / "engine"))
+thrum = engine / "target/debug/thrum"
 blender = Path("/opt/homebrew/bin/blender")
 toys = ("button", "parcel", "comet", "grape", "tango", "frank")
 os.chdir(home)
@@ -19,7 +20,7 @@ os.environ.update(
     THRUM_OFFLINE="1",
     THRUM_HOME=str(home / ".thrum"),
     THRUM_ASSETS=str(studio / "assets"),
-    PYTHONPATH=str(craft),
+    PYTHONPATH=os.environ.get("FLOOR_IT_CRAFT", str(craft)),
     NODE_PATH=str(craft / "node_modules"),
     PYTHONDONTWRITEBYTECODE="1",
     PYTHONUNBUFFERED="1",
@@ -45,7 +46,7 @@ def make(recipe, *args, **kw):
     run(python, "tools/" + recipe + ".py", *args, **kw)
 
 
-def dcc(script, *options):
+def dcc(script, *options, args=()):
     run(
         blender,
         "--background",
@@ -55,6 +56,7 @@ def dcc(script, *options):
         "1",
         "--python",
         f"tools/{script}.py",
+        *(("--", *args) if args else ()),
     )
 
 
@@ -62,16 +64,23 @@ def references():
     for key in toys:
         run("node", craft / "pipeline/studio_prop.mjs", home / "art/tripo" / key)
     make("bench", "--refresh")
+    make("bench", "--refresh", "--rivals")
 
 
 def models():
     make("deliver", "--tray")
     make("dyno")
     make("handwheel")
+    make("rival_cook")
+    # Use one set of pickups and the game solver throughout the export.
     run("tools/roll.command")
     make("inspect_toys", "--full")
     make("check_openings")
+    make("check_pumper")
+    make("check_rc")
+    make("rival_check", "--strict")
     make("portable")
+    make("rival_cook", "--portable")
     run(
         "node",
         "tools/inspect-assets.cjs",
@@ -79,7 +88,9 @@ def models():
         output="evidence/portable-gltf.txt",
     )
     dcc("check_portable")
+    dcc("check_portable", args=("--guests",))
     make("fleet")
+    make("fleet", "--guests")
 
 
 def courses():
@@ -120,6 +131,11 @@ def playtest():
     run(compile_tool("recovery", "tools/recovery.rs"), output="evidence/recovery.txt")
     run(compile_tool("travel", "tools/travel.rs"), output="target/bench/travel.csv")
     make("inspect_motion")
+    run(
+        compile_tool("guest-travel", "tools/travel.rs", "--cfg", "guests"),
+        output="target/bench/guest-travel.csv",
+    )
+    make("inspect_motion", "--guests")
     make("camera", output="evidence/camera-response.txt")
 
 

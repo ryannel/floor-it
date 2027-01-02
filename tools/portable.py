@@ -197,10 +197,9 @@ def assemble(k, *, model=None):
         hub = key(suffix + " hub", pos=hubpos, q=tilt)
         mirror = quat("y", pi if side < 0 else 0.0)
         key(suffix + " upright", "hub", hub, q=mirror)
-        rot = np.tan(rack * spec.steer)
-        steering = np.arctan2(rot, 1 + x * rot / (spec.b - spec.f)) if j < 2 else z
-        if model is not None:
-            steering=model.track(j,rack)
+        # Bake the real game angle at each hub. In particular full lock,
+        # Ackermann and the second skate truck must survive a GLB round trip.
+        steering = data["steer_" + suffix]
         if model is not None and model.tandem and j>=2:
             rocker=quat("x",data["beam_"+suffix[1]])
             key(suffix+" walking beam","beam",hub,q=rocker * mirror)

@@ -160,10 +160,10 @@ class Model:
 
     def track(self,j,rack):
         if self.skate:
-            return self.d.steer * rack * (1 if j<2 else -1)
+            return self.d.lock * rack * (1 if j<2 else -1)
         if j>=2:
             return 0.*rack
-        rot=np.tan(self.d.steer*rack)
+        rot=np.tan(self.d.lock*rack)
         return np.arctan2(rot, 1 + self.d.hub(j)[0]*rot/(self.d.b-self.d.f))
 
     def rocker(self):
@@ -205,8 +205,8 @@ class Model:
             # Urethane wheels with visible centre bearings.
             d=self.d
             body=Assembly("Orange roller")
-            turn(body,saffron,[0]*3,[(d.h*x,d.r*y) for x,y in [(-.98,.49),(-.98,.813),(-.76,.963),(-.55,1.),(.59,1.),(.861,.954),(1.,.809),(1.,.533),(.772,.393),(.72,.336),(-.94,.322),(-.98,.49)]],X,24)
-            turn(body,polished,[0]*3,[(d.h*x,d.r*y) for x,y in [(-.944,.463),(.81,.428),(.886,.337),(.99,.253),(.99,.11),(.93,.0)]],X,18)
+            turn(body,saffron,[0]*3,[(d.h*x,d.r*y) for x,y in [(-.98,.49),(-.98,.813),(-.76,.963),(-.55,1.),(.59,1.),(.861,.954),(1.,.809),(1.,.533),(.772,.393),(.72,.336),(.053,.302),(-.93,.498),(-.98,.49)]],X,24)
+            turn(body,polished,[0]*3,[(d.h*x,d.r*y) for x,y in [(-.941,.492),(-.442,.347),(.041,.276),(.81,.428),(.886,.337),(.99,.253),(.99,.11),(.93,.0)]],X,18)
             stud(body,iron,[.136,0,0],X,.034,.013,6)
             stud(body,ink,[.124,.126,.021],X,.012,.014,5)
         if self.k==8:

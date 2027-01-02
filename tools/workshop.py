@@ -6,7 +6,7 @@ import os
 
 HOME = Path(__file__).resolve().parents[1]
 STUDIO = (HOME.parents[1] / "thrum-studio").resolve()
-CRAFT = STUDIO / "world-builder/craft"
+CRAFT = Path(os.environ.get("FLOOR_IT_CRAFT", STUDIO / "world-builder/craft")).resolve()
 KITS = STUDIO / "assets/assets"
 os.environ["THRUM_OFFLINE"] = "1"
 sys.path.insert(0, str(CRAFT))

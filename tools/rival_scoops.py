@@ -237,7 +237,7 @@ def sales(a):
         ex = angle[2] * -side
         up = angle[1]
         for j, c in enumerate([strawberry, vanilla, saddle]):
-            ctr = np.array([side * 0.652, 0.638 + j * 0.052, -0.023 + j * 0.331])
+            ctr = np.array([side * 0.652, 0.65 + j * 0.076, -0.023 + j * 0.331])
             badge(a, saddle, ctr - 0.194 * up, ex, up, 0.073, 0.189, 0.031, 0.009)
             badge(
                 a,
@@ -308,7 +308,7 @@ def sales(a):
 def wings(a, s, model):
     d = model.d
     q = arch(a, vanilla, s, d.f, d.r, 0.65, 0.346, 0.016, low=0.251, inner=0.313)
-    rear = arch(a, vanilla, s, d.b, d.r, 0.65, 0.337, 0.016, low=0.251, inner=0.313)
+    rear = arch(a, vanilla, s, d.b, d.r, 0.65, 0.357, 0.016, low=0.251, inner=0.313)
     # The forward door goes over the front wheel. The raised bead of the
     # wheel arch belongs to the wing. A continuous lower cut follows that bead.
     bottom = np.vstack((q[9:17], [s * 0.65, 0.318, -0.325], [s * 0.65, 0.318, -0.284]))
@@ -466,7 +466,7 @@ def scoops(model):
     for s in (-1, 1):
         wings(a, s, model)
         seat(a, [s * 0.249, 0.725, -0.347], 0.423, 0.45, 0.37, caramel, mustard, False)
-        a.box(base, (s * 0.25, 0.635, -0.466), (0.455, 0.092, 0.402))
+        a.box(base, (s * 0.25, 0.655, -0.466), (0.425, 0.075, 0.402))
         a.box(leather, (s * 0.203, 0.487, 0.79), (0.254, 0.327, 0.573))
     a.box(iron, (0, 0.294, 0.009), (0.599, 0.078, 2.434))
     a.box(iron, (0, 0.29, 0.02), (1.151, 0.079, 0.676))

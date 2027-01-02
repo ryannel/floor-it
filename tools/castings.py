@@ -243,6 +243,7 @@ def hatch_shell(a, k, stations, sill, shoulder):
     if k == 0:
         stripes = np.zeros_like(mask)
         stripes[:first, [15, -16]] = True
+        stripes[last:, [15, -16]] = True
         a.grid(porcelain, p, uv, cells=stripes & mask)
         mask &= ~stripes
     a.grid(m, p, uv, cells=mask)
@@ -260,7 +261,9 @@ def hatch_shell(a, k, stations, sill, shoulder):
     a.box(
         base,
         (0, (sill + cap) * 0.5, (start + stop) * 0.5),
-        (sling * 1.72, cap - sill, stop - start - 0.169),
+        # The steering shoulder sweeps further inboard than the liner at
+        # the same height on the straight. The cast base sits between both.
+        (sling * (1.63 if k == 0 else 1.72), cap - sill, stop - start - 0.169),
     )
     for sign0 in (-1, 1):
         for s in (d.f, d.b):

@@ -45,9 +45,11 @@ def rc_tyre(d):
          (.739,.405),(.686,.31),(.712,.169),(.806,.148),(.936,.114),(.936,0.)])
     stud(part,COLOUR,[h*.955,0.,0.],X,r*.071,.025,6)
     stud(part,iron,[h*.925,r*.456,0.],X,r*.021,.021,5)
-    b=.038
+    # The upright does not yaw. Flare the recess behind the bearing so
+    # steering can take up the full travel at either end of the spring.
+    b=.041
     turn(part,ALLOY,[0.]*3,[(b,0.),(.719*b,.72*b),(.0,b),
-         (-.323*h,.056),(-.671*h,.173),(-.921*h,.554*r)],X,15)
+         (-.323*h,.074),(-.671*h,.173),(-.921*h,.554*r)],X,15)
     return part
 
 

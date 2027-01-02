@@ -120,7 +120,7 @@ def running_gear(k):
         s = -1 if j % 2 == 0 else 1
         for ride in (-d.drop, 0.0, d.up):
             for rack in [-1.0, 0.0, 1.0] if j < 2 else [0.0]:
-                a = np.tan(rack * d.steer)
+                a = np.tan(rack * d.lock)
                 angle = np.arctan2(a, 1 + s * d.x * a / (d.b - d.f))
                 yaw = rot_y((0 if j % 2 else np.pi) + angle)
                 points = v * d.tyre_scale(j) @ yaw + d.hub(j) + Y * ride

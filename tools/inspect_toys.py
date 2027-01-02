@@ -190,7 +190,7 @@ def clearance(k, static, strict=False, *, model=None):
             np.linspace(-d.drop, d.up, 5).tolist() + [0.0],
             np.linspace(-1.0, 1.0, 7) if j < 2 or model is not None and model.skate else [0.0],
         ):
-            turn = np.tan(rack * d.steer)
+            turn = np.tan(rack * d.lock)
             angle = np.arctan2(turn, 1 + side * d.x * turn / (d.b - d.f))
             if model is not None:
                 angle=model.track(j,rack)
@@ -331,11 +331,11 @@ def packing(k, full):
     for dense, height in ((True, 0.0), (False, 0.006), (False, 0.006 + 0.009 * size)):
         pose = Clearance(p + Y * height, f).tree
         overlap.append(len(pose.overlap(tray_walls(dense))))
-    ty, tf, _ = geom(wheel(k) if model is None else model.tyre())
+    ty, tf, _ = geom(wheel(k))
     sweep = []
     for j in range(2):
         for rack in np.linspace(-0.541, 0.541, 9):
-            turn = np.tan(rack * d.steer)
+            turn = np.tan(rack * d.lock)
             side = 1 if j else -1
             angle = np.arctan2(turn, 1 + side * d.x * turn / (d.b - d.f))
             wheel_pose = ty * d.tyre_scale(j) @ rot_y((0 if j else pi) + angle) + d.hub(

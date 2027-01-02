@@ -266,14 +266,14 @@ def rig(st, k, root, casting, *, model=None):
         else:
             spin = empty(st, where + "Knuckle", mount)
         if model is not None and model.skate:
-            drive(spin,"rotation_euler",2,root,f"rack*{d.steer*(1 if j<2 else -1)}",rack="rack")
+            drive(spin,"rotation_euler",2,root,f"rack*{d.lock*(1 if j<2 else -1)}",rack="rack")
         elif j < 2:
             drive(
                 spin,
                 "rotation_euler",
                 2,
                 root,
-                f"atan2(tan(rack*{d.steer:.5f}), 1+({side * d.x / (d.b - d.f):.6f})*tan(rack*{d.steer:.5f}))",
+                f"atan2(tan(rack*{d.lock:.5f}), 1+({side * d.x / (d.b - d.f):.6f})*tan(rack*{d.lock:.5f}))",
                 rack="rack",
             )
         tire = st.place(tyre, where + "Tyre", parent=spin)

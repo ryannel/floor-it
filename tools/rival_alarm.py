@@ -111,7 +111,8 @@ def cab(a,m):
              (1.413,-.461,.428,.27,.15),(1.436,-.465,.336,.226,.139),
              (1.446,-.462,.221,.162,.109)],3)
     block(a,r,(0,.676,-.137),(.872,.622,.082))
-    block(a,slate,(0,.485,-.392),(.719,.073,.557))
+    # Tuck the cab floor inside the back of a steered front tyre.
+    block(a,slate,(0,.485,-.392),(.638,.073,.557))
     block(a,slate,(0,.818,-.75),(.862,.356,.119))
     gauges(a,m,.826,.138,.071)
     for s in [-1,1]:
@@ -127,14 +128,14 @@ def bumper(a,s):
     for u in (-1.,-.975,-.932,-.769,-.554,-.297,0.,.297,.554,.769,.932,.975,1.):
         x=u*(.707 if s<0 else .664)
         h=1.-.415*np.clip((abs(u)-.937)/.067,0.,1.)
-        z=(1.491-.224*x*x if s<0 else 1.504-.018*x*x)
+        z=(1.491-.224*x*x if s<0 else 1.551-.008*x*x)
         q.append(ring([x,.302 if s<0 else .332,s*z],Y,Z,.157*h,.134*h,.054*h,2))
     q=np.array(q)
     skin(a,chrome,q)
     for t,j in [(-1,0),(1,-1)]:
         fan(a,chrome,q[j],q[j].mean(0),X*t)
         x=.322*t
-        z=s*(1.513 if s<0 else 1.543)
+        z=s*(1.513 if s<0 else 1.587)
         block(a,polished,[x,.312 if s<0 else .344,z],(.085,.218,.105),.041)
         stud(a,chrome,[t*.419,.303,z+.011*s],s*Z,.014,.025,6)
     chip(a,q[:,3],467+s,11,.005,Z*s)
@@ -283,10 +284,10 @@ def wing(a,m,s,edge):
     def arc(radius,x,z=.0):
         return np.c_[np.full(len(theta),s*x),m.d.r+radius*np.sin(theta),
                      m.d.f-(radius+z)*np.cos(theta)]
-    lip=arc(.367,.679,.0)
-    rim=arc(.378,.699,-.002)
+    lip=arc(.382,.679,.0)
+    rim=arc(.393,.699,-.002)
     outer=arc(.412,.709,-.002)
-    inner=arc(.383,.245,-.003)
+    inner=arc(.399,.245,-.003)
     skin(a,base,[inner,lip],s<0)
     skin(a,r,[lip,rim,outer],s>0)
     chip(a,rim,56+s,8,.004,s*X)
@@ -322,11 +323,11 @@ def manifold(a,s):
     back=p-X*s*.129
     skin(a,gold,[p,back],s<0)
     fan(a,gilt,p,[s*.708,.951,.143],s*X)
-    turn(a,gilt,[s*.698,.448,.221],[(0.,.019),(.017,.041),(.063,.036),
+    turn(a,gilt,[s*.698,.448,.152],[(0.,.019),(.017,.041),(.063,.036),
          (.153,.033),(.488,.039),(.55,.056),(.581,.027),(.588,.0)],Y,9)
     for y in (.591,.93):
-        stud(a,bronze,[s*.658,y,.221],s*X,.055,.049,8)
-        stud(a,polished,[s*.715,y,.221],s*X,.036,.026,8)
+        stud(a,bronze,[s*.658,y,.152],s*X,.055,.049,8)
+        stud(a,polished,[s*.715,y,.152],s*X,.036,.026,8)
     # Twin valve wheels sit on the rectangular pump cabinet.
     for z in (.082,.334):
         x=s*.421
@@ -377,15 +378,16 @@ def pump(a,m):
             phi=np.linspace(0,pi-np.arccos(.319/depth),14)
             z=d.b-.319 - depth*np.cos(phi)
             z=np.r_[z,2*d.b-z[-2::-1]]
-            z-=.245*np.maximum(z-1.304,0.)
+            # The rear axle swings back as the walking beam tips up.
+            z-=.049*np.maximum(z-1.392,0.)
             u=np.r_[np.sin(phi),np.sin(phi[-2::-1])]
             return np.c_[s*(x+bow*u),level+height+u*rise,z]
         liner=pair(.248,.372,.433)
         reveal=pair(.659,.372,.433)
-        hem=pair(.692,.333,.339)
-        rim=pair(.702,.342,.343)
-        line=pair(.705,.372,.391,-.004)
-        flange=pair(.693,.391,.418,-.017,.009)
+        hem=pair(.692,.361,.365)
+        rim=pair(.702,.371,.378)
+        line=pair(.705,.381,.408,-.004)
+        flange=pair(.693,.391,.423,-.017,.009)
         skin(a,base,[liner,reveal,hem],s<0)
         skin(a,r,[hem,rim,line,flange],s>0)
         # Tight in plan at the shoulder, full and round low down.
@@ -404,7 +406,7 @@ def pump(a,m):
         for j,t in [(0,-1),(-1,1)]:
             face=np.array([liner[j],reveal[j],hem[j],rim[j],line[j],flange[j],
                   skirt[1,j],skirt[2,j],skirt[2,j]-s*X*.347])
-            fan(a,r,face, [s*.439,.61,d.b+t*.695],t*Z)
+            fan(a,r,face,[s*.439,.61,d.b+t*.718],t*Z)
             skin(a,base, [face[:2],face[:2]-.042*Y])
         chip(a,rim,530+s,18,.0037,X*s)
         # A roll of canvas hose on a brass spindle with two cheek plates.
@@ -427,29 +429,29 @@ def pump(a,m):
             stud(a,chrome,marker,s*X,.018,.012,6)
         # The tail lamps and pressed surrounds face the player in chase view.
         stop=np.asarray(m.stop)*[s,1.,1.]
-        turn(a,r,stop,[(-.085,.134),(-.038,.133),(-.013,.111),(.009,.099)],Z,14)
+        turn(a,r,stop,[(-.047,.134),(-.032,.133),(-.013,.111),(.009,.099)],Z,14)
         lamp(a,stop,Z,.086,scarlet,13)
     # Continuous rolled rump. A wider lower radius encloses the swept rear
     # tyre, the upper rail carries the four bolts that hold the hose rack.
-    tail=rolled_end(a,trace,r,1,[(.319,1.458,.69,.031),
-            (.393,1.458,.69,.033),(.458,1.454,.69,.035),
-            (.531,1.452,.69,.049),(.648,1.45,.672,.089),
+    tail=rolled_end(a,trace,r,1,[(.319,1.503,.69,.021),
+            (.393,1.502,.69,.023),(.458,1.494,.69,.026),
+            (.531,1.477,.69,.031),(.648,1.45,.672,.083),
             (.751,1.448,.647,.126),(.832,1.445,.628,.122),
             (.882,1.429,.616,.111),(.91,1.405,.569,.125),
             (.922,1.363,.478,.094)],.014,9,.163)
     skin(a,r,[tail[-1],tail[-1]-Z*.145-Y*.02],True)
     for j in (0,-1):
         inside=tail[:,j].copy()
-        inside[:,2]-=np.clip(1.7*(inside[:,1]-.54),.019,.063)
+        inside[:,2]-=np.clip(1.7*(inside[:,1]-.54),.011,.053)
         skin(a,r,[tail[:,j],inside],j==0)
     # Louvered pump housing, held by four bright bolts.
-    block(a,r,(0,.679,1.455),(.649,.453,.072),.03)
-    block(a,base,(0,.647,1.493),(.445,.212,.017))
+    block(a,r,(0,.679,1.471),(.649,.453,.072),.03)
+    block(a,base,(0,.647,1.509),(.445,.212,.017))
     for y in np.linspace(.564,.736,4):
-        a.bar(r,[-.213,y,1.504],[.213,y,1.504],.018,6,False)
+        a.bar(r,[-.213,y,1.52],[.213,y,1.52],.018,6,False)
     for side in (-1,1):
         for y in (.491,.852):
-            stud(a,chrome,[side*.278,y,1.483],Z,.016,.017,7)
+            stud(a,chrome,[side*.278,y,1.512],Z,.016,.017,7)
         block(a,r,(side*.28,1.127,1.329),(.16,.405,.113),.039)
     block(a,leather,(0,1.124,1.337),(.538,.344,.036))
     block(a,r,(0,1.118,1.377),(.53,.323,.037),.017)

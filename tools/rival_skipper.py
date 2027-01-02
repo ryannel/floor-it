@@ -138,7 +138,9 @@ def nose(a):
     mask=np.ones((len(q)-1,len(q[0])-1),bool)
     mask[3:-1,1:-1]=False
     a.grid(lagoon,q,paint_uv(q),cells=mask)
-    well(a,edge(bay),-Y*.034,.582)
+    # Fold in the tray below the opening to make room for the inner
+    # shoulder at full lock and full bump. Keep the lid and seals intact.
+    well(a,edge(bay),-Y*.034,.582,floor_width=.706)
     block(a.inside,carton,(0,.721,-.766),(.421,.212,.306),.062)
     for x in (-.123,.123):
         outline(a.inside,twine,(x,.721,-.766),Z,Y,.317,.231,.057,.014)

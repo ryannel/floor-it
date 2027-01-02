@@ -38,6 +38,10 @@ def archway(a,m,s,z0):
     relief=.024 if z0>0 else .015
     outer=np.array([track(.306,.313+relief,.008),track(.317,.322+relief,.016),top])
     outer=r.form(outer,"side",.019)
+    # Relieve the trailing quadrant under the wood trim. The door cut and
+    # hinge edge at the forward quadrant keep their original stations.
+    if z0>0:
+        outer[:,:,2]+=.021*np.clip((outer[:,:,2]-z0)/.274,0.,1.)**2
     edge0=outer[0]
     inner=edge0.copy()
     inner[:,0]=s*.273

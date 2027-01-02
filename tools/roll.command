@@ -3,14 +3,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export THRUM_OFFLINE=1
 mkdir -p target/bench target/film
-rustup run 1.100.1 rustc --edition 2024 -O --crate-name thrum --crate-type=rlib tools/rig_sdk.rs -o target/bench/libthrum.rlib
+# Respect an isolated SDK just like the race, including its math dependencies.
 flags=()
 names=(0 1 2 3 4 5)
 if [[ "${1:-}" = --guests ]]; then
     flags=(--cfg guests)
     names=(skipper scoops orbit chomp cabbie whistle alarm static matchstick kickflip dodgem sunset soapbox rally)
 fi
-rustup run 1.100.1 rustc --edition 2024 ${flags[@]+"${flags[@]}"} tools/roll.rs -O --extern thrum=target/bench/libthrum.rlib -o target/bench/rollers
+PYTHONPATH="tools${PYTHONPATH:+:$PYTHONPATH}" python3 - "${flags[@]+"${flags[@]}"}" <<'PY'
+import sys
+from verify import compile_tool
+compile_tool("rollers", "tools/roll.rs", *sys.argv[1:])
+PY
 for car in "${!names[@]}"; do
-    target/bench/rollers "$car" >"target/bench/roll-${names[car]}.csv"
+    target/checks/rollers "$car" >"target/bench/roll-${names[car]}.csv"
 done

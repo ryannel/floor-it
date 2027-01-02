@@ -35,7 +35,7 @@ def detail(k):
     hits=defaultdict(set)
     for j in [1,3]:
         for travel,rack in product([-d.drop,.0,d.up],[-1.,0.,1.] if j<2 else [0.]):
-            turn=np.tan(rack*d.steer)
+            turn=np.tan(rack*d.lock)
             angle=np.arctan2(turn,1+d.x*turn/(d.b-d.f))
             cur=ty@rot_y(angle)+d.hub(j)+Y*travel
             moving=Clearance(cur,tf).tree
