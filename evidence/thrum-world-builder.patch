@@ -17,10 +17,10 @@ index a1acb00..8ec01cf 100644
  | Location | Contents |
 diff --git a/craft/docs/fabrication.md b/craft/docs/fabrication.md
 new file mode 100644
-index 0000000..9d0e650
+index 0000000..de95f00
 --- /dev/null
 +++ b/craft/docs/fabrication.md
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,252 @@
 +# Fabricate a static or articulated asset
 +
 +Use `thrum_pipeline.asset.fabrication` to build repeatable hardware, track sections, rock or static groups
@@ -94,6 +94,41 @@ index 0000000..9d0e650
 +`part.without(inside, where=lambda material: material.mask is not None)`. The callback receives an N by 3
 +array and returns one boolean per vertex. A triangle touching a flagged vertex is removed along with
 +orphaned vertices. Test the final clearances separately. A face can span an obstacle between its corners.
++
++### Pile under grazing light
++
++Use `loops.loops` for the rounded edge of a woven mat, a towel or a piece of stitching.
++Each centre sits just inside the backing. The two legs start one half-span either side
++of that centre. The crest lies one lift vector above it. The yarn radius must be small
++enough to turn the corner. A diagonal lift gives a row that has been pressed to one side.
++
++Use `nap.nap` for brushed fabric or a short coat. Supply root positions, outward
++normals and a direction to brush in object space. Its projection onto the surface
++sets the lay. The `lift` fraction, `curl` and `seed` control the tips. Use an opaque
++single-sided finish, and let the backing show through areas of wear.
++
++```python
++from thrum_pipeline.asset.fabrication.loops import loops
++from thrum_pipeline.asset.fabrication.nap import nap
++
++roots = [[0.02, -0.001, 0.02], [0.04, -0.001, 0.02]]
++colours = [[0.36, 0.5], [0.37, 0.5]]
++loops(mat, wool, roots, [0, 0.012, 0], [0.008, 0, 0], 0.002,
++      uv=colours, swatch=[0.004, 0.008])
++nap(mat, wool, roots, [0, 1, 0], [0.8, 0, 0.6], 0.019, 0.003,
++    uv=colours, swatch=[0.004, 0.008], seed=27)
++```
++
++For a grid, `nap.grid_roots(points, uv, 400, seed=3)` returns positions, face
++normals and UVs. It uses the same triangle diagonal and optional `cells` cutouts
++as `Assembly.grid`. It apportions the strands by area, even when the mesh is
++more finely divided around a seam. Pass the same `flip` to both functions.
++
++With a patterned finish, take each UV from the backing at its root.
++`swatch` is the width and height in UV space to use around that coordinate.
++Both calls accept one entry per root or shared values for a whole batch.
++Check the silhouette with the camera at the height of the fabric. Keep the
++backing in the collision mesh and leave the fibres out.
 +
 +## Measure and compare a reference
 +
@@ -1327,6 +1362,160 @@ index 0000000..4242c64
 +        for f in [-1, 1.1, float("nan")]:
 +            with self.assertRaises(ValueError):
 +                Hinge([0, 0, 0], [1, 0, 0], 1).pose(f)
+diff --git a/craft/tests/test_fabrication_loops.py b/craft/tests/test_fabrication_loops.py
+new file mode 100644
+index 0000000..8090b14
+--- /dev/null
++++ b/craft/tests/test_fabrication_loops.py
+@@ -0,0 +1,56 @@
++import unittest
++import numpy as np
++
++from thrum_pipeline.asset.fabrication import Assembly, Finish
++from thrum_pipeline.asset.fabrication.loops import loops
++
++
++class LoopTests(unittest.TestCase):
++    def setUp(self):
++        self.model = Assembly("terry")
++        self.finish = Finish("wool")
++
++    def test_loops_wrap_and_follow_the_print(self):
++        c = np.array([[0, 4, 0], [1, 1, 1], [9, 0, 2]])
++        spans = [[0.19, 0, 0], [0, 0, 0.196], [-0.117, 0.021, 0.132]]
++        lifts = [0, 0.211, 0.009]
++        uv = np.array([[0.3, 0.5], [0.5, 0.5], [0.25, 0.25]])
++        loops(
++            self.model,
++            self.finish,
++            c,
++            lifts,
++            spans,
++            [0.04, 0.05, 0.033],
++            uv=uv,
++            swatch=[0.008, 0.014],
++            steps=6,
++        )
++        [(m, (p, n, st, f))] = list(self.model.batches())
++        self.assertIs(m, self.finish)
++        self.assertEqual(len(f), 3 * 6 * 4 * 2)
++        pts = p.reshape(3, 7, 5, 3)
++        np.testing.assert_allclose(pts[:, :, 0], pts[:, :, -1], atol=1.0e-6)
++        centre = pts[:, :, :4].mean(2)
++        np.testing.assert_allclose(centre[:, 0], c - spans, atol=1.0e-6)
++        np.testing.assert_allclose(centre[:, 3], c + lifts, atol=1.0e-6)
++        np.testing.assert_allclose(centre[:, -1], c + spans, atol=1.0e-6)
++        np.testing.assert_allclose(st.reshape(3, -1, 2).mean(1), uv, atol=1.0e-6)
++        np.testing.assert_allclose(np.linalg.norm(n, axis=1), 1.0, atol=1.0e-6)
++        a, b, d = p[f].transpose(1, 0, 2)
++        self.assertTrue(
++            np.all(np.sum(np.cross(b - a, d - a)[:, None] * n[f], axis=2) > 0)
++        )
++        a, b, d = st[f].transpose(1, 0, 2)
++        self.assertTrue(np.all(np.linalg.det(np.stack([b - a, d - a], -1)) > 0))
++
++    def test_reject_bad_arc_before_emitting_anything(self):
++        for span, r in [
++            ([0, 1, 0], 0.02),
++            ([1, 0, 0], 0.0),
++            ([1, 0, 0], np.nan),
++            ([0.07, 0, 0], 0.09),
++        ]:
++            with self.assertRaises(ValueError):
++                loops(self.model, self.finish, [[0, 0, 0]], [0, 1, 0], span, r)
++        self.assertEqual(list(self.model.batches()), [])
+diff --git a/craft/tests/test_fabrication_nap.py b/craft/tests/test_fabrication_nap.py
+new file mode 100644
+index 0000000..8c5f390
+--- /dev/null
++++ b/craft/tests/test_fabrication_nap.py
+@@ -0,0 +1,86 @@
++"""A pile must keep the same outward normals as the surface under it."""
++
++import numpy as np
++import unittest
++from thrum_pipeline.asset.fabrication import Assembly, Finish
++from thrum_pipeline.asset.fabrication.nap import grid_roots, nap
++
++
++class NapTests(unittest.TestCase):
++    def test_stratified_sampling_tracks_area_and_print_through_a_cutout(self):
++        # The two panels have identical row counts but areas in a 1:3 ratio.
++        u, v = np.meshgrid([0.0, 1.0, 4.0], [0.0, 2.0])
++        p = np.stack([u, v, 0.2 * u + 0.3 * v], axis=-1)
++        uv = np.stack([0.25 * u, 0.5 * v], axis=-1)
++        xyz, n, t = grid_roots(p, uv, 400, seed=5)
++        self.assertEqual((xyz[:, 0] < 1.0).sum(), 100)
++        np.testing.assert_allclose(xyz[:, :2], t * [4.0, 2.0])
++        np.testing.assert_allclose(xyz[:, 2], 0.2 * xyz[:, 0] + 0.3 * xyz[:, 1])
++        np.testing.assert_allclose(n[:, 2], 1.0 / np.sqrt(1.13))
++        for a, b in zip((xyz, n, t), grid_roots(p, uv, 400, seed=5)):
++            np.testing.assert_array_equal(a, b)
++        xyz, n, _ = grid_roots(p, uv, 213, flip=True, cells=[[False, True]])
++        self.assertGreater(xyz[:, 0].min(), 1.0)
++        self.assertTrue((n[:, 2] < 0.0).all())
++
++    def test_grid_roots_avoid_zero_area(self):
++        p = np.zeros((2, 2, 3))
++        t = np.zeros((2, 2, 2))
++        with self.assertRaises(ValueError):
++            grid_roots(p, t, 10)
++        with self.assertRaises(ValueError):
++            grid_roots(p, t[:1], 10)
++        with self.assertRaises(ValueError):
++            grid_roots(p, t, 1, cells=[[1.0]])
++        self.assertEqual(grid_roots(p, t, 0)[0].shape, (0, 3))
++        p[1, 0, 0] = p[1, 1, 1] = 1.0
++        xyz, n, _ = grid_roots(p, t, 11)
++        self.assertTrue((xyz[:, :2] > 0.0).all())
++        np.testing.assert_allclose(n[:, 2], -1.0)
++
++    def test_pile_winding_poles_and_swatch(self):
++        part = Assembly("knit")
++        rng = np.random.default_rng(42)
++        points = rng.normal(size=(101, 3))
++        points[:4] = np.array([[0, 1, 0], [0, -1, 0], [0, 0, -1], [0.0, 0.0, 1.0]])
++        uvs = rng.uniform(-1.0, 1.0, size=(101, 2))
++        nap(
++            part,
++            Finish("wool"),
++            points,
++            points,
++            [0, 1, 0],
++            0.1,
++            0.03,
++            curl=0.42,
++            uv=uvs,
++            swatch=(0.08, 0.04),
++            steps=5,
++        )
++        _, (p, n, uv, f) = next(iter(part.batches()))
++        assert np.allclose(np.linalg.norm(n, axis=1), 1)
++        assert np.allclose(uv.reshape(len(points), -1, 2).mean(axis=1), uvs)
++        tri = p[f]
++        winding = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
++        assert np.all((winding * np.repeat(points, 10, axis=0)).sum(axis=1) > 0)
++        assert np.allclose(p.reshape(len(points), 6, 2, 3)[:, 0].mean(axis=1), points)
++
++    def test_pile_rejects_bad_dimensions(self):
++        a = Assembly("nap")
++        for args in (
++            dict(length=-1),
++            dict(width=0),
++            dict(comb=[np.nan, 1, 0]),
++            dict(normals=[0, 0, 0]),
++            dict(steps=1),
++            dict(swatch=(0, 1)),
++        ):
++            params = dict(
++                roots=[[0, 0, 0]],
++                normals=[0, 1, 0],
++                comb=[0, 0, 1],
++                length=1,
++                width=0.1,
++            )
++            with self.assertRaises(ValueError):
++                nap(a, Finish("hair"), **(params | args))
 diff --git a/craft/tests/test_fabrication_parallel_arm.py b/craft/tests/test_fabrication_parallel_arm.py
 new file mode 100644
 index 0000000..a3ee836
@@ -3725,6 +3914,88 @@ index 0000000..125d510
 +            data(primitive["indices"]).reshape(-1, 3),
 +        )
 +    return part
+diff --git a/craft/thrum_pipeline/asset/fabrication/loops.py b/craft/thrum_pipeline/asset/fabrication/loops.py
+new file mode 100644
+index 0000000..0493cce
+--- /dev/null
++++ b/craft/thrum_pipeline/asset/fabrication/loops.py
+@@ -0,0 +1,76 @@
++"""Short lengths of yarn returning through the backing of a fabric."""
++
++import numpy as np
++from .assembly import unit
++
++
++def loops(
++    part,
++    finish,
++    centres,
++    lifts,
++    spans,
++    radius,
++    *,
++    uv=(0.5, 0.5),
++    swatch=(1.0, 1.0),
++    steps=5,
++    sides=4,
++):
++    """Emit a batch of open, round half-ellipses with normals and UV seams.
++
++    Each loop leaves the backing at centre minus span, reaches centre plus
++    lift, then goes back in at centre plus span. Sink both ends into the
++    backing. Lift and half-span need not be perpendicular. For printed cloth
++    pass the UV at each root and the width and height in UV space to use
++    around the yarn and along its length. These deltas may cross a wrap seam.
++    All arguments except centres and tessellation broadcast over the loops.
++    """
++    c = np.asarray(centres, dtype=float)
++    if c.ndim != 2 or c.shape[1] != 3 or steps < 3 or sides < 3:
++        raise ValueError("expected xyz centres and at least three steps and sides")
++    if len(c) == 0:
++        return
++    n = len(c)
++    d = np.broadcast_to(np.asarray(lifts, dtype=float), c.shape)
++    w = np.broadcast_to(np.asarray(spans, dtype=float), c.shape)
++    r = np.broadcast_to(np.asarray(radius, dtype=float), (n,))
++    tex = np.broadcast_to(np.asarray(uv, dtype=float), (n, 2))
++    tile = np.broadcast_to(np.asarray(swatch, dtype=float), (n, 2))
++    if (
++        not all(np.isfinite(v).all() for v in [c, d, w, r, tex, tile])
++        or np.any(r <= 0)
++        or np.any(tile <= 0)
++    ):
++        raise ValueError(
++            "loops need finite inputs, positive radius and a non-empty swatch"
++        )
++    # The two singular values are the ellipse radii, even with oblique
++    # spans. A thicker thread than the minimum radius of curvature would
++    # invert the triangles on the inside of the bend.
++    cross = np.cross(d, w)
++    product = np.linalg.norm(cross, axis=1)
++    trace = np.sum(d * d + w * w, axis=1)
++    large = (trace + np.sqrt(np.maximum(0.0, trace**2 - 4.0 * product**2))) * 0.5
++    if np.any(product**2 <= r * large**1.5):
++        raise ValueError("parallel axes or a bend tighter than the yarn radius")
++    arc = np.linspace(0.0, np.pi, steps + 1)[None, :, None]
++    t = np.linspace(0.0, np.pi * 2, sides + 1)[None, None, :, None]
++    path = c[:, None] + d[:, None] * np.sin(arc) - w[:, None] * np.cos(arc)
++    tangent = unit(d[:, None] * np.cos(arc) + w[:, None] * np.sin(arc))
++    side = unit(cross)[:, None]
++    up = np.cross(tangent, side)
++    normals = side[:, :, None] * np.cos(t) + up[:, :, None] * np.sin(t)
++    xyz = path[:, :, None] + normals * r[:, None, None, None]
++    s, v = np.meshgrid(
++        np.linspace(-0.5, 0.5, sides + 1), np.linspace(-0.5, 0.5, steps + 1)
++    )
++    uvs = tex[:, None, None] + np.stack([s, v], -1) * tile[:, None, None]
++    width = sides + 1
++    offsets = np.arange(n * (steps + 1) * width, dtype=np.uint32).reshape(
++        n, steps + 1, width
++    )
++    triangles = offsets[:, :-1, :-1, None] + np.array(
++        [0, 1, width + 1, 0, width + 1, width], np.uint32
++    )
++    part.mesh(finish, xyz, normals, uvs, triangles)
 diff --git a/craft/thrum_pipeline/asset/fabrication/materials.py b/craft/thrum_pipeline/asset/fabrication/materials.py
 new file mode 100644
 index 0000000..4874538
@@ -3842,6 +4113,157 @@ index 0000000..4874538
 +        if self.emission:
 +            mat["emissiveTexture"] = put(self.emission)
 +        return mat
+diff --git a/craft/thrum_pipeline/asset/fabrication/nap.py b/craft/thrum_pipeline/asset/fabrication/nap.py
+new file mode 100644
+index 0000000..f3ad1e7
+--- /dev/null
++++ b/craft/thrum_pipeline/asset/fabrication/nap.py
+@@ -0,0 +1,145 @@
++"""Directional soft pile for a sewn surface or a short coat."""
++
++import numpy as np
++from .assembly import _strip, unit
++
++
++def grid_roots(points, uv, count, *, seed=0, flip=False, cells=None):
++    """Sample points, face normals and UVs on an Assembly.grid surface.
++
++    Stratify by physical area, so shrinking the grid spacing at a seam
++    doesn't thicken the coat there. The winding, diagonal and optional
++    cutouts follow Assembly.grid. Degenerate triangles have zero weight.
++    """
++    p = np.asarray(points, dtype=np.float64)
++    tex = np.asarray(uv, dtype=np.float64)
++    if (
++        p.ndim != 3
++        or p.shape[-1] != 3
++        or min(p.shape[:2]) < 2
++        or tex.shape != (*p.shape[:2], 2)
++        or not np.isfinite(p).all()
++        or not np.isfinite(tex).all()
++        or not isinstance(count, int)
++        or count < 0
++    ):
++        raise ValueError(
++            "use a finite grid of XYZ points and UVs and a nonnegative count"
++        )
++    rows, cols = p.shape[:2]
++    faces = _strip(rows, cols)
++    if cells is not None:
++        mask = np.asarray(cells)
++        if mask.dtype != np.bool_ or mask.shape != (rows - 1, cols - 1):
++            raise ValueError("cells must contain one boolean per grid cell")
++        faces = faces.reshape(rows - 1, cols - 1, 2, 3)[mask].reshape(-1, 3)
++    tri = p.reshape(-1, 3)[faces]
++    normals = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
++    area = np.cumsum(np.linalg.norm(normals, axis=-1))
++    if not count:
++        return np.empty((0, 3)), np.empty((0, 3)), np.empty((0, 2))
++    if not len(area) or area[-1] <= 0.0 or not np.isfinite(area[-1]):
++        raise ValueError("the grid has no usable area")
++    rng = np.random.default_rng(seed)
++    q = (np.arange(count) + rng.random(count)) * (area[-1] / count)
++    ix = np.searchsorted(area, np.minimum(q, np.nextafter(area[-1], 0.0)), side="right")
++    # Reflect the outer half of a uniform square into its triangle.
++    xy = rng.random((count, 2))
++    mask = xy.sum(axis=1) > 1.0
++    xy[mask] = 1.0 - xy[mask]
++    weights = np.column_stack((1.0 - xy.sum(axis=1), xy))
++    xyz = np.einsum("ni,nij->nj", weights, tri[ix])
++    mapped = np.einsum("ni,nij->nj", weights, tex.reshape(-1, 2)[faces[ix]])
++    normal = unit(normals[ix])
++    return xyz, -normal if flip else normal, mapped
++
++
++def nap(
++    part,
++    finish,
++    roots,
++    normals,
++    comb,
++    length,
++    width,
++    *,
++    curl=0.15,
++    lift=0.55,
++    uv=(0.5, 0.5),
++    swatch=(0.01, 0.01),
++    seed=0,
++    steps=3,
++):
++    """Cover sampled points with curved tapered ribbons sharing a host's shading.
++
++    Comb is the direction of brushing in object space. Its tangential
++    component sets the lay. End-on tufts choose a seeded random direction.
++    Curl sweeps from side to side. Lift controls how far they stand up as a
++    fraction of strand length. Sink the roots just beneath the surface.
++    Each root can take its colour from a neighbourhood of its own UV.
++    The winding follows the supporting surface so use one-sided material.
++    Width is the full width of a lock at its root.
++    """
++    p = np.asarray(roots, dtype=float)
++    if p.ndim != 2 or p.shape[1] != 3 or not isinstance(steps, int) or steps < 2:
++        raise ValueError("use xyz roots and at least two steps")
++    count = len(p)
++    if not count:
++        return
++    n = np.broadcast_to(np.asarray(normals, dtype=float), p.shape)
++    lay = np.broadcast_to(np.asarray(comb, dtype=float), p.shape)
++    uv = np.broadcast_to(np.asarray(uv, dtype=float), (count, 2))
++    tile = np.broadcast_to(np.asarray(swatch, dtype=float), (count, 2))
++    height, reach, sweep, radius = [
++        np.broadcast_to(np.asarray(k, dtype=float), (count,))[:, None, None]
++        for k in (lift, length, curl, width)
++    ]
++    if (
++        not all(
++            np.isfinite(v).all()
++            for v in (p, n, lay, uv, tile, height, reach, sweep, radius)
++        )
++        or np.any(np.linalg.norm(n, axis=1) < 1e-8)
++        or np.any(np.minimum(reach, radius) <= 0.0)
++        or np.any(tile <= 0.0)
++        or np.any(height < 0.0)
++    ):
++        raise ValueError(
++            "use finite pile dimensions, positive widths and lengths, nonzero normals and positive swatches"
++        )
++    rng = np.random.default_rng(seed)
++    n = unit(n)
++    tangent = lay - n * np.sum(n * lay, axis=1, keepdims=True)
++    bald = np.linalg.norm(tangent, axis=1) < 1e-8
++    if np.any(bald):
++        a = n[bald]
++        axis = np.eye(3)[np.argmin(np.abs(a), axis=1)]
++        x = unit(np.cross(a, axis))
++        angle = rng.uniform(0.0, 2 * np.pi, (len(a), 1))
++        tangent[bald] = np.cos(angle) * x + np.sin(angle) * np.cross(a, x)
++    t = np.linspace(0, 1, steps + 1)[None, :, None]
++    n = n[:, None]
++    along = unit(tangent)[:, None]
++    across = np.cross(n, along)
++    phase = rng.uniform(0.0, 2 * np.pi, (count, 1, 1))
++    arch = t * (1.72 - 0.93 * t)
++    wave = phase + t * 1.65 * np.pi
++    bend = np.sin(wave) - np.sin(phase)
++    # Forward progress is strictly positive even at sharp bends. A common
++    # across axis prevents a twist when the comb points along a pole.
++    centres = p[:, None] + reach * (
++        along * t + height * arch * n + sweep * bend * across
++    )
++    half = across * radius * (0.5 - 0.46 * t**1.5)
++    points = np.stack((centres + half, centres - half), axis=2)
++    roots_uv = np.stack(np.meshgrid([-0.5, 0.5], t.reshape(-1) - 0.5), -1)
++    mapped = uv[:, None, None] + roots_uv[None] * tile[:, None, None]
++    shade = unit(
++        n + 0.17 * height * (t - 0.2) * along + 0.19 * sweep * np.cos(wave) * across
++    )
++    strands = np.arange(count, dtype=np.uint32)[:, None] * (2 * steps + 2)
++    offsets = strands + np.arange(steps, dtype=np.uint32)[None] * 2
++    faces = offsets[:, :, None] + np.array([0, 1, 3, 3, 2, 0], np.uint32)
++    part.mesh(
++        finish, points, np.broadcast_to(shade[:, :, None], points.shape), mapped, faces
++    )
 diff --git a/craft/thrum_pipeline/asset/fabrication/parallel_arm.py b/craft/thrum_pipeline/asset/fabrication/parallel_arm.py
 new file mode 100644
 index 0000000..c3f2c46
