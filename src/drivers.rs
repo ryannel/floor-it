@@ -723,7 +723,7 @@ impl Brain {
         // Consider the bend where full boost will arrive, including the
         // landing. Catch-up urgency cannot buy lateral grip. A sprint is
         // safe once the line is closer than the car's run-out.
-        let loaded = w.id == 0 && remaining > 18. && {
+        let loaded = w.id < 3 && remaining > 18. && {
             let at_speed = (speed + 10.).clamp(26., 34.);
             let arc = [0.29, 0.57, 0.83, 1.04]
                 .into_iter()
