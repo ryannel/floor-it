@@ -1,5 +1,5 @@
 diff --git a/.config/device-tests.tsv b/.config/device-tests.tsv
-index d0ad5e6..5cf020e 100644
+index d0ad5e69..5cf020ed 100644
 --- a/.config/device-tests.tsv
 +++ b/.config/device-tests.tsv
 @@ -34,6 +34,7 @@ thrum-asset-gpu::it	cooked_view_gpu::model_instances::a_cloak_is_drawn_where_its
@@ -31,7 +31,7 @@ index d0ad5e6..5cf020e 100644
  thrum-render	synthetic::secondary::tests::sun::shifted_secondary_drawings_pass_their_own_clip_to_contributions	feature:thrum-render:creation-counters, workspace
  thrum-render	synthetic::secondary::tests::sun::view_sun_profiles_match_ordinary_main_without_borrowing_its_cascades	feature:thrum-render:creation-counters, workspace
 diff --git a/book/cars.md b/book/cars.md
-index f14e606..214a20b 100644
+index f14e6061..214a20ba 100644
 --- a/book/cars.md
 +++ b/book/cars.md
 @@ -120,6 +120,11 @@ car above.
@@ -170,7 +170,7 @@ index f14e606..214a20b 100644
  
  `car.drive(gas, brake, steer)` in any rule drives a car with nobody in it. It counts for one step, so ask each tick.
 diff --git a/book/feel.md b/book/feel.md
-index 2da4b1f..7933798 100644
+index 2da4b1fd..79337981 100644
 --- a/book/feel.md
 +++ b/book/feel.md
 @@ -405,8 +405,12 @@ Particles fade where they meet a surface, so smoke has no hard edge at a wall. A
@@ -189,7 +189,7 @@ index 2da4b1f..7933798 100644
  ## Draw tracers, trails and bullet holes
  
 diff --git a/book/howto.md b/book/howto.md
-index efdd565..3fbc952 100644
+index efdd5659..ebb9285b 100644
 --- a/book/howto.md
 +++ b/book/howto.md
 @@ -74,6 +74,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
@@ -200,7 +200,15 @@ index efdd565..3fbc952 100644
  | Follow a car with the camera | `Camera3d::chasing_my_character()` | [Drive a car](cars.md#show-it) |
  | Zoom with the wheel, a trackpad or two fingers | A `Zoom` field in the action map | [Read the player's controls](input.md#zoom-with-a-wheel-a-trackpad-or-two-fingers) |
  | Read how far a trigger is pulled | A `Pull` field in the action map | [Read the player's controls](input.md) |
-@@ -190,6 +191,7 @@ shows its section first.
+@@ -127,6 +128,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
+ | Have shaded corners, bounced light, reflections and a gentle glow in 3D | Nothing: `Look::standard()` is what every 3D game has | [Light a 3D scene](light3d.md#the-look) |
+ | Turn part of a 3D game's look off or up | `Game::look` with a `Look` | [Light a 3D scene](light3d.md) |
+ | Play a sound when something happens | `PlaySound` from a frame function | [Give a game sound](sound.md) |
++| Drive engine sounds with speed, load and RPM | `SoundLayer`, `SoundEnvelope`, `Audio::layer`, `Audio::blend`, `Audio::pitched_blend` | [Drive a soundscape](sound.md#drive-a-soundscape-from-play) |
+ | Hear what a player hears, and find out what clips or drowns | `thrum listen`, or `TestGame::listen` in a test | [Give a game sound](sound.md#listen-to-the-game) |
+ | Have a sound before there is a recording | A stand-in, which is a small file that ends in .standin.ron, and `Audio::play` | [Give a game sound](sound.md#start-before-you-have-recordings) |
+ | Give a cave or a valley its echo | `scene.acoustics(Acoustics::cave())` | [Give a game sound](sound.md) |
+@@ -190,6 +192,7 @@ shows its section first.
  | continuous collision detection, CCD, tunnelling, tunneling, fast moving object | `Body3d`: a fast one is swept along its way by itself. In 2D nothing stops two small ones | [Rigid bodies](bodies.md#fast-bodies-in-3d) |
  | hinge, joint, constraint, ball joint, slider joint, fixed joint, distance joint, spring joint, motor, loose door, saloon door, chain, crane, drawbridge | `Hinge3d`, `Ball3d`, `Slide3d`, `Weld3d`, `Tether3d` | [Doors, chains and cranes](joints.md) |
  | door, doors, swinging door, sliding door, double door, open a door, locked door, door lock, trapdoor, gate, smart link, off-mesh link, nav link, door blueprint, nav modifier | `Door3d`, and `doors3d::step` beside `walkers3d::step` | [A door](doors.md) |
@@ -208,7 +216,7 @@ index efdd565..3fbc952 100644
  | car, vehicle, drivable car, VehicleBody3D, wheel collider, suspension, throttle, drift, drive, driving, driving game, racing game, racing, race car, kart, truck, traffic, handbrake | `Car`, `Pull` | [Drive a car](cars.md) |
  | tag, tags, find by tag, group of entities, filter entities | `Query` with `With<T>` | [Write your first rule](rules.md#read-entities-with-queries) |
  | game object, gameobject, node, actor, instantiate, spawn, spawning, spawner, spawn point, enemy wave, wave spawner, wave of enemies, create an object, clone | An entity from a `Prefab`, spawned with `Spawn` | [Make things from prefabs](prefabs.md#declare-a-prefab-and-spawn-it) |
-@@ -212,6 +214,8 @@ shows its section first.
+@@ -212,6 +215,8 @@ shows its section first.
  | reconnect, disconnect, rejoin, dropped player | `Away`, `PlayerAway`, `PlayerBack` | [Play the same game alone or together](multiplayer.md) |
  | peer to peer, P2P, listen server | `thrum run --host`: one player's machine is the host | [Play the same game alone or together](multiplayer.md) |
  | local player, my character, own player, own character, which player am I | `Me::character`, `Me::player` | [Make a 3D game feel good](feel.md#kick-the-camera) |
@@ -217,7 +225,7 @@ index efdd565..3fbc952 100644
  | couch co-op, local multiplayer, drop-in, second controller, same screen, shared screen, two players on one keyboard, hot seat | `LocalPlayers`, `LocalSeats` | [Play together at one screen](together.md) |
  | UI scale, text size, bigger text | `Theme::scale`, and the player's own `Accessibility` | [Make menus and pages](menus.md#give-the-game-its-options-menu) |
  | button, buttons, UI button, menu button, clickable button, menu navigation with a pad, focus | `Ui::button` | [Make menus and pages](menus.md#make-a-menu-of-your-own) |
-@@ -301,6 +305,8 @@ shows its section first.
+@@ -301,6 +306,8 @@ shows its section first.
  | camera zoom, zoom, zoom in, field of view, FOV | `Camera2d::zoom`, `Camera3d::fov` | [Make a 3D scene](scenes3d.md#cameras) |
  | 2D camera, camera, camera bounds, camera limits, dead zone, look ahead, camera smoothing, confine the camera | `Camera2d::inside_level`, `Camera2d::dead_zone`, `Camera2d::look_ahead`, `Camera2d::damping` | [Levels and character moves in 2D](levels.md#keep-the-camera-inside-the-level) |
  | screen flash, damage flash, fade to black, screen fade, fade out | `Lens::flash`, and `Lens::exposure` for darker and darker. Both in 3D | [Make a 3D game feel good](feel.md#look-through-a-lens) |
@@ -227,7 +235,7 @@ index efdd565..3fbc952 100644
  | hit stop, hit pause, freeze frame | `HitStop` | [Make a 3D game feel good](feel.md#stop-for-a-blow) |
  | vignette, film grain, chromatic aberration, lens distortion | `Lens` | [Make a 3D game feel good](feel.md#look-through-a-lens) |
 diff --git a/book/input.md b/book/input.md
-index 55ca552..f24d9f7 100644
+index 55ca5523..f24d9f7c 100644
 --- a/book/input.md
 +++ b/book/input.md
 @@ -70,6 +70,7 @@ The sources a binding can name:
@@ -239,7 +247,7 @@ index 55ca552..f24d9f7 100644
  | `Pad::LEFT_STICK_X`, `Pad::LEFT_STICK_Y`, `Pad::RIGHT_STICK_X`, `Pad::RIGHT_STICK_Y`, `Pad::DPAD_X`, `Pad::DPAD_Y` | `Axis`, `Zoom` | One axis of a stick or the D-pad. |
  | `Mouse::look_x()`, `Touch::look_x()`, `Pad::RIGHT_STICK_X` | `Heading` | A turn. See [Aim with the mouse or a stick](#aim-with-the-mouse-or-a-stick). |
 diff --git a/book/light3d.md b/book/light3d.md
-index 49eb3e8..16fc429 100644
+index 49eb3e86..16fc429f 100644
 --- a/book/light3d.md
 +++ b/book/light3d.md
 @@ -87,6 +87,11 @@ fn daylight(mut sky: Screen<Sky>, light: Res<Light>) {
@@ -255,7 +263,7 @@ index 49eb3e8..16fc429 100644
  
  Every picture is exposed for its light, as an eye adapts. Noon and dusk both read well, and dusk still
 diff --git a/book/llms-full.txt b/book/llms-full.txt
-index 39542a7..87fa328 100644
+index 39542a7c..4016ba19 100644
 --- a/book/llms-full.txt
 +++ b/book/llms-full.txt
 @@ -1514,6 +1514,7 @@ The sources a binding can name:
@@ -633,7 +641,45 @@ index 39542a7..87fa328 100644
  Next: [Invite friends to a match](invites.md)
  
  # Invite friends to a match
-@@ -15302,7 +15602,12 @@ fn sparks(mut audio: Audio<'_>) {
+@@ -15297,12 +15597,50 @@ fn sparks(mut audio: Audio<'_>) {
+ }
+ ```
+ 
++One hit can produce several contacts. Chain `.cooldown(seconds(0.08))` on a play to keep the first
++hit. Use `.cooldown_for(car_number, seconds(0.08))` for several players at one speaker. Each call
++site has a separate clock per source. A suppressed request shows up as `Unheard::CoolingDown`
++and consumes neither an alternate take nor a pitch variation.
++
++## Drive a soundscape from play
++
++Use `Audio::layer` for a continuous sound, `Audio::blend` for a change of texture and
++`Audio::pitched_blend` when you know the original speeds. Say which sounds are active each frame.
++A `SoundLayer` name and a source number identify one loop or bank. You can have several engines
++playing different parts of the same bank in one picture. Omit a layer when it should stop.
++
++```rust
++use thrum::prelude::*;
++
++fn driver(audio: &mut Audio, seat: u64, rpm: f32, idle: SoundAsset, running: SoundAsset) {
++    let source = SoundLayer::new("drive").source(seat).volume(0.68);
++    audio.pitched_blend(source, rpm, &[(1200.0, idle), (2200.0, running)]);
++}
++```
++
++* Use finite, increasing anchors. Pitched anchors must be positive. Stay within a factor of two
++  between adjacent recordings. The nearest two crossfade with equal power, and pitch is limited to
++  half through double. Listen for reinforcement and cancellation at the changeover.
++* `.at(..).radius(..)` places a loop in the scene. The listener and walls apply as they do to a
++  placed sound. Use `.doppler(closing_speed)` in metres per second when the source passes the ear.
++* Keep a `SoundEnvelope` per signal. Its attack and release control how quickly the volume reaches
++  a new value when the driver loads the engine or lifts the pedal.
++* In a test, `game.screen().sound_layer("drive", 1)` gives the active recordings for that source.
++  To hear them together, use `thrum listen --only 'layer:drive'`. To isolate the second driver
++  with sources numbered from zero, use `thrum listen --only 'layer[1]:drive'`. A folder such as
++  `--only 'motors/'` still isolates its recordings regardless of the source.
++
+ ## Give a thing its own sound
+ 
  A `Sound` on an entity loops while the entity exists and is enabled, and follows it as it moves. It waits
  while the game is paused. `Shown<Sound>` turns one entity's sound up, down or off on this screen. Say it
  each frame, as the engine's speed does here. `of(entity)` returns a `ShownSound`, whose `volume`,
@@ -647,7 +693,7 @@ index 39542a7..87fa328 100644
  
  ```rust
  use thrum::prelude::*;
-@@ -15378,11 +15683,25 @@ fn noises(
+@@ -15378,11 +15716,25 @@ fn noises(
  
  In a 3D scene `at` takes a `Vec3`, three numbers for a place only this screen knows, or a
  `Spot3d::on(gun, MUZZLE)` for a point of a model, and a `Sound` on an entity follows its `Transform3d`.
@@ -674,7 +720,7 @@ index 39542a7..87fa328 100644
  - Every layer of the level muffles. `.walls(ROCK)` names the ones that do, so glass and hedges let sound through.
    A shut [door](doors.md) takes 0.7 of what sounds behind it, and less as it opens.
  - `.muffled(0.7)`, on a play or a `Shown<Sound>`, takes the place of what the level says; 0 is clear. Use it for a
-@@ -15537,6 +15856,11 @@ name of its own, such as `heard-2.wav`, so read the name it prints.
+@@ -15537,6 +15889,11 @@ name of its own, such as `heard-2.wav`, so read the name it prints.
  what each of these takes of it however well it comes through. How it comes through is still told as the whole mix has it.
  A track's name is all its layers, and `"music/night: calm"` is one. The echo of the place isn't in it.
  
@@ -686,7 +732,7 @@ index 39542a7..87fa328 100644
  ```text
  sounds/step by itself, as loud as it is in the game.
  ...
-@@ -16332,6 +16656,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
+@@ -16332,6 +16689,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
  | Know what hit what and how hard | `Events<Contact3d>` in a rule after the step | [Rigid bodies](bodies.md#read-a-contact) |
  | Know that something came into a zone | A `.sensor()` collider on a fixed body, or `space.touching(zone)` | [Rigid bodies](bodies.md#bodies-in-3d) |
  | Make a car and drive it | `Car` beside a `Body3d`, and `car.drive(gas, brake, steer)` | [Drive a car](cars.md) |
@@ -694,7 +740,15 @@ index 39542a7..87fa328 100644
  | Follow a car with the camera | `Camera3d::chasing_my_character()` | [Drive a car](cars.md#show-it) |
  | Zoom with the wheel, a trackpad or two fingers | A `Zoom` field in the action map | [Read the player's controls](input.md#zoom-with-a-wheel-a-trackpad-or-two-fingers) |
  | Read how far a trigger is pulled | A `Pull` field in the action map | [Read the player's controls](input.md) |
-@@ -16448,6 +16773,7 @@ shows its section first.
+@@ -16385,6 +16743,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
+ | Have shaded corners, bounced light, reflections and a gentle glow in 3D | Nothing: `Look::standard()` is what every 3D game has | [Light a 3D scene](light3d.md#the-look) |
+ | Turn part of a 3D game's look off or up | `Game::look` with a `Look` | [Light a 3D scene](light3d.md) |
+ | Play a sound when something happens | `PlaySound` from a frame function | [Give a game sound](sound.md) |
++| Drive engine sounds with speed, load and RPM | `SoundLayer`, `SoundEnvelope`, `Audio::layer`, `Audio::blend`, `Audio::pitched_blend` | [Drive a soundscape](sound.md#drive-a-soundscape-from-play) |
+ | Hear what a player hears, and find out what clips or drowns | `thrum listen`, or `TestGame::listen` in a test | [Give a game sound](sound.md#listen-to-the-game) |
+ | Have a sound before there is a recording | A stand-in, which is a small file that ends in .standin.ron, and `Audio::play` | [Give a game sound](sound.md#start-before-you-have-recordings) |
+ | Give a cave or a valley its echo | `scene.acoustics(Acoustics::cave())` | [Give a game sound](sound.md) |
+@@ -16448,6 +16807,7 @@ shows its section first.
  | continuous collision detection, CCD, tunnelling, tunneling, fast moving object | `Body3d`: a fast one is swept along its way by itself. In 2D nothing stops two small ones | [Rigid bodies](bodies.md#fast-bodies-in-3d) |
  | hinge, joint, constraint, ball joint, slider joint, fixed joint, distance joint, spring joint, motor, loose door, saloon door, chain, crane, drawbridge | `Hinge3d`, `Ball3d`, `Slide3d`, `Weld3d`, `Tether3d` | [Doors, chains and cranes](joints.md) |
  | door, doors, swinging door, sliding door, double door, open a door, locked door, door lock, trapdoor, gate, smart link, off-mesh link, nav link, door blueprint, nav modifier | `Door3d`, and `doors3d::step` beside `walkers3d::step` | [A door](doors.md) |
@@ -702,7 +756,7 @@ index 39542a7..87fa328 100644
  | car, vehicle, drivable car, VehicleBody3D, wheel collider, suspension, throttle, drift, drive, driving, driving game, racing game, racing, race car, kart, truck, traffic, handbrake | `Car`, `Pull` | [Drive a car](cars.md) |
  | tag, tags, find by tag, group of entities, filter entities | `Query` with `With<T>` | [Write your first rule](rules.md#read-entities-with-queries) |
  | game object, gameobject, node, actor, instantiate, spawn, spawning, spawner, spawn point, enemy wave, wave spawner, wave of enemies, create an object, clone | An entity from a `Prefab`, spawned with `Spawn` | [Make things from prefabs](prefabs.md#declare-a-prefab-and-spawn-it) |
-@@ -16470,6 +16796,8 @@ shows its section first.
+@@ -16470,6 +16830,8 @@ shows its section first.
  | reconnect, disconnect, rejoin, dropped player | `Away`, `PlayerAway`, `PlayerBack` | [Play the same game alone or together](multiplayer.md) |
  | peer to peer, P2P, listen server | `thrum run --host`: one player's machine is the host | [Play the same game alone or together](multiplayer.md) |
  | local player, my character, own player, own character, which player am I | `Me::character`, `Me::player` | [Make a 3D game feel good](feel.md#kick-the-camera) |
@@ -711,7 +765,7 @@ index 39542a7..87fa328 100644
  | couch co-op, local multiplayer, drop-in, second controller, same screen, shared screen, two players on one keyboard, hot seat | `LocalPlayers`, `LocalSeats` | [Play together at one screen](together.md) |
  | UI scale, text size, bigger text | `Theme::scale`, and the player's own `Accessibility` | [Make menus and pages](menus.md#give-the-game-its-options-menu) |
  | button, buttons, UI button, menu button, clickable button, menu navigation with a pad, focus | `Ui::button` | [Make menus and pages](menus.md#make-a-menu-of-your-own) |
-@@ -16559,6 +16887,8 @@ shows its section first.
+@@ -16559,6 +16921,8 @@ shows its section first.
  | camera zoom, zoom, zoom in, field of view, FOV | `Camera2d::zoom`, `Camera3d::fov` | [Make a 3D scene](scenes3d.md#cameras) |
  | 2D camera, camera, camera bounds, camera limits, dead zone, look ahead, camera smoothing, confine the camera | `Camera2d::inside_level`, `Camera2d::dead_zone`, `Camera2d::look_ahead`, `Camera2d::damping` | [Levels and character moves in 2D](levels.md#keep-the-camera-inside-the-level) |
  | screen flash, damage flash, fade to black, screen fade, fade out | `Lens::flash`, and `Lens::exposure` for darker and darker. Both in 3D | [Make a 3D game feel good](feel.md#look-through-a-lens) |
@@ -720,7 +774,7 @@ index 39542a7..87fa328 100644
  | screen shake, camera shake, shake | `Camera3d::shake`, `Camera2d::shake` | [Make a 3D game feel good](feel.md#kick-the-camera) |
  | hit stop, hit pause, freeze frame | `HitStop` | [Make a 3D game feel good](feel.md#stop-for-a-blow) |
  | vignette, film grain, chromatic aberration, lens distortion | `Lens` | [Make a 3D game feel good](feel.md#look-through-a-lens) |
-@@ -16650,18 +16980,17 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
+@@ -16650,18 +17014,17 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
  
  | Not built | What there is instead | Chapter |
  |---|---|---|
@@ -743,7 +797,7 @@ index 39542a7..87fa328 100644
  | fog volume, local fog | `Weather::misty()` and `Weather::foggy()` add layered ground fog, volumetric Sun shafts, and lamp cones across the scene | [Weather, lakes and rivers](outdoors.md#choose-the-weather) |
  | path tracing, ray traced shadow, raytraced shadows, area light, rectangular light, IES profile, IES, light cookie, gobo, light function | Shadow maps for the Sun, the Moon and lamps, all on in `Look::standard()` | [Light a 3D scene](light3d.md#the-look) |
  | HDRI, environment map, skybox texture, skybox image, custom skybox, cubemap | `Sky` is worked out from the Sun, the haze and the weather | [Light a 3D scene](light3d.md#the-sky) |
-@@ -16669,7 +16998,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
+@@ -16669,7 +17032,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
  | occlusion culling, occluder, occlusion portal, hidden object removal | What is out of the picture is skipped. What stands behind a wall is drawn | [Show models from files](models.md) |
  | automatic LOD, level of detail, mesh simplification, Nanite, virtual geometry, impostors, LOD, LODs, detail levels, imposter, mesh shader | Every model is drawn whole at any distance, and what is out of the picture is skipped. Bring models light enough | [Show models from files](models.md) |
  | multiple scenes, several scenes at once, additive scene, open world, world streaming, level streaming, world partition, floating origin, texture streaming, streaming textures | One scene at a time, up to a terrain of 1,024 cells a side. Models are loaded ahead for the scenes that come next | [Hills with soils](worlds.md) |
@@ -752,7 +806,16 @@ index 39542a7..87fa328 100644
  | planet, round world, spherical planet, planet gravity, walk on walls | Gravity has one direction for a whole scene, and what stands is upright | [Rigid bodies](bodies.md) |
  | voxel, marching cubes, digging terrain, terrain deformation, caves in terrain, deformable terrain, destructible terrain, deform the terrain, block world, Minecraft, footprints in snow, tracks in the ground | A terrain is one height at each point and stands still. Add and remove level pieces while it runs with `LevelMut3d` | [Levels and character moves in 3D](levels3d.md) |
  | vegetation painting, foliage brush, SpeedTree | `level.plant` scatters trees and bushes of your own models by a rule, and grass stands on a `Soil` | [Plant a wood](worlds.md#plant-a-wood) |
-@@ -17847,6 +18176,25 @@ Play sounds from a frame function. A rule cannot take it: nothing heard changes
+@@ -16727,7 +17090,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
+ | photo mode, screenshot by the player, replay camera, kill cam | `thrum shot frame.png` takes pictures and films for the maker | [Run on the Mac, in Chrome and on the simulator](run.md) |
+ | change detection, on change, Changed filter, reactive | A rule compares with a value it kept, or an `Event` says so where the change is made | [Write your first rule](rules.md#tell-later-rules-what-happened) |
+ | async, await, async function, background task, background thread, async loading, loading screen | Models and sounds load by themselves. A rule waits with a `Timer` | [Numbers, time and space](numbers.md#wait-with-timer-and-cooldown) |
+-| synthesizer, audio effect bus, equalizer, compressor, sidechain, FMOD, Wwise, AudioMixer, audio mixer, mixer, audio bus, sound bus, delay effect, ducking, procedural sound, rhythm game, beat detection, BPM, doppler, headphones, HRTF, binaural, surround sound, audio buses, sound buses, audio bus with effects | Recorded sounds, layers of music, a volume each for effects and music, muffling and the echo of a place | [Give a game sound](sound.md) |
++| synthesizer, audio effect bus, equalizer, compressor, sidechain, FMOD, Wwise, AudioMixer, audio mixer, mixer, audio bus, sound bus, delay effect, ducking, procedural sound, rhythm game, beat detection, BPM, headphones, HRTF, binaural, surround sound, audio buses, sound buses, audio bus with effects | Recorded sounds, layers of music, a volume each for effects and music, muffling and the echo of a place | [Give a game sound](sound.md) |
+ | MP3, FLAC, AAC, MIDI | `.wav` and `.ogg` | [Give a game sound](sound.md#add-sounds-and-music) |
+ | microphone, voice input, speech recognition, webcam | Nothing | [Read the player's controls](input.md) |
+ | gyro, tilt, motion controls, accelerometer, swipe, gesture, stylus, phone haptics, haptics on a phone, double tap, long press, double click, key chord, number keys, digit keys, punctuation keys, gyroscope | Taps, drags, sticks and buttons on a touch screen, and a pad's rumble | [Read the player's controls](input.md#add-touch-controls) |
+@@ -17847,6 +18210,77 @@ Play sounds from a frame function. A rule cannot take it: nothing heard changes
  fn click(mut audio: thrum::Audio) { audio.play(thrum::SoundAsset::new("sounds/click")); }
  ```
  
@@ -775,10 +838,62 @@ index 39542a7..87fa328 100644
 +}
 +```
 +
++### `Audio::layer`
++
++```rust
++pub fn layer(&mut self, layer: impl Into<SoundLayer>, sound: SoundAsset)
++```
++
++Keep a loop playing while this name and source are said each picture. Omit it to
++release it. Within a screen the last call wins, across screens the first screen wins.
++
++```rust
++use thrum::prelude::*;
++fn wind(mut audio: Audio) { audio.layer("wind", SoundAsset::new("wind")); }
++```
++
++### `Audio::blend`
++
++```rust
++pub fn blend(&mut self, layer: impl Into<SoundLayer>, value: f32, bank: &[(f32, SoundAsset)])
++```
++
++Crossfade adjacent recordings with equal power, holding the first and last outside
++the range. The control may be in any units. Only positive-gain neighbours play.
++
++#### Panics
++The bank is empty or its anchors are not finite and strictly increasing.
++
++```rust
++use thrum::prelude::*;
++fn surf(audio: &mut Audio, strength: f32) {
++    audio.blend("sea", strength, &[(0.0, SoundAsset::new("calm")), (1.0, SoundAsset::new("rough"))]);
++}
++```
++
++### `Audio::pitched_blend`
++
++```rust
++pub fn pitched_blend(&mut self, layer: impl Into<SoundLayer>, value: f32, bank: &[(f32, SoundAsset)])
++```
++
++Like [`Self::blend`], also tune each recording by the ratio of the control to its
++recorded value. Use RPM, hertz or speed in matching units. Pitch is limited to 0.5–2.
++
++#### Panics
++The bank is empty or its anchors are not positive, finite and strictly increasing.
++
++```rust
++use thrum::prelude::*;
++fn drive(audio: &mut Audio, rpm: f32) {
++    audio.pitched_blend("motor", rpm, &[(900.0, SoundAsset::new("idle")), (1800.0, SoundAsset::new("pull"))]);
++}
++```
++
  ### `Audio::play`
  
  ```rust
-@@ -20834,6 +21182,21 @@ fn dust(cars: Query<&Car>, mut dust: Emit<Dust>) {
+@@ -20834,6 +21268,21 @@ fn dust(cars: Query<&Car>, mut dust: Emit<Dust>) {
  }
  ```
  
@@ -800,7 +915,7 @@ index 39542a7..87fa328 100644
  ## `thrum::Cell`
  
  ```rust
-@@ -23076,6 +23439,55 @@ fn sight(mut draw: Draw3d, gun: Entity, hit: Vec3) {
+@@ -23076,6 +23525,55 @@ fn sight(mut draw: Draw3d, gun: Entity, hit: Vec3) {
  }
  ```
  
@@ -856,7 +971,7 @@ index 39542a7..87fa328 100644
  ### `Draw3d::trail`
  
  ```rust
-@@ -23095,6 +23507,56 @@ fn trails(rockets: Query<Entity, With<Rocket>>, mut draw: Draw3d) {
+@@ -23095,6 +23593,56 @@ fn trails(rockets: Query<Entity, With<Rocket>>, mut draw: Draw3d) {
  }
  ```
  
@@ -913,7 +1028,7 @@ index 39542a7..87fa328 100644
  ### `Draw3d::burst`
  
  ```rust
-@@ -23142,8 +23604,8 @@ pub fn light(&mut self, light: Light3d, at: impl Into<Spot3d>) -> LightDraw3d<'_
+@@ -23142,8 +23690,8 @@ pub fn light(&mut self, light: Light3d, at: impl Into<Spot3d>) -> LightDraw3d<'_
  ```
  
  Draw a light that is no entity, for this picture: a muzzle flash, a spark. It stays on its
@@ -924,7 +1039,7 @@ index 39542a7..87fa328 100644
  
  ```rust
  use thrum::prelude::*;
-@@ -25279,6 +25741,35 @@ Register a component absent from all rule signatures.
+@@ -25279,6 +25827,35 @@ Register a component absent from all rule signatures.
  let _builder = builder.component::<Rock>();
  ```
  
@@ -960,7 +1075,7 @@ index 39542a7..87fa328 100644
  ### `Game::max_entities`
  
  ```rust
-@@ -29201,6 +29692,49 @@ fn couch(mut ui: Ui, mut seats: LocalSeats) {
+@@ -29201,6 +29778,49 @@ fn couch(mut ui: Ui, mut seats: LocalSeats) {
  
  Implements `Clone`, `Copy`, `TrivialClone`.
  
@@ -1010,7 +1125,7 @@ index 39542a7..87fa328 100644
  ### `LocalSeats::iter`
  
  ```rust
-@@ -29417,13 +29951,29 @@ let _through = thrum::Look::standard().lamp_shadows(false);
+@@ -29417,13 +30037,29 @@ let _through = thrum::Look::standard().lamp_shadows(false);
  pub const fn lamps(self, most: u32) -> Self
  ```
  
@@ -1041,7 +1156,7 @@ index 39542a7..87fa328 100644
  ### `Look::water`
  
  ```rust
-@@ -32023,6 +32573,35 @@ Register a component absent from all rule signatures.
+@@ -32023,6 +32659,35 @@ Register a component absent from all rule signatures.
  let _builder = builder.component::<Rock>();
  ```
  
@@ -1077,7 +1192,7 @@ index 39542a7..87fa328 100644
  ### `NewGame::max_entities`
  
  ```rust
-@@ -33164,6 +33743,28 @@ The pad's DPAD_RIGHT control.
+@@ -33164,6 +33829,28 @@ The pad's DPAD_RIGHT control.
  let control = thrum::Pad::DPAD_RIGHT;
  ```
  
@@ -1106,7 +1221,7 @@ index 39542a7..87fa328 100644
  ### `Pad::LEFT_STICK`
  
  ```rust
-@@ -33317,6 +33918,289 @@ Whether this is the right half of the keyboard and not a pad.
+@@ -33317,6 +34004,289 @@ Whether this is the right half of the keyboard and not a pad.
  fn asks(pad: thrum::PadId) -> &'static str { if pad.is_keys() { "Enter" } else { "A" } }
  ```
  
@@ -1396,7 +1511,47 @@ index 39542a7..87fa328 100644
  ## `thrum::Panel`
  
  ```rust
-@@ -39278,6 +40162,29 @@ fn greet(clerks: Query<Entity, With<Clerk>>, mut shown: Shown<Model>) {
+@@ -34579,6 +35549,39 @@ A pitch chosen on this screen between two values, so repeated hits differ.
+ fn varied(mut audio: thrum::Audio) { audio.play(thrum::SoundAsset::new("sounds/hit")).pitch_between(0.9, 1.1); }
+ ```
+ 
++### `PlaySound::cooldown`
++
++```rust
++pub fn cooldown(self, gap: Seconds) -> Self
++```
++
++Leave at least this much screen time between requests from this call to `play` or
++`play_any`. Repeated requests count as [`crate::Unheard::CoolingDown`] without consuming a take or pitch.
++The clock starts on request, even if the sound is out of range.
++
++```rust
++use thrum::prelude::*;
++fn click(audio: &mut Audio, key: SoundAsset) {
++    audio.play(key).cooldown(seconds(0.06));
++}
++```
++
++### `PlaySound::cooldown_for`
++
++```rust
++pub fn cooldown_for(self, source: u64, gap: Seconds) -> Self
++```
++
++Like [`Self::cooldown`], with an independent timer for each source at this call site.
++The first request wins, and a zero interval leaves the play unrestricted.
++
++```rust
++use thrum::prelude::*;
++fn strike(audio: &mut Audio, car: u64, taps: &[SoundAsset], at: Vec3) {
++    audio.play_any(taps).at(at).cooldown_for(car, seconds(0.08)).limit(3);
++}
++```
++
+ ### `PlaySound::limit`
+ 
+ ```rust
+@@ -39278,6 +40281,29 @@ fn greet(clerks: Query<Entity, With<Clerk>>, mut shown: Shown<Model>) {
  }
  ```
  
@@ -1426,7 +1581,7 @@ index 39542a7..87fa328 100644
  ### `ShownModel::hide`
  
  ```rust
-@@ -39304,6 +40211,39 @@ One entity's sound as this screen hears it in this picture.
+@@ -39304,6 +40330,39 @@ One entity's sound as this screen hears it in this picture.
  fn off(mut shown: thrum::Shown<thrum::Sound>, entity: thrum::Entity) { shown.of(entity).off(); }
  ```
  
@@ -1466,7 +1621,7 @@ index 39542a7..87fa328 100644
  ### `ShownSound::volume`
  
  ```rust
-@@ -39788,6 +40728,22 @@ falls into it is lost to sight, and what stands over it lays its shadow on it.
+@@ -39788,6 +40847,22 @@ falls into it is lost to sight, and what stands over it lays its shadow on it.
  fn summit(scene: &mut thrum::Scene) { scene.sky(thrum::Sky::dusk().over_clouds(-40.0)); }
  ```
  
@@ -1489,7 +1644,196 @@ index 39542a7..87fa328 100644
  ## `thrum::Slide3d`
  
  ```rust
-@@ -50032,6 +50988,25 @@ const GRAVITY: Num = num(-30.0);
+@@ -40855,6 +41930,159 @@ Name a product of this kind in the asset catalog.
+ const ITEM: thrum::SoundAsset = thrum::SoundAsset::new("hero/idle");
+ ```
+ 
++## `thrum::SoundEnvelope`
++
++```rust
++pub struct SoundEnvelope(_);
++```
++
++Smooth a level from zero to one with separate attack and release. Starts silent.
++Keep one per independent signal in screen state.
++
++```rust
++use thrum::prelude::*;
++fn duck(mut amount: Screen<SoundEnvelope>, frame: Frame, mut audio: Audio) {
++    let talking = frame.in_scene() < 2.0;
++    let speech = amount.follow(if talking { 1.0 } else { 0.0 }, seconds(0.03), seconds(0.4), frame);
++    let room = SoundLayer::new("room").volume(1.0 - 0.6 * speech);
++    audio.layer(room, SoundAsset::new("sounds/room"));
++}
++```
++
++Implements `Clone`, `Copy`, `Debug`, `Default`, `TrivialClone`.
++
++### `SoundEnvelope::follow`
++
++```rust
++pub fn follow(&mut self, target: f32, attack: Seconds, release: Seconds, frame: Frame) -> f32
++```
++
++Move toward the level once per picture. Attack is the time to cover 90% of a rise,
++release the same for a fall. Zero is immediate. Uses screen time, even during pause.
++
++```rust
++use thrum::prelude::*;
++fn skid(level: &mut SoundEnvelope, slip: f32, frame: Frame) -> f32 {
++    level.follow(slip, seconds(0.02), seconds(0.16), frame)
++}
++```
++
++## `thrum::SoundLayer`
++
++```rust
++pub struct SoundLayer {
++    /* private fields */
++}
++```
++
++One continuous sound, identified by its name and source across pictures. Copy settings
++across layers or pass a name alone to [`crate::Audio::layer`].
++
++```rust
++use thrum::prelude::*;
++let wind = SoundLayer::new("wind").volume(0.3);
++```
++
++Implements `Clone`, `Copy`, `Debug`, `From<&'static str>`, `PartialEq`, `StructuralPartialEq`, `TrivialClone`.
++
++### `SoundLayer::new`
++
++```rust
++pub const fn new(name: &'static str) -> Self
++```
++
++Start with full volume, normal pitch and no position.
++
++```rust
++let room = thrum::SoundLayer::new("room");
++```
++
++### `SoundLayer::source`
++
++```rust
++pub const fn source(self, source: u64) -> Self
++```
++
++Keep a separate instance for each stable source number. Defaults to zero.
++
++```rust
++let left = thrum::SoundLayer::new("drive").source(1);
++```
++
++### `SoundLayer::at`
++
++```rust
++pub fn at(self, at: impl Into<SoundSpot>) -> Self
++```
++
++Position this layer in the world. A missing model spot silences it.
++
++```rust
++let fan = thrum::SoundLayer::new("fan").at([2.0, 1.0, -3.0]);
++```
++
++### `SoundLayer::radius`
++
++```rust
++pub fn radius(self, radius: f32) -> Self
++```
++
++Carry this far in world units. Infinity keeps the level at any distance.
++
++```rust
++let fan = thrum::SoundLayer::new("fan").radius(8.0);
++```
++
++### `SoundLayer::volume`
++
++```rust
++pub fn volume(self, volume: f32) -> Self
++```
++
++Set the whole layer's gain, from zero to one.
++
++```rust
++let quiet = thrum::SoundLayer::new("street").volume(0.2);
++```
++
++### `SoundLayer::pitch`
++
++```rust
++pub fn pitch(self, pitch: f32) -> Self
++```
++
++Multiply playback speed. Each resulting pitch stays between 0.5 and 2.
++
++```rust
++let high = thrum::SoundLayer::new("wind").pitch(1.2);
++```
++
++### `SoundLayer::doppler`
++
++```rust
++pub fn doppler(self, closing: f32) -> Self
++```
++
++Shift pitch for a pass at the given closing speed in metres per second.
++Positive approaches, negative recedes. Uses the relative radial speed supplied by
++the game so a camera cut or a change of nearest player cannot cause a pitch jump.
++
++```rust
++let incoming = thrum::SoundLayer::new("flyby").doppler(25.0);
++```
++
++### `SoundLayer::muffled`
++
++```rust
++pub fn muffled(self, amount: f32) -> Self
++```
++
++Override automatic wall muffling, from zero for clear to one for blocked.
++
++```rust
++let cabin = thrum::SoundLayer::new("road").muffled(0.4);
++```
++
+ ## `thrum::SoundSpot`
+ 
+ ```rust
+@@ -44714,6 +45942,20 @@ let mut game = Game::new("Room").scene(|_: &mut Scene| {}).test().unwrap();
+ assert!(game.screen().sounding().is_empty());
+ ```
+ 
++### `TestScreen::sound_layer`
++
++```rust
++pub fn sound_layer(&mut self, name: &str, source: u64) -> Vec<PlayedSound>
++```
++
++The active recordings for one named source in the last picture, in bank order.
++
++```rust
++use thrum::prelude::*;
++let mut game = Game::new("Garage").scene(|_: &mut Scene| {}).test().unwrap();
++assert!(game.screen().sound_layer("motor", 0).is_empty());
++```
++
+ ### `TestScreen::music`
+ 
+ ```rust
+@@ -47801,6 +49043,7 @@ pub enum Unheard {
+     OutOfRange,
+     NoDevice,
+     Nowhere,
++    CoolingDown,
+ }
+ ```
+ 
+@@ -50032,6 +51275,25 @@ const GRAVITY: Num = num(-30.0);
  assert_eq!(GRAVITY, Num::from(-30));
  ```
  
@@ -1515,7 +1859,7 @@ index 39542a7..87fa328 100644
  ## `thrum::physics3d::step`
  
  ```rust
-@@ -50103,6 +51078,782 @@ let bird = game.spawn(BIRD.at(2, 3)).unwrap();
+@@ -50103,6 +51365,871 @@ let bird = game.spawn(BIRD.at(2, 3)).unwrap();
  assert!(game.alive(bird));
  ```
  
@@ -1559,6 +1903,33 @@ index 39542a7..87fa328 100644
 +let hit = map.sweep([0., 0.25], [0., 0.25], 0.5, |tag|tag==3).unwrap();
 +assert_eq!(hit.depth,0.25);
 +```
++
++## `thrum::ride::BodyContact`
++
++```rust
++pub struct BodyContact {
++    pub at: [f32; 2],
++    pub normal: [f32; 2],
++    pub depth: f32,
++}
++```
++
++Single shared point and minimum separating translation. The normal points
++away from the second body, towards the first.
++
++Implements `Clone`, `Copy`, `Debug`, `TrivialClone`.
++
++### `ride::BodyContact::resolve`
++
++```rust
++pub fn resolve(self, a: &mut PlanarMotion, b: &mut PlanarMotion, restitution: f32, friction: f32) -> f32
++```
++
++Transfer normal and friction impulses at this point, with equal
++and opposite reaction. Does not move the poses. Restitution is
++clamped to 0..1. Friction limits tangential impulse relative to the
++normal impulse. Returns closing speed in m/s before impact, or zero
++when separating. Use zero restitution on subsequent solver passes.
 +
 +## `thrum::ride::BumperHit`
 +
@@ -1720,7 +2091,9 @@ index 39542a7..87fa328 100644
 +to the first component of each wheel's torque for this substep.
 +Use the same `dt` and wheel inertias in `ChassisMotion::step`.
 +Several short, interleaved steps give better clutch bite than one
-+long one. No torque goes to a wheel when its drive share is zero.
++long one. Update the normal loads before stepping. The automatic
++holds its gear while the driven wheels are off the road.
++No torque goes to a wheel when its drive share is zero.
 +
 +## `thrum::ride::Engine`
 +
@@ -1747,6 +2120,49 @@ index 39542a7..87fa328 100644
 +```
 +
 +Interpolated torque before cutting fuel at the limiter.
++
++## `thrum::ride::Footprint`
++
++```rust
++pub struct Footprint {
++    /* private fields */
++}
++```
++
++A planar rectangle with round corners. Use one horizontal plane for all
++vehicles on a piece of road. The caller decides which bridges, layers
++and airborne vehicles can meet.
++
++```rust
++use thrum::ride::Footprint;
++let a = Footprint::new([0., 0.], [1., 0.], [2., 2., 0.9], 0.4);
++let b = Footprint::new([3.9, 0.], [1., 0.], [2., 2., 0.9], 0.4);
++let hit = a.contact(b).unwrap();
++assert!((hit.depth - 0.1).abs() < 1e-5);
++assert_eq!(hit.normal, [-1., 0.]);
++```
++
++Implements `Clone`, `Copy`, `Debug`, `TrivialClone`.
++
++### `ride::Footprint::new`
++
++```rust
++pub fn new(at: [f32; 2], forward: [f32; 2], lengths: [f32; 3], radius: f32) -> Self
++```
++
++Pose at the mass centre, forward direction (normalised here), lengths
++from that centre [front, back, half width] and corner radius in metres.
++The corner radius is limited to the shorter half extent. At that
++limit the rectangle becomes a capsule, or a disc if the sides match.
++
++### `ride::Footprint::contact`
++
++```rust
++pub fn contact(self, other: Self) -> Option<BodyContact>
++```
++
++Discrete overlap at the supplied poses. Step finely enough that
++objects cannot cross between samples. Returns `None` at separation.
 +
 +## `thrum::ride::ParallelArm`
 +
@@ -1899,6 +2315,23 @@ index 39542a7..87fa328 100644
 +Fractions from zero to one. The automatic clutch also opens to prevent stalling.
 +
 +Implements `Clone`, `Copy`, `Debug`, `Default`, `TrivialClone`.
++
++## `thrum::ride::PlanarMotion`
++
++```rust
++pub struct PlanarMotion {
++    pub body: Chassis,
++    pub at: [f32; 2],
++    pub velocity: [f32; 2],
++    pub spin: f32,
++}
++```
++
++Linear and angular motion at a chassis centre of mass in a common plane.
++A positive angular speed rotates the first axis towards the second.
++For XZ positions with a right-handed world, use minus the Y yaw rate.
++
++Implements `Clone`, `Copy`, `Debug`, `TrivialClone`.
 +
 +## `thrum::ride::Ride`
 +
@@ -2299,7 +2732,7 @@ index 39542a7..87fa328 100644
  
  ```rust
 diff --git a/book/not-built.md b/book/not-built.md
-index 5d02afe..5480728 100644
+index 5d02afec..dc33f282 100644
 --- a/book/not-built.md
 +++ b/book/not-built.md
 @@ -18,18 +18,17 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
@@ -2334,8 +2767,17 @@ index 5d02afe..5480728 100644
  | planet, round world, spherical planet, planet gravity, walk on walls | Gravity has one direction for a whole scene, and what stands is upright | [Rigid bodies](bodies.md) |
  | voxel, marching cubes, digging terrain, terrain deformation, caves in terrain, deformable terrain, destructible terrain, deform the terrain, block world, Minecraft, footprints in snow, tracks in the ground | A terrain is one height at each point and stands still. Add and remove level pieces while it runs with `LevelMut3d` | [Levels and character moves in 3D](levels3d.md) |
  | vegetation painting, foliage brush, SpeedTree | `level.plant` scatters trees and bushes of your own models by a rule, and grass stands on a `Soil` | [Plant a wood](worlds.md#plant-a-wood) |
+@@ -95,7 +94,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
+ | photo mode, screenshot by the player, replay camera, kill cam | `thrum shot frame.png` takes pictures and films for the maker | [Run on the Mac, in Chrome and on the simulator](run.md) |
+ | change detection, on change, Changed filter, reactive | A rule compares with a value it kept, or an `Event` says so where the change is made | [Write your first rule](rules.md#tell-later-rules-what-happened) |
+ | async, await, async function, background task, background thread, async loading, loading screen | Models and sounds load by themselves. A rule waits with a `Timer` | [Numbers, time and space](numbers.md#wait-with-timer-and-cooldown) |
+-| synthesizer, audio effect bus, equalizer, compressor, sidechain, FMOD, Wwise, AudioMixer, audio mixer, mixer, audio bus, sound bus, delay effect, ducking, procedural sound, rhythm game, beat detection, BPM, doppler, headphones, HRTF, binaural, surround sound, audio buses, sound buses, audio bus with effects | Recorded sounds, layers of music, a volume each for effects and music, muffling and the echo of a place | [Give a game sound](sound.md) |
++| synthesizer, audio effect bus, equalizer, compressor, sidechain, FMOD, Wwise, AudioMixer, audio mixer, mixer, audio bus, sound bus, delay effect, ducking, procedural sound, rhythm game, beat detection, BPM, headphones, HRTF, binaural, surround sound, audio buses, sound buses, audio bus with effects | Recorded sounds, layers of music, a volume each for effects and music, muffling and the echo of a place | [Give a game sound](sound.md) |
+ | MP3, FLAC, AAC, MIDI | `.wav` and `.ogg` | [Give a game sound](sound.md#add-sounds-and-music) |
+ | microphone, voice input, speech recognition, webcam | Nothing | [Read the player's controls](input.md) |
+ | gyro, tilt, motion controls, accelerometer, swipe, gesture, stylus, phone haptics, haptics on a phone, double tap, long press, double click, key chord, number keys, digit keys, punctuation keys, gyroscope | Taps, drags, sticks and buttons on a touch screen, and a pad's rumble | [Read the player's controls](input.md#add-touch-controls) |
 diff --git a/book/run.md b/book/run.md
-index 7ffcb02..b86ada8 100644
+index 7ffcb028..b86ada8a 100644
 --- a/book/run.md
 +++ b/book/run.md
 @@ -132,6 +132,13 @@ thrum shot results.png --scene Results
@@ -2365,10 +2807,48 @@ index 7ffcb02..b86ada8 100644
  The folder holds `0000.png` onward and `frames.json`, which says the tick of each picture and each press.
  Filming into it again takes the earlier film's pictures out first, so it always holds one film. A folder of
 diff --git a/book/sound.md b/book/sound.md
-index f9c050c..cb9319c 100644
+index f9c050c4..86475ed7 100644
 --- a/book/sound.md
 +++ b/book/sound.md
-@@ -146,7 +146,12 @@ fn sparks(mut audio: Audio<'_>) {
+@@ -141,12 +141,50 @@ fn sparks(mut audio: Audio<'_>) {
+ }
+ ```
+ 
++One hit can produce several contacts. Chain `.cooldown(seconds(0.08))` on a play to keep the first
++hit. Use `.cooldown_for(car_number, seconds(0.08))` for several players at one speaker. Each call
++site has a separate clock per source. A suppressed request shows up as `Unheard::CoolingDown`
++and consumes neither an alternate take nor a pitch variation.
++
++## Drive a soundscape from play
++
++Use `Audio::layer` for a continuous sound, `Audio::blend` for a change of texture and
++`Audio::pitched_blend` when you know the original speeds. Say which sounds are active each frame.
++A `SoundLayer` name and a source number identify one loop or bank. You can have several engines
++playing different parts of the same bank in one picture. Omit a layer when it should stop.
++
++```rust
++use thrum::prelude::*;
++
++fn driver(audio: &mut Audio, seat: u64, rpm: f32, idle: SoundAsset, running: SoundAsset) {
++    let source = SoundLayer::new("drive").source(seat).volume(0.68);
++    audio.pitched_blend(source, rpm, &[(1200.0, idle), (2200.0, running)]);
++}
++```
++
++* Use finite, increasing anchors. Pitched anchors must be positive. Stay within a factor of two
++  between adjacent recordings. The nearest two crossfade with equal power, and pitch is limited to
++  half through double. Listen for reinforcement and cancellation at the changeover.
++* `.at(..).radius(..)` places a loop in the scene. The listener and walls apply as they do to a
++  placed sound. Use `.doppler(closing_speed)` in metres per second when the source passes the ear.
++* Keep a `SoundEnvelope` per signal. Its attack and release control how quickly the volume reaches
++  a new value when the driver loads the engine or lifts the pedal.
++* In a test, `game.screen().sound_layer("drive", 1)` gives the active recordings for that source.
++  To hear them together, use `thrum listen --only 'layer:drive'`. To isolate the second driver
++  with sources numbered from zero, use `thrum listen --only 'layer[1]:drive'`. A folder such as
++  `--only 'motors/'` still isolates its recordings regardless of the source.
++
+ ## Give a thing its own sound
+ 
  A `Sound` on an entity loops while the entity exists and is enabled, and follows it as it moves. It waits
  while the game is paused. `Shown<Sound>` turns one entity's sound up, down or off on this screen. Say it
  each frame, as the engine's speed does here. `of(entity)` returns a `ShownSound`, whose `volume`,
@@ -2382,7 +2862,7 @@ index f9c050c..cb9319c 100644
  
  ```rust
  use thrum::prelude::*;
-@@ -222,11 +227,25 @@ fn noises(
+@@ -222,11 +260,25 @@ fn noises(
  
  In a 3D scene `at` takes a `Vec3`, three numbers for a place only this screen knows, or a
  `Spot3d::on(gun, MUZZLE)` for a point of a model, and a `Sound` on an entity follows its `Transform3d`.
@@ -2409,7 +2889,7 @@ index f9c050c..cb9319c 100644
  - Every layer of the level muffles. `.walls(ROCK)` names the ones that do, so glass and hedges let sound through.
    A shut [door](doors.md) takes 0.7 of what sounds behind it, and less as it opens.
  - `.muffled(0.7)`, on a play or a `Shown<Sound>`, takes the place of what the level says; 0 is clear. Use it for a
-@@ -381,6 +400,11 @@ name of its own, such as `heard-2.wav`, so read the name it prints.
+@@ -381,6 +433,11 @@ name of its own, such as `heard-2.wav`, so read the name it prints.
  what each of these takes of it however well it comes through. How it comes through is still told as the whole mix has it.
  A track's name is all its layers, and `"music/night: calm"` is one. The echo of the place isn't in it.
  
@@ -2422,7 +2902,7 @@ index f9c050c..cb9319c 100644
  sounds/step by itself, as loud as it is in the game.
  ...
 diff --git a/book/together.md b/book/together.md
-index 6203303..dc817d3 100644
+index 62033031..dc817d38 100644
 --- a/book/together.md
 +++ b/book/together.md
 @@ -47,8 +47,8 @@ Notice:
@@ -2603,7 +3083,7 @@ index 6203303..dc817d3 100644
 +
  Next: [Invite friends to a match](invites.md)
 diff --git a/crates/thrum-app/src/gamepad.rs b/crates/thrum-app/src/gamepad.rs
-index abcb752..f93160f 100644
+index abcb752b..f93160f0 100644
 --- a/crates/thrum-app/src/gamepad.rs
 +++ b/crates/thrum-app/src/gamepad.rs
 @@ -31,7 +31,8 @@ unsafe extern "C" {
@@ -2674,7 +3154,7 @@ index abcb752..f93160f 100644
 +    }
 +}
 diff --git a/crates/thrum-app/src/lib.rs b/crates/thrum-app/src/lib.rs
-index 46e1ca4..0cc8c69 100644
+index 46e1ca48..0cc8c694 100644
 --- a/crates/thrum-app/src/lib.rs
 +++ b/crates/thrum-app/src/lib.rs
 @@ -44,6 +44,7 @@ pub mod frame;
@@ -2686,7 +3166,7 @@ index 46e1ca4..0cc8c69 100644
  pub mod gamepad;
  #[cfg(any(target_os = "macos", target_os = "ios", target_arch = "wasm32"))]
 diff --git a/crates/thrum-asset-gpu/src/instances.rs b/crates/thrum-asset-gpu/src/instances.rs
-index c8c1c91..a0a8807 100644
+index c8c1c91a..a0a88077 100644
 --- a/crates/thrum-asset-gpu/src/instances.rs
 +++ b/crates/thrum-asset-gpu/src/instances.rs
 @@ -8,6 +8,7 @@
@@ -2744,7 +3224,7 @@ index c8c1c91..a0a8807 100644
          copies.clear();
          joints.clear();
 diff --git a/crates/thrum-asset-gpu/src/instances/draw.rs b/crates/thrum-asset-gpu/src/instances/draw.rs
-index f6e48ca..bf2a54d 100644
+index f6e48ca2..bf2a54d9 100644
 --- a/crates/thrum-asset-gpu/src/instances/draw.rs
 +++ b/crates/thrum-asset-gpu/src/instances/draw.rs
 @@ -45,10 +45,25 @@ const COPY_ROWS: usize = 7;
@@ -2879,7 +3359,7 @@ index f6e48ca..bf2a54d 100644
          }
          queue.write_buffer(&state.rows, 0, bytemuck::cast_slice(&state.data));
 diff --git a/crates/thrum-asset-gpu/src/instances/draw/tests.rs b/crates/thrum-asset-gpu/src/instances/draw/tests.rs
-index 8535f46..f2bde05 100644
+index 8535f46d..f2bde05c 100644
 --- a/crates/thrum-asset-gpu/src/instances/draw/tests.rs
 +++ b/crates/thrum-asset-gpu/src/instances/draw/tests.rs
 @@ -59,6 +59,18 @@ fn a_frustum_keeps_what_a_view_can_see() {
@@ -2902,7 +3382,7 @@ index 8535f46..f2bde05 100644
  fn a_matrix_becomes_its_rows() {
      let matrix = Mat4::from_translation(Vec3::new(1.0, 2.0, 3.0));
 diff --git a/crates/thrum-asset-gpu/src/instances/forward.wgsl b/crates/thrum-asset-gpu/src/instances/forward.wgsl
-index 86e21ac..dc3279c 100644
+index 86e21aca..dc3279c8 100644
 --- a/crates/thrum-asset-gpu/src/instances/forward.wgsl
 +++ b/crates/thrum-asset-gpu/src/instances/forward.wgsl
 @@ -1,5 +1,5 @@
@@ -2947,7 +3427,7 @@ index 86e21ac..dc3279c 100644
 +    return live_vertex(row, fade, position, before, live_normal(by, input.normal), input.uv);
  }
 diff --git a/crates/thrum-asset-gpu/src/material/model_secondary.wgsl b/crates/thrum-asset-gpu/src/material/model_secondary.wgsl
-index 569a606..395b167 100644
+index 569a6062..395b167c 100644
 --- a/crates/thrum-asset-gpu/src/material/model_secondary.wgsl
 +++ b/crates/thrum-asset-gpu/src/material/model_secondary.wgsl
 @@ -1,13 +1,17 @@
@@ -2971,7 +3451,7 @@ index 569a606..395b167 100644
      return secondary_fragment_output(shade_model(input, receiver, front_facing, true));
  }
 diff --git a/crates/thrum-asset-gpu/tests/cooked_view_gpu/model_instances.rs b/crates/thrum-asset-gpu/tests/cooked_view_gpu/model_instances.rs
-index 8636588..3782d19 100644
+index 8636588e..3782d19e 100644
 --- a/crates/thrum-asset-gpu/tests/cooked_view_gpu/model_instances.rs
 +++ b/crates/thrum-asset-gpu/tests/cooked_view_gpu/model_instances.rs
 @@ -298,6 +298,80 @@ fn a_list_shows_each_copy_as_it_is_and_draws_a_thousand_at_once() {
@@ -3055,8 +3535,45 @@ index 8636588..3782d19 100644
  #[test]
  fn a_moving_copy_stops_a_lamps_light() {
      let Some(gpu) = thrum_test_support::gpu("lamps and people", Some(wgpu::Backend::Metal)) else {
+diff --git a/crates/thrum-asset/src/lib.rs b/crates/thrum-asset/src/lib.rs
+index cf0f26c6..1e727ec1 100644
+--- a/crates/thrum-asset/src/lib.rs
++++ b/crates/thrum-asset/src/lib.rs
+@@ -22,10 +22,32 @@ compile_error!("Thrum cooked products are little-endian");
+ #[cfg(feature = "audio-products")]
+ /// Typed views and codec layout for cooked sound and music.
+ pub mod audio {
++    /// Storage slots in each of the SDK's sound and music tables. Pass the larger catalog
++    /// count. The native output, recording mixer and browser all reserve these before play.
++    /// Allow an extra quarter for new names on reload and the engine's weather recordings.
++    /// This does not change the number of voices the mixer renders at once.
++    #[must_use]
++    pub fn table_slots(entries: usize) -> usize {
++        entries.saturating_add(entries / 4).max(256)
++    }
++
+     pub use thrum_audio_format::{
+         AudioProductError, MAX_MUSIC_LAYERS, MusicLayout, MusicProduct, SAMPLE_RATE, SoundProduct,
+         layered_music_header, layered_music_header_size, music_header, qoa, sound_header,
+     };
++
++    #[cfg(test)]
++    mod tests {
++        use super::table_slots;
++
++        #[test]
++        fn tables_start_at_the_default_and_grow_with_the_catalog() {
++            assert_eq!(table_slots(1), 256);
++            assert_eq!(table_slots(256), 320);
++            assert_eq!(table_slots(269), 336);
++            assert_eq!(table_slots(usize::MAX), usize::MAX);
++        }
++    }
+ }
+ pub mod animation;
+ pub mod breakable;
 diff --git a/crates/thrum-cli/src/args.rs b/crates/thrum-cli/src/args.rs
-index b9de924..0e875ed 100644
+index b9de9243..0e875ede 100644
 --- a/crates/thrum-cli/src/args.rs
 +++ b/crates/thrum-cli/src/args.rs
 @@ -584,12 +584,18 @@ fn game_options(
@@ -3130,7 +3647,7 @@ index b9de924..0e875ed 100644
      fn a_shot_with_a_plan_is_its_last_picture_or_a_film_of_it() {
          let here = |name: &str| std::path::absolute(name).unwrap().display().to_string();
 diff --git a/crates/thrum-cli/src/catalog.rs b/crates/thrum-cli/src/catalog.rs
-index fe900b4..30ca4da 100644
+index fe900b4e..30ca4da3 100644
 --- a/crates/thrum-cli/src/catalog.rs
 +++ b/crates/thrum-cli/src/catalog.rs
 @@ -25,9 +25,14 @@ mod promotion;
@@ -3166,7 +3683,7 @@ index fe900b4..30ca4da 100644
  ::thrum::__models!();
  
 diff --git a/crates/thrum-cli/src/command_table.rs b/crates/thrum-cli/src/command_table.rs
-index ee00664..2db5fe6 100644
+index ee00664c..2db5fe69 100644
 --- a/crates/thrum-cli/src/command_table.rs
 +++ b/crates/thrum-cli/src/command_table.rs
 @@ -56,6 +56,11 @@ const PROOF_FLAGS: &[Flag] = &[
@@ -3182,7 +3699,7 @@ index ee00664..2db5fe6 100644
      Flag::taking(
          "--capture-realtime",
 diff --git a/crates/thrum-cli/src/command_table/builtin.rs b/crates/thrum-cli/src/command_table/builtin.rs
-index 0210c38..fde1e61 100644
+index 0210c38d..fde1e616 100644
 --- a/crates/thrum-cli/src/command_table/builtin.rs
 +++ b/crates/thrum-cli/src/command_table/builtin.rs
 @@ -199,6 +199,16 @@ fn make_commands() -> Vec<(&'static str, CliEntry)> {
@@ -3203,7 +3720,7 @@ index 0210c38..fde1e61 100644
                          RECORD,
                          REPLAY,
 diff --git a/crates/thrum-cli/src/listen.rs b/crates/thrum-cli/src/listen.rs
-index 1b7678a..573e14c 100644
+index 1b7678ae..573e14cb 100644
 --- a/crates/thrum-cli/src/listen.rs
 +++ b/crates/thrum-cli/src/listen.rs
 @@ -54,7 +54,7 @@ pub(crate) fn command() -> (&'static str, CliEntry) {
@@ -3216,7 +3733,7 @@ index 1b7678a..573e14c 100644
                  Flag::new("--all", "Tell of every play and every sound"),
                  FORMAT,
 diff --git a/crates/thrum-cli/src/reach/tests.rs b/crates/thrum-cli/src/reach/tests.rs
-index f168767..76c772b 100644
+index f1687670..76c772b7 100644
 --- a/crates/thrum-cli/src/reach/tests.rs
 +++ b/crates/thrum-cli/src/reach/tests.rs
 @@ -390,7 +390,7 @@ fn a_question_is_answered_yes_or_no() {
@@ -3240,7 +3757,7 @@ index f168767..76c772b 100644
          ("snow", true, "Weather::snowy"),
          ("freezing water", true, "Weather::freezing"),
 diff --git a/crates/thrum-cli/templates/2d/src/art.rs b/crates/thrum-cli/templates/2d/src/art.rs
-index 82ffe80..14f693b 100644
+index 82ffe80f..14f693b5 100644
 --- a/crates/thrum-cli/templates/2d/src/art.rs
 +++ b/crates/thrum-cli/templates/2d/src/art.rs
 @@ -1,5 +1,10 @@
@@ -3256,7 +3773,7 @@ index 82ffe80..14f693b 100644
  /// ship.
  pub const SHIP: ::thrum::TilesAsset = ::thrum::TilesAsset::new("ship");
 diff --git a/crates/thrum-cli/templates/3d/src/art.rs b/crates/thrum-cli/templates/3d/src/art.rs
-index fff3534..f6af701 100644
+index fff35347..f6af7015 100644
 --- a/crates/thrum-cli/templates/3d/src/art.rs
 +++ b/crates/thrum-cli/templates/3d/src/art.rs
 @@ -1,5 +1,10 @@
@@ -3272,7 +3789,7 @@ index fff3534..f6af701 100644
  ::thrum::__models!();
  
 diff --git a/crates/thrum-cli/templates/first-person/src/art.rs b/crates/thrum-cli/templates/first-person/src/art.rs
-index 2358ca0..3d5bace 100644
+index 2358ca0b..3d5baced 100644
 --- a/crates/thrum-cli/templates/first-person/src/art.rs
 +++ b/crates/thrum-cli/templates/first-person/src/art.rs
 @@ -1,5 +1,10 @@
@@ -3288,7 +3805,7 @@ index 2358ca0..3d5bace 100644
  /// Assets in sounds.
  pub mod r#sounds {
 diff --git a/crates/thrum-cli/templates/multiplayer/src/art.rs b/crates/thrum-cli/templates/multiplayer/src/art.rs
-index 82ffe80..14f693b 100644
+index 82ffe80f..14f693b5 100644
 --- a/crates/thrum-cli/templates/multiplayer/src/art.rs
 +++ b/crates/thrum-cli/templates/multiplayer/src/art.rs
 @@ -1,5 +1,10 @@
@@ -3304,7 +3821,7 @@ index 82ffe80..14f693b 100644
  /// ship.
  pub const SHIP: ::thrum::TilesAsset = ::thrum::TilesAsset::new("ship");
 diff --git a/crates/thrum-cli/templates/platformer/src/art.rs b/crates/thrum-cli/templates/platformer/src/art.rs
-index 8c59c07..bc15a27 100644
+index 8c59c071..bc15a274 100644
 --- a/crates/thrum-cli/templates/platformer/src/art.rs
 +++ b/crates/thrum-cli/templates/platformer/src/art.rs
 @@ -1,5 +1,10 @@
@@ -3320,7 +3837,7 @@ index 8c59c07..bc15a27 100644
  /// dusk.
  pub const DUSK: ::thrum::TilesAsset = ::thrum::TilesAsset::new("dusk");
 diff --git a/crates/thrum-cli/templates/stealth/src/art.rs b/crates/thrum-cli/templates/stealth/src/art.rs
-index f682b84..9a79db3 100644
+index f682b849..9a79db32 100644
 --- a/crates/thrum-cli/templates/stealth/src/art.rs
 +++ b/crates/thrum-cli/templates/stealth/src/art.rs
 @@ -1,5 +1,10 @@
@@ -3336,7 +3853,7 @@ index f682b84..9a79db3 100644
  ::thrum::__models!();
  
 diff --git a/crates/thrum-cli/tests/discovery.rs b/crates/thrum-cli/tests/discovery.rs
-index b354cd2..3112447 100644
+index b354cd20..3112447c 100644
 --- a/crates/thrum-cli/tests/discovery.rs
 +++ b/crates/thrum-cli/tests/discovery.rs
 @@ -227,14 +227,20 @@ fn docs_and_describe_answer_the_same_over_mcp() {
@@ -3365,7 +3882,7 @@ index b354cd2..3112447 100644
      assert_eq!(told(9)["capabilities"][0]["not_built"], "hail");
      assert!(told(6)["input_schema"]["properties"]["marker"].is_object());
 diff --git a/crates/thrum-derive/src/bindings.rs b/crates/thrum-derive/src/bindings.rs
-index bace655..7886f5a 100644
+index bace655d..7886f5ac 100644
 --- a/crates/thrum-derive/src/bindings.rs
 +++ b/crates/thrum-derive/src/bindings.rs
 @@ -107,6 +107,8 @@ pub(crate) const SOURCES: &[(&str, &[&str])] = &[
@@ -3378,7 +3895,7 @@ index bace655..7886f5a 100644
              "RIGHT_STICK",
              "DPAD",
 diff --git a/crates/thrum-game/src/frame/draw3d.rs b/crates/thrum-game/src/frame/draw3d.rs
-index 9f244c8..962bd7c 100644
+index 9f244c8a..962bd7ce 100644
 --- a/crates/thrum-game/src/frame/draw3d.rs
 +++ b/crates/thrum-game/src/frame/draw3d.rs
 @@ -32,6 +32,8 @@ use super::{
@@ -3587,7 +4104,7 @@ index 9f244c8..962bd7c 100644
  
 diff --git a/crates/thrum-game/src/frame/draw3d/pane.rs b/crates/thrum-game/src/frame/draw3d/pane.rs
 new file mode 100644
-index 0000000..4c5d109
+index 00000000..4c5d109b
 --- /dev/null
 +++ b/crates/thrum-game/src/frame/draw3d/pane.rs
 @@ -0,0 +1,431 @@
@@ -4023,7 +4540,7 @@ index 0000000..4c5d109
 +    }
 +}
 diff --git a/crates/thrum-game/src/frame/look.rs b/crates/thrum-game/src/frame/look.rs
-index 2d379f5..2e04247 100644
+index 2d379f50..2e042477 100644
 --- a/crates/thrum-game/src/frame/look.rs
 +++ b/crates/thrum-game/src/frame/look.rs
 @@ -776,6 +776,9 @@ impl Dressings {
@@ -4037,7 +4554,7 @@ index 2d379f5..2e04247 100644
      pub(crate) flashes: Flashes,
      /// What frame functions change about 3D models in the current picture.
 diff --git a/crates/thrum-game/src/frame/model.rs b/crates/thrum-game/src/frame/model.rs
-index 0710a8b..321251a 100644
+index 0710a8b9..321251a7 100644
 --- a/crates/thrum-game/src/frame/model.rs
 +++ b/crates/thrum-game/src/frame/model.rs
 @@ -534,6 +534,8 @@ pub(crate) struct ModelDressing {
@@ -4133,7 +4650,7 @@ index 0710a8b..321251a 100644
 +    }
 +}
 diff --git a/crates/thrum-game/src/frame/pad.rs b/crates/thrum-game/src/frame/pad.rs
-index 3e32f6a..9c2ebf2 100644
+index 3e32f6ad..9c2ebf29 100644
 --- a/crates/thrum-game/src/frame/pad.rs
 +++ b/crates/thrum-game/src/frame/pad.rs
 @@ -56,6 +56,8 @@ pad_names!(
@@ -4221,7 +4738,7 @@ index 3e32f6a..9c2ebf2 100644
          self.buttons & (1 << button) != 0
      }
 diff --git a/crates/thrum-game/src/frame/rendering.rs b/crates/thrum-game/src/frame/rendering.rs
-index 9049aab..39861e6 100644
+index 9049aab1..39861e62 100644
 --- a/crates/thrum-game/src/frame/rendering.rs
 +++ b/crates/thrum-game/src/frame/rendering.rs
 @@ -25,6 +25,7 @@ pub struct Look {
@@ -4280,7 +4797,7 @@ index 9049aab..39861e6 100644
      /// nothing for it.
      ///
 diff --git a/crates/thrum-game/src/frame/seats.rs b/crates/thrum-game/src/frame/seats.rs
-index f89a18f..4b3eb3b 100644
+index f89a18f2..4b3eb3b8 100644
 --- a/crates/thrum-game/src/frame/seats.rs
 +++ b/crates/thrum-game/src/frame/seats.rs
 @@ -18,6 +18,7 @@ pub(crate) enum Wish {
@@ -4417,7 +4934,7 @@ index f89a18f..4b3eb3b 100644
 +    }
 +}
 diff --git a/crates/thrum-game/src/frame/sky.rs b/crates/thrum-game/src/frame/sky.rs
-index 8154839..b70ee2d 100644
+index 8154839f..b70ee2db 100644
 --- a/crates/thrum-game/src/frame/sky.rs
 +++ b/crates/thrum-game/src/frame/sky.rs
 @@ -223,9 +223,17 @@ impl Sky {
@@ -4451,7 +4968,7 @@ index 8154839..b70ee2d 100644
          let rising: Vec<f32> = (-30..=90).map(|height| lux(height as f32)).collect();
          assert!(rising.windows(2).all(|pair| pair[0] <= pair[1] * 1.001));
 diff --git a/crates/thrum-game/src/game.rs b/crates/thrum-game/src/game.rs
-index 18687f1..88d6c40 100644
+index 18687f1c..88d6c407 100644
 --- a/crates/thrum-game/src/game.rs
 +++ b/crates/thrum-game/src/game.rs
 @@ -151,6 +151,7 @@ struct Description {
@@ -4535,7 +5052,7 @@ index 18687f1..88d6c40 100644
      pub(crate) theme: crate::Theme,
      pub(super) effects: std::collections::BTreeMap<u128, crate::frame::particle::EffectSpec>,
 diff --git a/crates/thrum-game/src/game/dev.rs b/crates/thrum-game/src/game/dev.rs
-index a6e1885..af7ed08 100644
+index a6e1885d..af7ed080 100644
 --- a/crates/thrum-game/src/game/dev.rs
 +++ b/crates/thrum-game/src/game/dev.rs
 @@ -1343,9 +1343,14 @@ impl TestGame {
@@ -4554,7 +5071,7 @@ index a6e1885..af7ed08 100644
              });
          }
 diff --git a/crates/thrum-game/src/game/listen.rs b/crates/thrum-game/src/game/listen.rs
-index aa7b220..76f2273 100644
+index aa7b2203..a081389d 100644
 --- a/crates/thrum-game/src/game/listen.rs
 +++ b/crates/thrum-game/src/game/listen.rs
 @@ -79,7 +79,8 @@ impl TestGame {
@@ -4567,8 +5084,23 @@ index aa7b220..76f2273 100644
          let deep = self.is_3d();
          let mut output = Output::new(Box::new(mixer), products, sounds, tracks, deep);
          output.begins(self.screen.seconds_f64);
+@@ -176,7 +177,13 @@ impl TestGame {
+                 "nothing has been played yet. `ticks` steps a paused game and tells of what it played",
+             ));
+         }
+-        Ok(serde_json::json!({ "wav": thrum_link::picture::base64(&heard.wav()) }))
++        let speaker = self.screen.speaker.get_mut();
++        let layers = speaker.layer_snapshot();
++        let budget = speaker.output.as_mut().map(Output::loop_budget);
++        Ok(serde_json::json!({
++            "wav": thrum_link::picture::base64(&heard.wav()),
++            "layers": layers, "loop_budget": budget,
++        }))
+     }
+ 
+     /// Hear one sound by itself from now on, or all of them again.
 diff --git a/crates/thrum-game/src/game/play/hosted.rs b/crates/thrum-game/src/game/play/hosted.rs
-index 70c9552..7995360 100644
+index 70c95521..79953602 100644
 --- a/crates/thrum-game/src/game/play/hosted.rs
 +++ b/crates/thrum-game/src/game/play/hosted.rs
 @@ -213,8 +213,8 @@ pub(super) struct Hosted {
@@ -4592,7 +5124,7 @@ index 70c9552..7995360 100644
              let pads = game.with_tool_pads(pads);
              #[cfg(feature = "ui")]
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d.rs b/crates/thrum-game/src/game/play/hosted/drawn3d.rs
-index aea618b..a3decda 100644
+index aea618b4..a3decda5 100644
 --- a/crates/thrum-game/src/game/play/hosted/drawn3d.rs
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d.rs
 @@ -51,7 +51,7 @@ const DEEP: f32 = 0.05;
@@ -4662,7 +5194,7 @@ index aea618b..a3decda 100644
          let mut order = std::mem::take(&mut kept.order);
          order.clear();
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs
-index 5c11d97..76abdc7 100644
+index 5c11d973..76abdc73 100644
 --- a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs
 @@ -17,11 +17,14 @@ use thrum_render::{
@@ -4817,7 +5349,7 @@ index 5c11d97..76abdc7 100644
      }
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.rs
 new file mode 100644
-index 0000000..b2f37e0
+index 00000000..b2f37e0b
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.rs
 @@ -0,0 +1,346 @@
@@ -5169,7 +5701,7 @@ index 0000000..b2f37e0
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.wgsl b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.wgsl
 new file mode 100644
-index 0000000..1c9973d
+index 00000000..1c9973db
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.wgsl
 @@ -0,0 +1,434 @@
@@ -5609,7 +6141,7 @@ index 0000000..1c9973d
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.rs
 new file mode 100644
-index 0000000..b7a3f1e
+index 00000000..b7a3f1ef
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.rs
 @@ -0,0 +1,210 @@
@@ -5825,7 +6357,7 @@ index 0000000..b7a3f1e
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.wgsl b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.wgsl
 new file mode 100644
-index 0000000..acaa055
+index 00000000..acaa055e
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.wgsl
 @@ -0,0 +1,19 @@
@@ -5850,7 +6382,7 @@ index 0000000..acaa055
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views/tiles.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views/tiles.rs
 new file mode 100644
-index 0000000..e20184f
+index 00000000..e20184f0
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views/tiles.rs
 @@ -0,0 +1,98 @@
@@ -5953,7 +6485,7 @@ index 0000000..e20184f
 +    assert_eq!(tiles, [17, 17, 17, 17, 216, 216, 216, 216]);
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs
-index d673dd7..5b2f5fc 100644
+index d673dd71..5b2f5fca 100644
 --- a/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs
 @@ -330,3 +330,112 @@ fn a_saved_effect_file_changes_the_particles_that_already_fly() -> crate::Result
@@ -6070,7 +6602,7 @@ index d673dd7..5b2f5fc 100644
 +    metal::scene_panes()
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs
-index 0a4c0bc..39a5593 100644
+index 0a4c0bca..39a55930 100644
 --- a/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs
 @@ -263,3 +263,373 @@ pub(super) fn wall_and_things() -> Outcome {
@@ -6448,7 +6980,7 @@ index 0a4c0bc..39a5593 100644
 +    Ok(())
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/props.rs b/crates/thrum-game/src/game/play/hosted/props.rs
-index 801b3e0..8a242a4 100644
+index 801b3e0b..8a242a42 100644
 --- a/crates/thrum-game/src/game/play/hosted/props.rs
 +++ b/crates/thrum-game/src/game/play/hosted/props.rs
 @@ -315,6 +315,7 @@ impl Props {
@@ -6486,7 +7018,7 @@ index 801b3e0..8a242a4 100644
      }
  }
 diff --git a/crates/thrum-game/src/game/play/hosted/reload.rs b/crates/thrum-game/src/game/play/hosted/reload.rs
-index 3f8dcfa..635f335 100644
+index 3f8dcfa1..635f335f 100644
 --- a/crates/thrum-game/src/game/play/hosted/reload.rs
 +++ b/crates/thrum-game/src/game/play/hosted/reload.rs
 @@ -139,6 +139,7 @@ pub(super) fn install_program(
@@ -6498,7 +7030,7 @@ index 3f8dcfa..635f335 100644
          && source.outdoors.as_ref().map_or_else(
              || source.solids.is_none() || !new_test_game.has_weather(),
 diff --git a/crates/thrum-game/src/game/play/hosted/solids.rs b/crates/thrum-game/src/game/play/hosted/solids.rs
-index 1005941..196d8ef 100644
+index 1005941d..196d8ef9 100644
 --- a/crates/thrum-game/src/game/play/hosted/solids.rs
 +++ b/crates/thrum-game/src/game/play/hosted/solids.rs
 @@ -269,7 +269,7 @@ const fn mesh_of(pool: u32) -> u32 {
@@ -6529,7 +7061,7 @@ index 1005941..196d8ef 100644
                  .record(white_in(sky), &mut nothing())
                  .emissive_cutoff[0];
 diff --git a/crates/thrum-game/src/game/play/mac.rs b/crates/thrum-game/src/game/play/mac.rs
-index 3238737..7cd416c 100644
+index 32387378..7cd416c0 100644
 --- a/crates/thrum-game/src/game/play/mac.rs
 +++ b/crates/thrum-game/src/game/play/mac.rs
 @@ -318,10 +318,9 @@ fn launch_with_options(mut game: Game, mut options: LaunchOptions) -> Result {
@@ -6638,7 +7170,7 @@ index 3238737..7cd416c 100644
              ("--thrum-shot-density", "-1", "a positive number"),
          ] {
 diff --git a/crates/thrum-game/src/game/play/mac/capture/plan.rs b/crates/thrum-game/src/game/play/mac/capture/plan.rs
-index 1317e17..0598992 100644
+index 1317e170..05989923 100644
 --- a/crates/thrum-game/src/game/play/mac/capture/plan.rs
 +++ b/crates/thrum-game/src/game/play/mac/capture/plan.rs
 @@ -11,6 +11,9 @@ use crate::Key;
@@ -6707,7 +7239,7 @@ index 1317e17..0598992 100644
      fn a_key_let_go_and_pressed_at_one_moment_is_two_presses() {
          let plan = br#"{"script": [
 diff --git a/crates/thrum-game/src/game/play/mac/launch_arguments.rs b/crates/thrum-game/src/game/play/mac/launch_arguments.rs
-index b0d24af..bfccd35 100644
+index b0d24af0..bfccd35d 100644
 --- a/crates/thrum-game/src/game/play/mac/launch_arguments.rs
 +++ b/crates/thrum-game/src/game/play/mac/launch_arguments.rs
 @@ -56,6 +56,7 @@ arguments! {
@@ -6719,7 +7251,7 @@ index b0d24af..bfccd35 100644
      "--thrum-window-witness" "<file>": "Write what the window showed.";
      "--thrum-window-pointer-proof" "<file>": "Write what the window showed, with a moving pointer.";
 diff --git a/crates/thrum-game/src/game/play/mac/pad.rs b/crates/thrum-game/src/game/play/mac/pad.rs
-index 89dd836..ab7a0c0 100644
+index 89dd8368..ab7a0c03 100644
 --- a/crates/thrum-game/src/game/play/mac/pad.rs
 +++ b/crates/thrum-game/src/game/play/mac/pad.rs
 @@ -8,7 +8,7 @@
@@ -6923,7 +7455,7 @@ index 89dd836..ab7a0c0 100644
 +    }
 +}
 diff --git a/crates/thrum-game/src/game/play/web.rs b/crates/thrum-game/src/game/play/web.rs
-index 21682a0..f5db21d 100644
+index 21682a05..f5db21d6 100644
 --- a/crates/thrum-game/src/game/play/web.rs
 +++ b/crates/thrum-game/src/game/play/web.rs
 @@ -821,7 +821,7 @@ struct WebPad {
@@ -6948,7 +7480,7 @@ index 21682a0..f5db21d 100644
          let here: Vec<_> = (0..list.length())
              .map(|index| (index, list.get(index)))
 diff --git a/crates/thrum-game/src/game/screen.rs b/crates/thrum-game/src/game/screen.rs
-index a7a8c8e..d810541 100644
+index a7a8c8e2..b8bc3cb2 100644
 --- a/crates/thrum-game/src/game/screen.rs
 +++ b/crates/thrum-game/src/game/screen.rs
 @@ -643,6 +643,13 @@ impl TestGame {
@@ -6995,7 +7527,25 @@ index a7a8c8e..d810541 100644
          self.move_camera_on(dt);
          self.grant_seat_wishes();
          let requested = self.ask_for_pause();
-@@ -1312,7 +1320,7 @@ impl TestScreen<'_> {
+@@ -1289,6 +1297,17 @@ impl TestScreen<'_> {
+         self.0.screen.speaker.get_mut().sounding()
+     }
+ 
++    /// The active recordings for one named source in the last picture, in bank order.
++    ///
++    /// ```
++    /// use thrum::prelude::*;
++    /// let mut game = Game::new("Garage").scene(|_: &mut Scene| {}).test().unwrap();
++    /// assert!(game.screen().sound_layer("motor", 0).is_empty());
++    /// ```
++    pub fn sound_layer(&mut self, name: &str, source: u64) -> Vec<crate::PlayedSound> {
++        self.0.screen.speaker.get_mut().sound_layer(name, source)
++    }
++
+     /// Read the music this screen said in its last picture, with each layer's volume.
+     ///
+     /// ```
+@@ -1312,7 +1331,7 @@ impl TestScreen<'_> {
      #[cfg(feature = "sound")]
      pub fn __mix(&mut self, products: Vec<(String, Vec<u8>)>) {
          use crate::sound::output::{Given, Mixer, Output};
@@ -7004,7 +7554,7 @@ index a7a8c8e..d810541 100644
          let deep = self.0.is_3d();
          self.0.screen.speaker.get_mut().output = Some(Output::new(
              Box::new(mixer),
-@@ -2214,6 +2222,7 @@ impl TestGame {
+@@ -2214,6 +2233,7 @@ impl TestGame {
                      showing: standing.showing(alpha, Some(&looks)),
                      events: self.frames_events.as_ref(),
                      most_particles,
@@ -7013,7 +7563,7 @@ index a7a8c8e..d810541 100644
                      effects: &self.effects,
                      // A test reads all that there is, and a host draws what the picture shows.
 diff --git a/crates/thrum-game/src/game/seating.rs b/crates/thrum-game/src/game/seating.rs
-index 9579fb8..b7902d7 100644
+index 9579fb8f..b7902d7c 100644
 --- a/crates/thrum-game/src/game/seating.rs
 +++ b/crates/thrum-game/src/game/seating.rs
 @@ -171,6 +171,8 @@ struct Held {
@@ -7068,7 +7618,7 @@ index 9579fb8..b7902d7 100644
      #[cfg(feature = "dev")]
      pub(crate) fn plugged_in(&self) -> Vec<(PadId, PadReading)> {
 diff --git a/crates/thrum-game/src/game/seating/hands.rs b/crates/thrum-game/src/game/seating/hands.rs
-index 6921892..7213b74 100644
+index 6921892e..7213b74c 100644
 --- a/crates/thrum-game/src/game/seating/hands.rs
 +++ b/crates/thrum-game/src/game/seating/hands.rs
 @@ -183,7 +183,7 @@ impl TestGame {
@@ -7104,7 +7654,7 @@ index 6921892..7213b74 100644
      }
  }
 diff --git a/crates/thrum-game/src/lib.rs b/crates/thrum-game/src/lib.rs
-index b96ff36..a011051 100644
+index b96ff36e..1fbf2511 100644
 --- a/crates/thrum-game/src/lib.rs
 +++ b/crates/thrum-game/src/lib.rs
 @@ -43,6 +43,7 @@ pub mod physics;
@@ -7132,8 +7682,36 @@ index b96ff36..a011051 100644
  pub use frame::particle::deep::DrawnParticle3d;
  pub use frame::particle::{DrawnParticle, EmitDraw};
  pub use frame::rendering::{Contact, Edges, GivesWay, Look, WaterDetail, WeatherDetail};
+@@ -171,8 +173,8 @@ pub use settings::Settings;
+ pub use solid_layer::SolidLayer;
+ pub use sound::{
+     Acoustics, Audio, HEARD_WITHIN, Mix, Music, MusicAsset, MusicLayer, PlaySound, PlayedSound,
+-    PlayingMusic, RainOn, ShownSound, Sound, SoundAsset, SoundSpot, SoundingEntity, Unheard,
+-    UnheardSound,
++    PlayingMusic, RainOn, ShownSound, Sound, SoundAsset, SoundEnvelope, SoundLayer, SoundSpot,
++    SoundingEntity, Unheard, UnheardSound,
+ };
+ pub use space::{
+     CellSize, Collider2d, Found, Hit, Layer, Layers, Motion, Move2d, Moved2d, Near, Rect, Side,
+@@ -388,11 +390,11 @@ pub mod prelude {
+         PlayersMut, Pointer, Pose2d, Pose3d, Prefab, PrefabDef, Pull, Query, Random, Ray3d, Rect,
+         Request, Res, ResMut, Resource, Result, Rot3, Rules, Rumble, Scene, Scenes, Screen,
+         Seconds, Settings, ShaderAsset, ShaderInput, ShaderInputs, Shape2d, Shown, Side, Single,
+-        Size, Skin, Sky, Socket, SolidLayer, Sound, SoundAsset, Space2d, Spawn, Split, Sprite,
+-        SpriteAsset, Stance, Stick, Style, Tally, Text, Theme, Tick, TickNumber, TileAsset,
+-        Tilemap, TilesAsset, Tileset, Timer, Transform2d, Transform3d, Ui, Unheard, Vec2, Vec3,
+-        Water, WaterAt, Weather, With, WithDisabled, Without, Words, Zoom, ids, num, physics,
+-        prefabs, rules_module, seconds, sketch, test_id, vec2, vec3,
++        Size, Skin, Sky, Socket, SolidLayer, Sound, SoundAsset, SoundEnvelope, SoundLayer, Space2d,
++        Spawn, Split, Sprite, SpriteAsset, Stance, Stick, Style, Tally, Text, Theme, Tick,
++        TickNumber, TileAsset, Tilemap, TilesAsset, Tileset, Timer, Transform2d, Transform3d, Ui,
++        Unheard, Vec2, Vec3, Water, WaterAt, Weather, With, WithDisabled, Without, Words, Zoom,
++        ids, num, physics, prefabs, rules_module, seconds, sketch, test_id, vec2, vec3,
+     };
+     pub use crate::{
+         Axle, Ball3d, Body3d, Bounds3d, Broke3d, Car, Collider3d, Contact3d, Hinge3d, Hit3d,
 diff --git a/crates/thrum-game/src/physics3d.rs b/crates/thrum-game/src/physics3d.rs
-index c1df53a..b56afa2 100644
+index c1df53a0..b56afa23 100644
 --- a/crates/thrum-game/src/physics3d.rs
 +++ b/crates/thrum-game/src/physics3d.rs
 @@ -32,7 +32,7 @@ use thrum_dynamics3d::{
@@ -7146,7 +7724,7 @@ index c1df53a..b56afa2 100644
  pub(crate) use self::joints::name as joint_name;
  pub use self::joints::{Ball3d, Broke3d, Hinge3d, Joints, Slide3d, Tether3d, Weld3d};
 diff --git a/crates/thrum-game/src/physics3d/cars.rs b/crates/thrum-game/src/physics3d/cars.rs
-index f1825f0..73bbeab 100644
+index f1825f0d..73bbeab4 100644
 --- a/crates/thrum-game/src/physics3d/cars.rs
 +++ b/crates/thrum-game/src/physics3d/cars.rs
 @@ -104,6 +104,39 @@ pub struct Wheel {
@@ -7223,7 +7801,7 @@ index f1825f0..73bbeab 100644
          let mut car = self.given;
 diff --git a/crates/thrum-game/src/ride.rs b/crates/thrum-game/src/ride.rs
 new file mode 100644
-index 0000000..f1bebbd
+index 00000000..f1bebbd1
 --- /dev/null
 +++ b/crates/thrum-game/src/ride.rs
 @@ -0,0 +1,37 @@
@@ -7266,7 +7844,7 @@ index 0000000..f1bebbd
 +pub use tyre::TyreForce;
 diff --git a/crates/thrum-game/src/ride/arms.rs b/crates/thrum-game/src/ride/arms.rs
 new file mode 100644
-index 0000000..1550c21
+index 00000000..1550c215
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/arms.rs
 @@ -0,0 +1,213 @@
@@ -7485,7 +8063,7 @@ index 0000000..1550c21
 +}
 diff --git a/crates/thrum-game/src/ride/barriers.rs b/crates/thrum-game/src/ride/barriers.rs
 new file mode 100644
-index 0000000..6466eb7
+index 00000000..6466eb71
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/barriers.rs
 @@ -0,0 +1,258 @@
@@ -7749,7 +8327,7 @@ index 0000000..6466eb7
 +}
 diff --git a/crates/thrum-game/src/ride/beam.rs b/crates/thrum-game/src/ride/beam.rs
 new file mode 100644
-index 0000000..d7d9cb6
+index 00000000..d7d9cb69
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/beam.rs
 @@ -0,0 +1,183 @@
@@ -7938,7 +8516,7 @@ index 0000000..d7d9cb6
 +}
 diff --git a/crates/thrum-game/src/ride/chassis.rs b/crates/thrum-game/src/ride/chassis.rs
 new file mode 100644
-index 0000000..dafcd20
+index 00000000..dafcd20d
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/chassis.rs
 @@ -0,0 +1,359 @@
@@ -8303,7 +8881,7 @@ index 0000000..dafcd20
 +}
 diff --git a/crates/thrum-game/src/ride/contact.rs b/crates/thrum-game/src/ride/contact.rs
 new file mode 100644
-index 0000000..3496703
+index 00000000..34967031
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/contact.rs
 @@ -0,0 +1,344 @@
@@ -8653,7 +9231,7 @@ index 0000000..3496703
 +}
 diff --git a/crates/thrum-game/src/ride/drivetrain.rs b/crates/thrum-game/src/ride/drivetrain.rs
 new file mode 100644
-index 0000000..e02e21d
+index 00000000..e02e21dd
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/drivetrain.rs
 @@ -0,0 +1,413 @@
@@ -9072,7 +9650,7 @@ index 0000000..e02e21d
 +}
 diff --git a/crates/thrum-game/src/ride/path_velocity.rs b/crates/thrum-game/src/ride/path_velocity.rs
 new file mode 100644
-index 0000000..dd799a0
+index 00000000..dd799a09
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/path_velocity.rs
 @@ -0,0 +1,149 @@
@@ -9227,7 +9805,7 @@ index 0000000..dd799a0
 +}
 diff --git a/crates/thrum-game/src/ride/road.rs b/crates/thrum-game/src/ride/road.rs
 new file mode 100644
-index 0000000..7af3b83
+index 00000000..7af3b839
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/road.rs
 @@ -0,0 +1,618 @@
@@ -9851,7 +10429,7 @@ index 0000000..7af3b83
 +}
 diff --git a/crates/thrum-game/src/ride/suspension.rs b/crates/thrum-game/src/ride/suspension.rs
 new file mode 100644
-index 0000000..0d5871a
+index 00000000..0d5871a1
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/suspension.rs
 @@ -0,0 +1,468 @@
@@ -10325,7 +10903,7 @@ index 0000000..0d5871a
 +}
 diff --git a/crates/thrum-game/src/ride/tyre.rs b/crates/thrum-game/src/ride/tyre.rs
 new file mode 100644
-index 0000000..a4dea7e
+index 00000000..a4dea7e7
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/tyre.rs
 @@ -0,0 +1,101 @@
@@ -10431,10 +11009,192 @@ index 0000000..a4dea7e
 +    }
 +}
 diff --git a/crates/thrum-game/src/sound.rs b/crates/thrum-game/src/sound.rs
-index 3249b82..d12ad54 100644
+index 3249b821..07b4a0e8 100644
 --- a/crates/thrum-game/src/sound.rs
 +++ b/crates/thrum-game/src/sound.rs
-@@ -682,6 +682,45 @@ pub struct ShownSound<'a> {
+@@ -18,6 +18,29 @@ use crate::{
+ };
+ 
+ mod acoustics;
++mod envelope;
++pub use envelope::SoundEnvelope;
++mod layer;
++pub use layer::SoundLayer;
++
++#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
++pub(crate) enum LoopSource {
++    Entity(Entity),
++    Layer(&'static str, u64, usize),
++}
++
++#[cfg(feature = "multiplayer")]
++impl LoopSource {
++    fn renumber(
++        self,
++        changes: &crate::game::multiplayer::prediction::births::Renumbered,
++    ) -> Option<Self> {
++        match self {
++            Self::Entity(e) => changes.of(e).map(Self::Entity),
++            layer @ Self::Layer(..) => Some(layer),
++        }
++    }
++}
+ #[cfg(feature = "sound")]
+ mod heard;
+ #[cfg(feature = "sound")]
+@@ -46,7 +69,7 @@ pub use crate::frame::look::SoundAsset;
+ pub const HEARD_WITHIN: f32 = 32.0;
+ 
+ /// Metres that sound goes in a second, for [`PlaySound::travels`].
+-const SPEED: f64 = 343.0;
++const SPEED: f32 = 343.0;
+ 
+ /// The most sounds on their way at once.
+ const TRAVELLING: usize = 128;
+@@ -420,6 +443,62 @@ pub struct Audio<'a> {
+     speaker: &'a RefCell<Speaker>,
+ }
+ 
++impl Audio<'_> {
++    /// Keep a loop playing while this name and source are said each picture. Omit it to
++    /// release it. Within a screen the last call wins, across screens the first screen wins.
++    ///
++    /// ```
++    /// use thrum::prelude::*;
++    /// fn wind(mut audio: Audio) { audio.layer("wind", SoundAsset::new("wind")); }
++    /// ```
++    pub fn layer(&mut self, layer: impl Into<SoundLayer>, sound: SoundAsset) {
++        self.blend(layer, 0.0, &[(0.0, sound)]);
++    }
++
++    /// Crossfade adjacent recordings with equal power, holding the first and last outside
++    /// the range. The control may be in any units. Only positive-gain neighbours play.
++    ///
++    /// # Panics
++    /// The bank is empty or its anchors are not finite and strictly increasing.
++    ///
++    /// ```
++    /// use thrum::prelude::*;
++    /// fn surf(audio: &mut Audio, strength: f32) {
++    ///     audio.blend("sea", strength, &[(0.0, SoundAsset::new("calm")), (1.0, SoundAsset::new("rough"))]);
++    /// }
++    /// ```
++    pub fn blend(&mut self, layer: impl Into<SoundLayer>, value: f32, bank: &[(f32, SoundAsset)]) {
++        self.bank(layer.into(), value, bank, false);
++    }
++
++    /// Like [`Self::blend`], also tune each recording by the ratio of the control to its
++    /// recorded value. Use RPM, hertz or speed in matching units. Pitch is limited to 0.5–2.
++    ///
++    /// # Panics
++    /// The bank is empty or its anchors are not positive, finite and strictly increasing.
++    ///
++    /// ```
++    /// use thrum::prelude::*;
++    /// fn drive(audio: &mut Audio, rpm: f32) {
++    ///     audio.pitched_blend("motor", rpm, &[(900.0, SoundAsset::new("idle")), (1800.0, SoundAsset::new("pull"))]);
++    /// }
++    /// ```
++    pub fn pitched_blend(
++        &mut self,
++        layer: impl Into<SoundLayer>,
++        value: f32,
++        bank: &[(f32, SoundAsset)],
++    ) {
++        self.bank(layer.into(), value, bank, true);
++    }
++
++    fn bank(&mut self, layer: SoundLayer, value: f32, bank: &[(f32, SoundAsset)], tune: bool) {
++        let mut speaker = self.speaker.borrow_mut();
++        let request = layer::Request::new(speaker.layers.len(), layer, value, bank, tune);
++        speaker.layers.push(request);
++    }
++}
++
+ impl Audio<'_> {
+     /// Start one voice of a sound now, unless its `.limit(n)` voices are already sounding.
+     ///
+@@ -439,6 +518,9 @@ impl Audio<'_> {
+             by: None,
+         };
+         speaker.queued.push(Queued {
++            cooldown: None,
++            takes: None,
++            range: None,
+             sound: PlayedSound {
+                 sound,
+                 at: None,
+@@ -474,11 +556,13 @@ impl Audio<'_> {
+     #[track_caller]
+     pub fn play_any(&mut self, takes: &[SoundAsset]) -> PlaySound<'_> {
+         assert!(!takes.is_empty(), "play_any was given no sounds");
+-        let take = self
+-            .speaker
+-            .borrow_mut()
+-            .next_take(Location::caller(), takes.len());
+-        self.play(takes[take])
++        let play = self.play(takes[0]);
++        {
++            let mut s = play.speaker.borrow_mut();
++            s.queued[play.index].takes = Some(s.choices.len());
++            s.choices.push(smallvec::SmallVec::from_slice(takes));
++        }
++        play
+     }
+ }
+ 
+@@ -580,6 +664,7 @@ impl PlaySound<'_> {
+     /// fn low(mut audio: thrum::Audio) { audio.play(thrum::SoundAsset::new("sounds/hit")).pitch(0.8); }
+     /// ```
+     pub fn pitch(self, pitch: f32) -> Self {
++        self.speaker.borrow_mut().queued[self.index].range = None;
+         self.edit(|play| play.pitch = pitch)
+     }
+ 
+@@ -589,12 +674,36 @@ impl PlaySound<'_> {
+     /// fn varied(mut audio: thrum::Audio) { audio.play(thrum::SoundAsset::new("sounds/hit")).pitch_between(0.9, 1.1); }
+     /// ```
+     pub fn pitch_between(self, low: f32, high: f32) -> Self {
+-        let pitch = {
+-            let mut speaker = self.speaker.borrow_mut();
+-            let fraction = speaker.next_fraction();
+-            low + (high - low) * fraction
+-        };
+-        self.edit(|play| play.pitch = pitch)
++        self.speaker.borrow_mut().queued[self.index].range = Some([low, high]);
++        self
++    }
++
++    /// Leave at least this much screen time between requests from this call to `play` or
++    /// `play_any`. Repeated requests count as [`crate::Unheard::CoolingDown`] without consuming a take or pitch.
++    /// The clock starts on request, even if the sound is out of range.
++    ///
++    /// ```
++    /// use thrum::prelude::*;
++    /// fn click(audio: &mut Audio, key: SoundAsset) {
++    ///     audio.play(key).cooldown(seconds(0.06));
++    /// }
++    /// ```
++    pub fn cooldown(self, gap: crate::Seconds) -> Self {
++        self.cooldown_for(0, gap)
++    }
++
++    /// Like [`Self::cooldown`], with an independent timer for each source at this call site.
++    /// The first request wins, and a zero interval leaves the play unrestricted.
++    ///
++    /// ```
++    /// use thrum::prelude::*;
++    /// fn strike(audio: &mut Audio, car: u64, taps: &[SoundAsset], at: Vec3) {
++    ///     audio.play_any(taps).at(at).cooldown_for(car, seconds(0.08)).limit(3);
++    /// }
++    /// ```
++    pub fn cooldown_for(self, source: u64, gap: crate::Seconds) -> Self {
++        self.speaker.borrow_mut().queued[self.index].cooldown = Some((source, gap));
++        self
+     }
+ 
+     /// At most `voices` of this sound sound at once: a play asked for while they do is dropped,
+@@ -682,6 +791,45 @@ pub struct ShownSound<'a> {
  }
  
  impl ShownSound<'_> {
@@ -10480,7 +11240,17 @@ index 3249b82..d12ad54 100644
      /// The volume this screen hears, from 0 to 1, in place of the sound's own.
      ///
      /// ```
-@@ -928,6 +967,8 @@ pub struct PlayingMusic {
+@@ -808,6 +956,9 @@ impl PlayedSound {
+ /// A play as a frame function said it.
+ #[derive(Clone, Copy)]
+ struct Queued {
++    takes: Option<usize>,
++    range: Option<[f32; 2]>,
++    cooldown: Option<(u64, crate::Seconds)>,
+     sound: PlayedSound,
+     /// Where it is to sound, until the picture that says it knows the place.
+     spot: Option<Spot3d>,
+@@ -928,6 +1079,8 @@ pub struct PlayingMusic {
  
  #[derive(Clone, Copy, Default)]
  struct ShownSettings {
@@ -10489,26 +11259,161 @@ index 3249b82..d12ad54 100644
      volume: Option<f32>,
      pitch: Option<f32>,
      muffle: Option<f32>,
-@@ -976,6 +1017,7 @@ pub(crate) struct Said<'a> {
+@@ -964,7 +1117,7 @@ pub(crate) struct Surroundings<'a> {
+ #[cfg(feature = "sound")]
+ pub(crate) struct Said<'a> {
+     pub(crate) plays: &'a [(u64, PlayedSound, Line)],
+-    pub(crate) entities: &'a BTreeMap<Entity, EntityVoice>,
++    pub(crate) entities: &'a BTreeMap<LoopSource, EntityVoice>,
+     pub(crate) music: (MusicAsset, [f32; 4], f32),
+     pub(crate) ear: Ear,
+     pub(crate) echo: Option<acoustics::Echo>,
+@@ -976,7 +1129,11 @@ pub(crate) struct Said<'a> {
  /// One screen's sound: what frame functions said this picture and what was heard before.
  #[derive(Default)]
  pub(crate) struct Speaker {
 +    listener: Option<[[f32; 3]; 2]>,
      queued: Vec<Queued>,
++    layers: Vec<layer::Request>,
++    ready: BTreeMap<(Location<'static>, u64), f64>,
++    last_time: f64,
      shown: HashMap<Entity, ShownSettings>,
      said: Vec<(u64, PlayedSound, Line)>,
-@@ -1049,6 +1091,7 @@ impl Speaker {
+     /// The frame function that is running.
+@@ -993,9 +1150,10 @@ pub(crate) struct Speaker {
+     /// Sounds on their way, with the screen's second they arrive in.
+     travelling: Vec<(f64, Queued)>,
+     takes: HashMap<Location<'static>, usize>,
++    choices: Vec<smallvec::SmallVec<[SoundAsset; 4]>>,
+     walls: acoustics::Walls,
+     rain: rain::Rain,
+-    entities: BTreeMap<Entity, EntityVoice>,
++    entities: BTreeMap<LoopSource, EntityVoice>,
+     /// The entities' places are in a 3D scene.
+     deep: bool,
+     /// The picture is of a tick that a tool stepped in a game it holds, whose sounds go on for it.
+@@ -1049,7 +1207,10 @@ impl Speaker {
  
      /// Start a picture: what was shown for the last one is forgotten.
      pub(crate) fn begin(&mut self) {
 +        self.listener = None;
          self.queued.clear();
++        self.choices.clear();
++        self.layers.clear();
          self.shown.clear();
      }
-@@ -1259,6 +1302,16 @@ impl Speaker {
+ 
+@@ -1213,27 +1374,85 @@ impl Speaker {
+         }
+     }
+ 
++    #[cfg(all(feature = "sound", feature = "dev", feature = "play"))]
++    pub(crate) fn layer_snapshot(&self) -> Vec<serde_json::Value> {
++        self.entities
++            .iter()
++            .filter_map(|(&key, voice)| {
++                let LoopSource::Layer(name, source, band) = key else {
++                    return None;
++                };
++                let sound = self
++                    .output
++                    .as_ref()
++                    .and_then(|output| output.name(voice.sound.id))
++                    .or(voice.sound.label);
++                Some(serde_json::json!({
++                    "name": name, "source": source.to_string(), "band": band, "sound": sound,
++                    "loaded": self.output.as_ref().is_some_and(|output| output.has(voice.sound)),
++                    "volume": voice.volume, "pitch": voice.pitch, "muffle": voice.muffle,
++                    "at": voice.place.map(|(at,_)| at), "held": voice.held,
++                }))
++            })
++            .collect()
++    }
++
++    pub(crate) fn sound_layer(&self, name: &str, source: u64) -> Vec<PlayedSound> {
++        self.entities
++            .iter()
++            .filter_map(|(&key, voice)| {
++                let LoopSource::Layer(label, id, _) = key else {
++                    return None;
++                };
++                if (label, id) != (name, source) {
++                    return None;
++                }
++                Some(PlayedSound {
++                    sound: voice.sound,
++                    volume: voice.volume,
++                    pitch: voice.pitch,
++                    muffle: voice.muffle,
++                    radius: voice.place.map_or(HEARD_WITHIN, |(_, radius)| radius),
++                    at: voice
++                        .place
++                        .filter(|_| !self.deep)
++                        .map(|([x, y, _], _)| crate::vec2(x, y)),
++                    at3d: voice
++                        .place
++                        .filter(|_| self.deep)
++                        .map(|([x, y, z], _)| crate::vec3(x, y, z)),
++                    limit: None,
++                })
++            })
++            .collect()
++    }
++
+     pub(crate) fn sounding(&self) -> Vec<SoundingEntity> {
+         self.entities
+             .iter()
+-            .map(|(&entity, voice)| SoundingEntity {
+-                entity,
+-                sound: voice.sound,
+-                at: voice
+-                    .place
+-                    .filter(|_| !self.deep)
+-                    .map(|([x, y, _], _)| Vec2 {
+-                        x: Num::from(x),
+-                        y: Num::from(y),
+-                    }),
+-                at3d: voice
+-                    .place
+-                    .filter(|_| self.deep)
+-                    .map(|([x, y, z], _)| crate::vec3(x, y, z)),
+-                muffle: voice.muffle,
+-                volume: voice.volume,
+-                pitch: voice.pitch,
+-                held: voice.held,
++            .filter_map(|(&source, voice)| {
++                let LoopSource::Entity(entity) = source else {
++                    return None;
++                };
++                Some(SoundingEntity {
++                    entity,
++                    sound: voice.sound,
++                    at: voice
++                        .place
++                        .filter(|_| !self.deep)
++                        .map(|([x, y, _], _)| Vec2 {
++                            x: Num::from(x),
++                            y: Num::from(y),
++                        }),
++                    at3d: voice
++                        .place
++                        .filter(|_| self.deep)
++                        .map(|([x, y, z], _)| crate::vec3(x, y, z)),
++                    muffle: voice.muffle,
++                    volume: voice.volume,
++                    pitch: voice.pitch,
++                    held: voice.held,
++                })
+             })
+             .collect()
+     }
+@@ -1259,6 +1478,19 @@ impl Speaker {
      /// Find the places of the sounds that this picture says on a [`Spot3d`]. `find` gives one and
      /// whether the player holds it: no wall is nearer than the hand.
      pub(crate) fn find_spots(&mut self, find: &dyn Fn(Spot3d) -> Option<([f32; 3], bool)>) {
++        for request in &mut self.layers {
++            request.resolve(find);
++        }
 +        for shown in self.shown.values_mut() {
 +            if let Some(Spot::On(spot)) = shown.at
 +                && let Some(([x, y, z], held)) = find(spot)
@@ -10522,7 +11427,7 @@ index 3249b82..d12ad54 100644
          let mut queued = std::mem::take(&mut self.queued);
          queued.retain_mut(|play| {
              let Some(spot) = play.spot.take() else {
-@@ -1283,9 +1336,13 @@ impl Speaker {
+@@ -1283,17 +1515,26 @@ impl Speaker {
          page: &thrum_core::sim::PublicationPage,
          place: &dyn Fn(thrum_core::Handle, Entity) -> Option<[f32; 3]>,
          music: &Music,
@@ -10537,7 +11442,34 @@ index 3249b82..d12ad54 100644
          self.deep = around.place.level.is_some();
          self.walls.begin();
          self.gather_entities(world, page, place);
-@@ -1378,8 +1435,15 @@ impl Speaker {
+         let shown = &self.shown;
+-        self.walls
+-            .loops(around.place, around.dt, &mut self.entities, |entity| {
+-                shown.get(&entity).is_some_and(|over| over.muffle.is_some())
+-            });
++        self.walls.loops(
++            around.place,
++            around.dt,
++            &mut self.entities,
++            |entity| match entity {
++                LoopSource::Entity(e) => shown.get(&e).is_some_and(|over| over.muffle.is_some()),
++                LoopSource::Layer(name, source, _) => layer::overridden(&self.layers, name, source),
++            },
++        );
+         let weather = world.resources.get::<crate::Weather>();
+         let held = crate::runtime::State::paused(world) && !self.stepped;
+         self.rain.hear(around.place, weather, held, around.dt);
+@@ -1328,7 +1569,8 @@ impl Speaker {
+                 self.rain
+                     .voices()
+                     .iter()
+-                    .filter(|(_, voice)| output.has(voice.sound)),
++                    .filter(|(_, voice)| output.has(voice.sound))
++                    .map(|(&entity, &voice)| (LoopSource::Entity(entity), voice)),
+             );
+             output.picture(&Said {
+                 plays: &said,
+@@ -1378,16 +1620,23 @@ impl Speaker {
                  return;
              }
              let over = shown.get(&entity).copied().unwrap_or_default();
@@ -10555,25 +11487,475 @@ index 3249b82..d12ad54 100644
                  let radius = sound.radius.map_or(HEARD_WITHIN, Num::float);
                  let endless = radius >= f32::MAX;
                  (at, if endless { f32::INFINITY } else { radius })
-@@ -1387,7 +1451,7 @@ impl Speaker {
+             });
              entities.insert(
-                 entity,
+-                entity,
++                LoopSource::Entity(entity),
                  EntityVoice {
 -                    sound: sound.asset,
 +                    sound: over.clip.unwrap_or(sound.asset),
                      volume: over.volume.unwrap_or(sound.volume.float()),
                      pitch: over.pitch.unwrap_or(sound.pitch.float()),
                      place,
+@@ -1405,6 +1654,7 @@ impl Speaker {
+                 hear(handle, id, sound, at.is_some());
+             });
+         }
++        layer::gather(&mut self.layers, held, &mut entities);
+         self.entities = entities;
+     }
+ 
+@@ -1453,6 +1703,11 @@ impl Speaker {
+     /// The plays that start in this picture, numbered: those said in it and those that arrive.
+     fn gather_plays(&mut self, around: Surroundings<'_>, said: &mut Vec<(u64, PlayedSound, Line)>) {
+         let now = around.seconds;
++        if now < self.last_time {
++            self.ready.clear();
++        }
++        self.last_time = now;
++        self.ready.retain(|_, until| *until > now + 0.000_001);
+         let mut starting = Vec::new();
+         self.travelling.retain(|&(due, play)| {
+             let arrived = due <= now;
+@@ -1463,7 +1718,26 @@ impl Speaker {
+         });
+         starting.sort_by(|a, b| a.0.total_cmp(&b.0));
+         let mut starting: Vec<_> = starting.into_iter().map(|(_, play)| play).collect();
+-        for play in std::mem::take(&mut self.queued) {
++        for mut play in std::mem::take(&mut self.queued) {
++            if let Some((source, gap)) = play.cooldown
++                && gap > crate::Seconds::ZERO
++            {
++                let key = (*play.line.at, source);
++                let std::collections::btree_map::Entry::Vacant(slot) = self.ready.entry(key) else {
++                    self.missed(&play, Unheard::CoolingDown);
++                    continue;
++                };
++                slot.insert(now + f64::from(gap.num().float()));
++            }
++            // Choosing a take after the decision makes repetition independent
++            // of how many contacts the physics tick happened to generate.
++            if let Some(i) = play.takes.take() {
++                let take = self.next_take(play.line.at, self.choices[i].len());
++                play.sound.sound = self.choices[i][take];
++            }
++            if let Some([low, high]) = play.range.take() {
++                play.sound.pitch = low + (high - low) * self.next_fraction();
++            }
+             if play.sound.at.is_some() && around.place.level.is_some() {
+                 self.say(play.sound.sound, |tally, name| tally.flat(name));
+             }
+@@ -1477,7 +1751,7 @@ impl Speaker {
+             } else if self.travelling.len() == TRAVELLING {
+                 self.missed(&play, Unheard::TooMany);
+             } else {
+-                self.travelling.push((now + away / SPEED, play));
++                self.travelling.push((now + away / f64::from(SPEED), play));
+             }
+         }
+         for queued in starting {
+diff --git a/crates/thrum-game/src/sound/acoustics.rs b/crates/thrum-game/src/sound/acoustics.rs
+index cdacbb3f..ae290fca 100644
+--- a/crates/thrum-game/src/sound/acoustics.rs
++++ b/crates/thrum-game/src/sound/acoustics.rs
+@@ -2,9 +2,9 @@
+ 
+ use std::collections::BTreeMap;
+ 
+-use crate::{Entity, Layers, Level3d, Num, doors3d::Doorway, vec3};
++use crate::{Layers, Level3d, Num, doors3d::Doorway, vec3};
+ 
+-use super::{EntityVoice, RainOn, SoundAsset, place::Ear};
++use super::{EntityVoice, LoopSource, RainOn, SoundAsset, place::Ear};
+ 
+ /// How the place of a 3D scene changes what is heard in it: `scene.acoustics` says it, and a
+ /// frame function changes it with `Screen<Acoustics>`.
+@@ -312,7 +312,7 @@ struct Wall {
+ /// What the level puts between the listener and each loop, cast for a few loops in every picture.
+ #[derive(Default)]
+ pub(super) struct Walls {
+-    loops: BTreeMap<Entity, Wall>,
++    loops: BTreeMap<LoopSource, Wall>,
+     pictures: u64,
+     plays: usize,
+ }
+@@ -366,7 +366,10 @@ impl Walls {
+         &mut self,
+         renumbered: &crate::game::multiplayer::prediction::births::Renumbered,
+     ) {
+-        renumbered.keys(&mut self.loops);
++        self.loops = std::mem::take(&mut self.loops)
++            .into_iter()
++            .filter_map(|(source, wall)| source.renumber(renumbered).map(|id| (id, wall)))
++            .collect();
+     }
+ 
+     /// Begin a picture's lines.
+@@ -390,8 +393,8 @@ impl Walls {
+         &mut self,
+         around: Place<'_>,
+         dt: f32,
+-        loops: &mut BTreeMap<Entity, EntityVoice>,
+-        said: impl Fn(Entity) -> bool,
++        loops: &mut BTreeMap<LoopSource, EntityVoice>,
++        said: impl Fn(LoopSource) -> bool,
+     ) {
+         if around.level.is_none() {
+             self.loops.clear();
+diff --git a/crates/thrum-game/src/sound/envelope.rs b/crates/thrum-game/src/sound/envelope.rs
+new file mode 100644
+index 00000000..3b573135
+--- /dev/null
++++ b/crates/thrum-game/src/sound/envelope.rs
+@@ -0,0 +1,41 @@
++//! An envelope for a control signal on the screen's clock.
++use crate::{Frame, Seconds};
++
++/// Smooth a level from zero to one with separate attack and release. Starts silent.
++/// Keep one per independent signal in screen state.
++///
++/// ```
++/// use thrum::prelude::*;
++/// fn duck(mut amount: Screen<SoundEnvelope>, frame: Frame, mut audio: Audio) {
++///     let talking = frame.in_scene() < 2.0;
++///     let speech = amount.follow(if talking { 1.0 } else { 0.0 }, seconds(0.03), seconds(0.4), frame);
++///     let room = SoundLayer::new("room").volume(1.0 - 0.6 * speech);
++///     audio.layer(room, SoundAsset::new("sounds/room"));
++/// }
++/// ```
++#[derive(Default, Debug, Clone, Copy)]
++pub struct SoundEnvelope(f32);
++
++impl SoundEnvelope {
++    /// Move toward the level once per picture. Attack is the time to cover 90% of a rise,
++    /// release the same for a fall. Zero is immediate. Uses screen time, even during pause.
++    ///
++    /// ```
++    /// use thrum::prelude::*;
++    /// fn skid(level: &mut SoundEnvelope, slip: f32, frame: Frame) -> f32 {
++    ///     level.follow(slip, seconds(0.02), seconds(0.16), frame)
++    /// }
++    /// ```
++    pub fn follow(&mut self, target: f32, attack: Seconds, release: Seconds, frame: Frame) -> f32 {
++        let target = super::layer::share(target);
++        let time = if target > self.0 { attack } else { release };
++        let duration = time.num().float();
++        if duration <= 0.0 {
++            self.0 = target;
++        } else {
++            let portion = -(-std::f32::consts::LN_10 * frame.dt() / duration).exp_m1();
++            self.0 += (target - self.0) * portion;
++        }
++        self.0
++    }
++}
+diff --git a/crates/thrum-game/src/sound/layer.rs b/crates/thrum-game/src/sound/layer.rs
+new file mode 100644
+index 00000000..1dc32bc2
+--- /dev/null
++++ b/crates/thrum-game/src/sound/layer.rs
+@@ -0,0 +1,256 @@
++//! Frame-owned loops. A blend holds only the neighbours of the current control value.
++use super::{EntityVoice, HEARD_WITHIN, LoopSource, SoundAsset, SoundSpot, Spot};
++
++use std::collections::BTreeMap;
++
++/// One continuous sound, identified by its name and source across pictures. Copy settings
++/// across layers or pass a name alone to [`crate::Audio::layer`].
++///
++/// ```
++/// use thrum::prelude::*;
++/// let wind = SoundLayer::new("wind").volume(0.3);
++/// ```
++#[derive(Clone, Copy, Debug, PartialEq)]
++#[must_use]
++pub struct SoundLayer {
++    name: &'static str,
++    source: u64,
++    at: Option<Spot>,
++    radius: f32,
++    volume: f32,
++    pitch: f32,
++    doppler: f32,
++    muffle: Option<f32>,
++}
++
++impl From<&'static str> for SoundLayer {
++    fn from(name: &'static str) -> Self {
++        Self::new(name)
++    }
++}
++
++impl SoundLayer {
++    /// Start with full volume, normal pitch and no position.
++    ///
++    /// ```
++    /// let room = thrum::SoundLayer::new("room");
++    /// ```
++    pub const fn new(name: &'static str) -> Self {
++        Self {
++            name,
++            source: 0,
++            at: None,
++            radius: HEARD_WITHIN,
++            volume: 1.0,
++            pitch: 1.0,
++            doppler: 1.0,
++            muffle: None,
++        }
++    }
++
++    /// Keep a separate instance for each stable source number. Defaults to zero.
++    ///
++    /// ```
++    /// let left = thrum::SoundLayer::new("drive").source(1);
++    /// ```
++    pub const fn source(mut self, source: u64) -> Self {
++        self.source = source;
++        self
++    }
++
++    /// Position this layer in the world. A missing model spot silences it.
++    ///
++    /// ```
++    /// let fan = thrum::SoundLayer::new("fan").at([2.0, 1.0, -3.0]);
++    /// ```
++    pub fn at(mut self, at: impl Into<SoundSpot>) -> Self {
++        self.at = Some(at.into().0);
++        self
++    }
++
++    /// Carry this far in world units. Infinity keeps the level at any distance.
++    ///
++    /// ```
++    /// let fan = thrum::SoundLayer::new("fan").radius(8.0);
++    /// ```
++    pub fn radius(mut self, radius: f32) -> Self {
++        self.radius = radius.max(0.0);
++        self
++    }
++
++    /// Set the whole layer's gain, from zero to one.
++    ///
++    /// ```
++    /// let quiet = thrum::SoundLayer::new("street").volume(0.2);
++    /// ```
++    pub fn volume(mut self, volume: f32) -> Self {
++        self.volume = share(volume);
++        self
++    }
++
++    /// Multiply playback speed. Each resulting pitch stays between 0.5 and 2.
++    ///
++    /// ```
++    /// let high = thrum::SoundLayer::new("wind").pitch(1.2);
++    /// ```
++    pub fn pitch(mut self, pitch: f32) -> Self {
++        self.pitch = if pitch.is_finite() {
++            pitch.clamp(0.5, 2.0)
++        } else {
++            1.0
++        };
++        self
++    }
++
++    /// Shift pitch for a pass at the given closing speed in metres per second.
++    /// Positive approaches, negative recedes. Uses the relative radial speed supplied by
++    /// the game so a camera cut or a change of nearest player cannot cause a pitch jump.
++    ///
++    /// ```
++    /// let incoming = thrum::SoundLayer::new("flyby").doppler(25.0);
++    /// ```
++    pub fn doppler(mut self, closing: f32) -> Self {
++        let speed = super::SPEED;
++        self.doppler = if closing.is_finite() {
++            speed / (speed - closing).max(speed * 0.5)
++        } else {
++            1.0
++        };
++        self
++    }
++
++    /// Override automatic wall muffling, from zero for clear to one for blocked.
++    ///
++    /// ```
++    /// let cabin = thrum::SoundLayer::new("road").muffled(0.4);
++    /// ```
++    pub fn muffled(mut self, amount: f32) -> Self {
++        self.muffle = Some(share(amount));
++        self
++    }
++}
++
++#[derive(Clone, Copy)]
++struct Band {
++    index: usize,
++    sound: SoundAsset,
++    gain: f32,
++    rate: f32,
++}
++
++pub(super) struct Request {
++    pub(super) layer: SoundLayer,
++    pub(super) seat: usize,
++    order: std::cmp::Reverse<usize>,
++    bands: [Option<Band>; 2],
++}
++
++impl Request {
++    pub(super) fn new(
++        order: usize,
++        layer: SoundLayer,
++        value: f32,
++        bank: &[(f32, SoundAsset)],
++        tune: bool,
++    ) -> Self {
++        assert!(
++            !bank.is_empty(),
++            "a sound blend needs at least one recording"
++        );
++        assert!(
++            bank.iter()
++                .all(|&(at, _)| at.is_finite() && (!tune || at > 0.0))
++                && bank.windows(2).all(|pair| pair[0].0 < pair[1].0),
++            "sound anchors must be finite and increasing, and positive for pitched_blend"
++        );
++        let value = if value.is_finite() { value } else { bank[0].0 };
++        let lo = bank
++            .partition_point(|&(at, _)| at <= value)
++            .saturating_sub(1);
++        let hi = (lo + 1).min(bank.len() - 1);
++        let t = if lo == hi {
++            0.0
++        } else {
++            let left = f64::from(bank[lo].0);
++            #[expect(
++                clippy::cast_possible_truncation,
++                reason = "a unit fraction, with wide subtraction for distant anchors"
++            )]
++            let fraction = ((f64::from(value) - left) / (f64::from(bank[hi].0) - left)) as f32;
++            fraction.clamp(0.0, 1.0)
++        };
++        let band = |index: usize, power: f32| {
++            let (anchor, sound) = bank[index];
++            let rate = if tune { value / anchor } else { 1.0 };
++            (power > 0.0).then_some(Band {
++                index,
++                sound,
++                gain: power.sqrt(),
++                rate,
++            })
++        };
++        Self {
++            order: std::cmp::Reverse(order),
++            layer,
++            seat: 0,
++            bands: [band(lo, 1.0 - t), band(hi, t)],
++        }
++    }
++}
++
++pub(super) fn gather(
++    requests: &mut [Request],
++    held: bool,
++    loops: &mut BTreeMap<LoopSource, EntityVoice>,
++) {
++    // Latest request in the first seat. Resolve the whole bank before inserting either band.
++    requests.sort_unstable_by_key(|r| (r.layer.name, r.layer.source, r.seat, r.order));
++    for group in
++        requests.chunk_by(|a, b| (a.layer.name, a.layer.source) == (b.layer.name, b.layer.source))
++    {
++        let request = &group[0];
++        let layer = request.layer;
++        let place = match layer.at {
++            Some(spot) => {
++                let Some(position) = spot.position() else {
++                    continue;
++                };
++                Some((position, layer.radius))
++            }
++            None => None,
++        };
++        for band in request.bands.iter().flatten() {
++            loops.insert(
++                LoopSource::Layer(layer.name, layer.source, band.index),
++                EntityVoice {
++                    sound: band.sound,
++                    place,
++                    held,
++                    volume: layer.volume * band.gain,
++                    pitch: (layer.pitch * layer.doppler * band.rate).clamp(0.5, 2.0),
++                    muffle: layer.muffle.unwrap_or_default(),
++                },
++            );
++        }
++    }
++}
++
++impl Request {
++    pub(super) fn resolve(&mut self, find: &dyn Fn(crate::Spot3d) -> Option<([f32; 3], bool)>) {
++        super::place::resolve(&mut self.layer.at, &mut self.layer.muffle, find);
++    }
++}
++
++#[cfg(not(thrum_flat))]
++pub(super) fn overridden(requests: &[Request], name: &str, source: u64) -> bool {
++    let index = requests.partition_point(|r| (r.layer.name, r.layer.source) < (name, source));
++    requests[index].layer.muffle.is_some()
++}
++
++pub(super) fn share(value: f32) -> f32 {
++    if value.is_finite() {
++        value.clamp(0.0, 1.0)
++    } else {
++        0.0
++    }
++}
 diff --git a/crates/thrum-game/src/sound/output.rs b/crates/thrum-game/src/sound/output.rs
-index 169c3d8..70b4aa7 100644
+index 169c3d8d..9595ab73 100644
 --- a/crates/thrum-game/src/sound/output.rs
 +++ b/crates/thrum-game/src/sound/output.rs
-@@ -642,7 +642,12 @@ impl Output {
+@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, HashMap};
+ 
+ use thrum_hearing::{Fact, Kind, Report};
+ 
+-use super::{Ear, EntityVoice, Line, PlayedSound, Said, Unheard, acoustics::Echo};
+-use crate::{Entity, data::schema_id};
++use super::{Ear, EntityVoice, Line, LoopSource, PlayedSound, Said, Unheard, acoustics::Echo};
++use crate::data::schema_id;
+ use kept::Kept;
+ 
+ /// The most loops that sound together in a scene without depth, and in a 3D one, where a level
+@@ -235,7 +235,7 @@ pub(crate) struct Output {
+     sounds: HashMap<u128, usize>,
+     tracks: HashMap<u128, Track>,
+     names: HashMap<u128, String>,
+-    emitters: BTreeMap<Entity, (Option<usize>, EntityVoice)>,
++    emitters: BTreeMap<LoopSource, (Option<usize>, EntityVoice)>,
+     said_music: Option<(u128, Vec<f32>)>,
+     ear: Option<Ear>,
+     echo: Option<Echo>,
+@@ -440,6 +440,12 @@ impl Output {
+         self.names.get(&id).map(String::as_str)
+     }
+ 
++    #[cfg(all(feature = "dev", feature = "play"))]
++    pub(crate) fn loop_budget(&mut self) -> serde_json::Value {
++        let (eligible, voiced) = self.backend.loops();
++        serde_json::json!({"eligible": eligible, "voiced": voiced, "limit": self.loop_limit})
++    }
++
+     /// What became of plays since the last call.
+     pub(crate) fn answers(&mut self) -> Vec<Answer> {
+         let mut answers = std::mem::take(&mut self.answers);
+@@ -642,7 +648,14 @@ impl Output {
      pub(crate) fn only(&mut self, sound: Option<&str>) -> Result<(), String> {
          if let Some(sound) = sound {
              let track = sound.split(": ").next().unwrap_or(sound);
 -            if !self.names.values().any(|name| name == track) {
-+            let exists = if sound.ends_with('/') {
++            let exists = if thrum_hearing::Layer::is_selection(sound) {
++                true
++            } else if sound.ends_with('/') {
 +                self.names.values().any(|name| name.starts_with(sound))
 +            } else {
 +                self.names.values().any(|name| name == track)
@@ -10582,7 +11964,150 @@ index 169c3d8..70b4aa7 100644
                  let mut names: Vec<&str> = self.names.values().map(String::as_str).collect();
                  names.sort_unstable();
                  let has = names.join(", ");
-@@ -981,13 +986,13 @@ pub(crate) enum Hearer {
+@@ -670,21 +683,7 @@ impl Output {
+         self.tell_layers();
+         for (entity, (emitter, voice)) in &self.emitters {
+             let Some(emitter) = *emitter else { continue };
+-            let name = self.names.get(&voice.sound.id).cloned();
+-            let fact = Fact {
+-                held: voice.held,
+-                on: whose(*entity),
+-                at: voice
+-                    .place
+-                    .zip(self.ear)
+-                    .map(|((at, radius), ear)| kept::place(ear, at, radius)),
+-                volume: voice.volume,
+-                muffle: voice.muffle,
+-                ..kept::fact(
+-                    Kind::Loop,
+-                    name.unwrap_or_else(|| format!("{:?}", voice.sound)),
+-                )
+-            };
++            let fact = self.loop_fact(*entity, voice);
+             self.backend.tell_emitter(emitter, fact);
+         }
+         let mut others: Vec<_> = coming
+@@ -832,27 +831,71 @@ impl Output {
+         &mut self,
+         renumbered: &crate::game::multiplayer::prediction::births::Renumbered,
+     ) {
+-        for (entity, (emitter, _)) in &self.emitters {
+-            if renumbered.of(*entity).is_none()
+-                && let Some(emitter) = *emitter
+-            {
+-                self.backend.end_emitter(emitter);
++        self.emitters = std::mem::take(&mut self.emitters)
++            .into_iter()
++            .filter_map(|(source, val)| {
++                if let Some(id) = source.renumber(renumbered) {
++                    Some((id, val))
++                } else {
++                    if let Some(emitter) = val.0 {
++                        self.backend.end_emitter(emitter);
++                    }
++                    None
++                }
++            })
++            .collect();
++    }
++
++    fn loop_fact(&self, source: LoopSource, voice: &EntityVoice) -> Fact {
++        let name = self
++            .names
++            .get(&voice.sound.id)
++            .cloned()
++            .unwrap_or_else(|| format!("{:?}", voice.sound));
++        let mut fact = kept::fact(Kind::Loop, name);
++        match source {
++            LoopSource::Entity(e) => {
++                if !super::RainOn::is_key(e) {
++                    fact.on = Some(e.0.to_string());
++                }
++            }
++            LoopSource::Layer(name, source, band) => {
++                fact.layer = Some(thrum_hearing::Layer {
++                    name: name.to_owned(),
++                    source: source.to_string(),
++                    band,
++                });
++            }
++        }
++        fact.volume = voice.volume;
++        fact.held = voice.held;
++        fact.at = voice
++            .place
++            .zip(self.ear)
++            .map(|((at, radius), ear)| kept::place(ear, at, radius));
++        fact.muffle = voice.muffle;
++        fact
++    }
++
++    fn remove_loop(&mut self, source: LoopSource) {
++        if let Some((Some(emitter), voice)) = self.emitters.remove(&source) {
++            if self.backend.kept().is_some() {
++                let fact = self.loop_fact(source, &voice);
++                self.backend.tell_emitter(emitter, fact);
+             }
++            self.backend.end_emitter(emitter);
+         }
+-        renumbered.keys(&mut self.emitters);
+     }
+ 
+-    fn entities(&mut self, entities: &BTreeMap<Entity, EntityVoice>) {
+-        let gone: Vec<Entity> = self
++    fn entities(&mut self, entities: &BTreeMap<LoopSource, EntityVoice>) {
++        let gone: Vec<LoopSource> = self
+             .emitters
+             .keys()
+             .filter(|entity| !entities.contains_key(entity))
+             .copied()
+             .collect();
+         for entity in gone {
+-            if let Some((Some(emitter), _)) = self.emitters.remove(&entity) {
+-                self.backend.end_emitter(emitter);
+-            }
++            self.remove_loop(entity);
+         }
+         for (&entity, voice) in entities {
+             let settings = Voice {
+@@ -876,9 +919,7 @@ impl Output {
+                     }
+                 }
+                 _ => {
+-                    if let Some((Some(emitter), _)) = self.emitters.remove(&entity) {
+-                        self.backend.end_emitter(emitter);
+-                    }
++                    self.remove_loop(entity);
+                     let emitter = self.sounds.get(&voice.sound.id).and_then(|&sound| {
+                         let emitter = self.backend.start_emitter(sound, settings)?;
+                         if voice.held {
+@@ -890,12 +931,7 @@ impl Output {
+                     if let Some(started) = emitter {
+                         self.emitters.insert(entity, (emitter, *voice));
+                         if self.backend.kept().is_some() {
+-                            let name = self.names.get(&voice.sound.id).cloned();
+-                            let name = name.unwrap_or_else(|| format!("{:?}", voice.sound));
+-                            let fact = Fact {
+-                                on: whose(entity),
+-                                ..kept::fact(Kind::Loop, name)
+-                            };
++                            let fact = self.loop_fact(entity, voice);
+                             self.backend.tell_emitter(started, fact);
+                         }
+                     }
+@@ -953,11 +989,6 @@ impl Output {
+     }
+ }
+ 
+-/// The entity a loop is on, if it is not the rain's.
+-fn whose(entity: Entity) -> Option<String> {
+-    (!super::RainOn::is_key(entity)).then(|| entity.0.to_string())
+-}
+-
+ /// Who hears the mix of a game on this machine.
+ #[derive(Clone, Debug, Default)]
+ #[cfg(all(feature = "play", any(target_os = "macos", target_os = "ios")))]
+@@ -981,13 +1012,13 @@ pub(crate) enum Hearer {
      feature = "play",
      any(target_os = "macos", target_os = "ios", target_arch = "wasm32")
  ))]
@@ -10599,7 +12124,7 @@ index 169c3d8..70b4aa7 100644
      device
  }
  
-@@ -1004,6 +1009,7 @@ pub(crate) fn attach(
+@@ -1004,6 +1035,7 @@ pub(crate) fn attach(
      if sounds.is_empty() && tracks.is_empty() && !rains {
          return;
      }
@@ -10607,7 +12132,7 @@ index 169c3d8..70b4aa7 100644
      // A game with none of its own sounds has no store, and the rain needs none.
      let products = |live: bool| -> Box<dyn Products> {
          match store {
-@@ -1016,19 +1022,19 @@ pub(crate) fn attach(
+@@ -1016,19 +1048,19 @@ pub(crate) fn attach(
          Hearer::Speakers => None,
          Hearer::Tap(tap) => Some(tap.clone()),
          Hearer::Nobody => {
@@ -10630,7 +12155,7 @@ index 169c3d8..70b4aa7 100644
          products(true),
          sounds,
          tracks,
-@@ -1060,6 +1066,7 @@ pub(crate) fn attach(
+@@ -1060,6 +1092,7 @@ pub(crate) fn attach(
      if sounds.is_empty() && tracks.is_empty() && !rains {
          return;
      }
@@ -10638,7 +12163,7 @@ index 169c3d8..70b4aa7 100644
      // A game with none of its own sounds has no store, and the rain needs none.
      let products: Box<dyn Products> = match cooked {
          Some(thrum_asset_gpu::CookedSource::Remote(feed)) => Box::new(web::Feed::new(feed.clone())),
-@@ -1069,7 +1076,7 @@ pub(crate) fn attach(
+@@ -1069,7 +1102,7 @@ pub(crate) fn attach(
          return;
      };
      speaker.output = Some(Output::new(
@@ -10647,7 +12172,7 @@ index 169c3d8..70b4aa7 100644
          products,
          sounds,
          tracks,
-@@ -1128,24 +1135,30 @@ mod mixer {
+@@ -1128,24 +1161,29 @@ mod mixer {
      }
  
      /// The mix of an SDK game: AUDIO's own, with room for the loops of a 3D scene.
@@ -10657,9 +12182,8 @@ index 169c3d8..70b4aa7 100644
 +        // fixed tables before the device opens, with spare slots for hot reloads.
 +        // Leave small projects on the default allocation.
 +        let defaults = Config::default();
-+        let reserve = entries.saturating_add(entries / 4);
          Config {
-+            sounds: defaults.sounds.max(reserve),
++            sounds: thrum_asset::audio::table_slots(entries),
              emitters: LOOPS[1],
              echo: true,
 -            ..Config::default()
@@ -10684,7 +12208,7 @@ index 169c3d8..70b4aa7 100644
              Ok(Self::with(handle, Sink::Unheard(Box::new(Kept::new(mix)))))
          }
  
-@@ -1488,7 +1501,7 @@ mod tests {
+@@ -1488,7 +1526,7 @@ mod tests {
              .map(str::to_owned)
              .to_vec();
          let mut output = super::Output::new(
@@ -10693,7 +12217,7 @@ index 169c3d8..70b4aa7 100644
              Box::new(super::Given(vec![track("music-fight.music")])),
              &[],
              &[("music/fight".to_owned(), layers)],
-@@ -1523,7 +1536,7 @@ mod tests {
+@@ -1523,7 +1561,7 @@ mod tests {
              .into(),
          };
          let mut output = super::Output::new(
@@ -10702,7 +12226,27 @@ index 169c3d8..70b4aa7 100644
              Box::new(super::Given(vec![hum])),
              &["sounds/hum".to_owned()],
              &[],
-@@ -1558,7 +1571,7 @@ mod tests {
+@@ -1539,15 +1577,16 @@ mod tests {
+             held: false,
+         };
+         let [own, stray, others] = [3, 4, 5].map(Entity);
+-        output.entities(&[(own, voice), (stray, voice)].into());
+-        let playing = |output: &super::Output, entity| output.emitters.get(&entity)?.0;
++        let key = super::LoopSource::Entity;
++        output.entities(&[(key(own), voice), (key(stray), voice)].into());
++        let playing = |output: &super::Output, entity| output.emitters.get(&key(entity))?.0;
+         let hum = playing(&output, own);
+         assert!(hum.is_some());
+         let now = [(own, Some(others)), (stray, None)].into();
+         output.renumber(&Renumbered::new(now, &[own, others]));
+         assert_eq!(playing(&output, others), hum);
+         assert_eq!(output.emitters.len(), 1);
+-        output.entities(&[(own, voice), (others, voice)].into());
++        output.entities(&[(key(own), voice), (key(others), voice)].into());
+         assert_eq!(playing(&output, others), hum);
+         assert_ne!(playing(&output, own), hum);
+     }
+@@ -1558,7 +1597,7 @@ mod tests {
      fn a_mix_that_nobody_hears_runs_on_the_screens_clock() {
          use super::Backend;
  
@@ -10711,11 +12255,54 @@ index 169c3d8..70b4aa7 100644
          for picture in 1..=30 {
              mixer.run_to(f64::from(picture) / 60.0);
          }
+diff --git a/crates/thrum-game/src/sound/output/kept.rs b/crates/thrum-game/src/sound/output/kept.rs
+index 4b2f0bcc..bb8ffe4e 100644
+--- a/crates/thrum-game/src/sound/output/kept.rs
++++ b/crates/thrum-game/src/sound/output/kept.rs
+@@ -290,6 +290,7 @@ pub(super) fn fact(kind: Kind, name: String) -> Fact {
+         name,
+         line: None,
+         on: None,
++        layer: None,
+         at: None,
+         tick: None,
+         volume: 1.0,
 diff --git a/crates/thrum-game/src/sound/place.rs b/crates/thrum-game/src/sound/place.rs
-index 0d9ef47..8a99483 100644
+index 0d9ef477..976af6de 100644
 --- a/crates/thrum-game/src/sound/place.rs
 +++ b/crates/thrum-game/src/sound/place.rs
-@@ -56,6 +56,29 @@ impl From<Spot3d> for SoundSpot {
+@@ -1,5 +1,30 @@
+ //! Where a sound is, and who hears it.
+ 
++impl Spot {
++    pub(super) fn position(self) -> Option<[f32; 3]> {
++        match self {
++            Self::Flat(p) => Some([p.x.float(), p.y.float(), 0.0]),
++            Self::Deep(p) => Some([p.x.float(), p.y.float(), p.z.float()]),
++            Self::On(_) => None,
++        }
++    }
++}
++
++pub(super) fn resolve(
++    at: &mut Option<Spot>,
++    muffle: &mut Option<f32>,
++    find: &dyn Fn(Spot3d) -> Option<([f32; 3], bool)>,
++) {
++    if let Some(Spot::On(spot)) = *at
++        && let Some(([x, y, z], held)) = find(spot)
++    {
++        *at = Some(Spot::Deep(vec3(x, y, z)));
++        if held {
++            muffle.get_or_insert(0.0);
++        }
++    }
++}
++
+ use crate::{Camera2d, Spot3d, Vec2, Vec3, frame::camera3d::View, frame::spot::Spot as On, vec3};
+ 
+ /// Where the pan softens near the listener, in world units.
+@@ -56,6 +81,29 @@ impl From<Spot3d> for SoundSpot {
      }
  }
  
@@ -10745,8 +12332,52 @@ index 0d9ef47..8a99483 100644
  /// The listener: where it is, which way is right, and what distance does to what it hears.
  #[derive(Clone, Copy, PartialEq)]
  pub(crate) struct Ear {
+diff --git a/crates/thrum-game/src/sound/unheard.rs b/crates/thrum-game/src/sound/unheard.rs
+index f2e36b5a..58c4f2cf 100644
+--- a/crates/thrum-game/src/sound/unheard.rs
++++ b/crates/thrum-game/src/sound/unheard.rs
+@@ -45,6 +45,12 @@ pub enum Unheard {
+     /// assert_eq!(thrum::Unheard::Nowhere.name(), "nowhere");
+     /// ```
+     Nowhere,
++    /// Another request from this source fell inside the interval set by [`crate::PlaySound::cooldown`].
++    ///
++    /// ```
++    /// assert_eq!(thrum::Unheard::CoolingDown.name(), "cooling down");
++    /// ```
++    CoolingDown,
+ }
+ 
+ impl Unheard {
+@@ -60,6 +66,7 @@ impl Unheard {
+             Self::OutOfRange => "out of range",
+             Self::NoDevice => "no device",
+             Self::Nowhere => "nowhere",
++            Self::CoolingDown => "cooling down",
+         }
+     }
+ }
+@@ -72,6 +79,7 @@ impl std::fmt::Display for Unheard {
+             Self::OutOfRange => "it was out of range",
+             Self::NoDevice => "no device was playing sound",
+             Self::Nowhere => "the entity it was on has no place",
++            Self::CoolingDown => "its source was still cooling down",
+         })
+     }
+ }
+@@ -125,7 +133,9 @@ impl Tally {
+             return None;
+         }
+         let name = name();
+-        let said = why == Unheard::NoDevice && std::mem::replace(&mut self.no_device, true);
++        // The game deliberately suppresses these. Count them for the inspector without a warning.
++        let said = why == Unheard::CoolingDown
++            || (why == Unheard::NoDevice && std::mem::replace(&mut self.no_device, true));
+         let line = (!said).then(|| format!("sound {name} did not play: {why}"));
+         self.unheard.insert((sound.id, why), (name, 1));
+         line
 diff --git a/crates/thrum-game/tests/cars3d.rs b/crates/thrum-game/tests/cars3d.rs
-index 9eab0cb..42aa271 100644
+index 9eab0cb1..42aa2711 100644
 --- a/crates/thrum-game/tests/cars3d.rs
 +++ b/crates/thrum-game/tests/cars3d.rs
 @@ -134,6 +134,12 @@ fn a_pad_and_a_keyboard_drive_the_books_car() -> Result {
@@ -10788,7 +12419,7 @@ index 9eab0cb..42aa271 100644
          assert!((right - left - num(1.5) * scale).abs() < 0.01);
      }
 diff --git a/crates/thrum-game/tests/draw3d.rs b/crates/thrum-game/tests/draw3d.rs
-index 4fb58ff..7c25d58 100644
+index 4fb58ffd..7c25d588 100644
 --- a/crates/thrum-game/tests/draw3d.rs
 +++ b/crates/thrum-game/tests/draw3d.rs
 @@ -269,9 +269,14 @@ fn act(mut draw: Draw3d<'_>) {
@@ -10847,8 +12478,163 @@ index 4fb58ff..7c25d58 100644
  #[test]
  fn a_tracer_leaves_the_muzzle_and_flies_once() -> Result {
      let files = Files::new();
+diff --git a/crates/thrum-game/tests/listen.rs b/crates/thrum-game/tests/listen.rs
+index ca556b90..933b08bb 100644
+--- a/crates/thrum-game/tests/listen.rs
++++ b/crates/thrum-game/tests/listen.rs
+@@ -432,3 +432,109 @@ fn rain_is_heard_on_what_it_hits_and_duller_indoors_with_no_recording() -> Resul
+     assert_eq!(silent.of(ground).times(), 0, "{silent}");
+     Ok(())
+ }
++
++#[cfg(feature = "dev")]
++#[test]
++fn sound_layers_are_identifiable_in_the_recording_and_live_mix() -> Result {
++    let mut game = Game::new("Garage")
++        .scene(|scene: &mut Scene| {
++            scene.each_frame(|mut audio: Audio<'_>| {
++                audio.blend(
++                    SoundLayer::new("motor").source(3).volume(0.3),
++                    0.25,
++                    &[(0.0, VOICE), (1.0, DOOR)],
++                );
++            });
++        })
++        .test()?;
++    // Two close tones. The louder one masks its neighbour, so the report explains its level.
++    game.__listen_to(vec![
++        cooked("sounds/voice", 0.4, tone(900.0)),
++        cooked("sounds/door", 0.4, tone(910.0)),
++    ])?;
++    let mut link = super::frame_costs::Link::to(game);
++    link.request(serde_json::json!({"request":"pause"}));
++    link.request(serde_json::json!({"request":"step","ticks":30}));
++    let heard = link.game.heard();
++    assert_eq!(heard.of(VOICE).times(), 1, "{heard}");
++    assert!(heard.to_string().contains("motor[3]"), "{heard}");
++    assert!(
++        heard.to_string().contains("latest volume is 0.150"),
++        "{heard}"
++    );
++    let reply = link.request(serde_json::json!({"request":"listen","ticks":30}));
++    let layers = &reply["result"]["layers"];
++    assert_eq!(reply["result"]["loop_budget"]["voiced"], 2);
++    assert_eq!(reply["result"]["loop_budget"]["eligible"], 2);
++    assert_eq!(layers[0]["loaded"], true);
++    assert_eq!(layers[0]["sound"], "sounds/voice");
++    assert_eq!(layers[1]["band"], 1);
++    assert_eq!(layers[1]["source"], "3");
++    assert!((layers[1]["volume"].as_f64().unwrap() - 0.15).abs() < 1e-6);
++    Ok(())
++}
++
++#[cfg(feature = "dev")]
++#[test]
++fn solo_a_blend_or_one_driver_when_both_use_the_same_recordings() -> Result {
++    let mut game = Game::new("Duet")
++        .scene(|scene: &mut Scene| {
++            scene.each_frame(|mut audio: Audio<'_>| {
++                for (id, x) in [(3, -1), (30, 1)] {
++                    let motor = SoundLayer::new("drive")
++                        .source(id)
++                        .volume(0.25)
++                        .at(vec2(x, 0))
++                        .radius(f32::INFINITY);
++                    audio.blend(motor, 0.4, &[(0.0, VOICE), (1.0, DOOR)]);
++                }
++                audio.layer("driveway", BELL);
++            });
++        })
++        .test()?;
++    game.__listen_to(products())?;
++    let mut link = super::frame_costs::Link::to(game);
++    link.request(serde_json::json!({"request":"pause"}));
++    link.request(serde_json::json!({"request":"step","ticks":4}));
++    for (name, count) in [("layer[3]:drive", 1), ("layer:drive", 2)] {
++        let reply = link.request(serde_json::json!({"request":"listen_to","sound":name}));
++        assert!(reply.get("error").is_none(), "{reply}");
++        link.request(serde_json::json!({"request":"step","ticks":30}));
++        let heard = link.game.heard();
++        for clip in [VOICE, DOOR] {
++            let sound = heard.of(clip);
++            assert_eq!(sound.times(), count, "{heard}");
++            if count == 1 {
++                assert!(
++                    (sound.side() + 0.5).abs() < 0.03,
++                    "{} {heard}",
++                    sound.side()
++                );
++            } else {
++                assert!(sound.side().abs() < 0.05, "{heard}");
++            }
++        }
++        assert_eq!(heard.of(BELL).times(), 0, "{heard}");
++        assert!(heard.loudness() > -40.0, "{heard}");
++    }
++    Ok(())
++}
++
++#[test]
++fn the_last_recording_in_a_large_catalog_reaches_the_listener() -> Result {
++    let mut game = Game::new("Starting grid")
++        .scene(|scene: &mut Scene| {
++            scene.each_frame(|mut audio: Audio<'_>| audio.layer("signal", BELL));
++        })
++        .test()?;
++    let mut bank: Vec<_> = (0..268)
++        .map(|n| cooked(&format!("sounds/car{n}"), 0.01, tone(240.0)))
++        .collect();
++    bank.push(cooked("sounds/bell", 0.5, tone(880.0)));
++    game.__listen_to(bank)?;
++    game.step_for(seconds(0.5))?;
++    let heard = game.heard();
++    assert_eq!(heard.of(BELL).times(), 1, "{heard}");
++    assert!(heard.of(BELL).loudness() > -20.0, "{heard}");
++    Ok(())
++}
+diff --git a/crates/thrum-game/tests/sound3d.rs b/crates/thrum-game/tests/sound3d.rs
+index 415c9d6d..799c6b5f 100644
+--- a/crates/thrum-game/tests/sound3d.rs
++++ b/crates/thrum-game/tests/sound3d.rs
+@@ -423,3 +423,36 @@ fn the_slopes_of_a_valley_answer_when_its_size_says() {
+     assert_eq!(answer(Acoustics::open()), None);
+     assert_eq!(answer(Acoustics::valley().echo(0.0)), None);
+ }
++
++#[test]
++fn sound_layers_use_the_same_walls_as_entities_unless_overridden() -> Result {
++    let mut range = Range::new(|scene| scene.on_enter(yard));
++    range.game.step()?;
++    range.say(|audio| {
++        audio.layer(SoundLayer::new("machine").at(HIDDEN_STEP), HUM);
++        audio.layer(
++            SoundLayer::new("outside").at(HIDDEN_STEP).muffled(0.25),
++            BEEP,
++        );
++    });
++    let mut screen = range.game.screen();
++    let machine = screen.sound_layer("machine", 0);
++    assert!((machine[0].muffle - 1.).abs() < 1e-6);
++    assert!((screen.sound_layer("outside", 0)[0].muffle - 0.25).abs() < 1e-6);
++    Ok(())
++}
++
++#[test]
++fn a_listener_beyond_the_wall_hears_its_side_of_the_room() -> Result {
++    let mut range = Range::new(|scene| scene.on_enter(yard));
++    range.game.step()?;
++    range.say(|audio| {
++        audio.layer(SoundLayer::new("tap").at(HIDDEN_STEP), HUM);
++        audio.play(BEEP).at(HIDDEN_STEP);
++        assert!(audio.listen_from([-4., 1., -8.], [1., 0., 0.]));
++    });
++    let mut screen = range.game.screen();
++    assert!(screen.sound_layer("tap", 0)[0].muffle.abs() < 1e-6);
++    assert!(screen.sounds()[0].muffle.abs() < 1e-6);
++    Ok(())
++}
 diff --git a/crates/thrum-game/tests/sound_mix.rs b/crates/thrum-game/tests/sound_mix.rs
-index a6b6ce5..6afaf7f 100644
+index a6b6ce5e..84d9c530 100644
 --- a/crates/thrum-game/tests/sound_mix.rs
 +++ b/crates/thrum-game/tests/sound_mix.rs
 @@ -84,6 +84,29 @@ fn hit_on_tick(tick: Tick, at: Res<'_, HitAt>, mut hits: Emit<'_, Hit>) {
@@ -11004,71 +12790,1123 @@ index a6b6ce5..6afaf7f 100644
  /// The scene starts, or the camera cuts, a long way from where it was, and a sound beside the
  /// camera in that same picture is heard.
  #[test]
+@@ -770,3 +902,204 @@ fn status_counts_the_sounds_that_did_not_play() -> Result {
+     );
+     Ok(())
+ }
++
++#[test]
++fn sound_layers_hold_the_edges_and_keep_only_adjacent_bands() -> Result {
++    let mut game = Game::new("Bank")
++        .scene(|scene: &mut Scene| {
++            scene.each_frame(|mut audio: Audio<'_>| {
++                for (id, value) in [(0, -1.0), (1, 150.0), (2, 200.0), (3, 900.0), (4, f32::NAN)] {
++                    let layer = SoundLayer::new("drive")
++                        .source(id)
++                        .volume(0.6)
++                        .muffled(0.2)
++                        .at(vec2(1, 2))
++                        .radius(9.);
++                    audio.pitched_blend(layer, value, &[(100., HUM), (200., BEEP), (400., TICK)]);
++                }
++                audio.blend("wind", 0.3, &[(0., HUM), (1., BEEP)]);
++                audio.layer("wind", TICK);
++            });
++        })
++        .test()?;
++    let mut screen = game.screen();
++    screen.advance(seconds(0.02))?;
++    assert!(screen.sounds().is_empty() && screen.sounding().is_empty());
++    let drive = screen.sound_layer("drive", 1);
++    assert_eq!(drive.len(), 2);
++    assert_eq!((drive[0].sound, drive[1].sound), (HUM, BEEP));
++    assert!((drive[0].volume.powi(2) + drive[1].volume.powi(2) - 0.36).abs() < 1e-6);
++    for (band, pitch) in drive.iter().zip([1.5, 0.75]) {
++        assert!((band.pitch - pitch).abs() < 1e-6);
++        assert_eq!(band.at, Some(vec2(1, 2)));
++        assert!((band.radius - 9.).abs() < 1e-6 && (band.muffle - 0.2).abs() < 1e-6);
++    }
++    for (id, clip, pitch) in [(0, HUM, 0.5), (2, BEEP, 1.), (3, TICK, 2.), (4, HUM, 1.)] {
++        let bands = screen.sound_layer("drive", id);
++        assert_eq!(bands.len(), 1);
++        assert_eq!(bands[0].sound, clip);
++        assert!((bands[0].pitch - pitch).abs() < 1e-6);
++    }
++    let wind = screen.sound_layer("wind", 0);
++    assert_eq!(wind.len(), 1);
++    assert_eq!(wind[0].sound, TICK);
++    Ok(())
++}
++
++#[test]
++fn sound_layers_smooth_at_the_same_rate_and_shift_in_the_direction_of_travel() -> Result {
++    let run = |pictures: u32| -> Result<f32> {
++        let mut game = Game::new("Flyby")
++            .scene(|scene: &mut Scene| {
++                scene.each_frame(
++                    |mut audio: Audio<'_>, frame: Frame, mut level: Screen<'_, SoundEnvelope>| {
++                        let loud = level.follow(1., seconds(0.1), seconds(0.4), frame);
++                        audio.layer(SoundLayer::new("fly").volume(loud).doppler(34.3), HUM);
++                        audio.layer(SoundLayer::new("away").doppler(-34.3), HUM);
++                    },
++                );
++            })
++            .test()?;
++        for _ in 0..pictures {
++            game.screen().advance(seconds(0.1 / f64::from(pictures)))?;
++        }
++        let fly = game.screen().sound_layer("fly", 0)[0];
++        assert!((fly.pitch - 1. / 0.9).abs() < 0.0001);
++        assert!(game.screen().sound_layer("away", 0)[0].pitch < 1.);
++        Ok(fly.volume)
++    };
++    for frames in [1, 6, 12] {
++        assert!((run(frames)? - 0.9).abs() < 0.001);
++    }
++    Ok(())
++}
++
++#[test]
++fn a_contact_burst_uses_one_take_per_source_without_consuming_the_next_choice() -> Result {
++    let run = |repeat: usize| -> Result<Vec<(SoundAsset, f32)>> {
++        let mut game = Game::new("Bump")
++            .scene(move |scene: &mut Scene| {
++                scene.each_frame(move |mut audio: Audio<'_>| {
++                    for car in [4, 42] {
++                        for _ in 0..repeat {
++                            audio
++                                .play_any(&[TICK, BEEP])
++                                .cooldown_for(car, seconds(0.1))
++                                .pitch_between(0.9, 1.1);
++                        }
++                    }
++                    // A different line and a zero interval never block the contact.
++                    audio.play(HUM).cooldown(seconds(0));
++                });
++            })
++            .test()?;
++        let mut all = Vec::new();
++        let mut screen = game.screen();
++        for (dt, hits) in [(0.01, 2), (0.04, 0), (0.06, 2)] {
++            screen.advance(seconds(dt))?;
++            let played = screen.sounds();
++            assert_eq!(played.len(), hits + 1);
++            let dropped = screen.unheard();
++            assert_eq!(dropped.len(), repeat * 2 - hits);
++            assert!(dropped.iter().all(|p| p.why == Unheard::CoolingDown));
++            all.extend(played.into_iter().map(|p| (p.sound, p.pitch)));
++        }
++        Ok(all)
++    };
++    assert_eq!(run(1)?, run(5)?);
++    Ok(())
++}
++
++#[test]
++fn sound_layers_retune_the_mix_pause_and_release() -> Result {
++    let mut game = Game::new("Motor")
++        .scene(|scene: &mut Scene| {
++            scene.each_frame(|mut audio: Audio<'_>, mut picture: Screen<'_, u32>| {
++                *picture += 1;
++                if *picture <= 48 {
++                    let rpm = if *picture <= 12 { 220. } else { 330. };
++                    audio.pitched_blend(
++                        SoundLayer::new("drive").volume(0.25),
++                        rpm,
++                        &[(220., HUM), (440., BEEP)],
++                    );
++                }
++            });
++        })
++        .test()?;
++    game.screen().__mix(products());
++    let idle = play_for(&mut game, 12);
++    assert_eq!(idle.voiced_emitters, 1);
++    assert!(both(&idle.samples[4800..], 220.) > 0.01);
++    let pull = play_for(&mut game, 12);
++    assert_eq!(pull.voiced_emitters, 2);
++    let stable = &pull.samples[4800..];
++    assert!(both(stable, 330.) > 0.01 && both(stable, 220.) < 0.005 && both(stable, 440.) < 0.005);
++    game.pause();
++    game.step()?;
++    let held = play_for(&mut game, 12);
++    assert!(both(&held.samples[4800..], 330.) < 0.005);
++    game.unpause();
++    game.step()?;
++    let resumed = play_for(&mut game, 12);
++    assert!(both(&resumed.samples[4800..], 330.) > 0.01);
++    let gone = play_for(&mut game, 12);
++    assert_eq!(gone.voiced_emitters, 0);
++    assert_eq!(
++        game.screen().sound_layer("drive", 0),
++        Vec::<thrum::PlayedSound>::new()
++    );
++    Ok(())
++}
++
++#[test]
++fn sound_layers_move_and_replace_an_entity_loop_for_one_picture() -> Result {
++    let mut game = Game::new("Surface")
++        .scene(|scene: &mut Scene| {
++            scene.each_frame(
++                |mut shown: Shown<'_, Sound>,
++                 sounds: Query<'_, (Entity, &Sound)>,
++                 mut picture: Screen<'_, u32>| {
++                    *picture += 1;
++                    if *picture == 1 {
++                        for (entity, _) in sounds.iter() {
++                            shown.of(entity).clip(BEEP).at(vec2(3, 0));
++                        }
++                    }
++                },
++            );
++        })
++        .test()?;
++    game.spawn((Sound::looping(HUM), Transform2d::at(-1, 0)))?;
++    game.step()?;
++    play_for(&mut game, 1);
++    let first = game.screen().sounding()[0];
++    assert_eq!((first.sound, first.at), (BEEP, Some(vec2(3, 0))));
++    play_for(&mut game, 1);
++    let next = game.screen().sounding()[0];
++    assert_eq!((next.sound, next.at), (HUM, Some(vec2(-1, 0))));
++    Ok(())
++}
++
++#[test]
++fn the_listener_covers_earlier_plays_and_returns_to_the_camera_next_picture() -> Result {
++    let (mut game, say) = stage(vec2(500, 0))?;
++    *say.lock().unwrap() = Some(Box::new(|audio, _| {
++        audio.play(BEEP).at(vec2(2, 0));
++        assert!(audio.listen_from([500., 0., 0.], [1., 0., 0.]));
++        assert!(audio.listen_from([0.; 3], [-3., 0., 0.]));
++        assert!(!audio.listen_from([0.; 3], [0.; 3]));
++        assert!(!audio.listen_from([f32::INFINITY; 3], [1., 0., 0.]));
++        assert!(!audio.listen_from([0.; 3], [f32::NAN; 3]));
++    }));
++    let heard = play_for(&mut game, 1);
++    assert_eq!(heard.started, 1);
++    assert!(tone(&heard.samples, 0, 440.) > tone(&heard.samples, 1, 440.));
++    *say.lock().unwrap() = Some(Box::new(|audio, _| {
++        audio.play(TICK).at(vec2(501, 0));
++        audio.play(TICK).at(vec2(2, 0));
++    }));
++    assert_eq!(play_for(&mut game, 1).started, 2);
++    assert_eq!(game.screen().unheard()[0].why, Unheard::OutOfRange);
++    Ok(())
++}
+diff --git a/crates/thrum-hearing/src/lib.rs b/crates/thrum-hearing/src/lib.rs
+index 6948a51e..a4fed73d 100644
+--- a/crates/thrum-hearing/src/lib.rs
++++ b/crates/thrum-hearing/src/lib.rs
+@@ -6,28 +6,19 @@
+ //! [`wav`] keeps the sound and the report in one file. Nothing here opens a device, knows a game or
+ //! draws a picture.
+ 
++mod level;
+ pub mod meter;
+ mod recorder;
+ pub mod recording;
+ mod report;
+ mod spectrum;
++mod track;
+ pub mod wav;
+ mod words;
+ 
+-pub use recorder::{Fact, Kind, Recorder, Soundless, Told};
+-pub use report::{Limited, Loudest, Missed, Played, Report, Sound, Span, Where};
++pub use level::{RATE, SILENCE, decibels};
++pub use recorder::{Recorder, Soundless};
++pub use report::{Limited, Loudest, Played, Report, Sound, Span};
+ pub use spectrum::{Columns, columns};
+ 
+-/// Frames a second, as every mix of Thrum has them.
+-pub const RATE: u32 = 48_000;
+-
+-/// The level of silence in this crate's reports, in LUFS or decibels. The standard has none lower.
+-pub const SILENCE: f32 = -70.0;
+-
+-/// Mean square to decibels, and no lower than [`SILENCE`] less 30.
+-#[must_use]
+-pub fn decibels(power: f64) -> f32 {
+-    #[expect(clippy::cast_possible_truncation, reason = "a level in decibels")]
+-    let level = (10.0 * power.max(1e-10).log10()) as f32;
+-    level
+-}
++pub use track::{Fact, Kind, Layer, Missed, Told, Where};
 diff --git a/crates/thrum-hearing/src/recorder.rs b/crates/thrum-hearing/src/recorder.rs
-index 85d049c..e31a8d0 100644
+index 85d049cf..f2b3dc78 100644
 --- a/crates/thrum-hearing/src/recorder.rs
 +++ b/crates/thrum-hearing/src/recorder.rs
-@@ -140,7 +140,7 @@ fn is_of(fact: Option<&Fact>, asked: &str) -> bool {
+@@ -4,47 +4,11 @@ use std::collections::{BTreeMap, VecDeque};
  
- fn names(name: &str, asked: &str) -> bool {
-     let rest = name.strip_prefix(asked);
+ use crate::{
+     RATE,
+-    report::{Missed, Report, Where, within},
+-    spectrum::{BANDS, HOP, Heard, look},
++    report::{Report, Stretch},
++    spectrum::{HOP, look},
++    track::{Fact, Kind, Missed, Track, is_nothing, names},
+ };
+ 
+-/// What kind of sound a source is.
+-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+-#[serde(rename_all = "snake_case")]
+-pub enum Kind {
+-    /// It was played once.
+-    Play,
+-    /// A thing makes it for as long as it is there.
+-    Loop,
+-    /// A layer of the music.
+-    Music,
+-    /// What the place gave back of the placed sounds.
+-    Echo,
+-}
+-
+-/// What is known of a source beside its sound.
+-#[derive(Clone, Debug, PartialEq)]
+-pub struct Fact {
+-    /// What kind of sound it is.
+-    pub kind: Kind,
+-    /// The sound's name in the game's catalog. A layer's has its track's before it: `music/night: calm`.
+-    pub name: String,
+-    /// The line of code that played it.
+-    pub line: Option<String>,
+-    /// The thing it is on, for a loop, or the nearest to it, for a play at a place.
+-    pub on: Option<String>,
+-    /// Where it is.
+-    pub at: Option<Where>,
+-    /// The world's tick when it was played.
+-    pub tick: Option<u64>,
+-    /// Its volume as the game said it.
+-    pub volume: f32,
+-    /// How much of it a wall takes.
+-    pub muffle: f32,
+-    /// The game's pause holds it.
+-    pub held: bool,
+-}
+-
+ /// A source that something asked for and that made no sound.
+ #[derive(Clone, Debug, PartialEq)]
+ pub struct Soundless {
+@@ -56,65 +20,6 @@ pub struct Soundless {
+     pub since: f32,
+ }
+ 
+-/// One source's levels, look after look.
+-pub(crate) struct Track {
+-    pub(crate) fact: Option<Fact>,
+-    /// The hop it was first told of in, and the last it was asked for in. None goes on.
+-    begun: u64,
+-    until: Option<u64>,
+-    /// The look that `looks` begins with.
+-    pub(crate) first: u64,
+-    pub(crate) looks: VecDeque<Told>,
+-}
+-
+-/// The levels of one source in one look, small enough to keep minutes of them.
+-#[derive(Clone, Copy)]
+-pub struct Told {
+-    /// Half decibels over -127.5 in each band of each ear, or zero for nothing.
+-    bands: [[u8; BANDS]; 2],
+-    /// Each ear's mean square, weighted for loudness.
+-    pub(crate) loud: [f32; 2],
+-}
+-
+-impl Told {
+-    const NOTHING: Self = Self {
+-        bands: [[0; BANDS]; 2],
+-        loud: [0.0; 2],
+-    };
+-
+-    fn new(heard: [Heard; 2]) -> Self {
+-        #[expect(
+-            clippy::cast_possible_truncation,
+-            clippy::cast_sign_loss,
+-            reason = "a level in half decibels fits a byte"
+-        )]
+-        let small = |power: f32| {
+-            let level = 10.0 * power.max(1e-20).log10();
+-            ((level + 127.5) * 2.0).round().clamp(0.0, 255.0) as u8
+-        };
+-        Self {
+-            bands: heard.map(|ear| ear.bands.map(small)),
+-            loud: heard.map(|ear| ear.loud),
+-        }
+-    }
+-
+-    /// Whether anything but silence is in it.
+-    pub(crate) fn is_heard(&self) -> bool {
+-        !is_nothing(self.loud)
+-    }
+-
+-    /// The mean square in each band of an ear.
+-    pub(crate) fn bands(&self, ear: usize) -> [f32; BANDS] {
+-        self.bands[ear].map(|small| {
+-            if small == 0 {
+-                0.0
+-            } else {
+-                10_f32.powf((f32::from(small) / 2.0 - 127.5) / 10.0)
+-            }
+-        })
+-    }
+-}
+-
+ /// A source that is sounding: its last two hops of samples.
+ struct Sounding {
+     key: u64,
+@@ -135,12 +40,7 @@ struct Alone {
+ 
+ /// Whether a source is the sound that is asked for by this name, or a layer of the track.
+ fn is_of(fact: Option<&Fact>, asked: &str) -> bool {
+-    fact.is_some_and(|fact| names(&fact.name, asked))
+-}
+-
+-fn names(name: &str, asked: &str) -> bool {
+-    let rest = name.strip_prefix(asked);
 -    rest.is_some_and(|rest| rest.is_empty() || rest.starts_with(": "))
-+    rest.is_some_and(|rest| asked.ends_with('/') || rest.is_empty() || rest.starts_with(": "))
++    fact.is_some_and(|fact| fact.matches(asked))
  }
  
  /// Keeps the last stretch of a mix, or all of it.
-@@ -184,7 +184,7 @@ impl Recorder {
+@@ -192,10 +92,7 @@ impl Recorder {
+             now: [0.0; 2],
+         });
+         for own in &mut self.sounding {
+-            let fact = self
+-                .tracks
+-                .get(&own.key)
+-                .and_then(|track| track.fact.as_ref());
++            let fact = self.tracks.get(&own.key).and_then(Track::fact);
+             own.alone = name.is_some_and(|name| is_of(fact, name));
+         }
+     }
+@@ -220,23 +117,21 @@ impl Recorder {
+     /// Say what the source `key` is, or that it has moved. A loop goes on until [`Self::end`], and
+     /// anything else was asked for in this moment.
+     pub fn tell(&mut self, key: u64, fact: Fact) {
+-        let until = (fact.kind != Kind::Loop).then_some(self.hop);
++        let hop = self.hop;
+         if self.alone.is_some() {
+             let alone = self.is_alone(Some(&fact));
+             for own in self.sounding.iter_mut().filter(|own| own.key == key) {
+                 own.alone = alone;
+             }
+         }
+-        let track = self.track(key);
+-        track.until = until;
+-        track.fact = Some(fact);
++        self.track(key).tell(hop, fact);
      }
  
-     /// Hear this sound by itself from now on, or all of the mix again. A track's name is all of its
--    /// layers.
-+    /// layers. A folder ending in `/` includes all its sounds and subfolders.
-     pub fn only(&mut self, name: Option<&str>) {
-         self.alone = name.map(|name| Alone {
-             name: name.to_owned(),
-diff --git a/crates/thrum-hearing/src/report/tests.rs b/crates/thrum-hearing/src/report/tests.rs
-index eda4239..6e4a412 100644
---- a/crates/thrum-hearing/src/report/tests.rs
-+++ b/crates/thrum-hearing/src/report/tests.rs
-@@ -268,6 +268,36 @@ fn a_source_without_a_sound_is_remembered() {
-     assert!(lamp.at < 0.01 && lamp.since > 2.9, "{lamp:?}");
- }
+     /// Nothing asks for the source `key` any more.
+     pub fn end(&mut self, key: u64) {
+         let hop = self.hop;
+         if let Some(track) = self.tracks.get_mut(&key) {
+-            track.until = Some(hop);
++            track.end(hop);
+         }
+     }
  
-+/// A folder solo follows live loops and sums the stereo contributions at their original gains.
-+#[test]
-+fn a_folder_stem_includes_descendants_and_keeps_its_neighbours_out() {
-+    let mut heard = Recorder::new(1);
-+    heard.tell(1, fact("wheels/front/l", Kind::Loop));
-+    heard.tell(2, fact("wheels/right", Kind::Loop));
-+    heard.tell(3, fact("wheels2/test", Kind::Loop));
-+    heard.only(Some("wheels/"));
-+    assert!(heard.tells_of("wheels/front/l"));
-+    assert!(!heard.tells_of("wheels2/test"));
-+    let play = |r: &mut Recorder| {
-+        r.source(1, [0.25, 0.125]);
-+        r.source(2, [0.0, 0.25]);
-+        r.source(3, [0.125, 0.125]);
-+        r.whole([0.375, 0.5]);
-+        r.output(&[[0.375, 0.5]]);
-+    };
-+    play(&mut heard);
-+    heard.tell(2, fact("rain/roof", Kind::Loop));
-+    play(&mut heard);
-+    assert_eq!(heard.last(1.0), [[0.25, 0.375], [0.25, 0.125]]);
-+    heard.only(Some("wheels/front"));
-+    play(&mut heard);
-+    assert_eq!(heard.last(1.0), [[0.0, 0.0]]);
-+    heard.only(Some("score/"));
-+    assert!(heard.tells_of("score/night: high"));
-+    heard.only(None);
-+    assert_eq!(heard.last(1.0).len(), 3);
+@@ -252,13 +147,7 @@ impl Recorder {
+ 
+     fn track(&mut self, key: u64) -> &mut Track {
+         let first = self.hop;
+-        self.tracks.entry(key).or_insert_with(|| Track {
+-            fact: None,
+-            begun: first,
+-            until: Some(first),
+-            first,
+-            looks: VecDeque::new(),
+-        })
++        self.tracks.entry(key).or_insert_with(|| Track::new(first))
+     }
+ 
+     /// One source's part of the frame that [`Self::whole`] ends.
+@@ -275,7 +164,7 @@ impl Recorder {
+                     return;
+                 }
+                 self.next = self.sounding.len();
+-                let fact = self.tracks.get(&key).and_then(|track| track.fact.as_ref());
++                let fact = self.tracks.get(&key).and_then(Track::fact);
+                 let alone = self.is_alone(fact);
+                 self.sounding.push(Sounding {
+                     key,
+@@ -332,16 +221,8 @@ impl Recorder {
+                 return false;
+             }
+             let [first, second] = &mut *own.hops;
+-            let told = Told::new(look(first, second));
+-            let track = self.track(own.key);
+-            if track.looks.is_empty() {
+-                track.first = hop;
+-            }
+-            let gap = usize::try_from(hop - track.first).unwrap_or(usize::MAX);
+-            if track.looks.len() < gap {
+-                track.looks.resize(gap, Told::NOTHING);
+-            }
+-            track.looks.push_back(told);
++            let heard = look(first, second);
++            self.track(own.key).record(hop, heard);
+             std::mem::swap(first, second);
+             second.fill([0.0; 2]);
+             own.heard = [own.heard[1], false];
+@@ -370,12 +251,7 @@ impl Recorder {
+         }
+         let sounding = &self.sounding;
+         self.tracks.retain(|key, track| {
+-            while track.first < first && track.looks.pop_front().is_some() {
+-                track.first += 1;
+-            }
+-            !track.looks.is_empty()
+-                || track.until.is_none_or(|until| until >= first)
+-                || sounding.iter().any(|own| own.key == *key)
++            track.retain_from(first) || sounding.iter().any(|own| own.key == *key)
+         });
+     }
+ 
+@@ -427,14 +303,21 @@ impl Recorder {
+         let second = |hop: u64| (hop as f64 * HOP as f64 / f64::from(RATE)) as f32;
+         self.tracks
+             .values()
+-            .filter(|track| track.until.is_none_or(|until| until >= begins))
+-            .filter(|track| !within(track, begins, self.hop).any(|(_, told)| told.is_heard()))
++            .filter(|track| track.requested_since(begins))
++            .filter(|track| {
++                !track
++                    .within(begins, self.hop)
++                    .any(|(_, told)| told.is_heard())
++            })
+             .filter_map(|track| {
+-                let fact = track.fact.clone().filter(|fact| fact.kind != Kind::Echo)?;
+-                self.tells_of(&fact.name).then_some(Soundless {
++                let fact = track
++                    .fact()
++                    .cloned()
++                    .filter(|fact| fact.kind != Kind::Echo)?;
++                (self.alone.is_none() || self.is_alone(Some(&fact))).then_some(Soundless {
+                     fact,
+-                    at: second(track.begun),
+-                    since: second(self.hop - track.begun),
++                    at: second(track.begun()),
++                    since: second(self.hop - track.begun()),
+                 })
+             })
+             .collect()
+@@ -454,13 +337,13 @@ impl Recorder {
+             ends: self.hop,
+             highest: &self.highest,
+             highest_from: self.hop - self.highest.len() as u64,
++            only: self.alone.as_ref().map(|one| one.name.as_str()),
+             tracks: &self.tracks,
+             missed: &self.missed,
+         };
+         let mut report = crate::report::of(&stretch);
+         if let Some(alone) = &self.alone {
+             // How it came through is told as the whole mix had it.
+-            report.sounds.retain(|own| names(&own.name, &alone.name));
+             report.missed.retain(|own| names(&own.name, &alone.name));
+             report.limited = None;
+             report.left_out = 0.0;
+@@ -469,23 +352,3 @@ impl Recorder {
+         report
+     }
+ }
+-
+-/// What a report is made from.
+-pub(crate) struct Stretch<'a> {
+-    /// The run's second it begins at, and the seconds before that which are no longer kept.
+-    pub(crate) from: f32,
+-    pub(crate) left_out: f32,
+-    pub(crate) frames: Vec<[f32; 2]>,
+-    /// The looks it covers.
+-    pub(crate) begins: u64,
+-    pub(crate) ends: u64,
+-    pub(crate) highest: &'a VecDeque<f32>,
+-    pub(crate) highest_from: u64,
+-    pub(crate) tracks: &'a BTreeMap<u64, Track>,
+-    pub(crate) missed: &'a VecDeque<(u64, Missed)>,
+-}
+-
+-/// Whether a frame is exactly silent, as a voice is before and after it sounds.
+-pub(crate) fn is_nothing(frame: [f32; 2]) -> bool {
+-    frame.iter().all(|own| own.abs() <= 0.0)
+-}
+diff --git a/crates/thrum-hearing/src/report.rs b/crates/thrum-hearing/src/report.rs
+index 3d9b92b1..f15aa6c3 100644
+--- a/crates/thrum-hearing/src/report.rs
++++ b/crates/thrum-hearing/src/report.rs
+@@ -1,16 +1,32 @@
+ //! What was heard in a stretch of a mix, and what was not.
+ 
+-use std::collections::BTreeMap;
++use std::collections::{BTreeMap, VecDeque};
+ 
+ use serde::{Deserialize, Serialize};
+ 
+ use crate::{
+     RATE, SILENCE, decibels, meter,
+-    recorder::{Kind, Stretch, Told, Track, is_nothing},
+     recording::{Join, Recording},
+     spectrum::{BANDS, HOP, middle},
++    track::{Kind, Layer, Missed, Told, Track, Where, is_nothing},
+ };
+ 
++/// What a report is made from.
++pub(crate) struct Stretch<'a> {
++    /// The run's second it begins at, and the seconds before that which are no longer kept.
++    pub(crate) from: f32,
++    pub(crate) left_out: f32,
++    pub(crate) frames: Vec<[f32; 2]>,
++    /// The looks it covers.
++    pub(crate) begins: u64,
++    pub(crate) ends: u64,
++    pub(crate) highest: &'a VecDeque<f32>,
++    pub(crate) highest_from: u64,
++    pub(crate) only: Option<&'a str>,
++    pub(crate) tracks: &'a BTreeMap<u64, Track>,
++    pub(crate) missed: &'a VecDeque<(u64, Missed)>,
 +}
 +
- /// Only what goes over the top counts as clipping, however long the mix is near it.
- #[test]
- fn a_mix_that_is_near_the_top_for_long_clips_only_where_it_goes_over() {
+ /// Seconds from one look to the next.
+ pub(crate) const LOOK: f64 = HOP as f64 / RATE as f64;
+ /// Looks in the standard's momentary reading.
+@@ -20,35 +36,6 @@ const QUIET: f32 = -60.0;
+ /// The limiter bends a mix from here on, which is half a decibel under -2.
+ const KNEE: f32 = 0.75;
+ 
+-/// A place as the listener has it.
+-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+-pub struct Where {
+-    /// Its place in the world.
+-    pub place: [f32; 3],
+-    /// Metres or units to the right of the listener, above and ahead of it.
+-    pub right: f32,
+-    /// How far up, which in a flat scene is up the screen.
+-    pub up: f32,
+-    /// How far ahead. A flat scene has none.
+-    pub ahead: Option<f32>,
+-    /// How far it carries. None carries everywhere.
+-    pub radius: Option<f32>,
+-}
+-
+-impl Where {
+-    /// How far off it is.
+-    #[must_use]
+-    pub fn away(&self) -> f32 {
+-        self.right.hypot(self.up).hypot(self.ahead.unwrap_or(0.0))
+-    }
+-
+-    /// Whether it is too far off to be heard at all.
+-    #[must_use]
+-    pub fn is_out_of_range(&self) -> bool {
+-        self.radius.is_some_and(|radius| self.away() >= radius)
+-    }
+-}
+-
+ /// From one second of the run to another.
+ #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+ pub struct Span {
+@@ -98,6 +85,9 @@ pub struct Played {
+     pub line: Option<String>,
+     /// The thing that makes it, or the nearest to where it was played.
+     pub on: Option<String>,
++    /// The continuous layer, source and band, if any.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub layer: Option<Layer>,
+     /// Where it was when it was played, or is now.
+     pub at: Option<Where>,
+     /// Its volume as the game said it.
+@@ -146,24 +136,6 @@ pub struct Sound {
+     pub when: Vec<Span>,
+ }
+ 
+-/// A sound that was played and not heard.
+-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+-pub struct Missed {
+-    /// The sound's name.
+-    pub name: String,
+-    /// Why it was not heard.
+-    pub why: String,
+-    /// The line of code that played it.
+-    pub line: Option<String>,
+-    /// Where it was. Of several, the nearest.
+-    pub at: Option<Where>,
+-    /// The second it was last played at.
+-    #[serde(default)]
+-    pub last: f32,
+-    /// How often.
+-    pub times: u32,
+-}
+-
+ /// What a listener would say of a stretch of a mix. Every second in it is counted from the beginning
+ /// of the run that the stretch is of.
+ #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+@@ -285,27 +257,9 @@ impl Family<'_> {
+     }
+ }
+ 
+-/// A track's looks that fall in the stretch, each with its place in it.
+-pub(crate) fn within(
+-    track: &Track,
+-    begins: u64,
+-    ends: u64,
+-) -> impl Iterator<Item = (usize, &Told)> {
+-    let skipped = begins.saturating_sub(track.first);
+-    let first = track.first.max(begins);
+-    track
+-        .looks
+-        .iter()
+-        .skip(usize::try_from(skipped).unwrap_or(usize::MAX))
+-        .enumerate()
+-        .map(move |(nth, told)| (first + nth as u64, told))
+-        .take_while(move |&(look, _)| look < ends)
+-        .map(move |(look, told)| (usize::try_from(look - begins).unwrap_or(usize::MAX), told))
+-}
+-
+ /// Sounds that do not hide one another: every play of one, or the layers of one track.
+ fn family<'a>(track: &Track, name: &'a str) -> &'a str {
+-    match track.fact.as_ref().map(|fact| fact.kind) {
++    match track.fact().map(|fact| fact.kind) {
+         Some(Kind::Music) => name.split_once(": ").map_or(name, |(track, _)| track),
+         _ => name,
+     }
+@@ -437,7 +391,7 @@ fn power(told: &Told) -> f64 {
+ 
+ /// The loudest 400 ms of these powers, each with its look, in LUFS.
+ fn loudest(looks: impl Iterator<Item = (usize, f64)>) -> f32 {
+-    let mut window = std::collections::VecDeque::new();
++    let mut window = VecDeque::new();
+     let (mut sum, mut most) = (0.0_f64, 0.0_f64);
+     for (look, power) in looks {
+         window.push_back((look, power));
+@@ -554,8 +508,9 @@ fn plain(frames: Vec<[f32; 2]>) -> Report {
+         frames,
+         highest: &highest,
+         highest_from: 0,
++        only: None,
+         tracks: &BTreeMap::new(),
+-        missed: &std::collections::VecDeque::new(),
++        missed: &VecDeque::new(),
+     });
+     // Whether a limiter was at work is not to be seen from here.
+     report.limited = None;
+@@ -649,8 +604,8 @@ fn limited(stretch: &Stretch<'_>) -> Option<Limited> {
+     let looks: Vec<_> = highs().filter(|look| look.1 >= least).collect();
+     let mut by = BTreeMap::<&str, (f64, bool)>::new();
+     for track in stretch.tracks.values() {
+-        let Some(fact) = &track.fact else { continue };
+-        for (look, told) in within(track, stretch.begins, stretch.ends) {
++        let Some(fact) = track.fact() else { continue };
++        for (look, told) in track.within(stretch.begins, stretch.ends) {
+             if looks.binary_search_by(|own| own.0.cmp(&look)).is_ok() {
+                 let own = by.entry(&fact.name).or_default();
+                 *own = (own.0 + power(told), fact.kind == Kind::Echo);
+@@ -736,8 +691,8 @@ fn sounds(stretch: &Stretch<'_>) -> Vec<Sound> {
+         .tracks
+         .values()
+         .filter_map(|track| {
+-            let fact = track.fact.as_ref()?;
+-            let looks: Vec<_> = within(track, stretch.begins, stretch.ends).collect();
++            let fact = track.fact()?;
++            let looks: Vec<_> = track.within(stretch.begins, stretch.ends).collect();
+             let heard = looks.iter().any(|(_, told)| told.is_heard());
+             heard.then_some((track, fact, looks))
+         })
+@@ -768,6 +723,11 @@ fn sounds(stretch: &Stretch<'_>) -> Vec<Sound> {
+     // Each sound with what came through of all its plays, their powers by ear, and by look.
+     let mut all = BTreeMap::<&str, (Sound, Through, [f64; 2], BTreeMap<usize, f64>)>::new();
+     for (track, fact, looks) in &tracks {
++        // Keep the entire mix above for masking. Count only the requested sources below,
++        // before grouping by asset, as two players can share the same recording.
++        if stretch.only.is_some_and(|asked| !fact.matches(asked)) {
++            continue;
++        }
+         let name = family(track, &fact.name);
+         let mut own = through(looks, name, &families, &quiet, &weights);
+         let heard: Vec<_> = looks
+@@ -783,6 +743,7 @@ fn sounds(stretch: &Stretch<'_>) -> Vec<Sound> {
+             tick: fact.tick,
+             line: fact.line.clone(),
+             on: fact.on.clone(),
++            layer: fact.layer.clone(),
+             at: fact.at,
+             volume: fact.volume,
+             muffle: fact.muffle,
+diff --git a/crates/thrum-hearing/src/report/tests.rs b/crates/thrum-hearing/src/report/tests.rs
+index eda42390..2cbe412b 100644
+--- a/crates/thrum-hearing/src/report/tests.rs
++++ b/crates/thrum-hearing/src/report/tests.rs
+@@ -47,6 +47,7 @@ fn fact(name: &str, kind: Kind) -> Fact {
+         name: name.to_owned(),
+         line: None,
+         on: None,
++        layer: None,
+         at: None,
+         tick: None,
+         volume: 1.0,
+@@ -296,3 +297,45 @@ fn the_echo_is_told_last() {
+     let (_, report) = heard(&parts, 1.0);
+     assert_eq!(report.sounds[1].kind, Kind::Echo);
+ }
++
++#[test]
++fn a_layer_solo_keeps_exactly_its_samples_and_the_full_mix_masking() {
++    let mut recorder = Recorder::new(1);
++    let voice = tone(550.0, 0.1);
++    let other = tone(560.0, 0.4);
++    let source = u64::MAX.to_string();
++    let selection = format!("layer[{source}]:local:driver");
++    recorder.only(Some(&selection));
++    for (key, id) in [(0, source.clone()), (1, String::from("0"))] {
++        let mut own = fact("motor", Kind::Loop);
++        own.layer = Some(crate::Layer {
++            name: "local:driver".to_owned(),
++            source: id,
++            band: 0,
++        });
++        recorder.tell(key, own);
++    }
++    recorder.tell(2, fact("crowd", Kind::Loop));
++    let mut expected = Vec::new();
++    for frame in 0..RATE {
++        let [v, _] = both(&voice, frame);
++        let [w, _] = both(&other, frame);
++        let whole = [v + w, v];
++        expected.push([v, 0.0]);
++        recorder.source(0, [v, 0.0]);
++        recorder.source(1, [0.0, v]);
++        recorder.source(2, [w, 0.0]);
++        recorder.whole(whole);
++        recorder.output(&[whole]);
++    }
++    assert_eq!(recorder.last(1.0), expected);
++    let report = recorder.report(1.0);
++    assert_eq!(report.sounds.len(), 1);
++    let sound = &report.sounds[0];
++    assert_eq!(sound.plays.len(), 1);
++    assert_eq!(sound.plays[0].layer.as_ref().unwrap().source, source);
++    assert!(sound.through < 0.5, "{report}");
++    assert_eq!(sound.hidden_by.as_ref().unwrap().0, "crowd");
++    recorder.only(None);
++    assert_eq!(recorder.report(1.0).sounds.len(), 2);
++}
+diff --git a/crates/thrum-hearing/src/track.rs b/crates/thrum-hearing/src/track.rs
+new file mode 100644
+index 00000000..d2571dff
+--- /dev/null
++++ b/crates/thrum-hearing/src/track.rs
+@@ -0,0 +1,268 @@
++//! A source's identity and history. The recorder retains the looks and the report reads a range.
++
++use std::collections::VecDeque;
++
++use serde::{Deserialize, Serialize};
++
++use crate::spectrum::{BANDS, Heard};
++
++/// A place as the listener has it.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
++pub struct Where {
++    /// Its place in the world.
++    pub place: [f32; 3],
++    /// Metres or units to the right of the listener, above and ahead of it.
++    pub right: f32,
++    /// How far up, which in a flat scene is up the screen.
++    pub up: f32,
++    /// How far ahead. A flat scene has none.
++    pub ahead: Option<f32>,
++    /// How far it carries. None carries everywhere.
++    pub radius: Option<f32>,
++}
++
++impl Where {
++    /// How far off it is.
++    #[must_use]
++    pub fn away(&self) -> f32 {
++        self.right.hypot(self.up).hypot(self.ahead.unwrap_or(0.0))
++    }
++
++    /// Whether it is too far off to be heard at all.
++    #[must_use]
++    pub fn is_out_of_range(&self) -> bool {
++        self.radius.is_some_and(|radius| self.away() >= radius)
++    }
++}
++
++/// What kind of sound a source is.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
++#[serde(rename_all = "snake_case")]
++pub enum Kind {
++    /// It was played once.
++    Play,
++    /// A thing makes it for as long as it is there.
++    Loop,
++    /// A layer of the music.
++    Music,
++    /// What the place gave back of the placed sounds.
++    Echo,
++}
++
++/// The playing part of a named blend. The source is decimal text so a JSON client keeps all 64 bits.
++#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
++pub struct Layer {
++    /// The name given in the game.
++    pub name: String,
++    /// Its stable source number.
++    pub source: String,
++    /// The recording's zero-based index in this blend.
++    pub band: usize,
++}
++
++impl Layer {
++    /// A named layer, with an optional source number. The name itself may contain punctuation.
++    fn selection(asked: &str) -> Option<(&str, Option<&str>)> {
++        if let Some(name) = asked.strip_prefix("layer:") {
++            return (!name.is_empty()).then_some((name, None));
++        }
++        let (source, name) = asked.strip_prefix("layer[")?.split_once("]:")?;
++        let number = source.parse::<u64>().ok()?;
++        (!name.is_empty() && source == number.to_string()).then_some((name, Some(source)))
++    }
++
++    /// Does this request select a layer by its name in the game, rather than a catalog asset?
++    #[must_use]
++    pub fn is_selection(asked: &str) -> bool {
++        Self::selection(asked).is_some()
++    }
++}
++
++/// What is known of a source beside its sound.
++#[derive(Clone, Debug, PartialEq)]
++pub struct Fact {
++    /// What kind of sound it is.
++    pub kind: Kind,
++    /// The sound's name in the game's catalog. A layer's has its track's before it: `music/night: calm`.
++    pub name: String,
++    /// The line of code that played it.
++    pub line: Option<String>,
++    /// The thing it is on, for a loop, or the nearest to it, for a play at a place.
++    pub on: Option<String>,
++    /// A named loop, if the sound belongs to one.
++    pub layer: Option<Layer>,
++    /// Where it is.
++    pub at: Option<Where>,
++    /// The world's tick when it was played.
++    pub tick: Option<u64>,
++    /// Its volume as the game said it.
++    pub volume: f32,
++    /// How much of it a wall takes.
++    pub muffle: f32,
++    /// The game's pause holds it.
++    pub held: bool,
++}
++
++impl Fact {
++    pub(crate) fn matches(&self, asked: &str) -> bool {
++        if let Some((name, source)) = Layer::selection(asked) {
++            return self.layer.as_ref().is_some_and(|layer| {
++                layer.name == name && source.is_none_or(|id| id == layer.source)
++            });
++        }
++        names(&self.name, asked)
++    }
++}
++
++/// A track's name selects all of its musical layers.
++pub(crate) fn names(name: &str, asked: &str) -> bool {
++    let rest = name.strip_prefix(asked);
++    rest.is_some_and(|rest| asked.ends_with('/') || rest.is_empty() || rest.starts_with(": "))
++}
++
++/// A sound that was played and not heard.
++#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
++pub struct Missed {
++    /// The sound's name.
++    pub name: String,
++    /// Why it was not heard.
++    pub why: String,
++    /// The line of code that played it.
++    pub line: Option<String>,
++    /// Where it was. Of several, the nearest.
++    pub at: Option<Where>,
++    /// The second it was last played at.
++    #[serde(default)]
++    pub last: f32,
++    /// How often.
++    pub times: u32,
++}
++
++/// One source's levels, look after look.
++pub(crate) struct Track {
++    fact: Option<Fact>,
++    /// The hop it was first told of in, and the last it was asked for in. None goes on.
++    begun: u64,
++    until: Option<u64>,
++    /// The look that `looks` begins with.
++    first: u64,
++    looks: VecDeque<Told>,
++}
++
++/// The levels of one source in one look, small enough to keep minutes of them.
++#[derive(Clone, Copy)]
++pub struct Told {
++    /// Half decibels over -127.5 in each band of each ear, or zero for nothing.
++    bands: [[u8; BANDS]; 2],
++    /// Each ear's mean square, weighted for loudness.
++    pub(crate) loud: [f32; 2],
++}
++
++impl Told {
++    const NOTHING: Self = Self {
++        bands: [[0; BANDS]; 2],
++        loud: [0.0; 2],
++    };
++
++    fn new(heard: [Heard; 2]) -> Self {
++        #[expect(
++            clippy::cast_possible_truncation,
++            clippy::cast_sign_loss,
++            reason = "a level in half decibels fits a byte"
++        )]
++        let small = |power: f32| {
++            let level = 10.0 * power.max(1e-20).log10();
++            ((level + 127.5) * 2.0).round().clamp(0.0, 255.0) as u8
++        };
++        Self {
++            bands: heard.map(|ear| ear.bands.map(small)),
++            loud: heard.map(|ear| ear.loud),
++        }
++    }
++
++    /// Whether anything but silence is in it.
++    pub(crate) fn is_heard(&self) -> bool {
++        !is_nothing(self.loud)
++    }
++
++    /// The mean square in each band of an ear.
++    pub(crate) fn bands(&self, ear: usize) -> [f32; BANDS] {
++        self.bands[ear].map(|small| {
++            if small == 0 {
++                0.0
++            } else {
++                10_f32.powf((f32::from(small) / 2.0 - 127.5) / 10.0)
++            }
++        })
++    }
++}
++
++impl Track {
++    pub(crate) fn new(first: u64) -> Self {
++        Self {
++            fact: None,
++            begun: first,
++            until: Some(first),
++            first,
++            looks: VecDeque::new(),
++        }
++    }
++
++    pub(crate) fn fact(&self) -> Option<&Fact> {
++        self.fact.as_ref()
++    }
++
++    pub(crate) fn begun(&self) -> u64 {
++        self.begun
++    }
++
++    pub(crate) fn tell(&mut self, hop: u64, fact: Fact) {
++        self.until = (fact.kind != Kind::Loop).then_some(hop);
++        self.fact = Some(fact);
++    }
++
++    pub(crate) fn end(&mut self, hop: u64) {
++        self.until = Some(hop);
++    }
++
++    pub(crate) fn requested_since(&self, first: u64) -> bool {
++        self.until.is_none_or(|until| until >= first)
++    }
++
++    pub(crate) fn record(&mut self, hop: u64, heard: [Heard; 2]) {
++        if self.looks.is_empty() {
++            self.first = hop;
++        }
++        let gap = usize::try_from(hop - self.first).unwrap_or(usize::MAX);
++        if self.looks.len() < gap {
++            self.looks.resize(gap, Told::NOTHING);
++        }
++        self.looks.push_back(Told::new(heard));
++    }
++
++    /// Keep a track with any remaining looks or requests, even if it is silent.
++    pub(crate) fn retain_from(&mut self, first: u64) -> bool {
++        while self.first < first && self.looks.pop_front().is_some() {
++            self.first += 1;
++        }
++        !self.looks.is_empty() || self.requested_since(first)
++    }
++
++    /// A track's looks that fall in the stretch, each with its place in it.
++    pub(crate) fn within(&self, begins: u64, ends: u64) -> impl Iterator<Item = (usize, &Told)> {
++        let skipped = begins.saturating_sub(self.first);
++        let first = self.first.max(begins);
++        self.looks
++            .iter()
++            .skip(usize::try_from(skipped).unwrap_or(usize::MAX))
++            .enumerate()
++            .map(move |(nth, told)| (first + nth as u64, told))
++            .take_while(move |&(look, _)| look < ends)
++            .map(move |(look, told)| (usize::try_from(look - begins).unwrap_or(usize::MAX), told))
++    }
++}
++
++/// Whether a frame is exactly silent, as a voice is before and after it sounds.
++pub(crate) fn is_nothing(frame: [f32; 2]) -> bool {
++    frame.iter().all(|own| own.abs() <= 0.0)
++}
+diff --git a/crates/thrum-hearing/src/words.rs b/crates/thrum-hearing/src/words.rs
+index af33efcd..85ca0108 100644
+--- a/crates/thrum-hearing/src/words.rs
++++ b/crates/thrum-hearing/src/words.rs
+@@ -4,8 +4,8 @@ use std::fmt::{self, Write as _};
+ 
+ use crate::{
+     SILENCE,
+-    recorder::Kind,
+-    report::{Played, Report, Sound, Span, Where},
++    report::{Played, Report, Sound, Span},
++    track::{Kind, Where},
+ };
+ 
+ /// The most sounds that a report names unless more is asked.
+@@ -181,6 +181,9 @@ impl Sound {
+     /// The thing that made it, or that there is none where it was played, which is often a place
+     /// that was worked out wrong.
+     fn whose(&self, play: &Played) -> String {
++        if let Some(layer) = &play.layer {
++            return format!(" on {}[{}]/{}", layer.name, layer.source, layer.band);
++        }
+         match &play.on {
+             // One without a name of its own tells nobody anything.
+             Some(on) if on.starts_with("entity") => String::new(),
+@@ -194,6 +197,14 @@ impl Sound {
+     /// Where the level of a play went between its recording and the ear.
+     fn went(&self, play: &Played, volumes: Option<[f32; 3]>) -> Option<String> {
+         let file = self.recording?.loudness;
++        // A loop's last settings may be quite different from those at its loudest.
++        // In particular a fading layer can be near zero when the report is requested.
++        if self.kind == Kind::Loop {
++            return Some(format!(
++                "its recording is {file:.1} LUFS, its latest volume is {:.3}",
++                play.volume
++            ));
++        }
+         let [master, _, effects] = volumes.unwrap_or([1.0; 3]);
+         let takes = |volume: f32| -crate::decibels(f64::from(volume).powi(2) + 1e-9);
+         let (own, player) = (takes(play.volume), takes(master * effects));
 diff --git a/crates/thrum-render/src/contribution/views.rs b/crates/thrum-render/src/contribution/views.rs
-index b9320ad..e55b0e8 100644
+index b9320ad1..e55b0e8e 100644
 --- a/crates/thrum-render/src/contribution/views.rs
 +++ b/crates/thrum-render/src/contribution/views.rs
 @@ -15,6 +15,9 @@ pub use record::SecondaryViewRecord;
@@ -11188,7 +14026,7 @@ index b9320ad..e55b0e8 100644
 +    }
 +}
 diff --git a/crates/thrum-render/src/light.rs b/crates/thrum-render/src/light.rs
-index ec7a7f7..bc07df7 100644
+index ec7a7f71..bc07df78 100644
 --- a/crates/thrum-render/src/light.rs
 +++ b/crates/thrum-render/src/light.rs
 @@ -20,6 +20,10 @@ pub(crate) struct DirectionalLight {
@@ -11203,7 +14041,7 @@ index ec7a7f7..bc07df7 100644
          self.direction_to_light[3] = f32::from(active);
          self
 diff --git a/crates/thrum-render/src/synthetic.rs b/crates/thrum-render/src/synthetic.rs
-index 8c7acd8..0489512 100644
+index 8c7acd8b..04895126 100644
 --- a/crates/thrum-render/src/synthetic.rs
 +++ b/crates/thrum-render/src/synthetic.rs
 @@ -1453,6 +1453,9 @@ impl PreparedSynthetic {
@@ -11217,7 +14055,7 @@ index 8c7acd8..0489512 100644
          for (len, capacity, error) in [
              (
 diff --git a/crates/thrum-render/src/synthetic.wgsl b/crates/thrum-render/src/synthetic.wgsl
-index b71d732..c6d4e17 100644
+index b71d732f..c6d4e173 100644
 --- a/crates/thrum-render/src/synthetic.wgsl
 +++ b/crates/thrum-render/src/synthetic.wgsl
 @@ -56,8 +56,8 @@ struct VertexOutput {
@@ -11232,7 +14070,7 @@ index b71d732..c6d4e17 100644
  }
  // Direct draws read the physical slot; compacted draws fetch it from the
 diff --git a/crates/thrum-render/src/synthetic/cluster.rs b/crates/thrum-render/src/synthetic/cluster.rs
-index a91b8ee..d35f018 100644
+index a91b8eef..d35f018f 100644
 --- a/crates/thrum-render/src/synthetic/cluster.rs
 +++ b/crates/thrum-render/src/synthetic/cluster.rs
 @@ -413,6 +413,38 @@ impl ClusterTable {
@@ -11317,7 +14155,7 @@ index a91b8ee..d35f018 100644
      fn overlapping_sources_are_bounded_and_diagnosed() {
          let mut lights = vec![
 diff --git a/crates/thrum-render/src/synthetic/secondary.rs b/crates/thrum-render/src/synthetic/secondary.rs
-index ed4e405..dad01f6 100644
+index ed4e4058..dad01f6f 100644
 --- a/crates/thrum-render/src/synthetic/secondary.rs
 +++ b/crates/thrum-render/src/synthetic/secondary.rs
 @@ -218,6 +218,18 @@ impl PreparedSynthetic {
@@ -11348,7 +14186,7 @@ index ed4e405..dad01f6 100644
              sun_casters,
              shadow_count: request.cascades,
 diff --git a/crates/thrum-render/src/synthetic/secondary/lighting.rs b/crates/thrum-render/src/synthetic/secondary/lighting.rs
-index 12ab3ff..0f95dce 100644
+index 12ab3ff5..0f95dce2 100644
 --- a/crates/thrum-render/src/synthetic/secondary/lighting.rs
 +++ b/crates/thrum-render/src/synthetic/secondary/lighting.rs
 @@ -117,6 +117,7 @@ impl Lighting {
@@ -11360,7 +14198,7 @@ index 12ab3ff..0f95dce 100644
          if let Some(compute) = &state.compute {
              queue.write_buffer(&compute.bounds, 0, &state.table.bounds);
 diff --git a/crates/thrum-render/src/synthetic/secondary/tests.rs b/crates/thrum-render/src/synthetic/secondary/tests.rs
-index 17db927..7342269 100644
+index 17db927e..7342269a 100644
 --- a/crates/thrum-render/src/synthetic/secondary/tests.rs
 +++ b/crates/thrum-render/src/synthetic/secondary/tests.rs
 @@ -257,6 +257,18 @@ fn render(
@@ -11431,7 +14269,7 @@ index 17db927..7342269 100644
          };
          let (first, _) = render(&device, &queue, &prepared, &target, &mut asker);
 diff --git a/docs/EFFECTS.md b/docs/EFFECTS.md
-index ea873ec..de4029b 100644
+index ea873ecd..de4029ba 100644
 --- a/docs/EFFECTS.md
 +++ b/docs/EFFECTS.md
 @@ -116,7 +116,9 @@ A secondary view draws the scene again from another camera, for a mirror or a po
@@ -11446,7 +14284,7 @@ index ea873ec..de4029b 100644
     `ViewAir::Plane`. A clip plane within 5 cm of the eye is moved out to 5 cm.
  4. **Implement `secondary_resize_job`,** native only, to rebind the new textures off the render thread. Without it every
 diff --git a/docs/design/CONTRACTS.md b/docs/design/CONTRACTS.md
-index 9a1f25d..a622255 100644
+index 9a1f25db..a622255e 100644
 --- a/docs/design/CONTRACTS.md
 +++ b/docs/design/CONTRACTS.md
 @@ -209,8 +209,8 @@ One tick, in the order it happens:
@@ -11461,7 +14299,7 @@ index 9a1f25d..a622255 100644
    light falling on level ground: `EV100 = log2(0.4 × lux) − compensation`, clamped, with gain `2^−EV100 / 1.2`. An
    optional low-light key leaves dim scenes darker than that. Colour is stored multiplied by a storage scale, so readers
 diff --git a/docs/plans/ROADMAP.md b/docs/plans/ROADMAP.md
-index 9e779f4..dd7ae70 100644
+index 14a49029..bb62192c 100644
 --- a/docs/plans/ROADMAP.md
 +++ b/docs/plans/ROADMAP.md
 @@ -78,6 +78,10 @@ against it in one table, and the website shows the same.*
@@ -11476,7 +14314,7 @@ index 9e779f4..dd7ae70 100644
    clips, what played when and what drowned what. An agent that knew nothing of it found four planted faults in a mix within
    five minutes, and two more that nobody had planted ([listen to the game](../../book/sound.md#listen-to-the-game)).
 diff --git a/docs/plans/SCENE-VIEWS/DESIGN.md b/docs/plans/SCENE-VIEWS/DESIGN.md
-index d8da36c..35582b5 100644
+index d8da36c2..35582b5b 100644
 --- a/docs/plans/SCENE-VIEWS/DESIGN.md
 +++ b/docs/plans/SCENE-VIEWS/DESIGN.md
 @@ -55,16 +55,18 @@ Drawing the mirror only on alternate frames was ruled out, because it would lag
@@ -11518,7 +14356,7 @@ index d8da36c..35582b5 100644
    (`scene_view_equal_gpu.rs`).
  
 diff --git a/docs/plans/next/views.md b/docs/plans/next/views.md
-index 4e6ea9a..382d628 100644
+index 4e6ea9a8..382d6286 100644
 --- a/docs/plans/next/views.md
 +++ b/docs/plans/next/views.md
 @@ -10,8 +10,8 @@ is in `thrum-render/src`.
@@ -11533,7 +14371,7 @@ index 4e6ea9a..382d628 100644
  ```rust
  use thrum::prelude::*;
 diff --git a/scripts/test_site.py b/scripts/test_site.py
-index 547baa7..2726799 100644
+index 547baa74..27267991 100644
 --- a/scripts/test_site.py
 +++ b/scripts/test_site.py
 @@ -69,7 +69,7 @@ class StoryTests(unittest.TestCase):
@@ -11546,7 +14384,7 @@ index 547baa7..2726799 100644
              row = next(line for line in (ROOT / "book" / chapter).read_text().splitlines() if line.startswith("| ") and asked in line)
              for name in re.findall(r"`([^`]+)`", row):
 diff --git a/site/pages/first.html b/site/pages/first.html
-index e9550b9..bf95043 100644
+index e9550b93..bf950433 100644
 --- a/site/pages/first.html
 +++ b/site/pages/first.html
 @@ -25,11 +25,10 @@ Use: `Camera3d::shake`, `Camera2d::shake`

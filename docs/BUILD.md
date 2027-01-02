@@ -16,6 +16,8 @@ open "Floor It.app"
 
 The game and engine are siblings under `FloorItWorkspace/thrum-projects/floor-it` and `FloorItWorkspace/thrum-studio/engine`. The setup script fetches the exact public engine commit in [engine-base.txt](../evidence/engine-base.txt), checks and applies the [engine patch](../evidence/thrum-engine.patch), builds the CLI and cooks the game. It will leave a different existing engine checkout alone. Use a new workspace if you already have another version of Thrum.
 
+The patch includes the seat and camera extensions and the vehicle module. It also brings the named audio layers, per-source cooldown and solo monitoring from [Thrum b0a46d53](https://github.com/thrum-engine/thrum/commit/b0a46d539912b74a5f0b52b5536810e6f9923bf2) to this renderer revision. The complete patch applies directly to the pinned base. No intermediate commits are needed.
+
 With the matching SDK installed, use `../../thrum-studio/engine/target/debug/thrum run` from the game folder for development. The game assets are in Git LFS. Playing requires no Blender install, Studio account or provider keys. Open the articulated GLBs under `art/rigged` or the packed scenes under `art/blender` to inspect the models.
 
 ## Regenerate art, audio and review material
