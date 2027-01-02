@@ -29,7 +29,8 @@ def map_size(m):
     width = 640 if m.name.startswith("Enamel") else 256
     if m.name in {"Soft rubber", "Rubber tyre", "Ivory coating", "Polished nickel"}:
         width = 512
-    if m.name == "Star pile":
+    # These are driving surfaces in front of each lens at full resolution.
+    if m.name in {"Star pile", "School ruler"}:
         return m
     if m.name == "Crayon prizes":
         width = 1254

@@ -12,17 +12,16 @@ pub struct Observer {
     moving: bool,
     lift_rate: f32,
 }
-pub const HEADER: &str = "seat,time,d,speed,yaw,pitch,field,pan,tilt,zoom,roll,left,top,right,bottom,near,far,slip,height,ground,boost,cut,hit,err\n";
+pub const HEADER: &str = "seat,time,d,speed,yaw,pitch,field,pan,tilt,zoom,roll,left,top,right,bottom,near,far,slip,height,ground,boost,cut,hit,err,eye_x,eye_y,eye_z,fw_x,fw_y,fw_z,up_x,up_y,up_z\n";
 
 impl Observer {
-    pub fn record(&mut self, r: &Race, i: usize, out: &mut String) {
+    pub fn record(&mut self, r: &Race, i: usize, aspect: f32, out: &mut String) {
         let w = r.track();
         let k = r.kit[i];
         let p = r.players[i];
         if p.finish.is_some() {
             return;
         }
-        let aspect = 0.795;
         let frequency = 11.;
         self.lift_rate += ((r.chase_room(i) - self.lift) * frequency * frequency
             - 2. * frequency * self.lift_rate)
@@ -85,6 +84,6 @@ impl Observer {
             .sin()
             .clamp(-1., 1.)
             .asin();
-        writeln!(out,"{i},{:.4},{:.2},{:.2},{:.4},{:.3},{:.2},{:.2},{:.2},{:.2},{:.2},{:.4},{:.4},{:.4},{:.4},{:.3},{:.3},{:.2},{:.2},{},{},{},{},{:.1}",r.elapsed,p.d,p.speed,face[0],face[1],c.field,change[0],change[1],change[2],c.roll.to_degrees(),edges[0],edges[1],edges[2],edges[3],route(0.57),route(1.),p.slip_angle().to_degrees(),p.height,p.grounded() as usize,p.burn as usize,p.shortcut as usize,(p.rubbing || p.rub.intensity>0.15) as usize,e.to_degrees()).unwrap();
+        writeln!(out,"{i},{:.4},{:.2},{:.2},{:.4},{:.3},{:.2},{:.2},{:.2},{:.2},{:.2},{:.4},{:.4},{:.4},{:.4},{:.3},{:.3},{:.2},{:.2},{},{},{},{},{:.1},{},{},{},{},{},{},{},{},{}",r.elapsed,p.d,p.speed,face[0],face[1],c.field,change[0],change[1],change[2],c.roll.to_degrees(),edges[0],edges[1],edges[2],edges[3],route(0.57),route(1.),p.slip_angle().to_degrees(),p.height,p.grounded() as usize,p.burn as usize,p.shortcut as usize,(p.rubbing || p.rub.intensity>0.15) as usize,e.to_degrees(),c.eye.x,c.eye.y,c.eye.z,f.x,f.y,f.z,up.x,up.y,up.z).unwrap();
     }
 }

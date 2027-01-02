@@ -230,7 +230,14 @@ fn main() {
     let mut mic = mic::Mic::default();
     let mut entered = false;
     let mut last = [0; 2];
-    let mut lift = (std::env::args().nth(4).as_deref() == Some("camera"))
+    let report = std::env::args().nth(4);
+    // Keep the narrow framing audit. UHD measures detail in a real half screen.
+    let aspect = if report.as_deref() == Some("uhd") {
+        1920.0 / 2160.0
+    } else {
+        0.795
+    };
+    let mut lift = matches!(report.as_deref(), Some("camera" | "uhd"))
         .then(|| String::from("seat,seconds,height,lift\n"));
     let mut observers: [sightline::Observer; 2] = Default::default();
     let mut sight = sightline::HEADER.to_string();
@@ -313,7 +320,7 @@ fn main() {
             {
                 for i in 0..2 {
                     if r.course == 0 {
-                        observers[i].record(&r, i, &mut sight);
+                        observers[i].record(&r, i, aspect, &mut sight);
                     }
                     writeln!(
                         log,

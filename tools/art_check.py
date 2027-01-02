@@ -41,6 +41,8 @@ DETAIL = {
     # model: (material, minimum colour texels per unit, minimum normal texels)
     "places/bedroom": (
         ("Worn shellac", 125, 125),
+        ("Track / Pressed board", 150, 150),
+        ("Track / School ruler", 160, 160),
         ("Saturday knits", 33, 33),
         ("Track / Pit tape 1174d3", 110, 75),
     ),
@@ -48,9 +50,16 @@ DETAIL = {
     "places/alarm": (("Overnight bag", 34, 34),),
     "places/arcade": (("Seaside circuit", 26, 0),),
     "places/mixtape": (("Rocket kids", 58, 58),),
-    "places/moon": (("Track / Stars underfoot", 77, 77),),
+    "places/moon": (
+        ("Track / Stars underfoot", 168, 168),
+        ("Stars underfoot", 110, 110),
+        ("Stamp MOON", 120, 0),
+        ("Stamp EXPRESS", 120, 0),
+    ),
+    "places/shortcut": (("School ruler", 190, 190),),
+    "moving/bridge": (("School ruler", 190, 190),),
     "places/station": (("Rolled tin", 215, 215),),
-    "places/town": (("Town rug", 34, 34),),
+    "places/town": (("Town rug", 139, 139),),
     "places/tray": (("Kraft fibres", 210, 185), ("Star pile", 116, 116)),
     "places/marmalade": (("Ginger blaze", 90, 90),),
     "places/teddy": (("Straw mohair", 160, 160),),
@@ -86,7 +95,7 @@ def density_errors(assets):
                         yield f"{name} / {material}: {channel} density {actual}, need {minimum} texels per unit"
 
 
-def inspect(path, focal):
+def inspect(path, focal, visit=None):
     with path.open("rb") as src:
         head = src.read(20)
         magic, version, size, length, kind = struct.unpack("<4sIII4s", head)
@@ -134,6 +143,14 @@ def inspect(path, focal):
         return None
 
     parts = []
+    if visit and (
+        len(doc["nodes"]) != 1
+        or len(doc["meshes"]) != 1
+        or set(doc["nodes"][0]) - {"name", "mesh"}
+    ):
+        raise ValueError(
+            f"{path} needs world-space vertex positions for the camera audit"
+        )
     for mesh in doc["meshes"]:
         for part in mesh["primitives"]:
             if part.get("mode", 4) != 4:
@@ -153,6 +170,9 @@ def inspect(path, focal):
                 normal=normal,
                 orm=orm,
             )
+            if visit:
+                uv = array(attrs["TEXCOORD_0"], 2) if colour else None
+                visit(pos, faces, mat["name"], uv, colour)
             if colour or normal or orm:
                 uv = array(attrs["TEXCOORD_0"], 2)
                 if len(uv) != len(pos) or not np.isfinite(uv).all():

@@ -4,6 +4,7 @@ All props are in the same frame as the course bed and its support facets."""
 from play import *
 from beech import block
 from high_street import house
+from track_stock import rug, star_paper
 from paths import smooth
 
 salt = sw("Moonlight", 0xB4FFDA, 0.59, 0.12, 0.96)
@@ -27,19 +28,20 @@ def school(index):
     with Image.open(HOME / "art/bedroom/after-school.png") as im:
         q = im.width // 2
         x, y = index % 2 * q, index // 2 * q
-        tex = np.array(
-            im.convert("RGB")
-            .crop((x + 4, y + 4, x + q - 4, y + q - 4))
-            .resize((768, 768), Image.Resampling.LANCZOS)
-        )
+        printing = im.convert("RGB").crop((x + 4, y + 4, x + q - 4, y + q - 4))
+        if index == 3:
+            return rug(np.array(printing))
+        if index == 1:
+            return star_paper(np.array(printing))
+        tex = np.array(printing.resize((768, 768), Image.Resampling.LANCZOS))
     grain = tex.mean(axis=-1).astype("float32")
     h = grain - cv2.GaussianBlur(grain, (0, 0), 2)
-    k = [0.328, 0.261, 0.04, 0.019][index]
+    k = 0.328 if index == 0 else 0.04
     return Finish(
-        ["Space mural", "Stars underfoot", "Ticket office", "Town rug"][index],
+        "Space mural" if index == 0 else "Ticket office",
         roughness=0.91,
         diffuse=tex,
-        normal=relief(h / 28.0, 0.18 if index != 3 else 0.51),
+        normal=relief(h / 28.0, 0.18),
         glow=(k, k, k),
         emission=tex if index < 2 else None,
     )
@@ -216,7 +218,11 @@ def diorama(a, w):
         rounded(a, cream, q, (7.98, 2.369, 0.41), 0.148, b, 1)
         rounded(a, bluebell, q + b[2] * 0.173, (7.76, 2.13, 0.21), 0.09, b, 1)
         decal(
-            a, label(word, colour, glow=0.34), q + b[2] * 0.298, b[0] * 6.88, Y * 1.387
+            a,
+            label(word, colour, glow=0.34, size=384),
+            q + b[2] * 0.298,
+            b[0] * 6.88,
+            Y * 1.387,
         )
         for t in range(3):
             s = w.frame(d - 7.0 + t * 2.0)
@@ -240,7 +246,15 @@ def shed(a, p, side, track):
     for z in (-2.32, 2.32):
         thin = narrow and z < 0
         face, depth = (-1.815, 0.13) if thin else (z, 1.14)
-        rounded(a, bottle, p + Y * 2.091 + b[2] * face, (10.6, 4.2, depth), min(0.21, depth * 0.45), b, 1)
+        rounded(
+            a,
+            bottle,
+            p + Y * 2.091 + b[2] * face,
+            (10.6, 4.2, depth),
+            min(0.21, depth * 0.45),
+            b,
+            1,
+        )
     for mat, high, width, thick, depth, bevel in [
         (bottle, 4.29, 10.82, 1.0, 5.72, 0.16),
         (cream, 4.82, 10.9, 0.26, 5.77, 0.08),
@@ -466,7 +480,11 @@ def town(a, w):
     height = 0.076 * belt(ss, *TOWN, 2.0)
     lane = np.linspace(-9.24, 9.24, 5)
     pos = np.array([[w.point(s, x, y) for x in lane] for s, y in zip(ss, height)])
-    vv, uu = np.meshgrid((lane + 9.24) / 18.48, (ss - ss[0]) / 23.69)
+    # Three lengths of the same woven print. Turn the centre repeat so
+    # every little road runs cleanly across a join. Only the UVs change.
+    distance = np.linspace(0.0, 3.0, len(ss))
+    repeat = 1.0 - np.abs(distance % 2 - 1.0)
+    vv, uu = np.meshgrid((lane + 9.24) / 18.48, 0.002 + 0.996 * repeat)
     with lays(a, Coating.CLOTH):
         a.grid(school(3), pos, np.stack([vv, uu], axis=-1))
     for j in [0, -1]:

@@ -4,6 +4,7 @@ from math import ceil
 from house import *
 import roadway as surface
 from roadway import Course, Coating, lays
+from track_stock import ruler
 from paths import WAYS, belt, MOON, RAIL, TOWN, TV, SNOOZE, REWIND
 from thrum_pipeline.asset.fabrication.sweep import ribbon
 
@@ -364,7 +365,10 @@ def bridge(a, w, side):
     l = [w.point(d, x - 3.85) for d in s]
     r = [w.point(d, x + 3.85) for d in s]
     with lays(a, Coating.RULE):
-        ribbon(a, wood, s, l, r, (8.0, 12.0))
+        if w.k == 0:
+            ribbon(a, ruler(), s, l, r, (5.8, 8.8))
+        else:
+            ribbon(a, wood, s, l, r, (8.0, 12.0))
     ribbon(a, wood, s, l, np.array(l) - Y * 0.481, reverse=True)
     ribbon(a, wood, s, r, np.array(r) - Y * 0.481)
     ribbon(

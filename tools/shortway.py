@@ -2,6 +2,7 @@
 
 from play import *
 from paths import smooth
+from track_stock import ruler
 from thrum_pipeline.asset.fabrication.sweep import basis
 from deliver import pack
 from atelier import *
@@ -136,7 +137,7 @@ def board(a, w, begin, end, cover=False):
     paint = sw("Painted bevel", 0x034E58, 0.285)
     rim = sw("Measuring edge", 0xFFC72A, 0.4)
     with lays(a, Coating.CUT):
-        ribbon(a, wood, s, low, high, (7.0, 17.0))
+        ribbon(a, ruler(), s, low, high, (5.8, 8.8))
     ribbon(a, paint, s, low - Y * 0.32, high - Y * 0.32, (7.0, 17.0), reverse=True)
     for i, edge in enumerate(corners):
         ribbon(a, paint, s, edge - Y * 0.31, edge, reverse=bool(i))

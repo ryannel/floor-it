@@ -11,6 +11,7 @@ import numpy as np
 from atelier import box_paper, indigo, stock
 from house import Y, sw, line, part
 from storybooks import book
+from track_stock import pressed_board
 from roadway import lays, Coating
 from thrum_pipeline.asset.fabrication.sweep import ribbon
 
@@ -130,7 +131,9 @@ def ramp(a, w, j):
         for side in (-1, 1)
     ]
     with lays(a, Coating.RAMP):
-        ribbon(a, PAPER, s, left, right, metres=(j.width * 1.12, j.ramp * 1.11))
+        ribbon(
+            a, pressed_board(), s, left, right, metres=(j.width * 1.12, j.ramp * 1.11)
+        )
         ribbon(
             a,
             underside(),
