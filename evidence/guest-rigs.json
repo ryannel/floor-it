@@ -2,8 +2,8 @@
   {
     "name": "Skipper",
     "triangles": 20565,
-    "bytes": 6312528,
-    "sha256": "eb8841cfb62ddfd31850c700ec04ff2c3043311eba320e7137061908dec4bba9",
+    "bytes": 6314192,
+    "sha256": "dc8a14d08cca9d4788a90510d1c912dc1a1f852d742e259bcd9ac4614e754258",
     "joints": [
       {
         "key": "bonnet",
@@ -33,8 +33,8 @@
   {
     "name": "Scoops",
     "triangles": 19460,
-    "bytes": 8529320,
-    "sha256": "29df734e70935fc0509ad266b13eb19138b0c36f28e9273b8f3213e9d23674f8",
+    "bytes": 8529756,
+    "sha256": "5229a20bd94fe4ed4e8b1bb8f1f4225aabd4ea6c6df669dfedb2163aec9ea41e",
     "joints": [
       {
         "key": "left",
@@ -156,8 +156,8 @@
   {
     "name": "Orbit",
     "triangles": 15176,
-    "bytes": 5847848,
-    "sha256": "b443768b3b1b4f14abeb2364a73d303c0e126db674359c33aae149990b75af76",
+    "bytes": 5847836,
+    "sha256": "d144f3f3748b68fcbf5c7e434186a0fec4ef24ce70080af02a231407b37fe8d8",
     "joints": [
       {
         "key": "bubble",
@@ -187,8 +187,8 @@
   {
     "name": "Chomp",
     "triangles": 18128,
-    "bytes": 6332572,
-    "sha256": "2ed0be847fac0a316c4b959d3b4614ff184746322724367d6158c4121e3a9cc4",
+    "bytes": 6332604,
+    "sha256": "7ae01b7db0aafaadc42a8cb7f4171bfc89efe1e00b4f392c8601d659ed93991a",
     "joints": [
       {
         "key": "jaw",
@@ -241,8 +241,8 @@
   {
     "name": "Cabbie",
     "triangles": 21287,
-    "bytes": 5499548,
-    "sha256": "e787b13a48d6c707fad5469e46bf48697b76d86f1c420165eb6b054ca2cd7470",
+    "bytes": 5504608,
+    "sha256": "0d95f4d21b7a2c8a64018661e530f6572d44593686c71f659f8ca38386c9c4f1",
     "joints": [
       {
         "key": "left",
@@ -341,8 +341,8 @@
   {
     "name": "Whistle",
     "triangles": 21259,
-    "bytes": 7213624,
-    "sha256": "b331a530476865dafcc4fed24c5a719ec3548e6ce15ce961a4181fb7636b27d1",
+    "bytes": 7213684,
+    "sha256": "0c00785c7c8fc3beae495af5ab1d16d6b05114045947d700e75361845f69c34e",
     "joints": [
       {
         "key": "firebox",
@@ -395,8 +395,8 @@
   {
     "name": "Five Alarm",
     "triangles": 24965,
-    "bytes": 5673624,
-    "sha256": "af5458ba7bb281f31ced85cc934bf57b3a8fa8f23b9a8a2abae0192e0caff288",
+    "bytes": 5678376,
+    "sha256": "715c7ebcbdae3400a301f8a10c04717ded5c0346b49e079f19ffa229e75bcb9a",
     "joints": [
       {
         "key": "left",
@@ -494,9 +494,9 @@
   },
   {
     "name": "Static",
-    "triangles": 19792,
-    "bytes": 6068476,
-    "sha256": "5e4cc429ce2f2ee8f2eb847e027d03c7da1d568511423307deed72e555c17fcc",
+    "triangles": 20054,
+    "bytes": 6081084,
+    "sha256": "f923146e2722f117c7da2d88e37cde5b81c11d718ef2b097e1c582787a8c85fc",
     "joints": [
       {
         "key": "bubble",
@@ -549,8 +549,8 @@
   {
     "name": "Matchstick",
     "triangles": 20537,
-    "bytes": 8352680,
-    "sha256": "f053bd4b78453bc84d2776e9f1d812eaca1a80e6d71b7f7dc3d7fd5bdeb70a34",
+    "bytes": 8353524,
+    "sha256": "cc386217d910293efc3b5fb75684c204577dffb43fdbb3d4d0152b685238652a",
     "joints": [
       {
         "key": "boot",
@@ -626,8 +626,8 @@
   {
     "name": "Kickflip",
     "triangles": 21118,
-    "bytes": 4058816,
-    "sha256": "e3d7b2d7818e1defcacddb44bcf58f10340ab1f9efda4e185cf9f16ef04bc912",
+    "bytes": 4058812,
+    "sha256": "5f0c2c790b7501aad184886fe7f1535b05385d4879e72b7cfeb1c851e0a694f6",
     "joints": [
       {
         "key": "tongue",
@@ -657,8 +657,8 @@
   {
     "name": "Dodgem",
     "triangles": 19333,
-    "bytes": 8268932,
-    "sha256": "77656973cf59d7894f170ca0331ee4f7ebef945c5cec98ae26741283fda9e4eb",
+    "bytes": 8268924,
+    "sha256": "166e55d2a19f9f0ef00996866bd1a2fef4d7480fe84e27b50bd223143a1e98b8",
     "joints": [
       {
         "key": "flag",
@@ -687,9 +687,9 @@
   },
   {
     "name": "Sunset",
-    "triangles": 22651,
-    "bytes": 8428192,
-    "sha256": "f87bcba333d5f013c4bf072b4e0a7a7354f88b366961996e10989f15b37a12ae",
+    "triangles": 22655,
+    "bytes": 8431220,
+    "sha256": "7ac804464aa5804afe986eb0469a92609f509adf6fd01030478a408a239093b9",
     "joints": [
       {
         "key": "left",
@@ -834,8 +834,8 @@
   {
     "name": "Splinter",
     "triangles": 19379,
-    "bytes": 7523356,
-    "sha256": "952a040b8863260b3062cffccf20268911d3b4bd8cf1b224424c793a19939916",
+    "bytes": 7524796,
+    "sha256": "40d9c0d4a645f9765a98c383d7df2cad6e90ce394f82bb3f4a4cb60a5684bb0a",
     "joints": [
       {
         "key": "bonnet",
@@ -888,8 +888,8 @@
   {
     "name": "Blue Streak",
     "triangles": 23653,
-    "bytes": 7356876,
-    "sha256": "0ae811debcfab73135d2e8a0ec39f8119357d0593f29fb321ded3ff2f32bea22",
+    "bytes": 7360168,
+    "sha256": "6c870d065d6fe60fcfc3b4b0398206e4aec9db9004aa6c9e7a47d64ab6388260",
     "joints": [
       {
         "key": "left",

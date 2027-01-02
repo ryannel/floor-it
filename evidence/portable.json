@@ -1,9 +1,9 @@
 [
   {
     "name": "Button",
-    "triangles": 23991,
-    "bytes": 6840460,
-    "sha256": "51402357370094210e8ba4847b3cd7a097b1ef7e5aa69a266c44ba597be838e2",
+    "triangles": 24021,
+    "bytes": 6843912,
+    "sha256": "93262e05e19acbe526893afae2e1128c38a6a86efa5c715ca7491b3eef981eda",
     "joints": [
       {
         "key": "bonnet",
@@ -102,8 +102,8 @@
   {
     "name": "Special Delivery",
     "triangles": 23630,
-    "bytes": 6355472,
-    "sha256": "132a41c35b3c8efd5db7e5c3247ec7be2048427cf368ab08662a3b0684f6451e",
+    "bytes": 6357760,
+    "sha256": "5632616bc112810b6c25b428f2b1fe66597dced7f99e560eb163cadf8d3a0a29",
     "joints": [
       {
         "key": "bonnet",
@@ -225,8 +225,8 @@
   {
     "name": "Red Racer",
     "triangles": 14325,
-    "bytes": 4889100,
-    "sha256": "4e93880747f1ca4b72ed66ba0b4150d10ff3089c07ec1f61f99d1a002447cc1a",
+    "bytes": 4889216,
+    "sha256": "f0887e5be2d6353732599aae5f7201e616032495b4c7bdaf75e5d4435a74e455",
     "joints": [
       {
         "key": "bonnet",
@@ -256,8 +256,8 @@
   {
     "name": "Grape Stomper",
     "triangles": 22421,
-    "bytes": 5498460,
-    "sha256": "dc8706411a3eff2e3964beaa70539119c90a5dd1c01b07367af51c1b3d782e26",
+    "bytes": 5498676,
+    "sha256": "becf8515032c60aa3459d0c1dc582f6b65018f0525844b00144a7525f73b2ca3",
     "joints": [
       {
         "key": "tailgate",
@@ -355,9 +355,9 @@
   },
   {
     "name": "Tangerine",
-    "triangles": 16583,
-    "bytes": 6173932,
-    "sha256": "c4168d353a89062b032b24f1c1deb1881b880ea043cd2e594f068d5532091882",
+    "triangles": 16211,
+    "bytes": 6165996,
+    "sha256": "cdb2d233c2d081b986723040060097de31168d4a187011c1d20b0a6cbc0321be",
     "joints": [
       {
         "key": "bonnet",
@@ -475,9 +475,9 @@
   },
   {
     "name": "Top Dog",
-    "triangles": 19779,
-    "bytes": 4249884,
-    "sha256": "e4156af203948fedad14bd6ff4f8242dc38d47f92ac5eed51530ea3200824b67",
+    "triangles": 20171,
+    "bytes": 4259108,
+    "sha256": "b51e1fe96c289a765039fa1ddf0acba517f11e1c9172eb2a6ebf5cc25898d37f",
     "joints": [
       {
         "key": "bonnet",

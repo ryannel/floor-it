@@ -1,10 +1,10 @@
 {
-  "sha256": "7138076027f9ed89b6cb62512ac82d172e1f26357ebed4f2cf7d0630d9f4d06b",
-  "size": 18614665,
+  "sha256": "9144b41d2a81b2d45a3dd0feee353ffb4245d638755964b92177f8fc5ce7e86f",
+  "size": 18597848,
   "assets": [
     {
       "name": "Button",
-      "triangles": 23991,
+      "triangles": 24021,
       "controls": 15,
       "hinges": {
         "checks": 78,
@@ -72,7 +72,7 @@
     },
     {
       "name": "Tangerine",
-      "triangles": 16583,
+      "triangles": 16211,
       "controls": 15,
       "hinges": {
         "checks": 78,
@@ -89,7 +89,7 @@
     },
     {
       "name": "Top Dog",
-      "triangles": 19779,
+      "triangles": 20171,
       "controls": 12,
       "hinges": {
         "checks": 52,
