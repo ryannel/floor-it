@@ -37,7 +37,7 @@ impl RoadSound {
                 side = if k % 2 == 0 { -1. } else { 1. };
             }
             let index = match surface {
-                Cloth => 0,
+                Cloth | Shag | Quilt | Fleece => 0,
                 Soil => 1,
                 Milk => 2,
                 Ruler | Cut => 3,

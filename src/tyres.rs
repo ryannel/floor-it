@@ -44,6 +44,23 @@ pub struct Running {
 }
 
 impl Surface {
+    /// Resistance from bending the tufts ahead of the tyre. Wide treads
+    /// bridge the pile. At walking pace the driver can simply roll out.
+    fn brush(self, k: Kit, speed: f32) -> f32 {
+        if !self.pile() {
+            return 0.;
+        }
+        let car = k.setup();
+        let tread = if car.chunky() {
+            0.82
+        } else if car.style == super::handling::Style::Rally {
+            0.90
+        } else {
+            1.
+        };
+        tread * (1.45 + 10.4 * (speed / 24.).powi(2).min(1.7))
+    }
+
     // Friction multiplier and the speed a coating costs at cruise. A deep tread
     // can bite into the molehills, but it doesn't help on glazed kitchen tile.
     pub fn tyre(self, k: Kit) -> (f32, f32) {
@@ -62,6 +79,7 @@ impl Surface {
             Self::Tape => (1.052, 0.16),
             Self::Ruler | Self::Cut => (0.961, 0.0),
             Self::Card => (1.04, 0.18),
+            Self::Shag | Self::Quilt | Self::Fleece => (0.945, 0.),
             Self::Cloth => (1.128, if truck { 0.96 } else { 1.86 }),
             Self::Soil => {
                 if truck {
@@ -185,10 +203,12 @@ impl Driver {
                 continue;
             }
             let (mut mu, mut loss) = patch.material.tyre(k);
+            let mut brush = patch.material.brush(k, ground_speed);
             if let Some(other) = patch.partner {
                 let (m, l) = other.tyre(k);
                 mu = (mu + m) * 0.5;
                 loss = (loss + l) * 0.5;
+                brush = (brush + other.brush(k, ground_speed)) * 0.5;
             }
             let front = i < 2;
             let static_load = 0.5 * (if front { s.b } else { -s.f }) / (s.b - s.f);
@@ -223,7 +243,7 @@ impl Driver {
                     10.64 - (9.43 - 1.42 * car.front) * slick
                 },
             ];
-            drag += static_load * loss;
+            drag += static_load * loss + share.min(0.37) * brush;
             hill[0] += share * 9.80665 * forward.dot(patch.normal);
             hill[1] += share * 9.80665 * right.dot(patch.normal);
         }
@@ -287,8 +307,11 @@ impl Driver {
         for _ in 0..STEPS {
             let [u, v] = motion.velocity;
             let speed = u.hypot(v);
-            let contact_loss =
-                (warm.drag + ask.rough) * METRE + motor.rolling * 9.80665 * weight.min(1.37);
+            let contact_loss = if rolling {
+                (warm.drag + ask.rough) * METRE
+            } else {
+                0.
+            } + motor.rolling * 9.80665 * weight.min(1.37);
             let drag = wind * speed + mass * contact_loss / speed.max(0.146);
             // The body sees crosswind at its centre of pressure, behind
             // the mass centre. This weathercocks the car in flight without

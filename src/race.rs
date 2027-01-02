@@ -1601,7 +1601,21 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
         }
         p.x += dt * p.dx * (p.speed * 0.354).min(1.);
     }
-    let shoulder = if w.id < 3 {
+    // In the bedroom, the tape is a suggestion. The wheels pay only
+    // for the surfaces they roll on. A clean run across bare boards is
+    // just as fast whichever side of the tape you are on.
+    let shoulder = if w.id == 0 {
+        if was_grounded
+            && p.ground
+                .iter()
+                .enumerate()
+                .any(|(i, f)| p.springs.contacts & (1 << i) != 0 && f.material.pile())
+        {
+            1.
+        } else {
+            0.
+        }
+    } else if w.id < 3 {
         smooth((p.x.abs() - 8.15) / 6.8)
     } else {
         smooth((p.x.abs() - 5.4) / 0.76)
@@ -1609,14 +1623,28 @@ fn advance(p: &mut Driver, w: &Track, k: Kit, mut a: Input, can_cut: bool) -> Ro
     let outside = shoulder > 0.07;
     p.clean = if outside { 0. } else { (p.clean + dt).min(3.) };
     let dirt = car.dirt;
-    let rough = dirt * shoulder * if w.id < 3 { 3.15 } else { 3.59 };
+    let rough = dirt
+        * shoulder
+        * match w.id {
+            0 => 0.,
+            1 | 2 => 3.15,
+            _ => 3.59,
+        };
     if outside && p.speed > 8. {
         p.grit = 0.134;
     }
     if w.id >= 3 && p.dx.abs() > 7.1 && (bend.abs() > 0.014 || brake > 0.1) && was_grounded {
         p.skid = 0.273;
     }
-    let corner = bend.abs().min(0.06);
+    // The power curve depends on the arc the car is actually driving.
+    // In particular a straight line on the boards past the end of the
+    // tape cannot make a straight-line specialist gain a step of power.
+    let corner = if w.id == 0 {
+        p.tyres.yaw_rate.abs() / p.speed.max(5.4)
+    } else {
+        bend.abs()
+    }
+    .min(0.06);
     let bonus = car.rhythm(p, brake, corner);
     let corner_speed =
         23.86 + car.trim + bonus - corner * car.corner - car.scrub * p.steer.abs() - rough;

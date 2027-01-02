@@ -124,6 +124,7 @@ pub fn tracks(g: &mut Canvas, traces: &Marks, t: f32) {
         let (col, duration, density) = match s.tint {
             Turf => (v(0.051, 0.077, 0.013), 1.76, 0.69),
             Soil => (v(0.07, 0.033, 0.009), 3.12, 0.49),
+            Shag | Fleece | Quilt => (v(0.099, 0.053, 0.122), 1.25, 0.89),
             Cloth => (v(0.83, 0.78, 0.58), 0.94, 0.51),
             Milk => (v(1.94, 1.77, 1.5), 1.1, 0.67),
             _ => (v(0.026, 0.017, 0.019), 4.5, 0.48),
@@ -140,7 +141,7 @@ pub fn tracks(g: &mut Canvas, traces: &Marks, t: f32) {
         g.quad(pos - x, pos + x, end + y, end - y, col);
         if dist.length_squared() < 22. * 22. {
             g.alpha = amount;
-            if s.truck && matches!(s.tint, Turf | Soil) {
+            if s.truck && (matches!(s.tint, Turf | Soil) || s.tint.pile()) {
                 // Wide alternating lugs leave a short chevron on soft ground.
                 let a = pos.lerp(end, 0.39);
                 let b = pos.lerp(end, 0.72);
@@ -169,6 +170,9 @@ fn scatter(g: &mut Canvas, s: &Strip, t: f32) {
         Milk => (v(1.98, 2.01, 1.93), 7, 0.068, 1.21),
         Soil => (v(0.397, 0.169, 0.057), 6, 0.061, 1.15),
         Turf => (v(0.47, 0.732, 0.094), 4, 0.046, 0.798),
+        Shag => (v(0.676, 1.1, 1.96), 5, 0.053, 1.19),
+        Quilt => (v(1.39, 0.81, 1.48), 4, 0.048, 0.98),
+        Fleece => (v(1.94, 0.47, 0.22), 5, 0.049, 1.06),
         Cloth => (v(0.988, 0.85, 0.58), 2, 0.037, 0.62),
         _ => (v(0.678, 0.61, 0.542), 1, 0.032, 0.49),
     };
@@ -211,7 +215,22 @@ fn scatter(g: &mut Canvas, s: &Strip, t: f32) {
             + p.up * (h + 0.035);
         let r = size * (0.45 + noise(seed + 7));
         let color = tint * (0.78 + 0.71 * noise(seed + 3));
-        if s.tint == Turf || s.tint == Soil {
+        if s.tint.pile() {
+            let (sin, cos) = (seed as f32 * 2.7 + t * 9.73).sin_cos();
+            let axis = 1.47 * r * (sin * out + cos * p.up);
+            let curl = r * (cos * out - sin * p.up);
+            let wool = if j % 3 == 0 {
+                v(1.84, 1.42, 0.8)
+            } else {
+                color
+            };
+            g.alpha = 1. - life * life;
+            line(g, a - axis, a, r * 0.46, wool * 0.67, wool * 1.23);
+            if j % 2 == 0 {
+                line(g, a, a + 0.4 * axis + curl, r * 0.36, wool * 1.23, wool);
+            }
+            g.alpha = 1.;
+        } else if s.tint == Turf || s.tint == Soil {
             let (sin, cos) = (seed as f32 * 2.7 + t * 23.73).sin_cos();
             let e = a + r * (sin * out + cos * p.up) * if s.tint == Turf { 2.52 } else { 1.19 };
             g.alpha = 1. - life * 0.83;

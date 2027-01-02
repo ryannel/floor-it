@@ -42,6 +42,7 @@ fn corner(r0: &Race, toy: usize, case: &str, stations: [f32; 4], depth: f32, loo
     let mut old = p;
     let mut moved = 0_f32;
     let mut off = 0_f32;
+    let diagnostics = std::env::var_os("SHOW_CUT").is_some();
     let mut width = 0.;
     let mut exit = 0.;
     let step = 6;
@@ -73,7 +74,7 @@ fn corner(r0: &Race, toy: usize, case: &str, stations: [f32; 4], depth: f32, loo
         p = r.players[0];
         let after = p.frame(w);
         let ds = after.at.distance(sight.at);
-        if std::env::var_os("SHOW_CUT").is_some() && ds > 0.6 && ds - (old.speed * STEP) > 0.21 {
+        if diagnostics && ds > 0.6 && ds - (old.speed * STEP) > 0.21 {
             eprintln!(
                 "{case} toy {toy} {depth} t{total:.2} {ds:.3}m d{:.2}->{:.2}, x{:.2}->{:.2} free {}>{} hit {}>{} {}/{} pos {:?}->{:?}",
                 old.d,

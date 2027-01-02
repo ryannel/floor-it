@@ -24,6 +24,9 @@ pub enum Surface {
     Cloth,
     Soil,
     Milk,
+    Shag,
+    Quilt,
+    Fleece,
 }
 
 /// Directions for the cylinder sweep at a moving knuckle.
@@ -36,10 +39,14 @@ enum Sweep {
 }
 
 impl Surface {
+    pub fn pile(self) -> bool {
+        matches!(self, Self::Shag | Self::Quilt | Self::Fleece)
+    }
+
     fn from_tag(tag: u32) -> Self {
         use Surface::*;
         [
-            Air, Oak, Tile, Turf, Tape, Ruler, Card, Cut, Cloth, Soil, Milk,
+            Air, Oak, Tile, Turf, Tape, Ruler, Card, Cut, Cloth, Soil, Milk, Shag, Quilt, Fleece,
         ][tag as usize]
     }
 }

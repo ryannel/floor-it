@@ -37,6 +37,9 @@ class Coating(IntEnum):
     CLOTH = 8
     SOIL = 9
     MILK = 10
+    SHAG = 11
+    QUILT = 12
+    FLEECE = 13
 
 
 class Course(Assembly):

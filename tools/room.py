@@ -150,37 +150,6 @@ def pictures(a,x,z,r=0.,seed=0):
         decal(a,artwork(i+seed),p,b[0]*23.,b[1]*26.)
         for t in (1,-1):a.box(tape,p+q[2]*.019+b[0]*7.4*t+b[1]*13.,(5.,2.125,.17),b)
 
-def rug(a,c,rad,seed=7):
-    n=512
-    g=np.random.default_rng(seed)
-    z,x=np.indices((n,n))/n*2.-1.
-    d=np.hypot(x,z)
-    stars=np.zeros_like(d,dtype=bool)
-    d2=np.mod(np.arctan2(z,x)+pi/17,tau/17)-pi/17
-    x2=d*np.cos(d2)-.754
-    z2=d*np.sin(d2)
-    stars|=np.hypot(x2,z2)<(.077+np.cos(np.arctan2(z2,x2)*5.)*.037)
-    stars|=(abs(d-.915)<.022)|(abs(d-.575)<.018)|(abs(d-.507)<.009)
-    f=scatter(n,95,(53,128,255,381))
-    img=mix(0x1b62a0,0xffd393,stars)+(f*16)[...,None]
-    m=Finish("Star rug",roughness=.97,diffuse=img,normal=relief(f,1.35))
-    p=np.asarray(c)+Y*.407
-    cyl(a,night,p-.219*Y,rad*.998,.353,Y,84)
-    t=np.linspace(0,tau,129)
-    xyz=p+rad*(X*np.cos(t[:,None])-Z*np.sin(t[:,None]))
-    uv=np.stack([.5+.5*np.cos(t),.5-.5*np.sin(t)],axis=-1)
-    a.mesh(m,np.vstack([p,xyz]),np.tile(Y,(130,1)),np.vstack([[.5,.5],uv]),[[0,i+1,i+2]for i in range(128)])
-    count=22500
-    r=(1.-g.random(count)**1.926)*rad
-    t=g.uniform(0,tau,count)
-    x,z=r*np.cos(t),r*np.sin(t)
-    roots=p+X*x[:,None]+Z*z[:,None]-Y*.09
-    ice=stars[np.clip(np.int32((z/rad+1)*n*.5),0,n-1),np.clip(np.int32((x/rad+1)*n*.5),0,n-1)]
-    for key in [True,False]:
-        selected=roots[ice==key]
-        d=Y*g.uniform(.362,.734,(len(selected),1))+g.normal(size=selected.shape)*.097
-        tufts(a,sw("Pile",0xfbd594 if key else 0x2266a1,.934,two_sided=True),selected,d,.156,normals=unit(d),seed=seed,segments=1)
-    line(a,orange_pen,[p+(rad+.097)*(cos(t)*X-sin(t)*Z)-Y*.14 for t in np.linspace(0,tau,148)],.259,8)
 def fairy(a,x0,x1,y,z,drop,n,skip=None):
     t=np.linspace(0.,1.,n+1)
     c=np.stack([x0+(x1-x0)*t,y-4.*t*(1.-t)*drop,z+t*0.],axis=-1)
@@ -250,8 +219,9 @@ def bedroom():
     part(a,plant,(-13.,0.,-129.),np.eye(3),10.32)
     part(a,plant,(19.,0.,87.),np.eye(3),6.287)
     part(a,plant,(224.,0.,80.),np.eye(3),9.43)
-    # A soft inside edge near the first bend.
-    rug(a,(28.32,.0,-12.1),18.95)
+    # The throws are a visible driving surface.
+    from pile import dress
+    dress(a, w)
     props(a,w)
     street(a,w)
     import finish_line

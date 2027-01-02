@@ -142,6 +142,7 @@ impl Marks {
                         match actual {
                             Turf => 0.28 + 0.17 * load,
                             Cloth => 0.09 + 0.08 * load,
+                            Shag | Quilt | Fleece => 0.18 + 0.16 * load,
                             _ => 0.,
                         },
                     )
@@ -178,6 +179,7 @@ impl Marks {
                     Soil => 0.76,
                     Turf => 0.38,
                     Cloth => 0.16,
+                    Shag | Quilt | Fleece => 0.61,
                     _ => 0.,
                 });
                 self.trail.push_back(Strip {

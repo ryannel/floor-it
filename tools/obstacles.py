@@ -33,7 +33,9 @@ SCENES = [
 ]
 SOFT = {
     "Pile",
-    "Star rug",
+    "Saturday knits",
+    "Fleece piping",
+    "Fleece",
     "Star quilt",
     "Thread",
     "Fibres",
@@ -100,12 +102,6 @@ def make(w):
         keep = x > 7.23
         if w.k != 0:
             keep &= x < 27.0
-        if w.k == 0:
-            # Small ink, tape and greenery are soft. The circular bedside rug
-            # is a drivable contact surface, including its stitched hem.
-            if name == "bedroom":
-                circle = np.linalg.norm(mid - [28.32, -12.1], axis=1)
-                keep &= ~((abs(circle - 18.95) < 0.46) & (data["tag"] == 4))
         raw.append(data[keep])
         print(name, len(raw[-1]), "scenery sections")
     for kind, ss, edges, _ in pieces(w):

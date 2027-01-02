@@ -103,6 +103,69 @@ fn the_two_people_have_a_match_even_when_a_guest_wins() {
     assert_eq!(r.duel_winner(), None);
 }
 
+#[test]
+fn the_ground_under_the_wheels_is_what_costs_time() {
+    use Surface::{Fleece, Oak, Quilt, Shag};
+    use race::road::Surface;
+    let mut base = go(0, false);
+    base.players[1].finish = Some(0.);
+    for toy in 0..6 {
+        let k = Kit::new(toy);
+        let sample = |d: f32, x: f32, speed: f32, material: Surface| {
+            let mut r = base;
+            r.kit[0] = k;
+            let mut p = Driver {
+                d,
+                x,
+                speed,
+                clean: 2.,
+                ..Default::default()
+            };
+            p.repose(r.track(), k);
+            assert!(
+                p.ground.iter().all(|f| f.material == material),
+                "{} {d} {x} expected {material:?} {:?}",
+                k.name(),
+                p.ground.map(|f| f.material)
+            );
+            r.players[0] = p;
+            for _ in 0..25 {
+                r.tick([
+                    Input {
+                        gas: 1.,
+                        ..Default::default()
+                    },
+                    Input::default(),
+                ]);
+            }
+            let p = r.players[0];
+            assert_eq!(p.contact.resets, 0);
+            p
+        };
+        let open = sample(33., -11.8, 24., Oak);
+        let taped = sample(33., -1.8, 24., Oak);
+        assert!(
+            (taped.speed - open.speed).abs() < 0.022,
+            "{} {} {}",
+            k.name(),
+            open.speed,
+            taped.speed
+        );
+        for (d, material) in [(122., Shag), (402., Quilt), (792., Fleece)] {
+            let cut = sample(d, 11., 24., material);
+            assert!(
+                open.speed - cut.speed > 0.6 && cut.speed > 18.,
+                "{} {d} {} {}",
+                k.name(),
+                open.speed,
+                cut.speed
+            );
+            let start = sample(d, 11., 0., material);
+            assert!(start.speed > 0.3, "{} {d} {}", k.name(), start.speed);
+        }
+    }
+}
+
 use super::*;
 use race::{
     railway::{self, Railway},
