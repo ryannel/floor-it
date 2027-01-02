@@ -5,7 +5,6 @@ use crate::{
     art::{contact as f, course as c},
     powertrain::Voice,
     race::{Impact, Phase, Race},
-    rules::Source,
 };
 use thrum::prelude::*;
 mod banks;
@@ -236,8 +235,19 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
             continue;
         }
         house::events(audio, r, prior, i, g);
+        // Once the first impact has spoken, continuous rubbing belongs
+        // to the tyre and body loops. The other car still gets its own hit.
+        let knock = |a: &mut Audio, clip, level: f32, pitch: f32| {
+            a.play(clip)
+                .at([x, 0., -2.])
+                .radius(15.)
+                .pitch(pitch * rate)
+                .volume((level * g).min(1.))
+                .cooldown_for(i as u64, seconds(0.081))
+                .limit(5);
+        };
         if p.contact.strikes > prev.contact.strikes && p.contact.tag <= 3 {
-            send(
+            knock(
                 audio,
                 car.tap,
                 0.16 + 0.15 * p.contact.flare,
@@ -265,7 +275,7 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
             } else {
                 car.tap
             };
-            send(
+            knock(
                 audio,
                 sound,
                 if traded && !impact {
@@ -275,7 +285,7 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
                 },
                 0.96 + 0.11 * force.min(1.),
             );
-            send(audio, car.loose, 0.168 + 0.13 * force.min(1.), 1.);
+            knock(audio, car.loose, 0.168 + 0.13 * force.min(1.), 1.);
         }
         if v.road.splashes > b.road.splashes {
             send(audio, c::SPLASH, 0.267, 1.486);
@@ -297,7 +307,7 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
                 1.146 - kick * 0.324,
             );
             if kick > 0.66 {
-                send(audio, car.loose, 0.125, 1.107);
+                knock(audio, car.loose, 0.125, 1.107);
             }
         }
         if p.land > prev.land {
@@ -378,23 +388,6 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
             )
         }
         0 if ride == 4 => (c::BOAT, 0.184 * v.drive, gear * (0.795 + 0.176 * v.rpm)),
-        0..=3 => {
-            let (amount, rate) = v.band(index, i);
-            let character = [0.983, 1.05, 0.944, 1.048, 0.958, 1.013][v.toy];
-            let engine = character
-                * v.drive
-                * (1. + 0.042 * v.boost)
-                * (1. - 0.18 * v.corner.max(v.braking).max(v.scrape).min(1.));
-            (
-                car.rev[index],
-                if ride < 3 {
-                    amount * engine * 0.815
-                } else {
-                    0.
-                },
-                rate,
-            )
-        }
         4 => (
             car.roll,
             0.18 * v.roll * ground * (1. - 0.49 * v.rough),
@@ -441,56 +434,98 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
         _ => (car.rev[0], 0., 1.),
     }
 }
-pub fn motors(s: Screen<Session>, sources: Query<(Entity, &Source)>, mut shown: Shown<Sound>) {
+// A layer name plus a driver is the voice. The same clip can be at idle
+// on one side and fully wound up on the other, or silent in the air.
+pub fn motors(s: Screen<Session>, mut audio: Audio) {
     let r = &s.race;
-    for (e, source) in &sources {
-        if source.0 == 36 {
-            let (clip, level) = house::stereo(r);
-            shown.of(e).clip(clip).volume(level);
-            continue;
-        }
-        if source.0 > 36 {
-            // Shared stereo perspective on the pack. Give each AI its
-            // own intake pulse from the very same crank that starts it
-            // moving. As the grid spreads, cross to the closest pursuers.
-            let j = (source.0 - 36) as usize;
-            let grid = grid_level(r);
-            if j < r.humans() || j >= r.active() || grid <= 0. {
-                shown.of(e).off();
-                continue;
-            }
+    let (clip, room) = house::stereo(r);
+    if room > 0.0001 {
+        audio.layer(SoundLayer::new("room").volume(room), clip);
+    }
+    let grid = grid_level(r);
+    if grid > 0. {
+        // The entire pack revs on the same clock that controls the clutch.
+        // Fade to the closest pursuer at each ear when the rows break up.
+        for j in r.humans()..r.active().min(8) {
             let p = &r.players[j];
             let (n, ratio) = rival(r.kit[j]);
-            let q = (p.x * 0.59).clamp(-2.39, 2.39);
+            let x = (p.x * 0.59).clamp(-2.39, 2.39);
             let u = p.power.rev.clamp(0.11, 1.);
             let load = p.power.shaft.throttle.max(p.power.pedal * 0.87);
             let gain = (0.127 + 0.183 * load + 0.167 * u) * grid;
-            shown
-                .of(e)
-                .clip(CARS[n].rev[1])
+            let source = SoundLayer::new("grid")
+                .source(j as u64)
+                .at([x, 0., -2.6])
+                .radius(15.)
                 .pitch((ratio * (0.344 + 2.17 * u)).clamp(0.507, 1.93))
                 .muffled(0.117)
-                .at([q, 0., -2.6])
                 .volume(gain);
-            continue;
+            audio.layer(source, CARS[n].rev[1]);
         }
-        let i = (source.0 % 2) as usize;
-        let j = (source.0 / 2) as usize;
-        let v = &s.voices[i];
-        if !v.active || r.stage == Phase::Pause {
-            shown.of(e).off();
-            continue;
+    }
+    for (i, v) in s.voices.iter().enumerate() {
+        if v.active && r.stage != Phase::Pause {
+            driver(&mut audio, r, v, i);
         }
+    }
+}
+
+fn driver(audio: &mut Audio, r: &Race, v: &Voice, i: usize) {
+    let x = position(r, i);
+    let at = |name, pan| {
+        SoundLayer::new(name)
+            .source(i as u64)
+            .at([x + pan, 0., -2.])
+            .radius(15.)
+    };
+    let gain = if x == 0. { 1. } else { 0.79 };
+    let mut cloth = if !v.bench && r.course == 0 && r.players[i].route > 0 {
+        0.128
+    } else {
+        0.
+    };
+    if !v.bench {
+        cloth += 0.071 * v.road.cloth;
+    }
+    let land = v.bench || r.course < 3;
+    if land {
+        let car = &CARS[v.toy];
+        let character = [0.983, 1.05, 0.944, 1.048, 0.958, 1.013][v.toy];
+        let engine = character
+            * v.drive
+            * (1. + 0.042 * v.boost)
+            * (1. - 0.18 * v.corner.max(v.braking).max(v.scrape).min(1.));
+        let drive = at("drive", 0.)
+            .muffled(0.118 * v.cabin + cloth)
+            .pitch(v.breath(i))
+            .volume(gain * 0.815 * engine);
+        let bank = std::array::from_fn::<_, 4, _>(|j| (crate::powertrain::ANCHORS[j], car.rev[j]));
+        audio.pitched_blend(drive, v.turns(), &bank);
+    }
+    const NAMES: [&str; 18] = [
+        "propeller",
+        "dive",
+        "",
+        "",
+        "road",
+        "wheelspin",
+        "corner",
+        "brake",
+        "scrape",
+        "boost",
+        "wind",
+        "pressure",
+        "pursuit",
+        "floor",
+        "landmark",
+        "draft",
+        "tow",
+        "neighbour",
+    ];
+    for j in if land { 4..18 } else { 0..18 } {
         let (clip, level, rate) = layer(r, v, i, j);
-        let x = position(r, i);
-        let cabinet = if j < 4 { 0.118 } else { 0.236 };
-        let mut cloth = if !v.bench && r.course == 0 && r.players[i].route > 0 {
-            0.128
-        } else {
-            0.
-        };
-        if !v.bench {
-            cloth += 0.071 * v.road.cloth;
+        if level <= 0.0001 {
+            continue;
         }
         let pan = if j == 8 && r.course == 0 && !v.bench && r.players[i].contact.grind > 0. {
             r.players[i].contact.wall_side * 0.934
@@ -505,16 +540,15 @@ pub fn motors(s: Screen<Session>, sources: Query<(Entity, &Source)>, mut shown: 
         } else {
             0.
         };
-        let gain = if x == 0. { 1. } else { 0.79 };
-        shown
-            .of(e)
-            .clip(clip)
-            .at([x + pan, 0., -2.])
+        let cabinet = if j < 4 { 0.118 } else { 0.236 };
+        let source = at(NAMES[j], pan)
             .pitch(rate)
             .muffled(cabinet * v.cabin + cloth)
             .volume(level * gain);
+        audio.layer(source, clip);
     }
 }
+
 pub fn score(s: Screen<Session>, mut music: Screen<Music>) {
     use crate::art::music::*;
     if let Some(cue) = s.race.score() {

@@ -36,7 +36,7 @@ impl Mic {
                 r.elapsed
             };
             let k = r.kit[i];
-            let rpm = k.motor().engine.idle * 1.8_f32.powf(v.rpm);
+            let rpm = k.motor().engine.idle * v.turns();
             write!(
                 self.log,
                 "{frame},{i},{clock:.4},{},{:.1},{:.1},{},{:.0}",

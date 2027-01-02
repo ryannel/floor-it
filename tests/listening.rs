@@ -17,24 +17,25 @@ fn listen(r: &Race, v: &mut Voice, n: u32) {
 }
 
 #[test]
-fn six_rpm_banks_morph_without_a_gain_hole_or_a_pitch_jump() {
+fn six_rpm_banks_cover_idle_to_the_limiter_without_gaps_in_tuning() {
+    // The SDK handles equal power. Give it strictly ordered ratios within
+    // the mixer's 0.5x to 2x range, even with both players' slight detune.
+    use powertrain::ANCHORS;
+    for ab in ANCHORS.windows(2) {
+        assert!((ab[1] / ab[0] - 1.8).abs() < 0.0001);
+    }
     for toy in 0..6 {
         let mut r = drive(toy);
         let mut v = Voice::default();
         for frame in 0..500 {
             r.players[0].speed = (frame as f32 * 0.122).min(41.8);
             v.tick(&r, 0);
-            let power = (0..4).map(|i| v.band(i, 0).0.powi(2)).sum::<f32>();
-            assert!(
-                (power - 1.).abs() < 1e-5,
-                "{toy} rpm {}, power {power}",
-                v.rpm
-            );
-            for j in 1..4 {
-                let a = v.band(j - 1, 0);
-                let b = v.band(j, 0);
-                if a.0 * b.0 > 0.001 {
-                    assert!((a.1 / b.1 - 1.8).abs() < 0.0001);
+            let rpm = v.turns();
+            assert!(rpm.is_finite() && rpm >= 1.);
+            let index = ANCHORS.partition_point(|&a| a < rpm).min(3);
+            for &a in &ANCHORS[index.saturating_sub(1)..=index] {
+                for seat in 0..2 {
+                    assert!((0.5..2.).contains(&(v.breath(seat) * rpm / a)));
                 }
             }
         }
@@ -121,7 +122,7 @@ fn free_revs_on_the_line_never_turn_the_wheels_and_similar_cars_do_not_phase_loc
         }
     }
     assert_eq!(v[0], v[1]);
-    assert_ne!(v[0].band(2, 0), v[1].band(2, 1));
+    assert_ne!(v[0].breath(0), v[1].breath(1));
     assert!(v[0].roll == 0. && v[0].rpm > 2. && v[0].starter == 1);
     let before = v;
     r.stage = Phase::Pause;

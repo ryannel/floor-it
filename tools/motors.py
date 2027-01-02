@@ -28,7 +28,7 @@ BANDS = ("idle", "low", "mid", "high")
 # Target exhaust frequencies are *not* shared across cars. The small
 # four fires twice a turn and the truck four times. For the twelve we
 # listen next to one of the two six-cylinder banks. Adjacent clips have
-# the same crank speed at the same point in Voice::band.
+# the same crank speed at the same point in Voice::turns.
 RATIO = 1.8
 TAKES = [
     # clip, idle shaft RPM, pulses per rev, then (in, out, seconds:Hz).

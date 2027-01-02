@@ -22,6 +22,7 @@ const RATIOS: [[f32; 5]; 6] = [
 // See tools/motors.py. Every car is sampled at four shaft speeds
 // starting at its own idle, each at 1.8 times the previous RPM.
 const BAND_STEP: f32 = 1.8;
+pub const ANCHORS: [f32; 4] = [1., BAND_STEP, 3.24, 5.832];
 const SHIFT: [f32; 6] = [0.122, 0.18, 0.151, 0.208, 0.089, 0.123];
 
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
@@ -379,16 +380,13 @@ impl Voice {
         );
     }
 
-    /// Constant power blend, with just enough runout beyond the highest recording.
-    pub fn band(&self, index: usize, seat: usize) -> (f32, f32) {
-        let d = self.rpm - index as f32;
-        let gain = if index == 3 && d > 0. {
-            1.
-        } else {
-            (smooth(1. - d.abs())).sqrt()
-        };
+    /// Shaft speed relative to idle. The top anchor leaves a little room for overrun.
+    pub fn turns(&self) -> f32 {
+        BAND_STEP.powf(self.rpm)
+    }
+
+    pub fn breath(&self, seat: usize) -> f32 {
         let turn = self.age * (5.17 + seat as f32 * 0.91) + 1.71 * seat as f32;
-        let breath = 1. + 0.009 * turn.sin() + 0.004 * (2.92 * turn).cos() + 0.006 * seat as f32;
-        (gain, breath * BAND_STEP.powf(d.clamp(-1., 1.)))
+        1. + 0.009 * turn.sin() + 0.004 * (2.92 * turn).cos() + 0.006 * seat as f32
     }
 }

@@ -98,6 +98,10 @@ The six dry pulls in `art/audio/raw` and the transmission, wind and contact take
 
 The start has three perspectives. The driver hears the motor under their own foot, the other seat hears its engine across the room, and up to seven rivals share a stereo starting grid. Clutch engagement hands that grid over to the closest pursuer at each ear. The launch limiter leaves a higher band of revs for the first acceleration. Listen for an audible rise with a key held, a chuff on release and the return of the tyres after every jump.
 
+The live mix keeps one virtual listener at the centre of the sofa. Both cameras can turn or travel far apart without flipping the mix. Each seat owns named sound layers. The engine is `drive` and the engine mixer follows the ratio between the shaft RPM and that toy's idle. The blend plays the two adjacent recordings with equal power, tuning both to the same target. Repeated impact clips have their own 81 ms gap per driver. Two people choosing the same car still hear separate collisions.
+
+Pass `--thrum-listen-only 'layer[0]:drive'` to the game while making a listening pass to hear only the left motor. Use `layer[1]:drive` for the right, or replace `drive` with `road`, `wheelspin`, `corner`, `brake`, `scrape`, `pressure` or `boost` to hear a specific response from that seat. Use the same controller file and frame plan for each pass. See `tools/geartrial.py` for complete paired drives with a `mic.csv` alongside each one.
+
 ## Bigger than the toys
 
 A single room surrounds both drivers. Its air and distant life play once in stereo. Contact, a nearby threat and whatever the driver is doing travel with that driver's side. In solo mode the driver comes back to the middle. Louder and brighter mean nearer. The near field should always tell you which object you touched.

@@ -9,14 +9,11 @@ pub const GUEST_END: usize = 900 + GUEST_STRIDE * guests::CARS.len();
 #[derive(Component)]
 pub struct Item(pub u32);
 #[derive(Component)]
-pub struct Source(pub u32);
-#[derive(Component)]
 pub struct Fairy;
 pub fn world(scene: &mut Scene) {
     scene.on_enter(init);
 }
 fn init(mut e: Entities) {
-    use crate::art::motors::BUTTON_IDLE;
     // Fixed pools of light under the bed. These share the scenery, so a car
     // passing the other driver never takes its light away.
     for (tint, x, y, z) in [
@@ -42,30 +39,6 @@ fn init(mut e: Entities) {
             Fairy,
         ));
     }
-    // The local view assigns recordings, gains and positions to a small,
-    // fixed pool, including when both drivers choose the very same chassis.
-    for j in 0..18 {
-        for seat in 0..2 {
-            e.spawn((
-                Transform3d::at(seat * 2 - 1, 0, -2),
-                Source(2 * j as u32 + seat as u32),
-                Sound::looping(BUTTON_IDLE).radius(15),
-            ));
-        }
-    }
-    // Seven shared motors cover an eight-car grid even in solo play.
-    for j in 1..8 {
-        e.spawn((
-            Transform3d::at(0, 0, -2),
-            Source(36 + j),
-            Sound::looping(BUTTON_IDLE).radius(15),
-        ));
-    }
-    // A single, unplaced stereo field around both players.
-    e.spawn((
-        Source(36),
-        Sound::looping(crate::art::roomsound::BEDROOM).everywhere(),
-    ));
     use crate::art::moving::{CRADLE, ROLLER, STAND};
     e.spawn((Transform3d::ORIGIN, Model::new(STAND), Item(740)));
     for k in 0..4 {
