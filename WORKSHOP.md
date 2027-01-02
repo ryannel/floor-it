@@ -12,13 +12,13 @@ The **Blender rigs** link opens the [six-car garage](art/blender/Floor%20It%20-%
 
 | Car | Blender | GLB | Reference | Race | Articulated | Side overlap |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| Button | [Open](art/blender/rolling/button.blend) | [button](art/rigged/button.glb) | 239,886 | 19,623 | 23,991 | 92.2% |
-| Special Delivery | [Open](art/blender/rolling/parcel.blend) | [parcel](art/rigged/parcel.glb) | 230,306 | 19,343 | 23,630 | 92.1% |
-| Red Racer | [Open](art/blender/rolling/comet.blend) | [comet](art/rigged/comet.glb) | 230,666 | 11,574 | 14,325 | 91.9% |
-| Grape Stomper | [Open](art/blender/rolling/grape.blend) | [grape](art/rigged/grape.glb) | 444,692 | 19,286 | 22,421 | 93.3% |
-| Tangerine | [Open](art/blender/rolling/tango.blend) | [tango](art/rigged/tango.glb) | 229,042 | 13,584 | 16,583 | 91.6% |
-| Top Dog | [Open](art/blender/rolling/frank.blend) | [frank](art/rigged/frank.glb) | 335,666 | 14,872 | 19,779 | 91.7% |
-| **Six cars** | | | **1,710,258** | **98,282** | **120,729** | |
+| Button | [Open](art/blender/rolling/button.blend) | [button](art/rigged/button.glb) | 239,886 | 19,057 | 23,719 | 95.6% |
+| Special Delivery | [Open](art/blender/rolling/parcel.blend) | [parcel](art/rigged/parcel.glb) | 230,306 | 18,589 | 23,362 | 93.8% |
+| Red Racer | [Open](art/blender/rolling/comet.blend) | [comet](art/rigged/comet.glb) | 230,666 | 11,880 | 14,759 | 91.2% |
+| Grape Stomper | [Open](art/blender/rolling/grape.blend) | [grape](art/rigged/grape.glb) | 444,692 | 19,662 | 23,053 | 94.3% |
+| Tangerine | [Open](art/blender/rolling/tango.blend) | [tango](art/rigged/tango.glb) | 229,042 | 15,110 | 18,601 | 92.6% |
+| Top Dog | [Open](art/blender/rolling/frank.blend) | [frank](art/rigged/frank.glb) | 335,666 | 15,492 | 20,527 | 91.6% |
+| **Six cars** | | | **1,710,258** | **99,790** | **124,021** | |
 
 The race uses a latched shell and omits the small parts behind closed panels. The GLB, Blender and test bench carry the complete mechanisms. These totals count every visible instance of a mesh, including all four corners, the interior and the glass. Overlap is intersection divided by union of the filled side silhouettes. It measures the outline, so it cannot tell you whether the paint, wheels or cockpit look right. Check those by eye in Compare.
 
@@ -29,7 +29,7 @@ In **3D test** choose **Open all**. With one panel the button reads **Open panel
 | Toy | Controls | Try it |
 | --- | --- | --- |
 | Button | `open_bonnet`, `open_left`, `open_right`, `open_boot` | Open the front door and look through the sill. The boot drops down at the back. [Closed](captures/open/button-shut.png) · [Open](captures/open/button-open.png) · [Detail](captures/open/button-detail.png) |
-| Special Delivery | `open_bonnet`, `open_left`, `open_right`, `open_rear_left`, `open_rear_right` | Open one cargo door. Its window, trim and hinges travel together. The tail lamp stays put. [Closed](captures/open/parcel-shut.png) · [Open](captures/open/parcel-open.png) · [Detail](captures/open/parcel-detail.png) |
+| Special Delivery | `open_bonnet`, `open_left`, `open_right`, `open_rear_left`, `open_rear_right` | Look under the van to follow both elastic bands around the baseplate. Open the cab and cargo doors to see how they clear the bands. [Closed](captures/open/parcel-shut.png) · [Open](captures/open/parcel-open.png) · [Detail](captures/open/parcel-detail.png) |
 | Red Racer | `open_bonnet` | Raise the curved cowling above the six polished intake trumpets. [Closed](captures/open/comet-shut.png) · [Open](captures/open/comet-open.png) · [Detail](captures/open/comet-detail.png) |
 | Grape Stomper | `open_tailgate`, `open_bonnet`, `open_left`, `open_right` | Lower the tailgate while the rear suspension is compressed. [Closed](captures/open/grape-shut.png) · [Open](captures/open/grape-open.png) · [Detail](captures/open/grape-detail.png) |
 | Tangerine | `open_bonnet`, `open_left`, `open_right`, `open_engine` | Follow the doors as they swing out and then lift. The front compartment holds a spare. The engine is behind the seats. [Closed](captures/open/tango-shut.png) · [Open](captures/open/tango-open.png) · [Detail](captures/open/tango-detail.png) |
@@ -48,8 +48,8 @@ In the tray, select the empty bearing the car's name in the Outliner. Open Objec
 | travel_FL, travel_FR, travel_RL, travel_RR | Move just that hub. The shock and lower link change their angle and length with it. Positive travel compresses the suspension. |
 | ride | Raise the body. For level ground, offset all four travels by the opposite amount within their limits. |
 | pitch, roll | Rotate the body around its sprung pivot, in radians. |
-| lamps | Power the headlamps. Tangerine also raises its hinged lamp buckets. |
-| brake | Light the rear lenses and cast red light behind the car. |
+| lamps | Switch on the headlamps and steady red tail lights. Tangerine also raises its lamp buckets. |
+| brake | Brighten the rear lenses and cast red light behind the car, even with the headlamps off. |
 
 Use Rendered view or F12 to judge glass, enamel, reflections and light spill. All textures are packed. The open cars deliberately keep their cockpits exposed. Red Racer has a small windscreen and Top Dog has an open seat behind the mustard.
 
@@ -79,6 +79,6 @@ In the game, choose **RT** in the toy box to put the selected car on the rollers
 
 Each toy started as a separate Tripo model made from the approved turnaround. I sampled its shape with orthographic rays. I then built new cross sections, openings, fenders, cockpit parts, mechanics, wheels, glass and lamps in Python. The generator uses the measurements and the drawings as guides. The game meshes contain new topology. The original scan can differ where the build needs room for wheel travel, a real cockpit or a hinge. For example, Top Dog’s exhausts turn toward the rear and the open wheels on Red Racer leave space for the suspension.
 
-The race set uses 94.25% fewer triangles than the six reference meshes. The set with opening panels uses 92.94% fewer. The fit check tests the assembled models against the corrugated dividers in Blender and the game. It turns both front wheels through nine positions on each car, including the limits of the selection animation.
+The race set uses 94.17% fewer triangles than the six reference meshes. The set with opening panels uses 92.75% fewer. The fit check tests the assembled models against the corrugated dividers in Blender and the game. It turns both front wheels through nine positions on each car, including the limits of the selection animation.
 
 The workshop references, Tripo output and rendered comparisons belong with this private project. The bundled viewer includes the [Three.js licence](captures/compare/ui/THREE-LICENSE.txt).

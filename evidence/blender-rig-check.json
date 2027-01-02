@@ -55,7 +55,7 @@
     ],
     "compression": 0.037,
     "droop": 0.085,
-    "link_error": 3.03925246810483e-07,
+    "link_error": 2.7476383618393204e-07,
     "lights": true,
     "tyres": true
   },

@@ -5,6 +5,7 @@ import subprocess as sp
 from hashlib import file_digest, sha256
 from zipfile import ZipFile
 
+from fleet import pack_sources
 from verify import APP, BIN, ROOT, check_signature
 
 proof = ROOT / "evidence"
@@ -40,19 +41,29 @@ def archive(key, name):
             (manifest,) = (n for n in z.namelist() if n.endswith("/SHA256SUMS.txt"))
             prefix = manifest.removesuffix("SHA256SUMS.txt")
             lines = z.read(manifest).decode().splitlines()
+            sources = None
+            if key in ("six-cars", "visitors"):
+                guests = key == "visitors"
+                folder = ROOT / ("art/rigged/rivals" if guests else "art/rigged")
+                names = sorted(p.stem for p in folder.glob("*.glb"))
+                assert len(names) == read(key)["count"]
+                sources = pack_sources(names, guests)
+                # The manifest covers every file except itself. The mechanics
+                # table is generated, so compare its rig hashes to the GLBs.
+                rigs = json.loads(z.read(prefix + "mechanics.json"))["rigs"]
+                assert {r["file"]: r["sha256"] for r in rigs} == {
+                    p: sha256(data).hexdigest()
+                    for p, data in sources.items()
+                    if p.endswith(".glb") and "/" not in p
+                }
+                assert {row.split("  ", 1)[1] for row in lines} == set(sources) | {"mechanics.json"}
             for row in lines:
                 h, n = row.split("  ", 1)
                 assert sha256(z.read(prefix + n)).hexdigest() == h, n
-                if key == "six-cars":
-                    if n == "mechanics.json":
-                        continue
-                    if n == "README.md":
-                        n = "docs/MODELS.md"
-                    elif n == "detail/handwheel.glb":
-                        n = "assets/moving/handwheel.glb"
-                    elif n.endswith(".glb"):
-                        n = "art/rigged/" + n
-                matches(ROOT / n, h)
+                if sources is None:
+                    matches(ROOT / n, h)
+                elif n != "mechanics.json":
+                    assert sha256(sources[n]).hexdigest() == h, n
     print("Archive matches local files", name, flush=True)
     return {"name": f.name, "bytes": f.stat().st_size, "sha256": value}
 
@@ -159,6 +170,7 @@ if __name__ == "__main__":
         for item in [
             ("mac", "Mac"),
             ("six-cars", "Six cars"),
+            ("visitors", "Visitors"),
             ("kit", "toy workshop"),
             ("source", "Source (private)"),
         ]

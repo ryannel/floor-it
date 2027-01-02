@@ -159,9 +159,13 @@ for i, root in enumerate(roots):
         lights = lamps(root)
         assert len(lights) == 4
         for kind, power in lights:
-            assert abs(power - (51 if kind == "SPOT" else 7.2 * 0.85**2)) < 0.0001
+            assert abs(power - (51 if kind == "SPOT" else 7.2 * (0.26 + 0.74 * 0.85)**2)) < 0.0001
         live = list(lens(root))
         assert len(live) >= 2 and min(live) > 3
+        root["brake"] = 0.0
+        refresh(root)
+        assert all(abs(p - 7.2 * 0.26**2) < 1e-5 for kind, p in lamps(root) if kind == "POINT")
+        assert 1.0 < min(lens(root)) < 1.25
         for other in roots:
             if other == root:
                 continue

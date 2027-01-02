@@ -1,10 +1,10 @@
 {
-  "sha256": "9144b41d2a81b2d45a3dd0feee353ffb4245d638755964b92177f8fc5ce7e86f",
-  "size": 18597848,
+  "sha256": "e3ca0a2f6f4a22638b04a22c75103b09339d41181c2338376125be906b51cdca",
+  "size": 19907988,
   "assets": [
     {
       "name": "Button",
-      "triangles": 24021,
+      "triangles": 23719,
       "controls": 15,
       "hinges": {
         "checks": 78,
@@ -21,7 +21,7 @@
     },
     {
       "name": "Special Delivery",
-      "triangles": 23630,
+      "triangles": 23362,
       "controls": 16,
       "hinges": {
         "checks": 117,
@@ -38,11 +38,11 @@
     },
     {
       "name": "Red Racer",
-      "triangles": 14325,
+      "triangles": 14759,
       "controls": 12,
       "hinges": {
         "checks": 13,
-        "worst": 4.76837158203125e-07
+        "worst": 7.450580596923828e-07
       },
       "joints_checked": 112,
       "worst_error": 1.3328003749250113e-07,
@@ -55,11 +55,11 @@
     },
     {
       "name": "Grape Stomper",
-      "triangles": 22421,
+      "triangles": 23053,
       "controls": 15,
       "hinges": {
         "checks": 78,
-        "worst": 1.1026859283447266e-06
+        "worst": 1.2218952178955078e-06
       },
       "joints_checked": 112,
       "worst_error": 1.1944189326376765e-07,
@@ -72,14 +72,14 @@
     },
     {
       "name": "Tangerine",
-      "triangles": 16211,
+      "triangles": 18601,
       "controls": 15,
       "hinges": {
         "checks": 78,
-        "worst": 4.172325134277344e-07
+        "worst": 1.3113021850585938e-06
       },
       "joints_checked": 112,
-      "worst_error": 1.4975481660844222e-07,
+      "worst_error": 1.228781230931777e-07,
       "live_lenses": 3,
       "lights": 4,
       "preview": [
@@ -89,11 +89,11 @@
     },
     {
       "name": "Top Dog",
-      "triangles": 20171,
+      "triangles": 20527,
       "controls": 12,
       "hinges": {
         "checks": 52,
-        "worst": 2.1457672119140625e-06
+        "worst": 1.3113021850585938e-06
       },
       "joints_checked": 112,
       "worst_error": 3.03925246810483e-07,
@@ -105,5 +105,5 @@
       ]
     }
   ],
-  "packed": 37
+  "packed": 39
 }

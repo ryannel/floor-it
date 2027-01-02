@@ -29,7 +29,7 @@ window.manualBench=function(view,limits) {
     return ()=>fields.forEach(f=>f())
   }
   const lamp=[lights(0,'lamp'),lights(limits.lamps,'lamp')]
-  const brake=[lights(0,'stop'),lights(limits.brake,'stop')]
+  const brake=[lights(0,'stop'),lights(limits.lamps,'stop'),lights(limits.brake,'stop')]
   view.seek(0)
   const resetters=[]
   function part(name) {
@@ -98,7 +98,7 @@ window.manualBench=function(view,limits) {
     }
     view.floor.position.y=floor+low*view.pedestal.scale.y
     lamp[Number(settings.lamp)]()
-    brake[Number(settings.stop)]()
+    brake[settings.stop ? 2 : Number(settings.lamp)]()
     view.invalidate()
   }
   // Include swept extents without pulling the lens back and forth during a drag.

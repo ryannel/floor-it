@@ -26,7 +26,7 @@ descriptions = [
     (
         "parcel",
         "#ffba1e",
-        "Special Delivery carries a toy rocket under crossed rubber bands. Look for the door hinges and brake lights in the rear view.",
+        "Two rubber bands hold the rocket on Special Delivery’s roof. Turn the van over to see them wrap underneath, between the wheels.",
     ),
     (
         "comet",

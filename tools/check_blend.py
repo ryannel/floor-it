@@ -72,7 +72,8 @@ else:
         errors.append(gap(root))
         for key, power in [("lamps", 51.0), ("brake", 7.2)]:
             lamp = bpy.data.lights[root.name + " • " + key]
-            light_error.append(abs(lamp.energy / power - r[key] ** 2))
+            channel = "tail" if key == "brake" else key
+            light_error.append(abs(lamp.energy / power - r[channel] ** 2))
         pivot = Vector((0.0, 0.0, spec.r))
         q = Quaternion((1, 0, 0), r["pitch"]) @ Quaternion((0, 1, 0), -r["roll"])
         body = world(" • Sprung chassis")

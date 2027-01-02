@@ -4,12 +4,12 @@ Import a GLB at the top level of the zip as one scene. Preserve the named nodes,
 
 | ID | Model | File | Triangles | Moving panels |
 | ---: | --- | --- | ---: | --- |
-| 0 | Button | button.glb | 23,991 | Bonnet, Left door, Right door, Drop boot |
-| 1 | Special Delivery | parcel.glb | 23,630 | Bonnet, Left door, Right door, Left cargo door, Right cargo door |
-| 2 | Red Racer | comet.glb | 14,325 | Engine cowling |
-| 3 | Grape Stomper | grape.glb | 22,421 | Tailgate, Bonnet, Left door, Right door |
-| 4 | Tangerine | tango.glb | 16,583 | Front boot, Left scissor door, Right scissor door, Engine cover |
-| 5 | Top Dog | frank.glb | 19,779 | Mustard lid |
+| 0 | Button | button.glb | 23,719 | Bonnet, Left door, Right door, Drop boot |
+| 1 | Special Delivery | parcel.glb | 23,362 | Bonnet, Left door, Right door, Left cargo door, Right cargo door |
+| 2 | Red Racer | comet.glb | 14,759 | Engine cowling |
+| 3 | Grape Stomper | grape.glb | 23,053 | Tailgate, Bonnet, Left door, Right door |
+| 4 | Tangerine | tango.glb | 18,601 | Front boot, Left scissor door, Right scissor door, Engine cover |
+| 5 | Top Dog | frank.glb | 20,527 | Mustard lid |
 
 The Z axis points toward the rear, +Y points up and +X is the driver's right. The floor is at Y = 0. Keep one uniform scale on the root. These toys are authored in game units. At tabletop scale a useful starting point is 0.0254 metres per unit.
 
@@ -23,7 +23,7 @@ Choose a renderer that supports alpha blending on glass. Use a studio environmen
 
 ### Bodywork
 
-Each entry in `joints` names a child of **Sprung chassis**. The origin of its mesh is the pin. Leave its translation at `pivot` and rotate its local frame. Clear windows belong to the moving leaf. Keep all children attached.
+Each entry in `joints` names a child of **Sprung chassis**. The mesh origin is the pivot. The pins sit inside the panel seams. Tangerine’s scissor doors turn on recessed ball joints. Leave its translation at `pivot` and rotate its local frame. Clear windows belong to the moving leaf. Keep all children attached.
 
 Use a slider value u from 0 to 1. For each turn, clamp (u − start) / (end − start) to [0, 1]. For two-stage hinges, smooth that fraction with t²(3 − 2t). Multiply by `radians` and rotate about `axis`. Multiply the local quaternions in listed order. The first swing carries the second pivot with it. For Top Dog’s three shafts, use continuous rolling distance divided by the front tyre radius, times the signed `ratio` in radians. A wrapped wheel angle resets the teeth when the tyre completes a turn.
 
@@ -45,6 +45,7 @@ Change the final number to the ID above. Each run produces 97 rows at 24 fps. Ea
 - Move the four **hub** nodes vertically to the solver's wheel heights. Rotate **knuckle** around Y by steering_angle. Rotate **tyre** about X by the negative spin angle, retaining the initial left-side mirror and the original scale.
 - Aim each **coilover** from its hub attachment to its moving top mount. Scale only its Y by the new span. Aim the **lower link** from its body mount to its outer joint, with the length along X. The rig's neutral left links face the opposite way to the right ones. All four links and coils use unit-length source meshes.
 - The **Steering wheel** local rotation is X(−0.55) × Z(−1.83 × rack) in radians. To upgrade a close shot, swap only its mesh for **detail/handwheel.glb** and scale the new geometry by closeup_grip_radius. Keep the existing transform and animation. That optional 1,646-triangle part is separate from the table.
-- Tangerine raises its buckets by rotating about local X through 0.735 radians. Use the solver's lift fraction. Sample brake and lift to drive the two pairs of light intensities and the lens materials.
+- Tangerine raises its buckets by rotating about local X through 0.735 radians. Use the solver’s lift fraction.
+- The `lamps` sample powers the front lights. The `tail` sample combines the steady red running lights with the brake pedal. It rises from 0.26 to 1 under full braking with the lights on. The brake lights also work when the headlights are off. Use the sample for lens emission and its square for the light intensity.
 
 The **SHA256SUMS.txt** file lists all supplied files except itself. The ZIP contains the rebuilt geometry. The separate reference meshes live under **art/tripo** and are used for measurement.

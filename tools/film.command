@@ -9,7 +9,7 @@ names=(button parcel comet grape tango frank)
 for i in 3 4 0 2 1 5; do
     name=${names[$i]}
     file="captures/bench/$name.mp4"
-    key=$(cat tools/film.command tools/{render_toybox,shop,foundry,motion,cabin,castings,mechanical,atelier,linkage,coachwork,stepside,roadsters,wedge}.py "target/bench/roll-$i.csv" art/surfaces/*.png | shasum -a 256 | cut -d " " -f1)
+    key=$(cat tools/film.command tools/{render_toybox,shop,foundry,motion,cabin,castings,mechanical,atelier,linkage,coachwork,chassis,stepside,roadsters,wedge}.py "target/bench/roll-$i.csv" art/surfaces/*.png | shasum -a 256 | cut -d " " -f1)
     if test -f "$file" && test -f "art/blender/rolling/$name.blend" && test -f "target/film/$name.sha" && test "$(cat "target/film/$name.sha")" = "$key" && [ "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$file")" = 97 ];then continue;fi
     base="target/film/$name"
     echo "Rendering $name"

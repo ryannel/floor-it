@@ -44,6 +44,13 @@ def check(playwright):
     def take(name):
         p.screenshot(path=folder / (name + ".png"), full_page=True)
 
+    def rear_lights():
+        return p.evaluate("""()=>{
+          const part = name => observed.current.getObjectByName(name)
+          return [part('Left_brake').intensity, part('Right_brake').intensity,
+                  part('Brake_lenses').material.emissive.r]
+        }""")
+
     def click(key):
         p.locator('[data-key="' + key + '"]').click()
         p.wait_for_selector('[data-key="' + key + '"][aria-pressed=true]')
@@ -200,7 +207,14 @@ def check(playwright):
         ]:
             p.locator("#" + key).fill(value)
         p.locator("#dusk").click()
+        dark = rear_lights()
         p.locator("#lamp").click()
+        running = rear_lights()
+        p.locator("#stop").click()
+        braking = rear_lights()
+        assert all(off < tail < stop for off, tail, stop in zip(dark, running, braking)), item
+        p.locator("#stop").click()
+        assert rear_lights() == running, item
         p.locator("#stop").click()
         checks = p.evaluate("""()=>{
             const root=observed.current
@@ -294,6 +308,7 @@ def check(playwright):
         p.locator("#suspension").click()
         p.locator("#neutral").click()
         assert p.locator("#FR").input_value() == "0"
+        assert rear_lights() == dark, item
         assert p.evaluate(
             "()=>observed.current.getObjectByName('Left_headlight').intensity===0"
         )

@@ -22,7 +22,8 @@ parser.add_argument("--output", default="target/proofs/cast")
 parser.add_argument("--save", default=None)
 parser.add_argument("--film", action="store_true")
 parser.add_argument("--frames", default=None)
-parser.add_argument("--angle", type=float, default=0.627)
+parser.add_argument("--angle", type=float, default=0.627,
+                    help="Camera elevation in radians. A negative angle lifts a single toy off the paper.")
 parser.add_argument("--yaw", type=float, default=-0.122)
 parser.add_argument("--distance", type=float, default=39.7)
 parser.add_argument("--frame", type=float, default=15.16)
@@ -36,7 +37,7 @@ parser.add_argument("--reference", action="store_true")
 parser.add_argument(
     "--rivals",
     action="store_true",
-    help="Show the six guests instead of the player tray",
+    help="Use the visitor tray or a visitor ID with --only",
 )
 parser.add_argument("--classmates",action="store_true",help="Render the third tray")
 parser.add_argument('--collection',action='store_true',help='Twenty mechanical toys in the bedroom')
@@ -288,6 +289,14 @@ def make():
     if args.only < 0:
         stage = tray.tray(not args.quick)
         st.place(stage)
+    elif args.angle < 0:
+        # A low ramp camera must see the chassis. Remove the sweep and
+        # bounce light up onto the fasteners and ribbing under the floor.
+        lamp("Bounce under body", "AREA", (-4, -5.5, 4.8), (1., .91, .86), 394., 6.5)
+        lamp("Edge", "AREA", (3., -4., -4.8), (.74, .85, 1.), 284., 6., h=.86)
+        bg = world.node_tree.nodes.get("Background")
+        bg.inputs[0].default_value = (.85, .827, .791, 1.)
+        bg.inputs[1].default_value = .93
     else:
         plain = Assembly("Sweep")
         plain.box(
