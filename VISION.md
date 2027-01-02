@@ -4,7 +4,9 @@
 
 ![The visual target. Button turns beside a blue star rug. The yellow van is just ahead and a tiny red racer is airborne over a cardboard ramp. Morning sun reaches across the boards.](concepts/bedroom/01-bedroom.png)
 
-This is the quality we want to see while driving, in motion, in both halves of the screen. It is concept art. Use it as the reference for the camera, light, materials, scale and feeling of the game.
+**This is our minimum target for the light, materials and craft of the models.** The picture is concept art. Its framing would make a poor driving camera. Judge the game from the view that lets each player drive best, in motion, in both halves of the screen.
+
+Follow the sunlight. You can trace the beams from the window through the dust to the warm patch on the boards. The teddy has a soft halo of loose hairs and little curls you could part with a thumb. The carpet breaks into individual tufts around the pencil. On Button, a hundred trips through a doorway have worn through the turquoise paint at the arches, while the middle of the roof still shines. Those are the details to match or beat.
 
 ## What we remember
 
@@ -59,7 +61,7 @@ Keep lap, place, boost and essential controls readable at sofa distance. Use sha
 
 ![One seat balancing on a ruler and one coming face to face with the cat](concepts/bedroom/03-split-screen.png)
 
-* **Get low.** Stay close enough to read the weight on the outside tyres. Let a pencil sweep past the lens. See over the car to the landing. Frame each half of the screen in its own right.
+* **Give the driver a clear view.** See over the car to the landing, read the weight on the outside tyres and keep sight of the exit through a slide. A pencil can sweep past the lens while the next corner stays in view. Test each half of the screen in its own right.
 * **Light it like a memory.** A bright window, honey-coloured reflected light on wood, cooler shadow under the bed and little pools of light from the bulbs in the den. Keep a little colour in the brightest paint and detail in the deepest cloth. Dust catches the sun where a shaft of light crosses the room.
 * **Give things weight.** Look for the dark seam beneath a loaded tyre, the thin shadow under a loose sheet, the soft pool under the bed and the broken reflection of a tail lamp across two floorboards. Make it possible to tell where every object touches another.
 * **Make texture tell us how big we are.** The rug has individual loops at its edge. The cardboard has flutes. A long glint travels down a worn enamel wing. Each surface should respond differently when the camera moves.
