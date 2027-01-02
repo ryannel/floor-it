@@ -70,7 +70,7 @@ impl Race {
                 || self.players[..self.active()]
                     .iter()
                     .all(|p| p.finish.is_some())
-                || self.elapsed - self.first_finish > 6.5
+                || self.elapsed - self.first_finish > 8.5
             {
                 break;
             }

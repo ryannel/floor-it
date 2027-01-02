@@ -1365,7 +1365,13 @@ impl Race {
                     && limit - p.d < 376.
                     && (p.speed > 4. || p.contact.recent > 0. || limit - p.d < 85.)
             });
-            if remaining > 0.859 && (finished || both && remaining > 6.5)
+            // Don't strike a moving rival from the results under the flag.
+            // Check time to the line once the last person has crossed.
+            let in_sight = self.players[humans..n].iter().any(|p| {
+                p.finish.is_none() && p.speed > 5. && limit - p.d <= (1.45 * p.speed).min(42.)
+            });
+            if remaining > 0.859
+                && (finished || both && remaining > 6.5 && (!in_sight || remaining > 8.5))
                 || remaining > 19.
                     && !approaching
                     && self.players[..humans].iter().any(|p| p.finish.is_some())

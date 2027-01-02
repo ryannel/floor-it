@@ -657,6 +657,43 @@ fn coming_down_on_another_toy_rolls_over_the_roof_and_lands_without_a_second_jum
     }
 }
 
+#[test]
+fn the_results_include_a_rival_still_moving_under_the_flag() {
+    let mut r = go(0, true);
+    let distance = r.distance();
+    for seat in 0..r.active() - 1 {
+        let p = &mut r.players[seat];
+        p.finish = Some(78.0 + seat as f32 * 0.83);
+        p.d = distance + 18.;
+    }
+    let seat = r.active() - 1;
+    let mut last = Driver {
+        d: distance - 19.2,
+        speed: 23.,
+        fuel: 1.,
+        ..Default::default()
+    };
+    last.repose(r.track(), r.kit[seat]);
+    r.players[seat] = last;
+    r.first_finish = 78.;
+    r.elapsed = 84.483;
+    r.flag_time = flag::DURATION - STEP;
+    let idle = [Input::default(); 2];
+    let mut stationary = r;
+    stationary.players[seat].speed = 0.;
+    for _ in 0..60 {
+        stationary.tick(idle);
+        r.tick(idle);
+        if r.stage == Phase::Results {
+            break;
+        }
+    }
+    assert_eq!(r.stage, Phase::Results);
+    assert_eq!(stationary.stage, Phase::Results);
+    assert!(r.players[seat].finish.is_some_and(|t| t > 84.5 && t < 86.5));
+    assert!(stationary.players[seat].finish.is_none());
+}
+
 fn at_the_line(space: [f32; 2]) -> Race {
     let mut r = go(0, false);
     let w = r.track();
