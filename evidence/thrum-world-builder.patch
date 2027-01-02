@@ -17,10 +17,10 @@ index a1acb00..8ec01cf 100644
  | Location | Contents |
 diff --git a/craft/docs/fabrication.md b/craft/docs/fabrication.md
 new file mode 100644
-index 0000000..b7162e1
+index 0000000..8fdff87
 --- /dev/null
 +++ b/craft/docs/fabrication.md
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,300 @@
 +# Fabricate a static or articulated asset
 +
 +Use `thrum_pipeline.asset.fabrication` to build repeatable hardware, track sections, rock or static groups
@@ -129,6 +129,25 @@ index 0000000..b7162e1
 +Both calls accept one entry per root or shared values for a whole batch.
 +Check the silhouette with the camera at the height of the fabric. Keep the
 +backing in the collision mesh and leave the fibres out.
++
++### A book cover, type block or recessed button
++
++Use `pressing.pressing` for filleted stock with different printing or shallow relief on each side.
++
++```python
++from thrum_pipeline.asset.fabrication.pressing import pressing
++
++depth = np.zeros((33, 65))
++depth[4:-4, 5:-5] = -.003
++pressing(part, wood, (0, 0, 0), (.2, .1, .1), .006,
++         prints={"front": ink, "top": endgrain}, heights={"front": depth})
++```
++
++Look at the front from positive Z. Each image reads from its own side, with the top and bottom
++folded away from the front. Height samples cover the flat area inside the roundover. Leave two
++samples at zero around all four edges. This keeps the panel joined to the curved rim and gives
++a flat landing for the tool. A negative height recesses the surface. The tessellator keeps the
++samples at changes in height and joins across flat areas, including the shared edge of the rim.
 +
 +### Tight bends and folded edges
 +
@@ -1810,6 +1829,118 @@ index 0000000..a3ee836
 +            arc_offset(0.0, 0.6, 0.0, 1.0)
 +        with self.assertRaises(ValueError):
 +            ParallelLinks((0.5, 0.4, 0.3), 0.4, 0.2, 0.08, 0.5, 0.1, (0.3, 0.78, 0.3))
+diff --git a/craft/tests/test_fabrication_pressing.py b/craft/tests/test_fabrication_pressing.py
+new file mode 100644
+index 0000000..01ecd29
+--- /dev/null
++++ b/craft/tests/test_fabrication_pressing.py
+@@ -0,0 +1,106 @@
++import unittest
++
++import numpy as np
++
++from thrum_pipeline.asset.fabrication import Assembly, Finish
++from thrum_pipeline.asset.fabrication.pressing import pressing
++
++
++class PressTests(unittest.TestCase):
++    def setUp(self):
++        self.body = Assembly("Hardback")
++        self.base = Finish("Linen")
++        self.size = (3.25, 0.875, 2.125)
++        self.stamp = np.zeros((21, 41))
++        self.stamp[4:18, 4:36] = -0.057
++        self.stamp[7:14, 10:31] = 0.014
++
++    def unbroken(self):
++        seams = {}
++        for _, (p, n, uv, f) in self.body.batches():
++            q = p[f]
++            area = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
++            self.assertGreater((area * n[f].mean(axis=1)).sum(axis=1).min(), 0.0)
++            np.testing.assert_allclose(np.linalg.norm(n, axis=1), 1.0, atol=2e-6)
++            self.assertTrue(np.all((uv >= 0) & (uv <= 1)))
++            for tri in q:
++                for a, b in zip(tri, np.roll(tri, -1, axis=0)):
++                    key = tuple(a), tuple(b)
++                    self.assertNotIn(key, seams)
++                    seams[key] = 1
++        self.assertEqual(set(seams), {(b, a) for a, b in seams})
++
++    def test_six_prints_share_every_edge(self):
++        keys = "front back left right top bottom".split()
++        pressing(
++            self.body,
++            self.base,
++            (0, 0, 0),
++            self.size,
++            0.145,
++            prints={k: Finish(k) for k in keys},
++            heights={k: self.stamp for k in keys},
++        )
++        self.assertEqual(len(self.body.parts), 6)
++        self.unbroken()
++
++    def test_cover(self):
++        pressing(
++            self.body,
++            self.base,
++            (0, 0, 0),
++            self.size,
++            0.104,
++            prints={"top": Finish("Gold")},
++            heights={"top": self.stamp},
++        )
++        for mat, (p, n, uv, _) in self.body.batches():
++            if mat.name == "Gold":
++                self.assertAlmostEqual(p[:, 1].max(), self.size[1] / 2 + 0.014)
++                self.assertGreater(np.corrcoef(uv[:, 0], p[:, 0])[0, 1], 0.97)
++                self.assertGreater(np.corrcoef(uv[:, 1], p[:, 2])[0, 1], 0.97)
++        self.unbroken()
++
++    def test_coalesce_the_flat_areas(self):
++        pressing(
++            self.body,
++            self.base,
++            (4.0, 5.0, 6.0),
++            self.size,
++            0.18,
++            heights={"front": np.zeros((405, 199))},
++            steps=1,
++        )
++        self.assertEqual(sum(len(f) for _, (_, _, _, f) in self.body.batches()), 108)
++        self.unbroken()
++
++    def test_invalid_cut(self):
++        for h in (
++            np.zeros((1, 5)),
++            np.zeros(7),
++            np.ones((7, 13)),
++            self.stamp * 9.0,
++            np.full((8, 9), np.nan),
++        ):
++            with self.assertRaises(ValueError):
++                pressing(
++                    self.body,
++                    self.base,
++                    (0, 0, 0),
++                    self.size,
++                    0.125,
++                    heights={"top": h},
++                )
++        for r in (0, np.nan, 0.4375):
++            with self.assertRaises(ValueError):
++                pressing(self.body, self.base, (0, 0, 0), self.size, r)
++        with self.assertRaises(ValueError):
++            pressing(
++                self.body,
++                self.base,
++                (0, 0, 0),
++                self.size,
++                0.125,
++                prints={"rear": self.base},
++            )
++        self.assertFalse(self.body.parts)
 diff --git a/craft/tests/test_fabrication_profile.py b/craft/tests/test_fabrication_profile.py
 new file mode 100644
 index 0000000..b06e6f1
@@ -4958,6 +5089,133 @@ index 0000000..ed470b3
 +        """Place one point in a cross-section perpendicular to the path."""
 +        axes = self.frame(metres)
 +        return self.at(metres) + right * axes[0] + up * axes[1]
+diff --git a/craft/thrum_pipeline/asset/fabrication/pressing.py b/craft/thrum_pipeline/asset/fabrication/pressing.py
+new file mode 100644
+index 0000000..948e600
+--- /dev/null
++++ b/craft/thrum_pipeline/asset/fabrication/pressing.py
+@@ -0,0 +1,121 @@
++"""Rounded stock with six independently printed or pressed faces."""
++
++from __future__ import annotations
++
++import operator
++
++import numpy as np
++
++from .assembly import Assembly, unit
++
++
++_X, _Y, _Z = np.eye(3)
++# Right, up, out. Text reads from the outside, with top and bottom
++# oriented as if unfolded around the edges of the front cover.
++_AXES = {
++    "front": (_X, _Y, _Z),
++    "back": (-_X, _Y, -_Z),
++    "right": (-_Z, _Y, _X),
++    "left": (_Z, _Y, -_X),
++    "top": (_X, -_Z, _Y),
++    "bottom": (_X, _Z, -_Y),
++}
++
++
++def _impression(body, material, half, inner, depth):
++    from scipy.spatial import Delaunay
++
++    z = np.asarray(depth, dtype=float)
++    if (
++        z.ndim != 2
++        or min(z.shape) < 5
++        or not np.isfinite(z).all()
++        or z.min() <= -half[2]
++        or z[:2].any()
++        or z[-2:].any()
++        or z[:, :2].any()
++        or z[:, -2:].any()
++    ):
++        raise ValueError(
++            "pressing needs a finite height grid with two clear rows on each edge above the centre plane"
++        )
++    height, width = z.shape
++    dx, dy = 2 * inner[:2] / (width - 1, height - 1)
++    # Retain the complete neighbourhood of every change in level. Flat
++    # regions can span arbitrarily many samples. The four corners are
++    # the only vertices on the shared edges of the rounded surround.
++    keep = np.zeros_like(z, dtype=bool)
++    for axis in (0, 1):
++        changed = np.roll(z, 1, axis) != z
++        keep |= changed | np.roll(changed, -1, axis)
++    keep[:: height - 1, :: width - 1] = True
++    j, i = np.nonzero(keep)
++    x, y = i * dx - inner[0], inner[1] - j * dy
++    p = np.column_stack((x, y, z[keep] + half[2]))
++    faces = Delaunay(p[:, :2]).simplices
++    # Average the actual triangle slopes. On the outside margin the
++    # surface is already tangent to the circular fillet.
++    q = p[faces]
++    flat = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
++    normals = np.zeros_like(p)
++    for k in range(3):
++        np.add.at(normals, faces[:, k], flat)
++    normals = unit(normals)
++    normals[(i == 0) | (j == 0) | (i == width - 1) | (j == height - 1)] = _Z
++    uv = p[:, :2] / (2 * half[:2]) * (1.0, -1.0) + 0.5
++    body.mesh(material, p, normals, uv, faces)
++
++
++def pressing(
++    part, stock, centre, size, radius, *, prints=None, heights=None, steps=3, basis=None
++):
++    """Make a closed filleted box. Supply finish and relief by face name.
++
++    The names are front (+Z), right (+X), top (+Y), back, left and bottom.
++    Each print spans the full face, including its half of the roundover.
++    A height grid spans the flat area only. Values are signed distances
++    along the outward normal in metres, with its first row at the top.
++    Leave two samples at zero around the rim, so the profiles meet.
++    """
++    half = np.asarray(size, dtype=float) * 0.5
++    steps = operator.index(steps)
++    if (
++        half.shape != (3,)
++        or not np.isfinite(half).all()
++        or not np.isfinite(radius)
++        or radius <= 0.0
++        or radius >= half.min()
++        or steps < 1
++    ):
++        raise ValueError(
++            "pressing needs a flat area on all sides and at least one step"
++        )
++    prints = {} if prints is None else prints
++    heights = {} if heights is None else heights
++    wrong = (set(prints) | set(heights)) - _AXES.keys()
++    if wrong:
++        raise ValueError(f"unknown faces {wrong}")
++    body = Assembly("pressing")
++    for key, axes in _AXES.items():
++        face = Assembly(key)
++        local = np.abs(axes) @ half
++        inner = local - radius
++        material = prints.get(key, stock)
++
++        def edges(w):
++            t = np.linspace(w - radius, w, steps + 1)
++            return np.r_[-t[::-1], t]
++
++        x, y = np.meshgrid(edges(local[0]), edges(local[1]))
++        p = np.stack((x, y, np.full_like(x, local[2])), -1)
++        root = np.clip(p, -inner, inner)
++        n = unit(p - root)
++        uv = p[..., :2] / (2 * local[:2]) * (1.0, -1.0) + 0.5
++        cells = None
++        if key in heights:
++            _impression(face, material, local, inner, heights[key])
++            cells = np.ones((len(y) - 1, len(x) - 1), dtype=bool)
++            cells[steps, steps] = False
++        face.grid(material, root + radius * n, uv, n, cells=cells)
++        body.join(face, basis=axes)
++    part.join(body, centre, basis)
 diff --git a/craft/thrum_pipeline/asset/fabrication/profile.py b/craft/thrum_pipeline/asset/fabrication/profile.py
 new file mode 100644
 index 0000000..9be93ac
