@@ -124,7 +124,24 @@ def turn_signs(a, w):
             b = w.frame(s - 2.0) if abs(w.turn(s)) < 0.04 else w.frame(t - 5.0)
             point = w.point(t, -direct * (9.82 + i * 0.119))
             if w.k == 0:
-                q = rot_y((0.231 + i*.12) * direct) @ b
+                # The two eyes see the same card from different sides of the
+                # tape. Face the approach, including the previous bend, not
+                # the tangent at the hinge. Stagger the pair past the crest.
+                if j == 0:
+                    t += 6.7 + 1.4 * i
+                    point = w.point(t, -direct * 9.94)
+                near = w.point(t - 13.0) - point
+                far = w.point(t - 32.0) - point
+                normal = unit(near * 0.075 + far * 0.031)
+                q = rot_y(np.arctan2(normal[0], normal[2]))
+                # Even from a wide approach, retain four fifths of the
+                # arrow width in projection. Check both split-screen lines.
+                for back in (13., 20., 26., 32.):
+                    for lane in (-4., 0., 4.):
+                        sight = w.point(t - back, lane) - point
+                        sight[1] = 0.
+                        if unit(sight) @ q[2] < .8:
+                            raise ValueError(f"Edge-on turn card at {t} from {back} in lane {lane}")
                 yaw = float(np.arctan2(q[2,0], q[2,2]))
                 part(a, hinge, point, q)
                 cards.append([point[0], point[2], yaw, direct, t])

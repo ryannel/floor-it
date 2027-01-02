@@ -5,7 +5,7 @@ through routes.rs. Distances are arc lengths on the very same tape as the tyres.
 """
 
 from after_school import *
-from paths import SNOOZE, TV, REWIND
+from paths import SNOOZE, TV, REWIND, smooth
 from scipy.interpolate import CubicSpline
 
 milk = sw("Piano keys", 0xEEE3C5, 0.377, 0.08)
@@ -559,7 +559,8 @@ def arcade(a, w):
         )
         t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(knots, axis=0), axis=1))]
         curve = CubicSpline(t, knots, bc_type="natural")
-        path = curve(np.linspace(0, t[-1], 453))
+        distance = np.linspace(0, t[-1], 453)
+        path = curve(distance)
         xz = path[:, ::2]
         clearance = crest(*xz.T) + 0.257
         # A cable can bridge a dip, but never dives through the cloth.
@@ -571,7 +572,16 @@ def arcade(a, w):
         )
         from thrum_pipeline.asset.fabrication.bends import bent_section
 
+        # A flat twin lead pressed down between the two pieces of tape.
+        # Bring its underside to the wood. Previously the round lead
+        # hovered above the boards and intersected low front aprons.
+        pressed = smooth((distance - t[3] + 1.1) / 2.4) * smooth((t[7] + 0.5 - distance) / 2.4)
+        scale = 1. - .42 * pressed
+        path[:, 1] += pressed * (.078 - path[:, 1])
         sheath, normals = bent_section(path, 0.134, 8)
+        sheath[..., 1] = path[:, None, 1] + (sheath[..., 1] - path[:, None, 1]) * scale[:, None]
+        normals[..., 1] /= scale[:, None]
+        normals = unit(normals)
         a.grid(lead, sheath, normal=normals)
     for side in (-1.0, 1.0):
         # Press the masking tape down over the cable ends, in the same
@@ -579,7 +589,7 @@ def arcade(a, w):
         b = w.frame(386.65)
         base = w.point(386.65, 7.89 * side, 0.0)
         u, v = np.meshgrid(np.linspace(-1.0, 1.0, 3), np.linspace(-1.0, 1.0, 17))
-        h = 0.031 + 0.311 * np.exp(-(((np.abs(v) - 0.29) / 0.244) ** 2))
+        h = 0.023 + 0.154 * np.exp(-(((np.abs(v) - 0.29) / 0.244) ** 2))
         p = base + np.stack((u * 1.477, h, v * 1.351), axis=-1) @ b
         with lays(a, Coating.TAPE):
             a.grid(tape, p, flip=True)

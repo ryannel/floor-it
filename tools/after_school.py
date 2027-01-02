@@ -3,6 +3,7 @@ All props are in the same frame as the course bed and its support facets."""
 
 from play import *
 from beech import block
+from high_street import house
 from paths import smooth
 
 salt = sw("Moonlight", 0xB4FFDA, 0.59, 0.12, 0.96)
@@ -412,7 +413,7 @@ def battlement(a, colour, n):
             5.607,
             0.034 * sin(j + n),
             colour + j,
-            "FUN"[j],
+            "FUN"[2 - j],
         )
     cyl(a, paintbox[colour], Y * 17.24, 3.36, 0.97, Y, 14)
     a.revolve(
@@ -447,38 +448,6 @@ def tree(a, n):
             Y,
             10,
         )
-
-
-def house(a, n):
-    body = paintbox[[0, 2, 6, 3, 7][n % 5]]
-    roof = paintbox[[2, 1, 1, 1, 0][n % 5]]
-    h = 4.2 + n % 3
-    rounded(a, body, Y * h * 0.5, (5.32, h, 4.817), 0.174, q=1)
-    for sign in (-1, 1):
-        a.box(
-            roof,
-            np.array([sign * 1.521, h + 0.717, 0.0]),
-            (3.567, 0.66, 5.336),
-            rot_z(-0.462 * sign),
-        )
-        cut(
-            a,
-            timber,
-            np.array([0.0, h, 2.4 * sign]),
-            [(-2.51, -0.08), (2.51, -0.08), (0.0, 1.4)],
-            X * sign,
-            Y,
-        )
-        p = np.array([1.028 * sign, 2.47, 2.431 * sign])
-        a.box(ink, p, (1.22, 1.39, 0.09))
-        a.box(foam, p, (0.111, 1.447, 0.146))
-        a.box(foam, p, (1.312, 0.113, 0.146))
-        a.box(cream, (-1.073 * sign, 1.381, 2.43 * sign), (1.4, 2.818, 0.178))
-        p = np.array([2.693 * sign, 2.73, 0.0])
-        a.box(ink, p, (0.109, 1.628, 2.6))
-        a.box(cream, p, (0.144, 1.629, 0.13))
-        a.box(cream, p, (0.146, 0.146, 2.69))
-    a.box(candy, (1.62, h + 0.69, 0.617), (0.761, 3.14, 0.86))
 
 
 def town(a, w):

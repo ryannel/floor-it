@@ -253,8 +253,10 @@ def build(a):
 
 
 def suspend(a):
-    centre = np.array([-23.91, 31.307, -86.561])
-    b = rot_z(-0.148) @ rot_x(0.179) @ rot_y(0.859)
+    # The bear marks the outside of the landing. Bank the nose towards
+    # the inside, above the paper arrows when the ramp comes into view.
+    centre = np.array([-1.95, 10.02, -38.55])
+    b = 0.803 * (rot_z(0.223) @ rot_x(-0.066) @ rot_y(-1.177))
     plane = Assembly("Flying lesson")
     build(plane)
     a.join(plane, centre, b)
