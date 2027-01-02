@@ -28,6 +28,7 @@ DRIVES = {
     "brake": ("Shift", "M", "LEFT_TRIGGER"),
     "horn": ("Z", "X", "WEST"),
     "pause": ("P", "P", "START"),
+    "escape": ("Escape", "Escape", None),
 }
 GESTURES = [
     [
@@ -61,6 +62,10 @@ def inputs(name):
     keys, steps = [], []
     for seat, pad in enumerate(source):
         moves = list(GESTURES[seat])
+        if name == "escape" and seat == 0:
+            # Holding Escape across Grid -> Pause must not immediately map
+            # the very same press to Back and then Pause on the next tick.
+            moves.extend([(72, 87, "escape"), (95, 110, "escape")])
         if name == "pause" and seat == 1:
             moves.append((72, 75, "pause"))
         if name in ("pause", "replace") and seat == 1:
@@ -180,7 +185,7 @@ def main():
     root = args.out.resolve()
     data = {
         name: record(args.binary.resolve(), root, name)
-        for name in (*SOURCES, "pause", "replace")
+        for name in (*SOURCES, "pause", "replace", "escape")
     }
     pictures, _, pcm = data["keys"]
     report = {}
@@ -202,13 +207,16 @@ def main():
         assert test["same_audio"], test
         assert {p for _, p in test["pulses"]} == set(pads) - {0}, test
     assert {p for _, p in report["replace"]["pulses"]} == {3}
-    after = {
-        f: difference(data["pause"][0][f], data["replace"][0][f])
-        for f in [147, 162, 183, 201, 220]
-    }
-    print("Replace vs pause", after)
-    assert max(max(d) for d in after.values()) < 2, after
-    report["replace"]["vs_pause"] = after
+    # Compare against a manual pause on a live pad, not a still image.
+    # This catches a bad resume even if the frame happens to look paused.
+    for variant in ["replace", "escape"]:
+        after = {
+            f: difference(data["pause"][0][f], data[variant][0][f])
+            for f in [147, 162, 183, 201, 220]
+        }
+        print(f"{variant} vs pause", after)
+        assert max(max(d) for d in after.values()) < 2, after
+        report[variant]["vs_pause"] = after
     (root / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
 
 

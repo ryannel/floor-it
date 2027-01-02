@@ -22,6 +22,33 @@ pub fn racing_car(w: &Track, k: Kit, p: Driver, t: f32) -> Car {
         active: true,
     }
 }
+pub fn lineup(r: &Race, i: usize) -> Driver {
+    let pair = r.humans() == 2;
+    let bedroom = r.course == 0;
+    let mut p = Driver {
+        d: if bedroom { 2.46 } else { 8.7 },
+        x: if !pair {
+            0.
+        } else if i == 0 {
+            1.94
+        } else {
+            -1.94
+        },
+        yaw: if !bedroom {
+            0.
+        } else if !pair {
+            -0.83
+        } else if i == 0 {
+            0.54
+        } else {
+            -0.87
+        },
+        ..Driver::default()
+    };
+    p.repose(r.track(), r.kit[i]);
+
+    p
+}
 pub fn cars(r: &Race, tray: Option<&crate::tray::Tray>) -> [Car; crate::race::SLOTS] {
     if r.stage == Phase::Bench {
         let mut cars = [Car::default(); crate::race::SLOTS];
@@ -53,18 +80,12 @@ pub fn cars(r: &Race, tray: Option<&crate::tray::Tray>) -> [Car; crate::race::SL
         });
     }
     std::array::from_fn(|i| {
-        if i < r.active() && (r.stage != Phase::Map || i < 2) {
-            let mut p = r.players[i];
-            if r.stage == Phase::Map {
-                p = Driver {
-                    d: 8.7 - (i / 2) as f32 * 6.41,
-                    x: if i % 2 == 0 { -2.017 } else { 2.017 },
-                    ..Driver::default()
-                };
-            }
-            if r.stage == Phase::Map {
-                p.repose(r.track(), r.kit[i]);
-            }
+        if i < r.active() && (r.stage != Phase::Map || i < r.humans()) {
+            let p = if r.stage == Phase::Map {
+                lineup(r, i)
+            } else {
+                r.players[i]
+            };
             racing_car(r.track(), r.kit[i], p, r.clock)
         } else {
             Car::default()
@@ -456,6 +477,20 @@ pub fn illuminate(d: &mut Draw3d, r: &Race, cars: &[Car]) {
             (0xa6cfff, [6.47, 6.16, -3.72]),
         ] {
             d.light(Light3d::point(Color::hex(c), 20).lumens(1_870_000), p);
+        }
+        return;
+    }
+    if r.stage == Phase::Map && r.course == 0 {
+        let f = r.track().frame(2.46, 0.);
+        for (c, p, l) in [
+            (0xffdfb1, [2.8, 4.87, -4.88], 2_994_000),
+            (0xdfeaff, [-5.65, 4.17, -1.47], 1_841_000),
+            (0xffcb78, [-2.65, 4.42, 3.54], 2_676_000),
+        ] {
+            d.light(
+                Light3d::point(Color::hex(c), 16).lumens(l),
+                f.p(p[0], p[1], p[2]).to_array(),
+            );
         }
         return;
     }
@@ -853,6 +888,23 @@ pub fn camera(
         let (_, dx, dy) = range(b);
         let aim = origin + right * dx + up * dy;
         (aim + arm * b, aim, 38., 0., -0.027, 65., b)
+    } else if r.stage == Phase::Map && r.course == 0 {
+        // Both children have just put their toys on the floor. Look back
+        // down the strip, keeping P1 at camera left and space for the card.
+        let base = w.frame(2.46, 0.);
+        let solo = r.humans() == 1;
+        let edge = crate::display::route_edge(g.span);
+        let room = (g.span - edge).max(g.span * 0.49);
+        let ease = 1. - smooth(r.focus / 0.76);
+        let wide = if solo { 5.04 } else { 8.16 } * (1. + 0.086 * ease);
+        let shift = edge * wide / (2. * room);
+        let aim = base.p(shift, 0.91, 0.);
+        let arm = base.right * (0.50 * (r.focus * 0.5).sin() - 0.59 * ease)
+            + base.up * (if solo { 2.09 } else { 3.41 } + 1.51 * ease)
+            + base.forward * 10.437;
+        let distance = arm.length();
+        let angle = 2. * (wide * 500. / (room * distance)).atan().to_degrees();
+        (aim + arm, aim, angle, 0., 0.181, 52., distance)
     } else if r.stage == Phase::Map {
         let base = w.frame(9.72, 0.);
         let theta = 1.986 + 0.19 * (r.clock * 0.52).sin();
@@ -1066,7 +1118,13 @@ pub fn camera(
             } else if tray {
                 0.0125
             } else {
-                if w.id == 0 { 0.00431 } else { 0.0071 }
+                if w.id == 0 && r.stage == Phase::Map {
+                    0.016
+                } else if w.id == 0 {
+                    0.00431
+                } else {
+                    0.0071
+                }
             },
         )
         .mist([0.56, 0.355, 0.167], if tray { 0.0 } else { 0.00052 });

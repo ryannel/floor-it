@@ -160,3 +160,9 @@ The big-gap trial exposed another distraction, an animated count of 88 car lengt
 ### Which one did you just touch?
 
 The tray sat still while two people moved pins over it. Each choice now loads that casting's actual four springs, then lets it settle. Honking on the tray flashes its lamps. Both friends can still play the same toy. The second player gets their own key labels, and Ready turns into a state with an explicit way back. I compared eight light and lens combinations against the box concept. The long overhead shot made it hard to see the enamel catch the light. The short lens and side light preserve the checkerboard lip, the blue tape and the crayon. Checked matching and separate picks, long names and one ready card at 4:3, 16:10 and 16:9.
+
+### From the tray to the line
+
+The route card was showing a spare car in solo mode, P1 on screen right in a duel, and a tiny “Practice” caption even with a full racing field. Stage only the people who just picked toys. Reverse the arrangement for the front-facing camera. Use the actual floor contact to place the wheels on the stripe. The preview now teaches both sets of pedals, names the grid and pace selectors and teaches a drift. I checked the new labels against 4:3 and wide Mac captures. Space and Shift took more room than the pad buttons, so control strips now measure the keycaps and stack at narrow widths.
+
+Held Escape used to open and close the pause screen repeatedly in one press. Pressing S with W still held could also move the pause selection a second time on release. Menu keys now use press edges. The seven input runs include a long Escape hold across the transition, compared to a pad pause and restart. In the first replay those two cases matched exactly in both driving windows at all five sampled frames after the restart.

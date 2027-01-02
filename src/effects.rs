@@ -625,6 +625,8 @@ pub fn draw(
         }
         let p = if driving {
             r.players[i]
+        } else if r.stage == Phase::Map {
+            crate::scene::lineup(r, i)
         } else {
             Driver::default()
         };
@@ -639,7 +641,7 @@ pub fn draw(
                 0.721,
             );
         } else if !special {
-            if driving {
+            if driving || r.stage == Phase::Map {
                 tread::shadow(g, w, r.kit[i], &p, c);
             } else {
                 box_shadow(g, c);

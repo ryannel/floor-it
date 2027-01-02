@@ -5,6 +5,7 @@ use glam::{Vec3 as V, vec3 as v};
 use std::f32::consts::TAU;
 mod arrival;
 mod dash;
+mod pit;
 mod tickets;
 const PAPER: C = V::new(1.863, 1.553, 1.132);
 const BUTTER: C = V::new(2.06, 1.12, 0.025);
@@ -103,8 +104,11 @@ fn tag(g: &mut Canvas, x: f32, y: f32, w: f32, h: f32, c: C) {
     g.alpha = 1.;
     paper(g, x, y, w, h, 9., c, c * 0.78)
 }
+fn key_width(g: &Canvas, key: &str, height: f32) -> f32 {
+    (g.width(key, 0.427 * height) + 0.431 * height).max(height)
+}
 fn stamp(g: &mut Canvas, x: f32, y: f32, sz: f32, k: &str, c: C) {
-    let m = (g.width(k, 0.427 * sz) + 0.431 * sz).max(sz);
+    let m = key_width(g, k, sz);
     paper(
         g,
         x - m * 0.5,
@@ -533,7 +537,7 @@ pub fn view(
         return;
     }
     if r.stage == Phase::Map {
-        paper_map(g, r, pads.iter().any(|a| *a));
+        paper_map(g, r, pads);
         return;
     }
     if r.flagged() {
@@ -549,7 +553,7 @@ pub fn view(
             arrival::paper_bits(g, r.hold + flag::DURATION - flag::FREEZE);
         }
         finish_photo(g, r, cars);
-        results(g, r, i, pads.contains(&true));
+        results(g, r, i, pads[..r.humans()].contains(&true));
         return;
     }
     chase(g, r, cars, i);
@@ -610,17 +614,23 @@ fn track_ink(g: &mut Canvas, w: &Track, r: &Race, origin: [f32; 2], size: f32, m
         }
     }
 }
-fn paper_map(g: &mut Canvas, r: &Race, pad: bool) {
+pub(crate) fn route_edge(span: f32) -> f32 {
+    (span * 0.331).clamp(456., 632.) + (span * 0.041).max(23.)
+}
+fn paper_map(g: &mut Canvas, r: &Race, pads: [bool; 2]) {
+    let pad = pads[0];
     let cx = g.span * 0.5;
-    let w = (g.span * 0.331).clamp(456., 632.);
     let x = (g.span * 0.041).max(23.);
+    let w = route_edge(g.span) - x;
     let y = 69.;
     g.alpha = 0.78;
     paper(g, x + 14., y + 17., w, 817., 17., INK, INK);
     g.alpha = 1.;
     paper(g, x, y, w, 816., 17., PAPER, PAPER * 0.906);
     paper(g, x + 6., y + 6., w - 12., 94., 12., NAVY, INK);
-    heavy(g, x + 27., y + 31., 36., "Pick a route", LIGHT);
+    let title = "Pick a route";
+    let size = 36_f32.min((w - 192.) / g.width(title, 1.));
+    heavy(g, x + 27., y + 52. - size * 0.5, size, title, LIGHT);
     checkers(g, x + w - 137., y + 39., 13., 8, PAPER);
     for j in 0..6 {
         let top = y + 115. + j as f32 * 84.;
@@ -655,44 +665,41 @@ fn paper_map(g: &mut Canvas, r: &Race, pad: bool) {
             track_ink(g, &TRACKS[j], r, [x + w - 61., top + 38.], 52., false)
         }
     }
-    fit(g, x + 25., y + 645., 21., w - 51., HINTS[r.map], NAVY);
+    fit(g, x + 25., y + 634., 21., w - 51., HINTS[r.map], NAVY);
     let rivals = match (r.active(), r.cpu) {
         (SLOTS, _) => "All 20 cars",
         (12, _) => "12 cars",
-        (STANDARD, false) => "2 players + 6 toys",
-        (STANDARD, true) => "8 cars",
-        (4, false) => "2 players + 2 toys",
-        (4, true) => "4 cars",
-        (_, true) => "Head to head",
+        (STANDARD, _) => "8 cars",
+        (4, _) => "4 cars",
+        (_, true) => "One rival",
         (_, false) => "Just the two of you",
     };
-    stamp(
+    let cell = |g: &mut Canvas, left: f32, len: f32, cap: &str, bg: C, field: &str, label: &str| {
+        paper(g, left, y + 673., len, 72., 8., PAPER * 0.84, PAPER * 0.77);
+        stamp(g, left + 34., y + 709., 39., cap, bg);
+        word(g, left + 71., y + 681., 16.8, field, DARK);
+        fit(g, left + 71., y + 709., 23.5, len - 81., label, NAVY);
+    };
+    let card = if r.extras { w * 0.5 - 18. } else { w - 26. };
+    cell(
         g,
-        x + 49.,
-        y + 719.,
-        39.,
+        x + 13.,
+        card,
         if pad { "RB" } else { "E" },
         NAVY,
-    );
-    fit(
-        g,
-        x + 89.,
-        y + 707.,
-        23.5,
-        w - if r.extras { 268. } else { 132. },
+        "Grid",
         rivals,
-        NAVY,
     );
     if r.extras {
-        stamp(
+        cell(
             g,
-            x + w - 139.,
-            y + 719.,
-            39.,
+            x + w * 0.5 + 5.,
+            card,
             if pad { "X" } else { "G" },
             SEA,
+            "Pace",
+            r.pace.label(),
         );
-        fit(g, x + w - 105., y + 707., 23.5, 83., r.pace.label(), NAVY)
     }
     tag(g, x + 13., y + 754., w - 26., 52., NAVY);
     stamp(
@@ -714,10 +721,7 @@ fn paper_map(g: &mut Canvas, r: &Race, pad: bool) {
     );
     word(g, x + w - 157., y + 769., 21., "Let's go!", PAPER);
     let mx = (x + w + cx * 2.) * 0.5;
-    let car = if r.cpu { "Practice" } else { "Two players" };
-    let tagline = format!("{}   /   {}", car, if r.cup { "5 races" } else { "2 laps" });
-    tag(g, mx - 225., 880., 450., 58., NAVY);
-    mid(g, mx, 896., 23., &tagline, PAPER);
+    pit::ready(g, r, pads, mx);
 }
 fn input_keys(i: usize, pad: bool) -> [&'static str; 2] {
     if pad {
@@ -727,74 +731,6 @@ fn input_keys(i: usize, pad: bool) -> [&'static str; 2] {
     } else {
         ["Enter", "N"]
     }
-}
-fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool) {
-    let cx = g.span * 0.5;
-    g.alpha = 0.712;
-    g.rect(0., 0., g.span, 1000., INK);
-    g.alpha = 1.;
-    let w = g.span.min(661.) * 0.832;
-    tag(g, cx - w * 0.5, 162., w, 694., NAVY);
-    sticker(
-        g,
-        cx,
-        202.,
-        44.,
-        if missing { "Pad unplugged" } else { "Pit stop" },
-        BUTTER,
-    );
-    let keys = input_keys(i, pad);
-    let controls = if missing {
-        "Plug it back in or use the keyboard."
-    } else if pad {
-        "Hold A to boost    X horn    Y lights"
-    } else if i == 0 {
-        "Hold Space to boost    Z horn    H lights"
-    } else {
-        "Hold Enter to boost    X horn    J lights"
-    };
-    let f = (w * 0.881 / g.width(controls, 1.)).min(21.);
-    mid(g, cx, 301., f, controls, LIGHT);
-    let more = if r.course == 3 && !pad {
-        if i == 0 {
-            "WASD fly   E gas   G brake   C view   V rear"
-        } else {
-            "Arrows fly   L gas   M brake   I view   O rear"
-        }
-    } else if pad {
-        "RT gas   LT brake   LB reset   RB view   RS rear"
-    } else if i == 0 {
-        "WASD drive   T reset    C view    V rear"
-    } else {
-        "Arrows drive   K reset    I view    O rear"
-    };
-    mid(
-        g,
-        cx,
-        346.,
-        (w * 0.875 / g.width(more, 1.)).min(21.),
-        more,
-        PAPER,
-    );
-    for (j, text) in ["Resume", "Restart race", "Pick a route", "Sound", "Toy box"]
-        .iter()
-        .enumerate()
-    {
-        let yes = r.pause_choice == j;
-        let y = 406. + j as f32 * 72.;
-        if yes {
-            tag(g, cx - w * 0.442, y - 17., w * 0.884, 58., BUTTER)
-        }
-        mid(g, cx, y, 25., text, if yes { NAVY } else { PAPER });
-    }
-    mid(
-        g,
-        cx,
-        787.,
-        20.,
-        &format!("{}  Select       {}  Back", keys[0], keys[1]),
-        PAPER,
-    );
 }
 // A little cassette, made of the same cut paper as the route selector.
 fn tape_deck(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
@@ -1616,7 +1552,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
 
 fn winner_card(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool, split: Option<f32>) {
     match r.stage {
-        Phase::Pause => pause(g, r, i, pad, missing),
+        Phase::Pause => pit::pause(g, r, i, pad, missing),
         Phase::Results => results(g, r, i, pad),
         Phase::Grid | Phase::Run => race_hud(g, r, i, pad, split),
         _ => {}

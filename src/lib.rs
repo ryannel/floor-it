@@ -146,6 +146,15 @@ fn sample(
     let flying = session.race.course == 3
         && matches!(session.race.stage, Phase::Grid | Phase::Run | Phase::Pause);
     let racing = matches!(session.race.stage, Phase::Grid | Phase::Run);
+    // In a menu a held accelerator must not become another "up" when a
+    // fresh down press ends. Only count the key that was just pushed.
+    let direction = |b: Button| {
+        if racing || session.race.stage == Phase::Bench {
+            axis(b)
+        } else {
+            f32::from(b.pressed)
+        }
+    };
     // Honking has no effect on a car's handling.
     let mut horns = [held(k.first_horn), held(k.second_horn)];
     let mut input = [
@@ -159,9 +168,9 @@ fn sample(
             inspect: !racing && held(k.first_look),
             gear: !flying && held(k.left_gear),
             lights: held(k.left_lamps),
-            x: axis(k.d) - axis(k.a),
+            x: direction(k.d) - direction(k.a),
             digital: held(k.d) || held(k.a),
-            y: axis(k.w) - axis(k.s),
+            y: direction(k.w) - direction(k.s),
             a: held(k.go) || racing && held(k.first_look),
             b: held(k.cancel),
             setup: held(k.first_mode),
@@ -183,9 +192,9 @@ fn sample(
             inspect: held(k.second_look),
             gear: !flying && held(k.right_gear),
             lights: held(k.right_lamps),
-            x: axis(k.right) - axis(k.left),
+            x: direction(k.right) - direction(k.left),
             digital: held(k.right) || held(k.left),
-            y: axis(k.up) - axis(k.down),
+            y: direction(k.up) - direction(k.down),
             a: held(k.enter),
             b: held(k.back),
             setup: held(k.second),
@@ -228,7 +237,9 @@ fn sample(
             || session.race.stage == Phase::Bench && a.panel != [0, 0]
     });
     // These are shared, so neither should change a keyboard/pad pair.
-    if held(k.escape) {
+    // Escape means Pause here but Back in the resulting menu. Dispatch
+    // it once, even if it stays held over that transition.
+    if k.escape.pressed {
         if racing && !session.race.radio.open {
             input[0].pause = true;
         } else {

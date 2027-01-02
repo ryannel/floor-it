@@ -5,7 +5,7 @@ use super::*;
 
 fn instruction(g: &mut Canvas, x: f32, y: f32, z: f32, key: &str, label: &str) {
     let h = 35. * z;
-    let wide = (g.width(key, h * 0.443) + h * 0.43).max(h);
+    let wide = key_width(g,key,h);
     stamp(g, x + wide * 0.5, y, h, key, NAVY);
     word(g, x + wide + 11. * z, y - 10.2 * z, 20.4 * z, label, NAVY);
 }
