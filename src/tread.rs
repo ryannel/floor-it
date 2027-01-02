@@ -185,8 +185,49 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
     }
 }
 
+fn rubber(g: &mut Canvas, traces: &Marks, time: f32) {
+    // At most a fifth of a pane even if a full grid goes round in
+    // circles. Submit a single stroke at distance and two ribs up close.
+    let stop = g.data.len() + VIEW_VERTICES / 5;
+    let eye = g.eye;
+    traces.rubber.near(eye, time, |s| {
+        let d = s.end - eye;
+        let z = g.forward.dot(d);
+        let half = z.max(0.) / g.focus;
+        if z < g.near - 1.5
+            || d.dot(g.right).abs() > half * (g.span * 0.5) + 2.
+            || d.dot(g.up).abs() > half * 500. + 2.
+        {
+            return true;
+        }
+        let shade = if s.pile {
+            v(0.022, 0.030, 0.046)
+        } else {
+            v(0.021, 0.014, 0.012)
+        };
+        let distance = d.length();
+        let opacity = s.density * (1. - smooth((distance - 27.) / 11.));
+        let ink = smooth((17. - distance) / 5.);
+        let (a, b) = (s.start, s.end);
+        let (x, y) = (s.start_width, s.end_width);
+        // Keep the average tone continuous when the grooves get
+        // smaller than a pixel. Only range affects contrast.
+        g.alpha = opacity * (0.95 - 0.21 * ink);
+        g.quad(a - x, a + x, b + y, b - y, shade);
+        if ink > 0. && s.density > 0.072 {
+            g.alpha = opacity * ink * 0.81;
+            for (lo, hi) in [(-0.88, -0.56), (0.21, 0.73)] {
+                g.quad(a + lo * x, a + hi * x, b + hi * y, b + lo * y, shade);
+            }
+        }
+        g.data.len() + 18 <= stop
+    });
+    g.alpha = 1.;
+}
+
 pub fn tracks(g: &mut Canvas, traces: &Marks, t: f32) {
     use Surface::*;
+    rubber(g, traces, t);
     for s in traces.trail.iter().rev() {
         let age = t - s.step;
         if !(0.0..4.5).contains(&age) {
@@ -194,6 +235,12 @@ pub fn tracks(g: &mut Canvas, traces: &Marks, t: f32) {
         }
         let dist = s.b.at - g.eye;
         if dist.length_squared() > 39. * 39. || g.forward.dot(dist) < -0.8 {
+            continue;
+        }
+        if s.lasting {
+            if age < 0.56 && s.fling > 0.05 && dist.length_squared() < 26. * 26. {
+                scatter(g, s, age);
+            }
             continue;
         }
         let (col, duration, density) = match s.tint {

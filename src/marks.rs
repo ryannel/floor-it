@@ -60,12 +60,16 @@ pub struct Strip {
     pub seed: i32,
     pub truck: bool,
     pub side: f32,
+    pub lasting: bool,
 }
+#[path = "rubber.rs"]
+pub mod rubber;
 #[path = "sparks.rs"]
 mod sparks;
 #[derive(Default)]
 pub struct Marks {
     pub spray: sparks::Spray,
+    pub rubber: rubber::Rubber,
     wheels: [[Tyre; 4]; crate::race::SLOTS],
     pub trail: VecDeque<Strip>,
     previous: f32,
@@ -83,6 +87,7 @@ impl Marks {
                 return;
             }
             self.trail.clear();
+            self.rubber.clear();
             self.spray = Default::default();
             self.previous = 0.;
             self.serial = 0;
@@ -184,7 +189,16 @@ impl Marks {
                     Shag | Quilt | Fleece => 0.61,
                     _ => 0.,
                 });
-                self.trail.push_back(Strip {
+                // Record rubber throughout a race. Flat yarn springs
+                // back after a rolling tyre, but a skid scuffs the pile.
+                let lasting = r.course == 0
+                    && match tint {
+                        Oak | Card | Tape | Ruler | Cut => true,
+                        Cloth | Shag | Quilt | Fleece => heat >= 0.095 || impact > 0.25,
+                        _ => false,
+                    };
+                let strip = Strip {
+                    lasting,
                     a,
                     b,
                     half: s.h * (0.72 + 0.17 * load),
@@ -196,7 +210,11 @@ impl Marks {
                     seed,
                     truck: k.setup().chunky(),
                     side: if j % 2 == 0 { -1. } else { 1. },
-                });
+                };
+                if lasting {
+                    self.rubber.lay(strip, seat < r.humans());
+                }
+                self.trail.push_back(strip);
             }
         }
     }
