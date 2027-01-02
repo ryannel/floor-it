@@ -2,6 +2,7 @@
 All props are in the same frame as the course bed and its support facets."""
 
 from play import *
+from beech import block
 from paths import smooth
 
 salt = sw("Moonlight", 0xB4FFDA, 0.59, 0.12, 0.96)
@@ -152,6 +153,8 @@ def diorama(a, w):
     tube(a, w)
     from carton import box_fort
     box_fort(a, school)
+    from airmail import launch
+    launch(a)
     # The lid of a pencil box, armatures, hanging orrery and sticky stars.
     color = [chart, jet, purple, coral]
     for j, (s, x, h, r) in enumerate(

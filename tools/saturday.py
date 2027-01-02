@@ -328,7 +328,7 @@ def television(a):
 
 def controller(a, m):
     # Chunky pads with two shoulders, analogue stick, a real D-pad and
-    # separately moulded buttons. The stance leans against the console.
+    # separately moulded buttons. The backs settle into the throw.
     for sign in (-1, 1):
         b = rot_z(sign * 0.18)
         rounded(a, m, (sign * 6.38, -1.15, 0.0), (6.0, 12.46, 4.35), 2.134, b, 4)
@@ -349,7 +349,19 @@ def controller(a, m):
         b = rot_z(j * pi * 0.5 + 0.198)
         q = np.array([5.74, 1.06, 2.116]) + b[0] * 2.011
         cyl(a, ink, q, 1.236, 0.545, Z, 20)
-        spoke(a, col, q + 0.253 * Z, Z, 1.008, 0.74, 20)
+        a.revolve(
+            col,
+            q,
+            [
+                (0.241, 0.89),
+                (0.286, 1.008),
+                (0.825, 1.008),
+                (0.997, 0.91),
+                (0.998, 0.72),
+            ],
+            Z,
+            26,
+        )
         cyl(a, col, q + 0.879 * Z, 0.794, 0.31, Z, 16)
     for j in range(2):
         x = -1.24 + j * 2.46
@@ -507,36 +519,60 @@ def arcade(a, w):
     part(a, tv_stand, at, tube)
     # The two pads are actually plugged in, with strain relief on the top
     # of each. Tape the leads to the boards so they can be run over.
-    for i, c in enumerate([violet, turq]):
-        x, z, angle = [(168.064, -63.129, -0.146), (185.356, -55.837, 0.594)][i]
-        b = rot_z([0.071, -0.056][i]) @ rot_x(-1.297) @ rot_y(angle)
+    from blanket import crest, flannel, HANDSETS, PAD_TILT, MOVIE, VHS_TILT
+    from atelier import stock
+
+    flannel(a)
+    for i, (name, col) in enumerate([("Mulberry", 0x785094), ("Tidal blue", 0x187F89)]):
+        c = stock(name, "shop", 3, 0.377, 0.035, colour=col, bump=0.062, micro=0.045)
+        x, z, angle = HANDSETS[i]
+        b = rot_z([0.031, -0.032][i]) @ rot_x(PAD_TILT) @ rot_y(angle)
         pad = Assembly("Controller")
         controller(pad, c)
-        y = -min((points @ b)[:, 1].min() for _, (points, _, _, _) in pad.batches())
+        shell = np.concatenate([points @ b for _, (points, _, _, _) in pad.batches()])
+        support = crest(shell[:, 0] + x, shell[:, 2] + z) - shell[:, 1]
+        y = float(support.max()) - 0.121
         anchor = np.array([x, y, z])
         a.join(pad, anchor, b)
         p = anchor + b[1] * 5.338
         a.bar(lead, p - b[1], p + b[1] * 1.396, 0.416, 10)
         cable = np.array([-12.66 + 8.0 * i, 5.286, 1.913])
         station = 386.29 + 0.734 * i
-        cord(
-            a,
-            lead,
-            0.134,
-            at + cable @ tube,
-            at + (cable + Z * 2.126) @ tube,
-            (204.0 + i * 5.282, 0.878, -112.0 + i * 0.814),
-            w.point(station, -10.0, 0.128),
-            w.point(station, -6.0, 0.128),
-            w.point(station, 0.0, 0.128),
-            w.point(station, 6.0, 0.128),
-            w.point(station, 11.0, 0.205),
-            (188.0 + 3.128 * i, 0.303, -79.263),
-            (181.0 - 14.741 * i, 0.275, -80.0 + 4.773 * i),
-            (x - 0.416, 0.511, z - 10.191),
-            p + b[1] * 1.398,
-            p + b[1] * 0.474,
+        # The lead droops down the blanket and lies flat under two quiet
+        # pieces of tape where it crosses the lane.
+        knots = np.array(
+            [
+                at + cable @ tube,
+                at + (cable + Z * 2.126) @ tube,
+                (204.0 + i * 5.282, 0.878, -112.0 + i * 0.814),
+                w.point(station, -10.0, 0.128),
+                w.point(station, -6.0, 0.128),
+                w.point(station, 0.0, 0.128),
+                w.point(station, 6.0, 0.128),
+                w.point(station, 11.0, 0.205),
+                (185.0 + 5.31 * i, 0.288, -81.923),
+                (174.0 + 17.46 * i, 0.275, -75.388),
+                (x - 0.416, 1.3, z - 10.191),
+                p + b[1] * 1.398,
+                p + b[1] * 0.474,
+            ]
         )
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(knots, axis=0), axis=1))]
+        curve = CubicSpline(t, knots, bc_type="natural")
+        path = curve(np.linspace(0, t[-1], 453))
+        xz = path[:, ::2]
+        clearance = crest(*xz.T) + 0.257
+        # A cable can bridge a dip, but never dives through the cloth.
+        rise = np.maximum(0.0, clearance - path[:, 1])
+        arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+        bend = np.abs(arc[:, None] - arc[None, :])
+        path[:, 1] = np.maximum(
+            0.128, path[:, 1] + np.maximum(0.0, rise[None, :] - 0.241 * bend**2).max(1)
+        )
+        from thrum_pipeline.asset.fabrication.bends import bent_section
+
+        sheath, normals = bent_section(path, 0.134, 8)
+        a.grid(lead, sheath, normal=normals)
     for side in (-1.0, 1.0):
         # Press the masking tape down over the cable ends, in the same
         # place on the rug and the floor that the wheels read.
@@ -547,12 +583,19 @@ def arcade(a, w):
         p = base + np.stack((u * 1.477, h, v * 1.351), axis=-1) @ b
         with lays(a, Coating.TAPE):
             a.grid(tape, p, flip=True)
-    # The empty sleeve and tape went with the children to their cushions.
-    for side in (-1, 1):
-        s = 458.0 + side * 5.0
-        p = w.point(s, side * 16.0)
-        b = rot_x(-0.08) @ rot_y(-side * 0.65) @ w.frame(s)
-        floor_pose(a, video, p[0], p[2], b, 0, side > 0)
+    # The tape lies on the floor, printed side up. Its empty case
+    # sits in a shallow depression on the tapered end of the throw.
+    p = w.point(453.0, -16.98)
+    floor_pose(
+        a, video, p[0], p[2], rot_x(-pi * 0.5) @ rot_y(0.638) @ w.frame(453.0), 0, False
+    )
+    x, z, angle = MOVIE
+    b = rot_x(VHS_TILT) @ rot_y(angle)
+    case = Assembly("The empty sleeve")
+    video(case, 0, True)
+    shell = np.concatenate([points @ b for _, (points, _, _, _) in case.batches()])
+    y = float(np.max(crest(shell[:, 0] + x, shell[:, 2] + z) - shell[:, 1])) - 0.078
+    a.join(case, (x, y, z), b)
 
 
 def cassette(a):
@@ -676,15 +719,20 @@ def mixtape(a, w):
                 -k[2],
             )
     for i, (x, z) in enumerate(
-        [(179.0, 43.0), (193.0, 84.0), (206.0, 77.0), (228.0, 72.0)]
+        [(226.9, 57.4), (193.0, 84.0), (206.0, 77.0), (228.0, 72.0)]
     ):
         floor_pose(a, disc, x, z, rot_x(-pi * 0.5) @ rot_y(i * 0.719))
-    # Plastic cases by the bookcase. The loose pencil comes from stationery.py.
-    for i in range(4):
+    # The empty Rocket Kids sleeve on the other side of the room has
+    # gone missing from this little pile. The tape is still by the rocket.
+    floor_pose(a, video, 214.21, -9.41, rot_x(-pi * 0.5) @ rot_y(-1.493), 1, False)
+    for i in range(3):
         part(
             a,
             video,
-            (230.0, (i + 0.5) * 3.11, -19.0),
-            rot_x(-pi * 0.5) @ rot_y(-0.08 * i - 0.463),
+            (230.211, 1.492 + i * 3.109, -7.76),
+            rot_x(-pi * 0.5) @ rot_y(-0.158 * i - 0.124),
             3 + i,
         )
+    from upholstery import place
+
+    place(a, (248.922, 0.0, -3.27), 14.23, 10.147, 7.5, -0.043, 3, -0.033, 845)
