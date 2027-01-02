@@ -1,0 +1,3 @@
+// The cars use the authored road, barriers and obstacles in src/.
+// Unmarked visual meshes need no generated collision hulls.
+(automatic: false)
