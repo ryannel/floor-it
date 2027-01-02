@@ -58,7 +58,12 @@ impl Surface {
         } else {
             1.
         };
-        tread * (1.45 + 10.4 * (speed / 24.).powi(2).min(1.7))
+        // At walking pace the tufts part around the tread. At speed the
+        // tyre has to flatten a patch of them at once. Set the shoulder
+        // of that curve below cruising speed so a careful driver has the
+        // same reason to take the wood as a driver on full throttle.
+        let press = crate::track::smooth((speed - 4.8) / (14.5 - 4.8));
+        tread * (1.45 + 16. * press + 3.35 * (speed / 24.).powi(2).min(1.7))
     }
 
     // Friction multiplier and the speed a coating costs at cruise. A deep tread

@@ -129,6 +129,146 @@ fn trace(r: Race, args: &[String]) {
         }
     }
 }
+// Pair a tempting straight chord with the drive around the same bend.
+// Equal entry speed, starting point, throttle and charge. For the probe,
+// even allow the shortcut to start already pointed towards the exit.
+// Every mode uses the actual tyres, suspension, steering and throttle.
+// A run counts only at the common exit, one straight after rejoining.
+fn compare(base: Race, args: &[String]) {
+    let w = base.track();
+    let starts = if args.len() >= 2 {
+        vec![(args[0].parse().unwrap(), args[1].parse().unwrap())]
+    } else {
+        vec![
+            (0., 68.),
+            (72., 164.),
+            (108., 176.),
+            (306., 502.),
+            (390., 482.),
+            (510., 682.),
+            (612., 672.),
+            (660., 856.),
+            (750., 826.),
+            (900., 1016.),
+        ]
+    };
+    println!(
+        "start,target,toy,boost,line,metres,progress,max_offset,time,exit_speed,contacts,resets,finished"
+    );
+    for (start, target) in starts {
+        let a = w.frame(start, 0.);
+        let b = w.frame(target, 0.);
+        let side = if a.right.dot(b.at - a.at) < 0. {
+            -1.
+        } else {
+            1.
+        };
+        let aim = b.at + b.right * side * 2.7;
+        let delta = aim - a.at - a.right * side * 4.9;
+        let incoming = -delta.dot(a.right).atan2(delta.dot(a.forward));
+        for toy in 0..6 {
+            for boost in [false, true] {
+                for lane in ["cut", "middle", "apex", "inside"] {
+                    let shortcut = lane == "cut";
+                    let mut r = base;
+                    let k = Kit::new(toy);
+                    r.kit[0] = k;
+                    let yaw = if shortcut { incoming } else { 0. };
+                    let mut p = Driver {
+                        d: start,
+                        x: 4.9 * side,
+                        speed: 22.,
+                        dx: -22. * yaw.sin(),
+                        yaw,
+                        clean: 2.,
+                        fuel: 1.,
+                        ..Default::default()
+                    };
+                    p.height = w.ramp(start, p.x);
+                    p.climbing = p.height > 0.;
+                    p.approach_ramp(w);
+                    p.repose(w, k);
+                    r.players[0] = p;
+                    let mut home = false;
+                    let (mut length, mut far, mut t) = (0., 0f32, 0.);
+                    let final_mark: f32 = target + 23.;
+                    for _ in 0..(24. / STEP) as usize {
+                        let frame = p.frame(w);
+                        let at = frame.at.with_y(0.);
+                        let steer = if shortcut {
+                            let mut wish = (aim - at).with_y(0.);
+                            home |= wish.length() < 8.
+                                || wish.dot(b.forward) < 0. && wish.length() < 15.;
+                            if home {
+                                wish =
+                                    (w.frame((p.d + 11.).max(target + 8.), 0.).at - at).with_y(0.);
+                            }
+                            let turn = wish
+                                .dot(frame.right)
+                                .atan2(wish.dot(frame.forward.with_y(0.).normalize_or_zero()))
+                                + p.yaw;
+                            driving::thumb(
+                                (turn.sin().atan2(turn.cos()) * 3.47 + 0.38 * p.tyres.yaw_rate)
+                                    .clamp(-1., 1.),
+                            )
+                        } else {
+                            let inside = match lane {
+                                "apex" => 2.81 * side,
+                                "inside" => 4.9 * side,
+                                _ => 0.,
+                            };
+                            // Taper to the middle after the bend. Commit to one
+                            // branch of a split instead of following the join.
+                            let mut target_x =
+                                inside * track::smooth((final_mark - p.d - 4.) / 19.);
+                            if w.inside(w.wrap(p.d + 10.)) || w.inside(w.wrap(p.d)) {
+                                target_x = side * target_x.abs().max(2.917);
+                            }
+                            drivers::aim_stick(&p, k, w, target_x, 1.)
+                        };
+                        r.tick([
+                            Input {
+                                x: steer,
+                                gas: 1.,
+                                a: boost,
+                                ..Default::default()
+                            },
+                            Input::default(),
+                        ]);
+                        p = r.players[0];
+                        length += (p.frame(w).at - at).with_y(0.).length();
+                        far = far.max(p.x.abs());
+                        t += STEP;
+                        if p.contact.resets > 0
+                            || p.contact.count > 0
+                            || p.d >= final_mark
+                            || p.speed < 5.
+                            || p.finish.is_some()
+                        {
+                            break;
+                        }
+                    }
+                    let pass = p.d >= final_mark
+                        && p.floor.is_none()
+                        && p.x.abs() < 7.3
+                        && p.speed > 10.
+                        && p.contact.count == 0
+                        && p.contact.resets == 0;
+                    println!(
+                        "{start},{target},{toy},{},{lane},{length:.2},{:.2},{far:.2},{t:.3},{:.2},{},{},{}",
+                        u8::from(boost),
+                        p.d - start,
+                        p.speed,
+                        p.contact.count,
+                        p.contact.resets,
+                        u8::from(pass)
+                    );
+                }
+            }
+        }
+    }
+}
+
 fn main() {
     let mut r = Race {
         extras: false,
@@ -141,6 +281,10 @@ fn main() {
     let w = r.track();
     r.players[1].d = w.length * 0.5;
     r.players[1].finish = Some(0.);
+    if std::env::args().nth(1).as_deref() == Some("compare") {
+        compare(r, &std::env::args().skip(2).collect::<Vec<_>>());
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("path") {
         trace(r, &std::env::args().skip(2).collect::<Vec<_>>());
         return;
