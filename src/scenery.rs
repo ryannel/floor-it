@@ -108,6 +108,7 @@ pub struct Contact {
     pub resets: u32,
     pub recent: f32,
     pub trouble: f32,
+    pub away: f32,
     pub side: f32,
     pub tangent: f32,
     pub normal: f32,
@@ -117,6 +118,73 @@ impl Contact {
     // Five real cuts through the padded objects in tools/obstacles.py.
     pub fn padded(self) -> bool {
         (14..=18).contains(&self.tag)
+    }
+}
+
+/// Point at a stretch of blue tape the car could actually reach.
+/// The HUD is the only consumer. No steering, braking or lap credit.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Tape {
+    Left,
+    Right,
+    Behind,
+}
+
+impl Driver {
+    pub fn tape_hint(&self, w: &Track, kit: Kit) -> Option<Tape> {
+        if w.id != 0
+            || self.finish.is_some()
+            || self.floor.is_none()
+            || self.contact.away < 0.39
+            || self.contact.back > 0.
+            || !self.grounded()
+            || self.shortcut
+            || self.x.abs() < 9.2
+        {
+            return None;
+        }
+        let side = self.x.signum();
+        // Let someone use the whole floor to drift. Once the tyres are
+        // carrying us back to the tape, the driver has already found it.
+        if self.dx * side < -0.24 * self.speed.max(1.) && !self.tyres.reversed {
+            return None;
+        }
+        let body = Body::new(self, w, kit);
+        let right = V::new(-body.nose.y, body.nose.x);
+        let look = (self.speed * 0.58 + 4.55).clamp(7.5, 23.);
+        // Prefer rejoining ahead, on this side of a fork. A normal
+        // across the nearest curve can point through a book or the bed.
+        for along in [look, look * 0.58, look * 0.21, 0., -5., -10.] {
+            let at = xz(w.frame(self.d + along, side * 4.1).at);
+            let dir = (at - body.at).normalize_or_zero();
+            if dir == V::ZERO {
+                return None;
+            }
+            let mask = |tag| tag == CUT || body.faces(tag);
+            if map(w)
+                .sweep(
+                    body.at.to_array(),
+                    at.to_array(),
+                    body.margin[0] * 0.96,
+                    mask,
+                )
+                .is_some()
+            {
+                continue;
+            }
+            let ahead = dir.dot(body.nose);
+            let turn = dir.dot(right);
+            return if ahead > 0.917 {
+                None
+            } else if ahead < -0.94 {
+                Some(Tape::Behind)
+            } else if turn < 0. {
+                Some(Tape::Left)
+            } else {
+                Some(Tape::Right)
+            };
+        }
+        None
     }
 }
 
@@ -141,6 +209,13 @@ impl Driver {
             && (self.yaw.abs() > 0.54 || c.recent > 0. || self.x.abs() > 5.45);
         c.trouble = if (stuck || self.yaw.abs() > 1.86) && c.back == 0. {
             (c.trouble + STEP).min(3.)
+        } else {
+            0.
+        };
+        // A wheel over the edge or a brief landing in the rough needs
+        // no instruction. Hold the cue until the driver needs directions.
+        c.away = if self.floor.is_some() && self.x.abs() > 9.2 && c.back == 0. {
+            (c.away + STEP).min(1.)
         } else {
             0.
         };

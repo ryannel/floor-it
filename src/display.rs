@@ -1073,7 +1073,20 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
     dash::gauges(g, r, i, pad);
     pilot(g, r, i);
     use crate::race::Guide;
-    let guide = r.guide(i);
+    use crate::race::scenery::Tape;
+    let tape = if r.stage == Phase::Run && !r.looking_back(i) && p.contact.trouble <= 1.58 {
+        p.tape_hint(w, r.kit[i])
+    } else {
+        None
+    };
+    // A guide based on the nearest point of the route can direct a
+    // lost driver across the back of a prop. Give them room to rejoin.
+    let away = w.id == 0 && p.contact.away >= 0.39 && !p.shortcut;
+    let guide = if away || tape.is_some() {
+        None
+    } else {
+        r.guide(i)
+    };
     let keys = pit::controls(i, pad, w.id == 3, r.cpu);
     let cue: String;
     let below = if p.finish.is_some() {
@@ -1083,6 +1096,12 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
     } else if w.id < 3 && p.contact.trouble > 1.58 {
         cue = format!("{}  Recover", keys.recover);
         Some(cue.as_str())
+    } else if let Some(to) = tape {
+        Some(match to {
+            Tape::Left => "<  Blue tape",
+            Tape::Right => "Blue tape  >",
+            Tape::Behind => "Turn back",
+        })
     } else if w.id < 3 && p.contact.trouble > 0.56 {
         if p.yaw.abs() > 1.86 {
             Some("Turn back")
@@ -1093,6 +1112,8 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
     } else if p.speed < 0.64 && r.elapsed > 0.87 && r.prev[i].gas < 0.08 && r.prev[i].brake < 0.1 {
         cue = format!("Hold {}", keys.gas);
         Some(cue.as_str())
+    } else if away {
+        None
     } else if let Some(notice) = guide {
         cue = match notice {
             Guide::Snooze if r.looking_back(i) => "Alarm ahead".into(),

@@ -149,6 +149,68 @@ mod tests {
     use super::*;
     use crate::track::TRACKS;
 
+    fn wide(d: f32, x: f32) -> Driver {
+        let w = &TRACKS[0];
+        let s = w.section(d);
+        Driver {
+            d,
+            x,
+            speed: 17.,
+            yaw: -x.signum() * 0.41,
+            floor: Some(Floor {
+                frame: Frame3::new(s.origin + s.right * x, s.forward),
+                station: d,
+                lane: x,
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn only_a_driver_who_stays_wide_needs_directions() {
+        use crate::race::{Kit, scenery::Tape};
+        let w = &TRACKS[0];
+        for toy in 0..6 {
+            for side in [-1., 1.] {
+                let k = Kit::new(toy);
+                // Between the tape and the putty foot of the pencil gate.
+                let mut p = wide(0., 10.67 * side);
+                let cue = if side < 0. { Tape::Right } else { Tape::Left };
+                for _ in 0..43 {
+                    p.pedals(1., 0.);
+                    assert_eq!(p.tape_hint(w, k), None);
+                }
+                for _ in 0..6 {
+                    p.pedals(1., 0.);
+                }
+                assert_eq!(p.tape_hint(w, k), Some(cue), "{toy} {side}");
+                let mut leaving = p;
+                leaving.dx = -side * 8.;
+                assert_eq!(leaving.tape_hint(w, k), None);
+                leaving.dx = 0.;
+                leaving.contact.back = 0.7;
+                assert_eq!(leaving.tape_hint(w, k), None);
+                leaving.contact.back = 0.;
+                leaving.height = 1.;
+                assert_eq!(leaving.tape_hint(w, k), None);
+                p.floor = None;
+                p.x = 2.;
+                p.pedals(1., 0.);
+                assert_eq!(p.contact.away, 0.);
+                assert_eq!(p.tape_hint(w, k), None);
+            }
+        }
+    }
+
+    #[test]
+    fn the_blue_tape_hint_cannot_point_through_the_cardboard_den() {
+        let w = &TRACKS[0];
+        let mut p = wide(34., 50.);
+        p.contact.away = 1.;
+        p.yaw = -0.162;
+        assert_eq!(p.tape_hint(w, crate::race::Kit::new(0)), None);
+    }
+
     #[test]
     fn rejoining_the_clock_bend_must_not_erase_the_distance_still_ahead() {
         let w = &TRACKS[0];
