@@ -240,3 +240,11 @@ Taught the course assembly to identify visual road hardware and separate the boo
 The old view through the clock and the run home could have been a library. Replaced the repeated book towers with the places the child sleeps, gets dressed and sits. The TV sits on a tape trolley. Follow the leads to the two controllers left on the floor. The crowd on the shoebox is cut with scissors around a child's drawing of their family. The path leaves room for a different line. Torn tape replaces most of the repeated kerb and the notes at corners carry the simpler shapes.
 
 Drove past these changes with two seats and with Button alone. Both races reached the photo and results. The 117 simulation checks passed. All 576 approaches to the launch rails kept at least 19.78 of 22 units per second with no reversing or resets. All 720 raised road approaches reached the far mark without a stop. The room still loses much of its depth away from direct sun. The floor is often more prominent than the toys. Keep these drives to judge the whole picture as the light changes.
+
+### Through the window
+
+The first ramp passes a pencil and a folded edge of card. The sun falls on an abandoned drawing and a red slide viewer before it reaches the floor. From inside the den the same morning filters through the hanging quilt. A child left a scarf on the bear and repaired a foot with a crooked heart. Look for those little stories without losing the corner.
+
+Checked the view from both seats, including the low road alongside the cat. The clock digits and the bulbs moved with their fittings. Rewinding the cassette moves its spools. The tyre mark ends on a change of surface so the car can bruise the nap without painting rubber straight through it.
+
+Verified 266 exports with the Khronos validator. Checked face winding against the normals of the ten changed models, including inside the scarf ends, the kitten's cheeks and the fibres on the tray. Flat colour swatches in the tray intentionally share one texture sample. Exported the steering and suspension again for all twenty cars on the rebuilt surfaces and ran all 118 game tests. See [the steering checks](../../evidence/steering.md) for the separate replay of the original contact cases.

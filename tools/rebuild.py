@@ -103,6 +103,7 @@ def courses():
         "playthings",
         "floaters",
         "obstacles",
+        "daylight",
         "foley",
     ):
         make(name)

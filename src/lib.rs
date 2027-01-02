@@ -21,6 +21,15 @@ pub fn game() -> Game {
     Game::new("Floor It!")
         .max_entities(1024)
         .scene_panes(2)
+        // Baked together from the assembled bedroom by tools/daylight.py.
+        .pane_daylight(
+            [-79., 0., -151.],
+            [264., 145., 112.],
+            [192, 82, 148],
+            include_bytes!("daylight.rgba"),
+        )
+        .pane_floor_shade(0.82, [1856, 1424], include_bytes!("ground.bin"))
+        .pane_reflections(17.4, [19, 3, 15], 96, include_bytes!("specular.bin"))
         .view_stream(270000, 256, include_bytes!("surface.rgba"))
         .look(
             thrum::Look::plain()
@@ -28,7 +37,7 @@ pub fn game() -> Game {
                 .exposure(0.21)
                 .lamps(16)
                 .drawn_lamps(scene::EFFECT_LIGHTS)
-                .bloom(0.28),
+                .bloom(0.313),
         )
         .add(rules_module!(crate::rules))
         .scene((rules::world, screen))

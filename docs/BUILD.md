@@ -72,6 +72,38 @@ For a shorter edit cycle, change a recipe, run its stage and inspect the result 
 4. **src/suspension.rs** is the fixed-step simulation. **tools/roll.rs** samples the same code for **tools/portable.py** and the Blender driver rigs in **tools/mechanical.py**. See [the portable rig guide](MODELS.md) and [the Blender controls](../WORKSHOP.md). The GLBs play a recording. The game responds to new input every tick.
 5. The shared Craft primitives, camera and gamepad features, replay hooks and tests live in their upstream workspaces. The game owns its car designs, rules, balance, views and artwork.
 
+### Light the bedroom from its own geometry
+
+The sky, clock and casement face the same way for both players. Sun shadows are
+calculated for each camera. Indirect light and reflections come from the room
+itself. The same field lights a moving car in both pictures, even when the window
+is behind one camera. A thin layer of scuffed plastic sits on the transparent
+panels. Its marks stay attached to the casting when the car turns.
+
+The [daylight recipe](../tools/daylight.py) is part of `courses`. From the
+Studio Craft Python environment, run `python tools/daylight.py --check` to
+compare all three files to a fresh bake. Remove `--check` to regenerate them.
+Set `FLOOR_IT_ENGINE` to the patched SDK checkout when using an isolated engine.
+The sources and tests of the baker, renderer and split-screen API are included
+in the [Thrum patch](../evidence/thrum-engine.patch).
+
+| Output | What the game reads |
+| --- | --- |
+| `src/daylight.rgba` | Directional sky and reflected daylight in a 192 × 82 × 148 grid. Each cell traces 80 directions with up to three bounces. The open-sun mask also lights the air and covers the room beyond the last shadow cascade. |
+| `src/ground.bin` | Short-range occlusion along the boards. The contact tint falls away above the floor. |
+| `src/specular.bin` | A 19 × 3 × 15 grid of reflections around the course, each with four roughness levels. A clear ray still sees the live sky. |
+
+Rebuild after moving furniture, changing the window or adjusting the sun.
+`scene::bench_sky` and `tools/daylight.py` must agree on elevation and bearing.
+The fixed scene excludes moving toys, loose strands and small fittings. A passing
+rival can still appear in a screen reflection or cast a shadow. It cannot change
+the baked indirect light. The box and the workbench use their own lighting.
+
+Use `./dev cargo test --offline -p thrum-lightbake --lib --test it daylight`
+from the engine checkout to check colour transfer, occlusion, packing and thread
+independence. Run `./dev cargo test --offline -p thrum-game --lib --features play drawn3d::tests -- --test-threads 1`
+on a Mac to check both cameras on Metal.
+
 ## Evidence and boundaries
 
 ### Two people at one Mac

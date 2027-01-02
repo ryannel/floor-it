@@ -336,17 +336,9 @@ pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown
                 let side = if id == 656 { -1. } else { 1. };
                 let at = tape.p(side * 5.6, 14.03, 2.21);
                 let angle = -r.clock * if side < 0. { 2.8 } else { 2.16 }
-                    + r.players[..r.active()]
-                        .iter()
-                        .map(|p| {
-                            let d = r.track().delta(REWIND, p.d);
-                            if p.trip.rewinds > 0 && d > 0. {
-                                smooth(1. - d / 24.)
-                            } else {
-                                0.
-                            }
-                        })
-                        .fold(0., f32::max)
+                    + r.morning
+                        .rewind_age(side, r.elapsed)
+                        .map_or(0., |age| smooth(1. - age / 0.368))
                         * std::f32::consts::TAU;
                 let q = Q::from_rotation_y(tape.yaw()) * Q::from_rotation_z(angle);
                 Pose { at, q, size: 1. }.apply(&mut b, V::ONE);
@@ -442,7 +434,7 @@ pub fn bench_sky(s: Screen<Session>, mut sky: Screen<Sky>) {
     *sky = if s.race.stage == Phase::Box {
         AFTERNOON.sun(31., 251.)
     } else if s.race.course == 0 && !matches!(s.race.stage, Phase::Box | Phase::Bench) {
-        AFTERNOON.sun(24.2, 276.)
+        AFTERNOON.sun(21.8, 294.5)
     } else {
         workroom(twilight(&s.race))
     };
@@ -710,15 +702,23 @@ fn traffic_coverage(
         let delta = car.root.p(v(0., centre, 0.)) - g.eye;
         let extent = (car.root.q.conjugate() * g.forward).abs().dot(bounds);
         let front = delta.dot(g.forward) - g.near - extent;
-        let clear = smooth(front / if onboard { 0.48 } else { 0.916 });
+        let clear = smooth(front / if onboard { 0.48 } else { 0.463 });
         if onboard || clear == 0. {
             return clear;
         }
+        // Judge overlap in the silhouette of this eye's own toy. A car
+        // close behind a bumper must yield the view. A side-by-side pass
+        // can fill half a pane without crossing that sightline.
         let along = delta.dot(toward);
-        let apart = (delta - toward * along).length();
-        let hidden =
-            (1. - smooth((apart - 0.571) / 0.979)) * smooth((own.length() - along + 0.086) / 1.07);
-        clear * (1. - hidden * 0.81)
+        let lateral = g.up.cross(toward).normalize_or(g.right);
+        let up = toward.cross(lateral);
+        let margin = |axis: V| {
+            let radius = (car.root.q.conjugate() * axis).abs().dot(bounds);
+            radius - delta.dot(axis).abs()
+        };
+        let over = margin(lateral).min(margin(up));
+        let hidden = smooth((over + 0.06) / 0.71) * smooth((own.length() - along + 0.05) / 1.12);
+        clear * (1. - hidden * 0.84)
     })
 }
 
@@ -1121,8 +1121,11 @@ pub fn camera(
     };
     // White paper reads warm under the bedroom window, cooler on the water.
     // These are linear camera gains. All UI paint is applied afterwards.
+    let bedroom = !tray && w.id == 0;
     let (white, saturation, shade) = if tray {
         ([1.14, 0.99, 0.838], 1.15, 0.33)
+    } else if bedroom {
+        ([1.141, 1.014, 0.896], 1.064, 0.111)
     } else if w.id == 4 {
         ([1.046, 1.0, 0.951], 1.097, 0.233)
     } else if w.id == 2 {
@@ -1149,19 +1152,34 @@ pub fn camera(
             } else if w.id == 4 {
                 0.176
             } else {
-                if w.id == 0 { 0.142 } else { 0.044 }
+                if bedroom { 0.309 } else { 0.044 }
             },
         )
-        .reflection_roughness(if w.id == 0 && !tray { 0.47 } else { 0. })
-        .smooth_edges(0.885)
-        .shadows(reach)
-        .sun_cascades(if tray { 2 } else { 1 })
-        .exposure(ev + if tray { 0.156 } else { 0.129 } - twilight(r) * 0.96)
+        .reflection_roughness(if bedroom { 0.47 } else { 0. })
+        .integrate_sun(bedroom)
+        .daylight(
+            if bedroom { 1. } else { 0. },
+            if bedroom { 0.511 } else { 0. },
+        )
+        .smooth_edges(if bedroom { 0.968 } else { 0.885 })
+        .shadows(if bedroom { reach.max(174.) } else { reach })
+        .sun_cascades(if tray || bedroom { 2 } else { 1 })
+        .exposure(
+            ev + if tray {
+                0.156
+            } else if bedroom {
+                0.472
+            } else {
+                0.129
+            } - twilight(r) * 0.96,
+        )
         .colour_balance(white, saturation)
         .highlight_rolloff(if bench {
             0.605
         } else if tray {
             0.562
+        } else if bedroom {
+            0.561
         } else {
             0.774
         })
@@ -1178,13 +1196,22 @@ pub fn camera(
                 if w.id == 0 && r.stage == Phase::Map {
                     0.016
                 } else if w.id == 0 {
-                    0.00431
+                    0.00358
                 } else {
                     0.0071
                 }
             },
         )
-        .mist([0.56, 0.355, 0.167], if tray { 0.0 } else { 0.00052 });
+        .mist(
+            [0.56, 0.355, 0.167],
+            if tray {
+                0.0
+            } else if bedroom {
+                0.000115
+            } else {
+                0.00052
+            },
+        );
     if !inside && !tray && r.stage != Phase::Map && !r.shared_finish() && !r.spectating(i) {
         let k = p.speed / 41.;
         camera = camera.zoom_blur((0.152 + smooth(p.surge) * 0.641) * k * k);
