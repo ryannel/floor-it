@@ -53,6 +53,7 @@ pub struct Canvas {
     pub depth: f32,
     pub near: f32,
     pub alpha: f32,
+    pub gamepad: bool,
     letters: Vec<Letter>,
     lights: Vec<Flare>,
     puffs: Vec<Puff>,
@@ -89,6 +90,7 @@ impl Default for Canvas {
             depth: 1.,
             near: 0.06,
             alpha: 1.,
+            gamepad: false,
             letters,
             lights: vec![],
             puffs: vec![],
@@ -292,30 +294,46 @@ impl Canvas {
             .sum::<f32>()
             * h
     }
-    pub fn text(&mut self, mut x: f32, y: f32, h: f32, msg: &str, col: C, italic: f32) {
+    pub fn text(&mut self, x: f32, y: f32, h: f32, msg: &str, col: C, italic: f32) {
+        self.typeset(x, y, h, msg, col, italic, 1., false);
+    }
+    /// Both faces have identical advance widths. Condensing is independent
+    /// of the rake, so the lean still matches on long car and route names.
+    pub fn typeset(
+        &mut self,
+        mut x: f32,
+        y: f32,
+        h: f32,
+        msg: &str,
+        col: C,
+        italic: f32,
+        stretch: f32,
+        bold: bool,
+    ) {
+        let (offset, cols, pitch) = if bold { (95, 4, 128.) } else { (0, 6, 84.) };
         for b in msg.bytes() {
             let i = (b.clamp(32, 126) - 32) as usize;
-            let l = self.letters[i];
+            let l = self.letters[offset + i];
             if l.size > 0. {
                 // Leave two texels of clear gutter to either side for bilinear sampling.
                 let at = |u: f32, w: f32| {
                     let v = l.top + l.size * w;
                     let z = l.left + l.size * u;
-                    let mut p = self.p(x + h * (z + (1. - v) * italic), y + h * v, col);
+                    let mut p = self.p(x + h * (z * stretch + (1. - v) * italic), y + h * v, col);
                     p[8..].copy_from_slice(&[
-                        ((i % 4) as f32 + u) * 0.25,
-                        (((i / 4) % 4) as f32 + w) * 0.25,
+                        ((i % cols) as f32 + u) * (pitch / 512.),
+                        (((i / cols) % cols) as f32 + w) * (pitch / 512.),
                         l.layer,
                         1.,
                     ]);
                     p
                 };
-                let l = 2. / 64.;
+                let l = 2. / pitch;
                 let r = 1. - l;
                 let [a, b, c, d] = [at(l, l), at(r, l), at(r, r), at(l, r)];
                 self.data.extend([a, b, c, c, d, a]);
             }
-            x += h * (l.width + 0.095);
+            x += h * (l.width + 0.095) * stretch;
         }
     }
     pub fn right_text(&mut self, x: f32, y: f32, h: f32, msg: &str, c: C) {

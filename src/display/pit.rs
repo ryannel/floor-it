@@ -1,6 +1,6 @@
-//! The notes tucked inside the box lid. Each player gets the controls
+//! A pocket pit box and its signal lamp. Each player gets the controls
 //! for their own device, even though the pause choice is shared.
-use super::{notebook as note, stationery as paper, *};
+use super::{enamel as tin, notebook as note, stationery as paper, *};
 
 pub(super) struct Controls {
     pub(super) gas: &'static str,
@@ -81,18 +81,25 @@ pub(super) fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool
     let keys = input_keys(i, pad, r.cpu);
     let name = if missing { "Pad unplugged" } else { "Pit stop" };
     let start = g.data.len();
-    paper::page(g, left, 78., w, 844.);
-    paper::tape(g, left + w * 0.21, 81., 139., -0.108);
-    paper::cut(
+    let team = if i == 0 { NAVY } else { BERRY * 0.695 };
+    let radius = 36. * z;
+    // A red push-button above the lid, with a bright shoulder.
+    tin::lip(
         g,
-        note::CAR + r.kit[i].toy as f32,
-        left + w - 54.,
-        121.,
-        145. * z,
-        0.12,
+        [cx - radius * 1.23, 42., 2.46 * radius, 86.],
+        radius * 0.84,
+        BERRY * 1.12,
     );
-    note::title(g, inset, 119., 43. * z, wide - 113., name, note::PENS[i]);
-    paper::ruled(g, left + 4., 199., w - 8., 211., 70.);
+    tin::press(g, [cx - radius * 1.48, 66., 2.96 * radius, 26.], 10., NAVY);
+    g.disc(cx - radius * 0.58, 54., radius * 0.27, LIGHT, BERRY, true);
+    tin::tin(g, [left, 78., w, 844.], 57. * z, team, PAPER);
+    tin::centre(g, cx, 118., 42. * z, wide - 146. * z, name, PAPER);
+    paper::cut(g, paper::FLAG, inset + 39. * z, 138., 90. * z, -0.175);
+    checkers(g, left + w - 110. * z, 125., 14. * z, 5, PAPER);
+    tin::press(g, [left + 21., 190., w - 42., 222.], 25. * z, PAPER * 1.12);
+    for y in [270., 339.] {
+        g.rect(inset, y, wide, 1.93, PAPER * 0.594);
+    }
     pedals(g, inset, 234., wide, z, &a);
     note::hints(
         g,
@@ -136,19 +143,54 @@ pub(super) fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool
         "Turn and tap the brake to drift"
     };
     let size = (wide / g.width(tip, 1.)).min(21.);
-    mid(g, cx, 433., size, tip, note::PENS[i]);
+    mid(
+        g,
+        cx,
+        433.,
+        size,
+        tip,
+        if missing { BUTTER * 1.25 } else { PAPER },
+    );
+    tin::press(g, [left + 21., 475., w - 42., 328.], 27. * z, PAPER * 1.092);
     for (j, text) in ["Resume", "Restart race", "Pick a route", "Sound", "Toy box"]
         .iter()
         .enumerate()
     {
-        let y = 490. + j as f32 * 65.;
+        let cy = 514. + j as f32 * 62.;
         if r.pause_choice == j {
-            paper::mark(g, inset - 7., y - 18., wide + 14., 60., BUTTER * 1.1);
-            paper::cut(g, paper::FLAG, inset + 33., y + 13., 64., -0.094);
+            tin::selected(
+                g,
+                inset - 9.,
+                cy,
+                wide + 18.,
+                55.,
+                text,
+                if i == 0 { BERRY } else { NAVY },
+            );
+        } else {
+            let h = (wide / g.width(text, 1.)).min(25.);
+            g.typeset(
+                cx - 0.5 * g.width(text, h),
+                cy - h * 0.56,
+                h,
+                text,
+                NAVY,
+                0.076,
+                1.,
+                true,
+            );
         }
-        mid(g, cx, y, 25., text, NAVY);
     }
-    let footer = wide.min(442.);
+    let footer = (wide - 57.).min(422.);
+    tin::press(
+        g,
+        [cx - footer * 0.5 - 18., 825., footer + 36., 61.],
+        17.,
+        PAPER,
+    );
+    for px in [left + 36. * z, left + w - 36. * z] {
+        tin::bolt(g, px, 857., 9. * z);
+    }
     note::hints(
         g,
         cx - footer * 0.5,
@@ -157,7 +199,6 @@ pub(super) fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool
         z,
         &[(keys[0], "Select"), (keys[1], "Back")],
     );
-    paper::tape(g, left + w - 38., 905., 128., -0.492);
     note::tilt(g, start, cx, 500., if i == 0 { -0.013 } else { 0.016 });
 }
 
@@ -179,9 +220,16 @@ pub(super) fn ready(g: &mut Canvas, r: &Race, pads: [bool; 2], mx: f32) {
         let cy = if stack { 771. + i as f32 * 97. } else { 834. };
         let left = cx - w * 0.5;
         let z = (w / 544.).min(1.10);
+        g.gamepad = pad;
         let a = controls(i, pad, r.course == 3, r.cpu);
         let start = g.data.len();
-        note::slip(g, left, cy - 41., w, 82., PAPER * 1.121);
+        tin::tin(
+            g,
+            [left, cy - 41., w, 82.],
+            25. * z,
+            PAPER * 1.12,
+            if i == 0 { NAVY } else { BERRY },
+        );
         let extra = if count == 1 { 0. } else { 47. * z };
         if count == 2 {
             paper::cut(
@@ -194,8 +242,7 @@ pub(super) fn ready(g: &mut Canvas, r: &Race, pads: [bool; 2], mx: f32) {
             );
         }
         pedals(g, left + 22. * z + extra, cy, w - 45. * z - extra, z, &a);
-        paper::tape(g, left + w - 37., cy - 40., 82. * z, 0.315);
-        note::tilt(g, start, cx, cy, if i == 0 { -0.019 } else { 0.024 });
+        note::tilt(g, start, cx, cy, if i == 0 { -0.007 } else { 0.007 });
     }
     if r.course == 0 {
         let cy = if stack { 948. } else { 916. };
@@ -203,15 +250,8 @@ pub(super) fn ready(g: &mut Canvas, r: &Race, pads: [bool; 2], mx: f32) {
         let size = 22_f32.min((room - 75.) / g.width(text, 1.));
         let width = g.width(text, size) + 39.;
         let first = g.data.len();
-        note::slip(
-            g,
-            mx - width * 0.5,
-            cy - 22.,
-            width,
-            48.,
-            V::new(1.97, 1.51, 0.49),
-        );
-        mid(g, mx, cy - size * 0.5, size, text, NAVY);
-        note::tilt(g, first, mx, cy, 0.023);
+        note::label(g, mx - width * 0.5, cy - 22., width, 48., NAVY);
+        mid(g, mx, cy - size * 0.5, size, text, PAPER);
+        note::tilt(g, first, mx, cy, 0.008);
     }
 }

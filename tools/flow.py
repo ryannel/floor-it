@@ -70,9 +70,7 @@ def polish(side):
     return np.clip(np.round(255 * tile), 0, 255).astype(np.uint8).tobytes()
 
 
-def media(side=256):
-    from scrapbook import paper_stock
-
+def media(side):
     rng = np.random.default_rng(535)
     y, x = np.indices((side, side), dtype=np.float32) / side
 
@@ -153,12 +151,4 @@ def media(side=256):
         + core
         + acrylic(side)
         + polish(side)
-        + b"".join(paper_stock(side))
     )
-
-
-if __name__ == "__main__":
-    from pathlib import Path
-
-    p = Path("src/surface.rgba")
-    p.write_bytes(p.read_bytes()[: 8 * 256 * 256 * 4] + media())

@@ -1,4 +1,4 @@
-"""Pack the bedroom drawings into linear RGBA view tiles for the 2D paper props.
+"""Pack the bedroom drawings into linear RGBA view tiles for the club artwork.
 
 All cut lines are in the original sheet's pixel coordinates. Extend the
 paper white through the transparent margin for mipmapped paper edges.
@@ -125,15 +125,14 @@ def cutouts(side):
         yield rgba(colour, alpha)
 
 
-def paper_stock(side):
-    """18 tooth of manila stock, 19 crepe tape, 20 highlighter, 21..24 drawings."""
+def drawings(side):
+    """18 tooth of manila stock, 19 Marmalade, 20 highlighter, 21..24 drawings."""
+    from screenprint import kitten
+
     with Image.open(ART / "surfaces/home.png") as image:
         sheet = image.convert("RGB")
         w, h = sheet.width // 2, sheet.height // 2
         grain = sheet.crop((13, 13, w - 13, h - 13)).resize(
-            (side, side), Image.Resampling.LANCZOS
-        )
-        tape = sheet.crop((w + 9, h + 9, w * 2 - 9, h * 2 - 9)).resize(
             (side, side), Image.Resampling.LANCZOS
         )
     pulp = srgb(grain).mean(axis=-1)
@@ -141,12 +140,7 @@ def paper_stock(side):
     tooth = (pulp - pulp.mean()) * 0.52 + rng.normal(0.90, 0.027, pulp.shape)
     yield rgba(tooth[..., None], np.ones_like(tooth))
     y, x = (np.indices(pulp.shape) + 0.5) / side
-    # Tear at either end of the strip, with a couple of long fibres hanging on.
-    jag = rng.normal(0.027, 0.009, (2, side)) + np.sin(np.arange(side) * 0.71) * 0.008
-    mask = (
-        (x > jag[0, :, None]) & (x < 1.0 - jag[1, :, None]) & (y > 0.041) & (y < 0.959)
-    )
-    yield rgba(srgb(tape), mask.astype(float) * 0.939)
+    yield kitten(side)
     # A blunt felt pen, broad strokes with streaks where the ink ran low.
     p = np.minimum(x, 1.0 - x)
     tip = p - 0.017 - 0.022 * y - rng.uniform(-0.005, 0.007, (side, 1))
@@ -155,7 +149,7 @@ def paper_stock(side):
     pressure = rng.uniform(0.968, 1.06, (side, 1)) + 0.024 * np.sin(y * 42.1)
     yield rgba(tooth[..., None], ink * pressure)
     yield from cutouts(side)
-    yield from clippings(side, tooth)
+    yield from clippings(side)
 
 
 # Little scissors, deliberately long straight cuts. Keep the same contours
@@ -174,43 +168,30 @@ CUTS = (
     "771,802 863,712 915,769 1088,606 1170,679 1044,816 927,1006 851,929",
     "1138,1020 1150,931 1210,837 1148,862 1169,778 1298,673 1428,582 1518,577 1524,687 1469,823 1432,951 1346,967 1356,893 1307,955 1175,1020",
 )
-LOGO = "-19,83 213,4 376,-5 676,29 894,5 1056,1 1080,59 1195,4 1444,12 1534,-8 1559,88 1480,320 1548,311 1483,513 1373,492 1242,531 1259,475 792,455 460,481 99,562 114,512 -17,530 41,424 75,336 -7,338 -18,256 2,168"
 
 
-def pasted(sheet, outline, side, count=1):
-    """Cut out one drawing. Split the title into three high-res tiles
-    with overlapping gutters. Keep the original paper between the letters."""
+def pasted(sheet, outline, side):
     pts = np.array([list(map(int, pt.split(","))) for pt in outline.split()])
     lo, hi = pts.min(0), pts.max(0)
-    size = 612 if count == 3 else int(max(hi - lo)) + 42
-    delta = (lo + hi - size * np.array([count, 1])) // 2
+    size = int(max(hi - lo)) + 42
+    delta = (lo + hi - size) // 2
     # The outer paper is continuous through a scissor cut close to an edge.
     rgb = np.asarray(sheet)
-    xs = np.arange(size * count) + delta[0]
+    xs = np.arange(size) + delta[0]
     ys = np.arange(size) + delta[1]
     paper = Image.fromarray(
         rgb[np.ix_(ys.clip(0, rgb.shape[0] - 1), xs.clip(0, rgb.shape[1] - 1))]
     )
     mask = Image.new("L", paper.size)
     ImageDraw.Draw(mask).polygon((pts - delta).ravel().tolist(), fill=255)
-    border = 6 if count > 1 else 0
-    for i in range(count):
-        x0 = i * size
-        box = (x0 - border, -border, x0 + size + border, size + border)
-        tile = paper.crop(box).resize((side, side), Image.Resampling.LANCZOS)
-        a = (
-            np.asarray(mask.crop(box).resize((side, side), Image.Resampling.LANCZOS))
-            / 255.0
-        )
-        colour = np.where(
-            (a > 0.01)[..., None], srgb(tile), np.array([1.0, 0.88, 0.77])
-        )
-        yield rgba(colour, a)
+    tile = paper.resize((side, side), Image.Resampling.LANCZOS)
+    a = np.asarray(mask.resize((side, side), Image.Resampling.LANCZOS)) / 255.0
+    colour = np.where((a > 0.01)[..., None], srgb(tile), np.array([1.0, 0.88, 0.77]))
+    yield rgba(colour, a)
 
 
-def clippings(side, pulp):
-    """25..30 driver drawings, 31..34 pins, tick, rocket, 35..37 title,
-    38 a torn slip, 39 an uneven ink loop, 40..42 the marker alphabet."""
+def clippings(side):
+    """25..30 cars, 31..34 pins, tick, rocket, 35..37 felt pen, 38..45 tape."""
     with Image.open(ART / "bedroom/pitcrew.png") as original:
         sheet = original.convert("RGB")
         assert sheet.size == (1536, 1024)
@@ -221,39 +202,6 @@ def clippings(side, pulp):
         assert sheet.size == (1536, 1024)
         for points in CUTS:
             yield from pasted(sheet, points, side)
-        yield from pasted(sheet, LOGO, side, 3)
-    rng = np.random.default_rng(744)
-    y, x = (np.indices((side, side)) + 0.5) / side
-
-    def fray(sc):
-        lengths = rng.normal(0.0, 1.0, size=(side,))
-        for k in (3, 7, 18, 53):
-            lengths += np.interp(
-                np.linspace(0, k, side), np.arange(k + 1), rng.normal(size=k + 1)
-            )
-        return 0.021 + lengths * sc / side
-
-    dx = np.minimum(x - fray(0.47)[:, None], 1 - x - fray(0.32)[:, None])
-    dy = np.minimum(y - fray(0.76), 1 - y - fray(0.89))
-    e = np.minimum(dx, dy)
-    alpha = np.clip(side * e + 0.5, 0.0, 1.0)
-    # Torn fibres, a softly curled lower corner and a pale highlight on the lip.
-    corner = np.clip(7 * x + 1.65 * y - 7.59, 0, 1)
-    lift = np.sin(5.1 * corner) * 0.071 - 0.13 * np.exp(-56 * abs(e))
-    yield rgba((pulp + lift + 0.104 * (dy < 0.007))[..., None], alpha)
-    # A wonky felt-tip outline for a single key. Cap and middle
-    # are UV sliced in the game to fit the caption, never stretched end to end.
-    p = np.abs(x - 0.5 + 0.009 * np.sin(y * 5.36))
-    q = np.abs(y - 0.5 + 0.012 * np.sin(x * 5.07))
-    radius = 0.145
-    r = np.hypot(np.maximum(0, p - 0.29), np.maximum(0, q - 0.282)) - radius
-    amt = (
-        0.028
-        + 0.004 * np.cos(19 * x - 9 * y)
-        + 0.002 * np.sin(36 * y)
-        + rng.normal(0, 0.001, p.shape)
-    )
-    yield rgba(pulp[..., None], np.clip(162 * (amt - abs(r)) + 0.5, 0.0, 1.0))
     from feltpen import alphabet
 
     yield from alphabet(side)

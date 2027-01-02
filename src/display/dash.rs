@@ -4,90 +4,103 @@ use super::*;
 
 fn tach(g: &mut Canvas, r: &Race, i: usize, k: f32, compact: bool) {
     let p = &r.players[i];
-    let grid = r.stage == Phase::Grid;
     let motor = r.course < 3;
-    let rev = if motor { p.power.rev } else { p.speed / 43. };
-    let size = k * if compact { 0.78 } else { 1. };
-    let cx = g.span - 109. * size;
-    let cy = 1000. - 105. * size;
-    let accent = if p.burn { BUTTER } else { SIGNAL[i] };
-    let rim = if p.burn { TANGERINE } else { TRIM[i] };
-    g.alpha = 0.76;
-    g.disc(cx, cy + 5. * size, 85. * size, INK, INK, false);
-    g.alpha = 1.;
-    g.disc(cx, cy, 85. * size, PAPER, PAPER * 0.78, false);
-    g.disc(cx, cy, 81. * size, DARK, INK, false);
-    // The enamel ring sweeps from the lower left. The last three
-    // divisions are the motor's shift lights, driven by its actual crank.
-    let point = |u: f32, h: f32| {
-        let angle = TAU * (0.39 + 0.72 * u);
-        (cx + angle.cos() * size * h, cy + angle.sin() * size * h)
+    let grid = r.stage == Phase::Grid && motor;
+    let size = k * if compact { 0.794 } else { 0.981 };
+    let cx = g.span - 113. * size;
+    let cy = 1000. - 109. * size;
+    let radius = 90. * size;
+    let accent = if p.burn { TANGERINE } else { TRIM[i] };
+    let speed = p.speed.abs() * 3.6;
+    let (value, reading, unit) = if grid {
+        (
+            p.power.rev,
+            format!("{}", (p.power.shaft.rpm / 100.).round() as i32 * 100),
+            "RPM",
+        )
+    } else {
+        (
+            speed / 160.,
+            format!("{speed:.0}"),
+            if p.drift.loose > 0.41 {
+                "DRIFT"
+            } else {
+                "km/h"
+            },
+        )
     };
-    for n in 0..28 {
-        let v = (n as f32 + 0.33) / 28.;
-        let a = point(v - 0.0138, 77.);
-        let b = point(v + 0.0138, 77.);
-        let inner = if n % 4 == 0 { 57. } else { 62. };
-        let c = point(v + 0.0138, inner);
-        let d = point(v - 0.0138, inner);
-        let hot = match n {
-            0..=19 => {
-                if p.burn {
-                    BUTTER
-                } else {
-                    SIGNAL[i] * 1.3
-                }
-            }
-            20..=23 => BUTTER,
-            _ => TANGERINE * 1.52,
-        };
-        let color = if v <= rev.clamp(0., 1.) {
-            hot
-        } else if n < 24 {
-            PAPER * 0.117
-        } else {
-            BERRY * 0.42
-        };
+
+    let alpha = g.alpha;
+    g.alpha = alpha * 0.52;
+    g.disc(cx + size * 2., cy + size * 6., radius, INK, INK, false);
+    g.alpha = alpha;
+    if grid {
+        // Put a real crank-driven tach on the grid. The numbered road
+        // speed dial takes its place once the starter drops the flag.
+        g.disc(cx, cy, radius, NAVY, NAVY, false);
+        g.disc(cx, cy, radius * 0.949, LIGHT, PAPER, false);
+        g.disc(cx, cy, radius * 0.907, NAVY, NAVY, false);
+        g.disc(cx, cy, radius * 0.882, LIGHT, PAPER, false);
+        for n in 0..=26 {
+            let at = g.data.len();
+            let long = n % 2 == 0;
+            let col = if n >= 22 { BERRY } else { NAVY };
+            let t = if long { 18. } else { 9. } * size;
+            g.rect(cx - size * 1.5, cy - radius * 0.886, size * 3., t, col);
+            notebook::tilt(g, at, cx, cy, TAU * (0.65 + 0.70 * n as f32 / 26.));
+        }
+    } else {
+        enamel::decal(
+            g,
+            29.,
+            [cx - radius, cy - radius, radius * 2., radius * 2.],
+            [0., 0., 1., 1.],
+            LIGHT * 1.13,
+            LIGHT * 0.967,
+        );
+    }
+    let at = g.data.len();
+    let tip = cx + radius * if grid { 0.838 } else { 0.793 };
+    for (dy, colour) in [(size * 2.5, NAVY * 0.86), (0., BERRY * 1.38)] {
+        let v = cy + dy;
         g.data.extend([
-            g.p(a.0, a.1, color),
-            g.p(b.0, b.1, color),
-            g.p(c.0, c.1, color * 0.89),
-            g.p(c.0, c.1, color * 0.89),
-            g.p(d.0, d.1, color * 0.89),
-            g.p(a.0, a.1, color),
+            g.p(cx - 7. * size, v - 6.2 * size, colour),
+            g.p(tip, v, colour),
+            g.p(cx - 7. * size, v + 6.2 * size, colour * 0.87),
         ]);
     }
-    let dot = point(rev.clamp(0., 1.), 70.);
-    g.disc(dot.0, dot.1, 7.3 * size, LIGHT, LIGHT, false);
-    let shifting = grid && motor;
-    let speed = if shifting {
-        format!("{}", (p.power.shaft.rpm / 100.).round() as i32 * 100)
-    } else {
-        format!("{:.0}", p.speed.abs() * 3.6)
-    };
-    let h = size * (103. / g.width(&speed, 1.)).min(42.);
-    heavy(
-        g,
-        cx - g.width(&speed, h) * 0.5 - h * 0.065,
-        cy - h * 0.5 - 2. * size,
-        h,
-        &speed,
-        if p.burn { BUTTER } else { LIGHT },
+    notebook::tilt(g, at, cx, cy, TAU * (0.4 + value.clamp(0., 1.) * 0.7));
+    g.disc(cx, cy, 9.3 * size, NAVY, NAVY, false);
+    g.disc(cx, cy, 7.3 * size, BERRY * 1.54, BERRY * 0.82, false);
+    g.disc(
+        cx - 2. * size,
+        cy - 2. * size,
+        3.8 * size,
+        LIGHT,
+        PAPER,
+        true,
     );
-    let text = if shifting {
-        "RPM"
-    } else if p.drift.loose > 0.41 {
-        "DRIFT"
-    } else {
-        "km/h"
-    };
-    mid(
+    let fs = size * (68. / g.width(&reading, 1.)).min(26.);
+    enamel::centre(
         g,
         cx,
-        cy + 24.7 * size,
-        17.8 * size,
-        text,
-        if p.drift.loose > 0.41 { BUTTER } else { PAPER },
+        cy + size * 30. - fs * 0.5,
+        fs,
+        77. * size,
+        &reading,
+        NAVY,
+    );
+    let h = 15.4 * size;
+    let label = if p.drift.loose > 0.41 { BERRY } else { NAVY };
+    g.typeset(
+        cx - 0.466 * g.width(unit, h),
+        cy + size * 47.,
+        h,
+        unit,
+        label,
+        0.076,
+        0.9,
+        true,
     );
     if motor {
         let gear = if grid {
@@ -97,20 +110,12 @@ fn tach(g: &mut Canvas, r: &Race, i: usize, k: f32, compact: bool) {
         } else {
             (p.power.shaft.gear + 1).to_string()
         };
-        let y = cy + 64. * size;
-        paper(
-            g,
-            cx - 24. * size,
-            y - 16. * size,
-            48. * size,
-            32. * size,
-            7. * size,
-            rim * 1.2,
-            rim * 0.8,
-        );
-        mid(g, cx, y - 11. * size, 22. * size, &gear, LIGHT);
-    } else {
-        checkers(g, cx - 20. * size, cy + 53. * size, 10. * size, 4, accent);
+        let x = cx - radius * 0.809;
+        let y = cy + radius * 0.688;
+        g.disc(x, y, 21.6 * size, NAVY, NAVY, false);
+        g.disc(x, y, 19.5 * size, LIGHT, PAPER, false);
+        g.disc(x, y, 17.1 * size, accent * 1.36, accent * 0.85, false);
+        enamel::centre(g, x, y - 9.6 * size, 19. * size, 25. * size, &gear, LIGHT);
     }
 }
 
@@ -123,19 +128,18 @@ fn charge(g: &mut Canvas, r: &Race, i: usize, pad: bool, s: f32, compact: bool) 
     let lit = launch && pressing && !locked;
     let full = p.fuel > 0.995;
     let tint = if p.burn || lit {
-        BUTTER
+        BUTTER * 1.33
     } else if locked {
-        TANGERINE
+        BERRY * 0.69
     } else if full {
-        LIME
+        BERRY * 1.21
     } else {
-        SKY
+        SEA * 1.42
     };
-    let width = if compact { 251. } else { 298. } * s;
-    let height = if compact { 78. } else { 97. } * s;
+    let width = if compact { 230. } else { 246. } * s;
     let x = 22. * s;
+    let height = if compact { 79. } else { 90. } * s;
     let y = 1000. - height - 23. * s;
-    let key = if pad { 32. } else { 51. } * s;
     let label = if locked {
         "Let go"
     } else if lit {
@@ -149,53 +153,57 @@ fn charge(g: &mut Canvas, r: &Race, i: usize, pad: bool, s: f32, compact: bool) 
     } else {
         "Boost"
     };
-    // Bright paper flashes through the slot on pickup, then takes on
-    // the colour of the burn. The cue follows fuel, even halfway through.
-    let inset = 13. * s;
-    let stripe = if compact { 17. } else { 22. } * s;
     let show = (p.surge.max(f32::from(lit)) + 0.51 * p.drift.flash).min(1.);
-    let top = NAVY.lerp(BERRY * 0.83, show);
-    let mid_y = y + (height - stripe - 9. * s) * 0.5;
-    paper(g, x + 3., y + 5., width, height, 11. * s, INK, INK);
-    paper(
+    let base = NAVY.lerp(BERRY * 0.688, show);
+    let first = g.data.len();
+    let inset = 12. * s;
+    let mid_y = y + height * 0.313;
+    enamel::tin(g, [x, y, width, height], 17. * s, base, PAPER);
+    let sz = if compact { 33. } else { 37. } * s;
+    let key = notebook::key(g, x + inset, mid_y, sz, button, NAVY);
+    let start = x + key + inset + 7. * s;
+    let free = width - key - 2. * inset - 7. * s;
+    enamel::centre(
         g,
-        x,
-        y,
-        width,
-        height,
-        11. * s,
-        top,
-        INK.lerp(BERRY * 0.38, show),
-    );
-    let sz = if compact { 34. } else { 43. } * s;
-    stamp(
-        g,
-        x + key,
-        mid_y,
-        sz,
-        button,
-        if p.burn || lit { PAPER } else { tint },
-    );
-    let max = width - 2. * key - inset;
-    let h = (max / g.width(label, 1.)).min(if compact { 24. } else { 27. } * s);
-    heavy(
-        g,
-        x + 2. * key,
-        mid_y - h * 0.5,
-        h,
+        start + free * 0.5,
+        mid_y - 10.7 * s,
+        21.4 * s,
+        free,
         label,
-        if p.burn || lit || locked { LIGHT } else { tint },
+        if locked || lit { BUTTER * 1.25 } else { LIGHT },
     );
-    let top = y + height - 13. * s - stripe;
-    power_bar(
-        g,
-        p.meter(r.kit[i]),
-        tint,
-        x + inset,
-        top,
-        width - 2. * inset,
-        stripe,
-    );
+    let stripe = height * 0.295;
+    let top = y + height - stripe - 11. * s;
+    let width = width - 2. * inset - 0.24 * stripe;
+    // Each glass window shows its exact fraction of the tank. The gap
+    // stays the same width when the last window is partly full.
+    for j in 0..6 {
+        let w = width / 6.;
+        let xx = x + inset + j as f32 * w;
+        let tilt = stripe * 0.24;
+        g.stripe(xx, top, w - 3. * s, stripe, tilt, PAPER);
+        let full = (p.meter(r.kit[i]) * 6. - j as f32).clamp(0., 1.);
+        if full > 0.015 {
+            let dw = (w - 6. * s) * full;
+            g.stripe(
+                xx + 1.6 * s,
+                top + 1.4 * s,
+                dw,
+                stripe - 2.8 * s,
+                tilt,
+                tint,
+            );
+            g.stripe(
+                xx + 1.6 * s + tilt * 0.79,
+                top + 1.4 * s,
+                dw,
+                stripe * 0.155,
+                tilt * 0.18,
+                tint * 1.25 + PAPER * 0.217,
+            );
+        }
+    }
+    notebook::tilt(g, first, x + width * 0.5, y + height * 0.5, -0.013);
 }
 
 pub(super) fn gauges(g: &mut Canvas, r: &Race, i: usize, pad: bool) {

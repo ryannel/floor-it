@@ -1,38 +1,37 @@
-//! A drawing of the toy you're holding, stuck to a scrap of school paper.
-use super::{notebook as note, stationery as paper, *};
+//! A tin nameplate at the front of the tray and a crayon portrait of
+//! the car on the left. Leave the six cars themselves clear to pick.
+use super::{enamel as tin, notebook as note, stationery as sketch, *};
 
 fn ticket(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
+    g.gamepad = pad;
     let k = r.kit[i];
     let single = r.humans() == 1;
     let cx = g.span * 0.5;
     let w = if single {
-        (g.span - 78.).min(963.)
+        (g.span - 68.).min(1098.)
     } else {
-        (cx - 49.).min(824.)
+        (cx - 42.).min(868.)
     };
     let x = if single {
         cx - w * 0.5
     } else if i == 0 {
-        cx - w - 14.
+        cx - w - 11.
     } else {
-        cx + 14.
+        cx + 11.
     };
-    let z = (w / 741.).min(1.09);
-    let y = 801.;
+    let z = (w / 795.).min(1.13);
+    let y = 794.;
     let right = x + w;
-    let ink = note::PENS[i];
+    let ink = if i == 0 { NAVY } else { BERRY * 0.762 };
     let start = g.data.len();
-    note::slip(g, x, y, w, 173., PAPER * 1.135);
-    let pos = x + 154. * z;
-    let a = g.alpha;
-    g.alpha = a * 0.36;
-    for h in [68., 113.] {
-        g.rect(pos - 6., y + h, right - pos - 11., 1.62, SEA);
+    tin::tin(g, [x, y, w, 179.], 32., ink, PAPER);
+    let pos = x + 163. * z;
+    let card = x + 91. * z;
+    tin::press(g, [x + 28. * z, y + 21., 123. * z, 137.], 28. * z, PAPER);
+    sketch::cut(g, note::CAR + k.toy as f32, card, y + 91., 128. * z, -0.072);
+    for dx in [x + 17. * z, right - 17. * z] {
+        tin::bolt(g, dx, y + 87., 7.75 * z);
     }
-    for dx in [12., 16.] {
-        g.rect(pos - dx, y + 8., 1.43, 155., BERRY);
-    }
-    g.alpha = a;
     let (pick, browse, horn, bench) = if pad {
         ("A", "Stick", "LT", "RT")
     } else if single {
@@ -43,97 +42,79 @@ fn ticket(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         ("Return", "Arrows", "L", "I")
     };
     let caption = if single { "Choose" } else { "Ready" };
-    // In split screen stack the key and action on the right, so even
-    // "Special Delivery" can be read from across the room.
     let bw = if single {
-        note::cap_width(g, pick, 46.) + g.width(caption, 25.) + 47.
+        note::cap_width(g, pick, 49.) + g.width(caption, 26.) + 30.
     } else {
-        145.
+        151.
     } * z;
-    let bx = right - bw - 21. * z;
-    let title = TOYS[k.toy];
-    note::title(
+    let bx = right - bw - 31. * z;
+    tin::name(
         g,
         pos + 5. * z,
         y + 21.,
-        37. * z,
+        39. * z,
         bx - pos - 19. * z,
-        title,
-        ink,
+        TOYS[k.toy],
+        PAPER * 1.126,
     );
     fit(
         g,
-        pos + 8. * z,
-        y + 79.,
-        23.2 * z,
-        bx - pos - 6.,
+        pos + 7. * z,
+        y + 75.,
+        21.3 * z,
+        bx - pos - 18.,
         TALENT[k.toy],
-        NAVY,
+        PAPER,
     );
     let (key, verb) = if k.ready {
         (pick, "Change")
     } else {
         (browse, "Pick")
     };
+    tin::press(g, [pos, y + 110., right - pos - 32. * z, 54.], 14., PAPER);
     note::hints(
         g,
-        pos + 6.,
-        y + 141.,
-        right - pos - 35. * z,
-        z,
+        pos + 13. * z,
+        y + 136.,
+        right - pos - 58. * z,
+        z * 0.963,
         &[(key, verb), (horn, "Honk"), (bench, "Garage")],
     );
-    if !single {
-        let middle = bx + bw * 0.5;
-        if k.ready {
-            paper::cut(g, note::TICK, middle, y + 38., 62. * z, -0.143);
-            note::centred(g, middle, y + 74., 24. * z, bw, "Ready!", note::GREEN_PEN);
-        } else {
-            let hh = 46. * z;
-            let cap = note::cap_width(g, pick, hh);
-            note::key(g, middle - cap * 0.5, y + 40., hh, pick, NAVY);
-            paper::mark(g, bx, y + 69., bw, 39. * z, BUTTER * 1.23);
-            mid(g, middle, y + 69. + 7. * z, 25. * z, caption, NAVY);
-        }
-    } else if k.ready {
-        paper::cut(g, note::TICK, bx + bw * 0.28, y + 56., 74. * z, -0.143);
-        note::title(
-            g,
-            bx + bw * 0.47,
-            y + 44.,
-            25. * z,
-            bw * 0.55,
-            "Ready!",
-            note::GREEN_PEN,
-        );
+    let middle = bx + bw * 0.5;
+    g.rect(bx - 5. * z, y + 23., 2. * z, 74., PAPER * 0.84);
+    if k.ready {
+        sketch::cut(g, note::TICK, middle, y + 36., 61. * z, -0.143);
+        tin::centre(g, middle, y + 71., 22. * z, bw, "Ready!", PAPER * 1.1);
+    } else if !single {
+        let hh = 43. * z;
+        let cap = note::cap_width(g, pick, hh);
+        note::key(g, middle - cap * 0.5, y + 41., hh, pick, NAVY);
+        tin::centre(g, middle, y + 73., 22. * z, bw, caption, PAPER);
     } else {
-        note::choice(g, bx, y + 58., bw, 61. * z, pick, caption, NAVY);
+        let hh = 49. * z;
+        let cw = note::cap_width(g, pick, hh);
+        let x = bx + 13. * z;
+        note::key(g, x, y + 65., hh, pick, NAVY);
+        let sx = x + cw + 13. * z;
+        g.typeset(sx, y + 51., 26. * z, caption, PAPER, 0.12, 1., true);
+        checkers(g, right - 93. * z, y + 17., 9. * z, 5, PAPER);
     }
-    paper::cut(
-        g,
-        note::CAR + k.toy as f32,
-        x + 68. * z,
-        y + 83.,
-        179. * z,
-        -0.084,
-    );
-    paper::tape(g, x + 17. * z, y + 15., 87. * z, -0.57);
-    paper::tape(g, right - 33. * z, y + 8., 93. * z, 0.41);
     note::tilt(
         g,
         start,
         x + w * 0.5,
-        y + 85.,
-        if i == 0 { -0.013 } else { 0.016 },
+        y + 90.,
+        if i == 0 { -0.008 } else { 0.009 },
     );
 }
 
-fn scrap(g: &mut Canvas, count: usize, pad: bool, z: f32) {
+fn switch(g: &mut Canvas, count: usize, pad: bool, z: f32) {
+    g.gamepad = pad;
     let first = g.data.len();
-    let w = 286. * z;
-    let left = g.span - 31. - w;
-    let y = 40.;
-    note::slip(g, left, y, w, 124. * z, V::new(2.07, 1.76, 1.10));
+    let w = 298. * z;
+    let x = g.span - 31. - w;
+    let y = 35.;
+    tin::tin(g, [x, y, w, 123. * z], 26. * z, PAPER, NAVY);
     let seat = if pad {
         "Y"
     } else if count == 1 {
@@ -155,23 +136,22 @@ fn scrap(g: &mut Canvas, count: usize, pad: bool, z: f32) {
     for (j, prompt) in prompts.iter().enumerate() {
         note::hints(
             g,
-            left + 28. * z,
-            y + (36. + j as f32 * 54.) * z,
-            w - 48. * z,
-            1.064 * z,
+            x + 21. * z,
+            y + (34. + j as f32 * 54.) * z,
+            w - 44. * z,
+            1.079 * z,
             &[*prompt],
         );
     }
-    paper::tape(g, left + 41. * z, y - 4. * z, 99. * z, -0.19);
-    note::tilt(g, first, left + w * 0.5, y + 61. * z, 0.036);
+    checkers(g, x + w - 70. * z, y + 82. * z, 8. * z, 5, BERRY);
+    note::tilt(g, first, x + w * 0.5, y + 61. * z, 0.013);
 }
-
 pub(super) fn show(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
     let count = r.humans();
     let w = g.span;
     let z = (w / 1585.).min(1.027);
-    note::logo(g, 30., 31., (w * 0.181).min(333.));
-    scrap(g, count, pads[0], z);
+    note::logo(g, 15., 26., (w * 0.201).min(367.));
+    switch(g, count, pads[0], z);
     let same = count == 2 && r.kit[0].toy == r.kit[1].toy;
     for (i, &pad) in pads[..count].iter().enumerate() {
         let k = r.kit[i];
@@ -185,7 +165,7 @@ pub(super) fn show(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
         if p[3] > 0. {
             let x = w * 0.5 * (1. + p[0] / p[3]) + if same { (i as f32 - 0.5) * 82. } else { 0. };
             let y = (500. - p[1] * 500. / p[3]).max(94.);
-            paper::cut(
+            sketch::cut(
                 g,
                 note::PIN + i as f32,
                 x,
@@ -194,7 +174,7 @@ pub(super) fn show(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
                 if i == 0 { -0.06 } else { 0.068 },
             );
             if k.ready {
-                paper::cut(g, note::TICK, x + 32., y - 69., 45., 0.105);
+                sketch::cut(g, note::TICK, x + 32., y - 69., 45., 0.105);
             }
         }
         ticket(g, r, i, pad);

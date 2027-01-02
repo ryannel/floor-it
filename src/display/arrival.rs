@@ -174,9 +174,8 @@ pub(super) fn solo(g: &mut Canvas, r: &Race, cx: f32, space: f32) {
     let w = (space - 66.).min(624.);
     let l = cx - w * 0.5;
     let at = g.data.len();
-    notebook::slip(g, l, 804., w, 139., PAPER * 1.146);
-    stationery::tape(g, l + 68., 811., 125., -0.13);
-    notebook::centred(
+    enamel::tin(g, [l, 804., w, 139.], 23., PAPER * 1.088, NAVY);
+    enamel::centre(
         g,
         cx,
         831.,

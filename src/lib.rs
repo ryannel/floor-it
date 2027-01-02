@@ -32,7 +32,7 @@ pub fn game() -> Game {
         )
         .pane_floor_shade(0.82, [1856, 1424], include_bytes!("ground.bin"))
         .pane_reflections(17.4, [19, 3, 15], 96, include_bytes!("specular.bin"))
-        .view_stream(270000, 256, include_bytes!("surface.rgba"))
+        .view_stream(270000, 512, include_bytes!("surface.rgba"))
         .look(
             thrum::Look::plain()
                 .edges(thrum::Edges::Rough)

@@ -1,14 +1,10 @@
-//! Cut paper and felt tip, shared between the box, route, pause and results.
-//! Text stays in screen space. A whole note can be tilted once the ink is dry.
-use super::{stationery as paper, *};
+//! The driver's sketches, pressed keys and tape labels.
+use super::*;
 
 pub(super) const CAR: f32 = 25.;
 pub(super) const PIN: f32 = 31.;
 pub(super) const TICK: f32 = 33.;
-const TITLE: f32 = 35.;
-const SLIP: f32 = 38.;
-const OUTLINE: f32 = 39.;
-const LETTERS: f32 = 40.;
+const LETTERS: f32 = 35.;
 pub(super) const BLUE_PEN: C = V::new(0.009, 0.105, 0.518);
 pub(super) const RED_PEN: C = V::new(0.728, 0.034, 0.015);
 pub(super) const GREEN_PEN: C = V::new(0.004, 0.287, 0.094);
@@ -19,7 +15,7 @@ fn print(g: &mut Canvas, layer: f32, rect: [f32; 4], uv: [f32; 4], c: C, bottom:
     let [s, t, ds, dt] = uv;
     let point = |u: f32, v: f32| {
         let mut a = g.p(x + u * w, y + v * h, c.lerp(bottom, v));
-        a[8..].copy_from_slice(&[s + ds * u, t + dt * v, layer, 1.]);
+        a[8..].copy_from_slice(&enamel::packed(layer, s + ds * u, t + dt * v));
         a
     };
     let [a, b, c, d] = [point(0., 0.), point(1., 0.), point(1., 1.), point(0., 1.)];
@@ -39,30 +35,27 @@ pub(super) fn tilt(g: &mut Canvas, first: usize, x: f32, y: f32, angle: f32) {
 
 pub(super) fn logo(g: &mut Canvas, x: f32, y: f32, width: f32) {
     let first = g.data.len();
-    let size = width / 2.563;
-    let x = x - 0.218 * size;
-    let y = y - size * 0.046;
+    let size = width * 0.5;
     let a = g.alpha;
-    // 612-pixel originals with six-pixel gutters at all four edges.
     for (ox, oy, power, ink) in [
-        (0.024, 0.076, 0.2, INK),
-        (0.019, 0.041, 0.49, INK),
+        (0.019, 0.064, 0.28, INK),
+        (0.009, 0.033, 0.59, INK),
         (0., 0., 1., LIGHT),
     ] {
         g.alpha = a * power;
-        for i in 0..3 {
-            print(
+        for i in 0..2 {
+            enamel::decal(
                 g,
-                TITLE + i as f32,
+                30. + i as f32,
                 [x + size * (i as f32 + ox), y + size * oy, size, size],
-                [6. / 624., 6. / 624., 612. / 624., 612. / 624.],
-                ink * 1.14,
-                ink * 0.903,
+                [4. / 512., 4. / 512., 504. / 512., 504. / 512.],
+                ink * 1.12,
+                ink,
             );
         }
     }
     g.alpha = a;
-    tilt(g, first, x + size * 1.5, y + 0.5 * size, -0.047);
+    tilt(g, first, x + size, y + size * 0.5, -0.113);
 }
 
 fn glyph(byte: u8) -> (usize, f32) {
@@ -121,58 +114,21 @@ pub(super) fn centred(g: &mut Canvas, cx: f32, y: f32, h: f32, w: f32, s: &str, 
     title(g, cx - measure(s, h).min(w) * 0.5, y, h, w, s, ink);
 }
 
-pub(super) fn slip(g: &mut Canvas, x: f32, y: f32, w: f32, h: f32, pulp: C) {
-    let a = g.alpha;
-    let soft = (h * 0.062).clamp(4., 12.);
-    for (ox, oy, power) in [
-        (0.53, 1.35, 0.122),
-        (0.36, 0.91, 0.219),
-        (0.19, 0.44, 0.388),
-        (0., 0., 1.),
-    ] {
-        g.alpha = power * a;
-        let color = if ox > 0. { INK } else { pulp };
-        print(
-            g,
-            SLIP,
-            [
-                x + soft * ox - w * 0.019,
-                y + soft * oy - h * 0.018,
-                w * 1.038,
-                h * 1.036,
-            ],
-            [0., 0., 1., 1.],
-            color * 1.12,
-            color * 0.987,
-        );
-    }
-    g.alpha = a;
+pub(super) fn label(g: &mut Canvas, x: f32, y: f32, w: f32, h: f32, c: C) {
+    enamel::lip(g, [x, y, w, h], (0.27 * h).min(24.), c);
 }
 
 pub(super) fn cap_width(g: &Canvas, label: &str, h: f32) -> f32 {
-    (g.width(label, h * 0.463) + h * 0.54).max(h)
+    if g.gamepad && matches!(label, "A" | "B" | "X" | "Y") {
+        h
+    } else {
+        (g.width(label, h * 0.445) + h * 0.48).max(h)
+    }
 }
 
 pub(super) fn key(g: &mut Canvas, x: f32, cy: f32, h: f32, label: &str, ink: C) -> f32 {
     let w = cap_width(g, label, h);
-    let at = g.data.len();
-    let rim = 0.36 * h;
-    for (u, width, left, d) in [
-        (0., rim, 0., 0.36),
-        (rim, w - 2. * rim, 0.36, 0.28),
-        (w - rim, rim, 0.64, 0.36),
-    ] {
-        print(
-            g,
-            OUTLINE,
-            [x + u, cy - h * 0.5, width, h],
-            [left, 0., d, 1.],
-            ink,
-            ink,
-        );
-    }
-    tilt(g, at, x + w * 0.5, cy, -0.021);
-    mid(g, x + w * 0.5, cy - h * 0.239, h * 0.463, label, ink);
+    enamel::keycap(g, x, cy, w, h, label, ink);
     w
 }
 
@@ -205,7 +161,7 @@ pub(super) fn choice(
     let goal = cap_width(g, key_name, 46.) + 11. + g.width(label, 25.);
     let z = ((w - 22.) / goal).min(h / 60.);
     let start = x + (w - goal * z) * 0.5;
-    paper::mark(g, x, cy - h * 0.5, w, h, BUTTER * 1.23);
+    enamel::press(g, [x, cy - h * 0.5, w, h], h * 0.35, BUTTER * 1.21);
     let pad = key(g, start, cy, z * 46., key_name, ink);
     word(g, start + pad + 11. * z, cy - 12.5 * z, 25. * z, label, ink);
 }
@@ -228,7 +184,7 @@ pub(super) fn cassette(g: &mut Canvas, r: &Race, cx: f32, y: f32, w: f32) {
             let top = y + w * dy + size * (i / 3) as f32;
             print(
                 g,
-                43. + i as f32,
+                38. + i as f32,
                 [left, top, size, size],
                 [8. / 528., 8. / 528., 512. / 528., 512. / 528.],
                 ink * 1.12,
@@ -244,7 +200,7 @@ pub(super) fn cassette(g: &mut Canvas, r: &Race, cx: f32, y: f32, w: f32) {
         let at = g.data.len();
         print(
             g,
-            49. + idx as f32,
+            44. + idx as f32,
             [center - sz * 0.5, cy - sz * 0.5, sz, sz],
             [0., 0., 1., 1.],
             LIGHT * 1.07,
@@ -261,5 +217,5 @@ pub(super) fn cassette(g: &mut Canvas, r: &Race, cx: f32, y: f32, w: f32) {
         radio::SONGS[r.song()],
         BLUE_PEN,
     );
-    tilt(g, first, cx, y + size, -0.062);
+    tilt(g, first, cx, y + size, -0.006);
 }
