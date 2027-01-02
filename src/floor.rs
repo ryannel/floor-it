@@ -123,7 +123,13 @@ impl Driver {
         self.d = d;
         let far = (diff - s.right * (s.gap * side)).length();
         let free = far > if old.floor.is_some() { 7.81 } else { 7.88 };
-        self.floor = if free && !old.climbing {
+        // A tight inside cut can outrun the bounded progress estimate.
+        // On the way back in, a small distance to the centreline is NOT
+        // proof that (d,x) reproduces the car's position along that line.
+        // Hand back to road coordinates only when both axes agree.
+        let unresolved = old.floor.is_some()
+            && (diff - s.right * (self.x + s.gap * side)).length_squared() > 0.00042_f32.powi(2);
+        self.floor = if (free && !old.climbing) || unresolved {
             self.x = far * side;
             Some(Floor {
                 frame: Frame3::new(at.with_y(0.), s.forward),
@@ -135,5 +141,52 @@ impl Driver {
         };
         let next = self.frame(w);
         self.orient(base, next);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::track::TRACKS;
+
+    #[test]
+    fn rejoining_the_clock_bend_must_not_erase_the_distance_still_ahead() {
+        let w = &TRACKS[0];
+        let station = 166.2;
+        let s = w.section(station);
+        // Replay the end of a deep cut. The driver's estimate of progress
+        // is still 4 m behind the front axle as the car crosses the tape.
+        let at = s.origin + s.forward * 4. + s.right * 6.81;
+        let x = (at - s.origin).length();
+        let mut p = Driver {
+            d: station,
+            x,
+            speed: 21.,
+            floor: Some(Floor {
+                frame: Frame3::new(at, s.forward),
+                station,
+                lane: x,
+            }),
+            ..Default::default()
+        };
+        let direction = (s.forward - s.right * 0.387).normalize();
+        for n in 1..=64 {
+            let from = p;
+            let frame = from.frame(w);
+            let step = direction * 0.173;
+            p.x += frame.right.dot(step);
+            p.travel(w, &from, frame.forward.dot(step));
+            let to = p.frame(w);
+            let expected = at + step * n as f32;
+            assert!(
+                to.at.distance(expected) < 0.0025,
+                "frame {n}, expected {expected:?}, found {:?}",
+                to.at
+            );
+            assert!(
+                (to.forward * p.yaw.cos() - to.right * p.yaw.sin()).distance(s.forward) < 0.00015
+            );
+        }
+        assert!(p.floor.is_none());
     }
 }
