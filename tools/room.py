@@ -1,6 +1,5 @@
 """Window bays, open shelves and little islands of light on a bedroom floor."""
 from play import *
-from friends import fuzzy
 from PIL import ImageFilter
 from paths import WAYS
 from garden import border
@@ -10,7 +9,6 @@ plaster=stock("Blue plaster","shop",3,.87,.0,bump=.146,colour=0x65a0c1)
 trim=stock("Satin woodwork","shop",3,.412,.016,colour=0xffeed9,bump=.119)
 mahogany=oak(2,4,256)
 night=sw("Deep blue",0x173458,.9)
-cord=sw("Cable",0x352537,.73)
 leaf=sw("Foliage",0x669842,.793)
 fern=sw("Light green",0x9ebd54,.736)
 sunlight=sw("Summer sky",0xffe6c4,.9,light=.98)
@@ -150,44 +148,10 @@ def pictures(a,x,z,r=0.,seed=0):
         decal(a,artwork(i+seed),p,b[0]*23.,b[1]*26.)
         for t in (1,-1):a.box(tape,p+q[2]*.019+b[0]*7.4*t+b[1]*13.,(5.,2.125,.17),b)
 
-def fairy(a,x0,x1,y,z,drop,n,skip=None):
-    t=np.linspace(0.,1.,n+1)
-    c=np.stack([x0+(x1-x0)*t,y-4.*t*(1.-t)*drop,z+t*0.],axis=-1)
-    line(a,cord,c,.094,6)
-    for i,p in enumerate(c):
-        a.bar(cord,p,p-Y*.701,.221,8)
-        a.ball(bulb,p-Y*.981,(.363,.454,.363),12,8)
-        if i%4==1 and i!=skip:
-            a.bar(cream,p,p-Y*2.412,.041,5)
-            b=Assembly("star")
-            star(b,(0.,0.,0.),.91,i*.361,celery)
-            for k in (0.,pi):a.join(b,p-Y*2.532,rot_x(pi*.5)@rot_y(k))
 def fort(a):
-    # The long front rail is parallel to the ruler, posts leave the low route clear.
-    for x in [41.,127.]:
-        for z in [-49.,4.]:
-            rounded(a,timber,(x,18.127,z),(4.1,36.64,4.1),.364,q=1)
-    rounded(a,timber,(84.,25.041,-22.),(95.,6.0,65.),.763)
-    for x in range(41,131,8):a.box(timber,(x,21.619,-22.),(3.21,1.127,63.26))
-    rounded(a,textile('Mattress',0xffefcf),(84.,32.,-22.),(94.238,9.083,63.923),3.37,rep=.057)
-    # Continuous flowing bedspread over the front edge, making a low tunnel.
-    x,u=np.meshgrid(np.linspace(34.,132.,108),np.linspace(0.,1.,57))
-    y=np.interp(u,[0.,.44,.55,.72,.84,1.],[37.3,36.9,35.,21.,17.,13.4])
-    z=np.interp(u,[0.,.44,.55,.72,.84,1.],[11.,-41.,-52.,-60.,-66.,-71.26])
-    y+=1.187*np.cos(x*.471+u*5.)+.874*np.sin(x*.714-u*7.7)+1.2*np.sin(x*.141)
-    z+=1.23*np.cos(x*.61+u*4.3)
-    # A real duvet doubled back at the foot of the bed.
-    from sleepover import print_sheet, uv, pillow, duvet
-    a.grid(print_sheet(),np.stack([x,y,z],axis=-1),uv(0,(x-34.)/98.,1.-u))
-    pillow(a,np.array([110.56,42.114,-18.96]),rot_y(.076),32.,48.64,6.392,1)
-    duvet(a,np.array([68.,37.55,9.21]),23.59,39.)
-    line(a,cream,np.stack([x[-1,:],y[-1,:],z[-1,:]],axis=-1),.139)
-    for j in range(4):fairy(a,36.+j*23.,59.+j*23.,12.5,-68.,2.474,8)
-    for x0 in [43.,64.,85.,106.]:
-        b=Assembly('Lights')
-        fairy(b,-16.,13.,13.76,0.,3.12,10,5 if x0==85. else None)
-        a.join(b,(x0,0.,-58.),rot_y(pi*.5))
-    # The diorama occupies the space between the posts.
+    from covers import bed
+    bed(a)
+
 def props(a,w):
     from stationery import box
     box(w)
@@ -195,14 +159,16 @@ def props(a,w):
         stack(a,x,z,9.+sin(i)*5.,13.,18.,4+i%3,86+i)
     for i,(x,z) in enumerate([(21.,-4.),(19.,-13.),(26.,-8.),(13.,-46.),(16.,-46.),(11.,-50.),(8.,-64.),(16.,-61.),(32.,-102.),(41.,32.),(51.,29.),(60.,27.),(142.,-6.),(124.,-41.),(114.,-49.),(154.,-5.)]):
         block(a,np.array([x,2.284,z]),4.568,sin(i*3.51)*.23,i,"FLOORIT"[i%7])
-    part(a,flagline,(153.,0.,-26.),rot_y(.08),69.,0.,37.,8.21,13)
+
 def bedroom():
     w=WAYS[0]
     a=Course('Pillow Fort', layers=True)
+    from floorboards import boards
     with lays(a,Coating.OAK):
-        parquet(a,92.,-19.,349.,268.,0)
+        boards(a,92.,-19.,349.,268.)
     surface.runner(a,w)
-    walls(a,-79.,264.,-151.,112.)
+    from windows import enclose
+    enclose(a,plaster)
     from sleepover import furnish
     furnish(a)
     # The throws are a visible driving surface.

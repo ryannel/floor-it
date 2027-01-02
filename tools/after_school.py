@@ -150,31 +150,8 @@ def diorama(a, w):
     with surface.roadway_parts(a):
         loft_walk(a, w)
     tube(a, w)
-    # Blackout paper on three edges of the bed with a crayon launchpad.
-    # +X along the old straight points toward the far end of this run.
-    for j in range(4):
-        x = 53.0 + j * 21.0
-        a.box(bluebell, (x, 10.5, -39.9), (21.06, 21.0, 0.39))
-        decal(
-            a,
-            school(0 if j % 2 == 0 else 1),
-            np.array([x, 10.47, -39.671]),
-            X * 20.78,
-            Y * 20.78,
-        )
-    for i, z in enumerate([-28.0, -7.0]):
-        a.box(bluebell, (45.0, 10.5, z), (0.39, 21.0, 21.05))
-        decal(a, school(i), np.array([45.221, 10.47, z]), -Z * 20.81, Y * 20.81)
-    for j in range(3):
-        x = 82.0 + j * 18.0
-        a.box(bluebell, (x, 10.5, -4.0), (18.06, 21.0, 0.37))
-        decal(
-            a,
-            school(1 if j == 1 else 0),
-            np.array([x, 10.47, -4.21]),
-            -X * 17.82,
-            Y * 17.82,
-        )
+    from carton import box_fort
+    box_fort(a, school)
     # The lid of a pencil box, armatures, hanging orrery and sticky stars.
     color = [chart, jet, purple, coral]
     for j, (s, x, h, r) in enumerate(
@@ -522,16 +499,15 @@ def town(a, w):
             1 if sign < 0 else 0,
             sign,
         )
-    part(
+    from pennants import hang
+
+    hang(
         a,
-        flagline,
-        w.point(TOWN[0] + 28.0),
-        w.frame(TOWN[0] + 28.0),
-        26.97,
-        0.0,
-        20.72,
-        3.8,
+        w.point(TOWN[0] + 28.0, -13.41) + Y * 24.105,
+        w.point(TOWN[0] + 28.0, 13.41) + Y * 24.105,
         11,
+        3.8,
+        2.81,
         7,
     )
     for counter, (d, x) in enumerate(

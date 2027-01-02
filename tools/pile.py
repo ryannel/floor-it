@@ -10,7 +10,9 @@ from PIL import Image
 import numpy as np
 from paths import HOME, Y, smooth
 from roadway import Coating, lays
-from shop import Finish, relief, sw, line, tufts, unit
+from shop import Finish, relief, sw, line, unit
+from thrum_pipeline.asset.fabrication.loops import loops
+from thrum_pipeline.asset.fabrication.nap import grid_roots, nap as brush
 
 
 @lru_cache(None)
@@ -28,7 +30,7 @@ def fabrics():
         "Saturday knits",
         roughness=0.948,
         diffuse=rgb,
-        normal=relief(tuft / 26.0, 0.486),
+        normal=relief(tuft / 26.0, 0.317),
         two_sided=True,
     )
 
@@ -101,31 +103,181 @@ def piece(a, w, index, origin, radius, station, top, face, dye):
     line(a, tint, xyz[-3] + Y * 0.014, 0.024, 4)
     for i in range(0, count, 2):
         a.bar(tint, xyz[-3, i], hem[i], 0.023, 4)
-    # Short blades with a little sideways nap. Reserve the denser loops
-    # for the edge and for the spot where the wheels brush past the lens.
-    n = int(305 * radius)
-    j = rng.integers(0, count, n)
-    k = rng.choice([6, 7, 8, 9], p=[0.12, 0.18, 0.38, 0.32], size=n)
+    nap(a, index, xyz, uv, rng)
+    brushed(a, index, xyz, uv, rng)
 
-    def mix(first, second):
-        t = rng.random((n, 1))
-        return first * (1 - t) + second * t
 
-    roots = mix(mix(xyz[k, j], xyz[k, j + 1]), mix(xyz[k - 1, j], xyz[k - 1, j + 1]))
-    tips = Y * rng.uniform(0.058, h * 1.14, (n, 1)) + rng.normal(0, 0.049, size=(n, 3))
-    lint = sw(
-        "Fleece", [0x2061AE, 0x552F6D, 0xB73336, 0x2F7F85][index], 0.946, two_sided=True
+def brushed(a, index, xyz, uv, rng):
+    """Short wool tufts, in a different state of wear on each throw."""
+    soft = index == 0
+    # Lay the long yarn in small locks. Press down a loose arc swept by
+    # wheels and feet. At the binding there is only the cloth itself.
+    count = (59971, 41901, 35632, 42797)[index]
+    root, normal, at = grid_roots(xyz, uv, count, seed=373 + index)
+    x, _, z = root.T
+    radius = np.linalg.norm((at * 2.0) % 1.0 - 0.5, axis=1)
+    roll = smooth((0.483 - radius) / 0.016)
+    nap_height = (0.168, 0.082, 0.092, 0.103)[index]
+    comb = 2.177 * np.cos(x * 1.44 + np.sin(z * 1.14)) + 1.967 * np.sin(
+        z * 1.61 - 0.335 * x
     )
-    tufts(
+    comb += 0.417 * np.sin(x * 4.77 - z * 4.226)
+    tuft = np.cos(comb + 2.331) * 0.162 + 1.006
+    # A few flattened paths near the edge. The toys can still roll across
+    # the springy yarn because the support triangles stay in the backing.
+    flattened = np.exp(
+        -(((radius - 0.413 - 0.022 * np.sin(x + 0.44 * z)) / 0.019) ** 2)
+    )
+    height = (
+        (1.0 - 0.61 * flattened)
+        * roll
+        * tuft
+        * nap_height
+        * rng.uniform(0.74, 1.31, count)
+    )
+    locks = np.column_stack((np.cos(comb), np.zeros(count), np.sin(comb)))
+    fine = Finish("Fibres / brushed wool", diffuse=fabrics().diffuse, roughness=0.962)
+    for k in range(2 if soft else 1):
+        scatter = rng.uniform(-0.871, 0.871, count)
+        angle = comb + scatter + k * 1.429
+        travel = rng.uniform(0.093, 0.226, count) * (1.0 if soft else 1.105)
+        p = root - 0.018 * normal
+        if k:
+            p += locks * 0.034 - normal * 0.019
+        active = roll > 0.08
+        lift = (height + 0.022) / (0.79 * travel)
+        broad = (
+            rng.uniform(0.028, 0.058, count)
+            if soft and k == 1
+            else rng.uniform(0.042, 0.089, count)
+        )
+        direction = np.column_stack((np.cos(angle), np.zeros(count), np.sin(angle)))
+        # Gloss follows the winding of the backing. Each swatch is small
+        # enough to stay on its own side of a stripe on the printed rug.
+        brush(
+            a,
+            fine,
+            p[active],
+            normal[active],
+            direction[active],
+            travel[active],
+            broad[active],
+            lift=lift[active],
+            curl=0.157,
+            seed=188 + k,
+            steps=3 if soft else 2,
+            uv=at[active],
+            swatch=(0.00184, 0.00231),
+        )
+
+
+def nap(a, index, xyz, uv, rng):
+    """Comb yarn back behind the binding. Dye runs through individual loops."""
+    count = xyz.shape[1] - 1
+    # Keep loops on the throw footprint. The first strand begins just inside
+    # the seam. Space them according to arc length, even on a pinched corner.
+    edge = xyz[-2]
+    arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(edge, axis=0), axis=-1))]
+    total = arc[-1]
+    soft = index == 0
+    spacing = 0.107 if soft else 0.147
+    strands = int(total / spacing)
+    rows = 6 if soft else 4
+    row, column = np.indices((rows, strands)).reshape(2, -1)
+    n = len(row)
+    q = total * (column + rng.uniform(0.09, 0.92, n)) / strands
+    j = np.minimum(np.searchsorted(arc, q, side="right") - 1, count - 1)
+    w = (q - arc[j]) / (arc[j + 1] - arc[j])
+    rolled = spacing * (0.77 + row * 1.03 + rng.uniform(-0.24, 0.24, n))
+    # Work in the same piecewise triangles as the contact mesh. Interpolating
+    # the UVs here follows all four patterns, right across a rumple.
+    lanes = np.linalg.norm(edge[j, None] - xyz[:-1, j].transpose(1, 0, 2), axis=-1)
+    k = (lanes > rolled[:, None]).sum(axis=1) - 1
+    assert k.min() >= 0 and k.max() + 1 < len(xyz) - 1
+    d = (lanes[np.arange(n), k] - rolled) / (
+        lanes[np.arange(n), k] - lanes[np.arange(n), k + 1]
+    )
+
+    def sample(data):
+        # The grid splits each quad along its 00 to 11 diagonal.
+        return (
+            data[k, j] * (1.0 - np.maximum(w, d))[:, None]
+            + data[k, j + 1] * np.maximum(0.0, w - d)[:, None]
+            + data[k + 1, j] * np.maximum(0.0, d - w)[:, None]
+            + data[k + 1, j + 1] * np.minimum(w, d)[:, None]
+        )
+
+    roots = sample(xyz)
+    print_at = sample(uv)
+    tangent = unit(edge[j + 1] - edge[j])
+    out = unit(np.cross(Y, tangent))
+    run = rng.uniform(-0.916, 0.916, n) + 0.28 * np.cos(q * 2.7)
+    across = np.cos(run)[:, None] * tangent + np.sin(run)[:, None] * out
+    across[:, 1] = 0.0
+    # A gentle lay and a mottled varying height. Below this relief lies the
+    # squashable backing. Stop the tubes underneath it at both ends.
+    tuft_size = (
+        (1.054 if soft else 0.961)
+        * (1.0 - 0.39 * (row / rows) ** 2)
+        * (
+            1.0
+            + 0.072 * np.sin(q * 2.74)
+            + 0.077 * np.cos(q * 1.39 + rolled * 3.0)
+            + rng.uniform(-0.158, 0.158, n)
+        )
+    )
+    half = 0.084 * tuft_size
+    lean = (
+        np.cross(across, Y)
+        * (np.sin(q * 1.177 + row * 0.391) * 0.19 + rng.uniform(-0.131, 0.224, n))[
+            :, None
+        ]
+    )
+    p = roots - Y * (0.044 * tuft_size[:, None])
+    h = (1.297 if soft else 1.156) * half
+    loops(
         a,
-        lint,
-        roots - 0.019 * Y,
-        tips,
-        0.072,
-        normals=unit(tips + Y * 0.36),
-        segments=1,
-        seed=609 + index,
+        yarn(),
+        p,
+        (Y + lean) * h[:, None],
+        across * half[:, None],
+        (0.387 * half),
+        uv=print_at,
+        swatch=(0.0028, 0.0047),
+        steps=7,
+        sides=5,
     )
+
+    # Little broken ends catch the light over the round yarn. Lay them
+    # back down near the binding, where a child has rubbed the loops flat.
+    if soft:
+        sweep = unit(np.cross(Y, across))
+        for sign in (-1.0, 1.0):
+            direction = unit(
+                sweep * sign + across * rng.uniform(-0.67, 0.67, n)[:, None]
+            )
+            distance = rng.uniform(0.077, 0.16, n)
+            brush(
+                a,
+                yarn(),
+                roots - Y * 0.017 + sign * 0.034 * across,
+                Y,
+                direction,
+                distance,
+                rng.uniform(0.023, 0.055, n),
+                lift=(h + 0.012) * rng.uniform(0.72, 1.34, n) / (0.79 * distance),
+                curl=0.23,
+                uv=print_at,
+                swatch=(0.00143, 0.00193),
+                seed=233 + int(sign),
+                steps=3,
+            )
+
+
+@lru_cache(maxsize=1)
+def yarn():
+    # The uncompressed yarn inherits the print, with its own round profile.
+    return Finish("Wool loops", roughness=0.897, diffuse=fabrics().diffuse)
 
 
 def dress(a, w):

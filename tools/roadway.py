@@ -279,21 +279,113 @@ def runner(a, w):
     )
     pos[:, :, 1] = rug_height(S, T) + 0.006
     uv = np.stack([(S - 62.0) / 22.0, (T - 1.0) / 8.33], axis=-1)
+    # Warp the pattern with the edge. A stripe follows the fold.
+    uv[..., 1] = (x - 1.0) / 8.33
     with lays(a, Coating.CLOTH):
         a.grid(mat, pos, uv)
-    # Fringed selvedge on the side players cross.
-    roots = pos[:, 1, :].copy()
-    roots[:, 1] += 0.008
-    direction = -unit(np.cross(w.path.direction(s), Y)) * 0.458 + Y * 0.006
-    tufts(
+    # Cotton loops and a knotted fringe lie on the boards. The runner was
+    # woven across the width, with shared tufts where each thread doubles back.
+    from thrum_pipeline.asset.fabrication.nap import grid_roots, nap
+    from thrum_pipeline.asset.fabrication.loops import loops
+
+    dye = Finish("Fibres / cotton thread", diffuse=mat.diffuse, roughness=0.949)
+    rng = np.random.default_rng(4334)
+    roots, normals, print_at = grid_roots(pos, uv, 11341, seed=911)
+    x, _, z = roots.T
+    slant = 0.25 * np.sin(7.5 * z + x * 1.67) + rng.uniform(-0.45, 0.45, len(x))
+    direction = np.column_stack((np.cos(slant), np.zeros_like(slant), np.sin(slant)))
+    size = rng.uniform(0.65, 1.13, len(x))
+    nap(
         a,
-        sw("Thread", 0xFFDCAF, 0.905, two_sided=True),
-        roots,
+        dye,
+        roots - 0.017 * normals,
+        normals,
         direction,
-        0.196,
-        segments=1,
-        seed=7749,
+        0.166 * size,
+        0.067 * size,
+        lift=0.724,
+        curl=0.144,
+        uv=print_at,
+        swatch=(0.003, 0.005),
+        seed=411,
+        steps=2,
     )
+    roots = pos[:, 1, :].copy()
+    roots[:, 1] = 0.028
+    base = -unit(np.cross(w.path.direction(s), Y))
+    tangent = unit(w.path.direction(s))
+    string = sw("Thread", 0xFFDEAA, 0.894)
+    a.hose(string, roots, 0.034, 5)
+    loops(
+        a,
+        string,
+        roots,
+        base * 0.137 + Y * 0.027,
+        tangent * 0.114,
+        0.031,
+        steps=6,
+        sides=5,
+    )
+    for i, eye in enumerate(roots):
+        shift = rng.uniform(-0.116, 0.116)
+        extent = rng.uniform(0.292, 0.644)
+        for k in range(-2, 3):
+            start = eye + base[i] * 0.095 + tangent[i] * (0.009 * k)
+            end = extent * rng.uniform(0.83, 1.05) * base[i]
+            flow = np.linspace(0, 1, 6)[:, None]
+            curvature = (shift + 0.045 * k) * flow**1.5 + 0.028 * np.sin(
+                flow * 6.28 + i
+            ) * flow
+            p = start + flow * end + tangent[i] * curvature
+            p[:, 1] = (
+                0.026
+                + 0.035 * (1.0 - flow[:, 0]) ** 2
+                + 0.009 * np.sin(0.71 * k + i + flow[:, 0] * 8.0)
+            )
+            a.hose(string, p, 0.0155 if k else 0.023, 5)
+
+    # Turn the yarn back on itself at the cut ends. Follow both the actual
+    # floor contact and the colour of the woven diamonds right into the hem.
+    for index, direction in [(0, -1.0), (-1, 1.0)]:
+        row = pos[index]
+        span = np.linalg.norm(np.diff(row, axis=0), axis=-1).sum()
+        across = unit(row[-1] - row[0])
+        out = unit(np.cross(Y, across)) * direction
+        fraction = np.linspace(0.005, 0.995, int(span / 0.084))
+        hem = row[0] + (row[-1] - row[0]) * fraction[:, None]
+        hem[:, 1] = 0.034
+        # The gimp is folded onto the top of the runner. The long fringe
+        # on the neighbouring edge is separate. A few thread ends escape.
+        a.hose(string, hem, 0.029, 7)
+        turn = hem - 0.085 * out
+        loopmap = (
+            uv[index, 0] + (uv[index, -1] - uv[index, 0]) * fraction[:, None]
+        ).clip(0.012, 0.988)
+        loops(
+            a,
+            dye,
+            turn,
+            Y * 0.056,
+            out * 0.097,
+            0.022,
+            uv=loopmap,
+            swatch=(0.004, 0.003),
+            steps=8,
+            sides=6,
+        )
+        for k in range(1, len(hem), 3):
+            length = rng.uniform(0.097, 0.284)
+            f = np.linspace(0, 1, 6)[:, None]
+            spread = rng.uniform(-0.041, 0.041)
+            curl = spread * f + 0.016 * np.sin(f * 7.12 + k) * f
+            for thread in (-1.0, 1.0):
+                fibre = (
+                    hem[k]
+                    + out * f * length
+                    + across * (curl + thread * (0.016 + 0.015 * f))
+                )
+                fibre[:, 1] = 0.022 + 0.009 * np.cos(f[:, 0] * 8.93 + k)
+                a.hose(string, fibre, 0.011, 4)
 
 
 def milk(a, w):

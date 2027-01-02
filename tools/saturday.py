@@ -222,7 +222,9 @@ def membrane(a, p, b, width, depth, finish, ring):
 
 
 def alarm(a, w):
-    part(a, clock, (-56.5, 6.368, -110.9), rot_y(0.353))
+    from sill import nook
+
+    nook(a, clock)
     box = Assembly("Overnight bag")
     rounded(box, art(3), (0.0, 7.39, 0.0), (26.0, 14.78, 12.76), 2.88, q=4, rep=0.047)
     rounded(box, milk, (0.0, 12.67, 0.0), (26.01, 0.31, 12.81), 0.14, q=1)
@@ -250,16 +252,26 @@ def alarm(a, w):
         a,
         redkey,
         0.072,
-        (-43.8, 1.82, -119.88),
-        (-40.8, 0.272, -114.0),
+        (-37.965, 18.538, -123.813),
+        (-36.91, 17.69, -122.602),
+        (-35.884, 17.574, -116.3),
+        (-36.18, 17.58, -113.987),
+        (-36.394, 17.439, -112.897),
+        (-36.64, 16.37, -112.47),
+        (-36.69, 13.211, -112.204),
+        (-37.413, 6.898, -111.78),
+        (-38.362, 1.314, -111.033),
+        (-39.758, 0.219, -110.061),
+        (-40.8, 0.139, -109.14),
         (-43.0, 0.165, -105.0),
         (-42.12, 0.166, -101.0),
         (-46.2, 0.136, -94.5),
         p - b[0] * 3.47 + Y * 0.073,
         p - b[0] * 2.04 + Y * 0.062,
     )
-    # A string of glowing plastic planets and stars on the wall over the clock.
-    part(a, flagline, (-25.0, 0.0, -103.0), rot_y(0.14), 86.0, 0.0, 23.0, 5.3, 13)
+    from pennants import across_room
+
+    across_room(a)
 
 
 def television(a):
@@ -424,86 +436,123 @@ def tv_stand(a):
     # The tube needs all the depth behind the shelf. Keep the two bay
     # openings high enough for the lid and the plugs on the front to clear.
     from sleepover import DARK, PINE, BRASS
+
     for side in (-1, 1):
-        for end in (-1,1):
-            c = X*22.11*side + Z*(-12.99+12.355*end)
-            cyl(a, carbon, c+Y*.995,.98,.89,X,16)
-            cyl(a, BRASS, c+Y*.995,.447,1.123,X,12)
-            cyl(a, ink, c+Y*2.013,.891,.874,Y,12)
-        rounded(a,PINE,(side*24.476,8.118,-12.941),
-                (1.284,10.273,30.912),.182,rep=.047)
-    rounded(a,DARK,(0.,7.981,-27.41),(48.,9.219,.648),.128,rep=.069)
-    rounded(a,PINE,(4.331,8.241,-12.767),(1.201,10.276,30.371),.207,rep=.048)
-    for y,h in ((2.816,1.114),(13.477,1.392)):
-        rounded(a,PINE,(0.,y,-13.02),(51.367,h,32.181),.287,rep=.044)
-        rounded(a,DARK,(0.,y-.198,3.073),(50.98,.271,.118),.052,rep=.05)
+        for end in (-1, 1):
+            c = X * 22.11 * side + Z * (-12.99 + 12.355 * end)
+            cyl(a, carbon, c + Y * 0.995, 0.98, 0.89, X, 16)
+            cyl(a, BRASS, c + Y * 0.995, 0.447, 1.123, X, 12)
+            cyl(a, ink, c + Y * 2.013, 0.891, 0.874, Y, 12)
+        rounded(
+            a,
+            PINE,
+            (side * 24.476, 8.118, -12.941),
+            (1.284, 10.273, 30.912),
+            0.182,
+            rep=0.047,
+        )
+    rounded(a, DARK, (0.0, 7.981, -27.41), (48.0, 9.219, 0.648), 0.128, rep=0.069)
+    rounded(a, PINE, (4.331, 8.241, -12.767), (1.201, 10.276, 30.371), 0.207, rep=0.048)
+    for y, h in ((2.816, 1.114), (13.477, 1.392)):
+        rounded(a, PINE, (0.0, y, -13.02), (51.367, h, 32.181), 0.287, rep=0.044)
+        rounded(
+            a, DARK, (0.0, y - 0.198, 3.073), (50.98, 0.271, 0.118), 0.052, rep=0.05
+        )
     # Feet on the table, not through its top or balancing on the fascia.
-    part(a,television, (0.,14.173+17.145,0.),np.eye(3))
+    part(a, television, (0.0, 14.173 + 17.145, 0.0), np.eye(3))
     space = 3.373
-    part(a,console,(-8.66,space,-7.521),np.eye(3))
+    part(a, console, (-8.66, space, -7.521), np.eye(3))
     # Three worn sleeves, one pushed almost to the back.
     for j in range(3):
-        part(a,video,(14.039,space+1.492+j*3.073,-8.067-j*.682),
-             rot_x(-pi*.5) @ rot_y(.027-.019*j), j)
-        p = np.array([14.039,space+1.492+j*3.073,.978-j*.682])
-        b = rot_y(.027-.019*j)
-        rounded(a,cream,p+.179*b[2],(8.765,1.99,.052),.026,b)
-        decal(a,label(["CARTOONS","HOLIDAY","SAT AM"][j],0x29354A),
-              p+b[2]*.225,b[0]*7.74,b[1]*1.18)
+        part(
+            a,
+            video,
+            (14.039, space + 1.492 + j * 3.073, -8.067 - j * 0.682),
+            rot_x(-pi * 0.5) @ rot_y(0.027 - 0.019 * j),
+            j,
+        )
+        p = np.array([14.039, space + 1.492 + j * 3.073, 0.978 - j * 0.682])
+        b = rot_y(0.027 - 0.019 * j)
+        rounded(a, cream, p + 0.179 * b[2], (8.765, 1.99, 0.052), 0.026, b)
+        decal(
+            a,
+            label(["CARTOONS", "HOLIDAY", "SAT AM"][j], 0x29354A),
+            p + b[2] * 0.225,
+            b[0] * 7.74,
+            b[1] * 1.18,
+        )
     # Composite video, left and right audio. Let them hang over the rim
     # and run back into the open bay rather than disappearing into the floor.
-    for j, col in enumerate([corn,milk,redkey]):
-        t = np.array([-14.7+j*2.15,31.318-13.53,.61])
-        a.bar(col,t,t+Z*2.49,.42,12)
-        x = -17.91-j*.697
-        cord(a,lead,.134,t+Z*2.46,t+Z*4.32-Y*1.034,(x,11.31,5.291),
-             (x-.163,6.127,3.83),(x-2.293,4.413,.716),(x-.41,4.491,-15.86),
-             (-14.41+j*1.351,5.187,-15.612))
+    for j, col in enumerate([corn, milk, redkey]):
+        t = np.array([-14.7 + j * 2.15, 31.318 - 13.53, 0.61])
+        a.bar(col, t, t + Z * 2.49, 0.42, 12)
+        x = -17.91 - j * 0.697
+        cord(
+            a,
+            lead,
+            0.134,
+            t + Z * 2.46,
+            t + Z * 4.32 - Y * 1.034,
+            (x, 11.31, 5.291),
+            (x - 0.163, 6.127, 3.83),
+            (x - 2.293, 4.413, 0.716),
+            (x - 0.41, 4.491, -15.86),
+            (-14.41 + j * 1.351, 5.187, -15.612),
+        )
 
 
 def arcade(a, w):
     tube = rot_y(-1.02)
-    at = np.array([220.,0.,-109.5])
-    part(a,tv_stand,at,tube)
+    at = np.array([220.0, 0.0, -109.5])
+    part(a, tv_stand, at, tube)
     # The two pads are actually plugged in, with strain relief on the top
     # of each. Tape the leads to the boards so they can be run over.
-    for i, c in enumerate([violet,turq]):
-        x,z,angle = [(168.064,-63.129,-.146),(185.356,-55.837,.594)][i]
-        b = rot_z([.071,-.056][i]) @ rot_x(-1.297) @ rot_y(angle)
+    for i, c in enumerate([violet, turq]):
+        x, z, angle = [(168.064, -63.129, -0.146), (185.356, -55.837, 0.594)][i]
+        b = rot_z([0.071, -0.056][i]) @ rot_x(-1.297) @ rot_y(angle)
         pad = Assembly("Controller")
-        controller(pad,c)
-        y = -min((points @ b)[:,1].min() for _,(points,_,_,_) in pad.batches())
-        anchor = np.array([x,y,z])
-        a.join(pad, anchor,b)
-        p = anchor+b[1]*5.338
-        a.bar(lead,p-b[1],p+b[1]*1.396,.416,10)
-        cable = np.array([-12.66+8.*i,5.286,1.913])
-        station=386.29+.734*i
-        cord(a,lead,.134,at+cable@tube,at+(cable+Z*2.126)@tube,
-             (204.+i*5.282,.878,-112.+i*.814),
-             w.point(station,-10.,.128), w.point(station,-6.,.128),
-             w.point(station,0.,.128), w.point(station,6.,.128),
-             w.point(station,11.,.205),
-             (188.+3.128*i,.303,-79.263),
-             (181.-14.741*i,.275,-80.+4.773*i),
-             (x-.416,.511,z-10.191),
-             p+b[1]*1.398,p+b[1]*.474)
-    for side in (-1.,1.):
+        controller(pad, c)
+        y = -min((points @ b)[:, 1].min() for _, (points, _, _, _) in pad.batches())
+        anchor = np.array([x, y, z])
+        a.join(pad, anchor, b)
+        p = anchor + b[1] * 5.338
+        a.bar(lead, p - b[1], p + b[1] * 1.396, 0.416, 10)
+        cable = np.array([-12.66 + 8.0 * i, 5.286, 1.913])
+        station = 386.29 + 0.734 * i
+        cord(
+            a,
+            lead,
+            0.134,
+            at + cable @ tube,
+            at + (cable + Z * 2.126) @ tube,
+            (204.0 + i * 5.282, 0.878, -112.0 + i * 0.814),
+            w.point(station, -10.0, 0.128),
+            w.point(station, -6.0, 0.128),
+            w.point(station, 0.0, 0.128),
+            w.point(station, 6.0, 0.128),
+            w.point(station, 11.0, 0.205),
+            (188.0 + 3.128 * i, 0.303, -79.263),
+            (181.0 - 14.741 * i, 0.275, -80.0 + 4.773 * i),
+            (x - 0.416, 0.511, z - 10.191),
+            p + b[1] * 1.398,
+            p + b[1] * 0.474,
+        )
+    for side in (-1.0, 1.0):
         # Press the masking tape down over the cable ends, in the same
         # place on the rug and the floor that the wheels read.
-        b=w.frame(386.65)
-        base=w.point(386.65,7.89*side,.0)
-        u,v=np.meshgrid(np.linspace(-1.,1.,3),np.linspace(-1.,1.,17))
-        h=.031+.311*np.exp(-((np.abs(v)-.29)/.244)**2)
-        p=base+np.stack((u*1.477,h,v*1.351),axis=-1)@b
-        with lays(a,Coating.TAPE):
-            a.grid(tape,p,flip=True)
+        b = w.frame(386.65)
+        base = w.point(386.65, 7.89 * side, 0.0)
+        u, v = np.meshgrid(np.linspace(-1.0, 1.0, 3), np.linspace(-1.0, 1.0, 17))
+        h = 0.031 + 0.311 * np.exp(-(((np.abs(v) - 0.29) / 0.244) ** 2))
+        p = base + np.stack((u * 1.477, h, v * 1.351), axis=-1) @ b
+        with lays(a, Coating.TAPE):
+            a.grid(tape, p, flip=True)
     # The empty sleeve and tape went with the children to their cushions.
-    for side in (-1,1):
-        s=458.+side*5.
-        p=w.point(s,side*16.)
-        b=rot_x(-.08) @ rot_y(-side*.65) @ w.frame(s)
-        floor_pose(a,video,p[0],p[2],b,0,side>0)
+    for side in (-1, 1):
+        s = 458.0 + side * 5.0
+        p = w.point(s, side * 16.0)
+        b = rot_x(-0.08) @ rot_y(-side * 0.65) @ w.frame(s)
+        floor_pose(a, video, p[0], p[2], b, 0, side > 0)
 
 
 def cassette(a):
@@ -639,4 +688,3 @@ def mixtape(a, w):
             rot_x(-pi * 0.5) @ rot_y(-0.08 * i - 0.463),
             3 + i,
         )
-    part(a, flagline, (207.0, 0.0, 51.0), rot_y(0.581), 64.0, 0.0, 35.32, 6.24, 15)

@@ -9,10 +9,10 @@ from functools import lru_cache
 import numpy as np
 from paths import MOON, TOWN, belt
 from roadway import Coating, lays, rug_height
-from shop import Finish, rgb, relief
+from shop import Finish, rgb, relief, unit
 
-BLUE = 0x218AD7
-MILK = 0xFFCA5E
+BLUE = 0x1174D3
+OCHRE = 0xE3840E
 WIDTH = 0.816
 
 
@@ -32,8 +32,12 @@ def roll(colour):
     )
     paint = np.empty((n, w, 3))
     paint[:] = rgb(colour)
-    paint[(q < 4) | (q > w - 4)] *= 0.694
-    paint[(q < 10) & (q > 8)] *= 1.236
+    # A soft pencil line along the outer edges of both bright rolls.
+    # Preserve its value contrast in the last mip levels under the window.
+    border = np.minimum(q, w - q)
+    ink = np.clip((12.0 - border) * 0.64, 0.0, 1.0)
+    paint += ink[..., None] * (np.asarray(rgb(0x30243B)) - paint) * 0.89
+    paint[(border < 17.0) & (border > 13.0)] *= 1.242
     paint[grain > 1.92] = rgb(0xF7EFDA)
     crease = along - 449.0 - 0.21 * across + grain
     crease = np.exp(-0.027 * crease**2)
@@ -42,7 +46,7 @@ def roll(colour):
     paint *= 1 - 0.09 * crease[..., None]
     return Finish(
         "Pit tape %06x" % colour,
-        roughness=0.83,
+        roughness=0.961,
         diffuse=paint,
         normal=relief(0.2 * grain + 0.5 * crease, 0.63),
         glow=(0.085, 0.091, 0.077),
@@ -101,8 +105,37 @@ def doodle():
     )
 
 
+def arrow(a, w, station, number):
+    # A V made from two torn pieces of the same roll. Keep the two
+    # widths a little different, with the overlap facing the next turn.
+    x, y, z = w.frame(station)
+    centre = w.point(station, 0.0, 0.027)
+    rng = np.random.default_rng(number + 38005)
+    for sign in (-1, 1):
+        inside = centre - z * 0.544 + x * sign * 0.015
+        outside = (
+            centre + z * rng.uniform(0.39, 0.48) + x * sign * rng.uniform(1.13, 1.23)
+        )
+        side = np.cross(unit(outside - inside), y)
+        width = rng.uniform(0.237, 0.263)
+        # Miter the nose by hand. Keep either edge visible on a shiny board.
+        u = np.linspace(0, 1, 5)
+        v = (u[:, None] ** 1.45) * rng.uniform(-0.027, 0.027)
+        outer = inside + u[:, None] * (outside - inside)
+        miter = (1.0 - u)[:, None] ** 2
+        off = ((1.0 - miter) * side + miter * z * sign * 1.35) * width
+        pos = np.stack([outer - off, outer + off], axis=1)
+        pos += (v * side + y * (0.003 * sign))[:, None, :]
+        if np.cross(pos[1, 0] - pos[0, 0], pos[0, 1] - pos[0, 0]) @ y > 0.0:
+            pos = pos[:, ::-1, :]
+        uv = np.empty((len(u), 2, 2))
+        uv[:, :, 0] = [0.005, 0.995]
+        uv[:, :, 1] = u[:, None]
+        a.grid(roll(BLUE), pos, uv)
+
+
 def strips(a, w):
-    # A roll of blue masking tape is the whole marking budget. Leave the
+    # Two rolls of masking tape are the whole marking budget. Leave the
     # floorboards bare between scrappy runs, especially on the straights.
     # A child broke the strip into shorter pieces to get round tight bends.
     rng = np.random.default_rng(815)
@@ -119,7 +152,7 @@ def strips(a, w):
                 inside = side * bend > 0.018 and not fork
                 pieces = 2 if inside else 1
                 for j in range(pieces):
-                    colour = MILK if inside else BLUE
+                    colour = OCHRE if inside else BLUE
                     width = WIDTH * rng.uniform(0.91, 1.04) * (1.12 if inside else 1.0)
                     s = start + j * stride / pieces
                     u = np.linspace(0, 1, 5)

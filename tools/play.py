@@ -204,8 +204,12 @@ def street(a, w):
         ):
             if w.k<3:
                 if i%2==0 and (w.k!=0 or (s > 6 and not TOWN[0]<s<TOWN[1])):
-                    t=w.frame(s)
-                    chevron(a,pale_blue,w.point(s,0.,.044),-t[2]*1.18,-t[0]*2.33)
+                    if w.k == 0:
+                        from markers import arrow
+                        arrow(a,w,s,i)
+                    else:
+                        t=w.frame(s)
+                        chevron(a,pale_blue,w.point(s,0.,.044),-t[2]*1.18,-t[0]*2.33)
             else:
                 strip(a, w, s, s + 2.67, 0.02, 0.823, tape, 0.032)
     # A staggered grid with paper squares.
@@ -233,6 +237,9 @@ def street(a, w):
 def jump(a, w, j):
     # Bent cardboard over book covers, hand-taped on both ends.
     orange_tray = w.k == 0 and abs(j.lip - TV) < 0.05
+    if w.k == 0 and not orange_tray:
+        from box_ramp import ramp
+        return ramp(a, w, j)
     orange = sw("Tangerine orange", 0xFF5711, 0.353, 0.086, 0.07)
     top = orange if orange_tray else kraft()
     edge = sw("Orange edge", 0xED3104, 0.32, 0.11) if orange_tray else kraft(0.36)

@@ -83,5 +83,9 @@ def guard(a, s, edge, kind, homemade=False):
 
 
 def rails(a, w):
+    from paths import TV
     for kind, s, edge, _ in pieces(w):
+        if w.k == 0 and kind == LIP and abs(s[-1] - TV) > 0.05:
+            # The cardboard flap follows the same edge in box_ramp.ramp.
+            continue
         guard(a, s, edge, kind, homemade=w.k==0)

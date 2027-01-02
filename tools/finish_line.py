@@ -19,7 +19,6 @@ from play import (
     pen,
     foam,
     cream,
-    flagline,
     rot_z,
     chesnut,
     pale_blue,
@@ -64,7 +63,9 @@ def gate(a):
                     for u in np.linspace(0.0, 2.0 * np.pi, 16)
                 ]
                 line(a, chesnut if i < 0 else glue, points, 0.082, 6)
-    flagline(a, span * 2.0, 0.0, 14.14, 0.82, 17, 7)
+    from pennants import hang
+
+    hang(a, Y * 14.14 - X * span, Y * 14.14 + X * span, 17, 0.82, 1.91, 7)
     a.box(kraft(), (0.0, 9.507, 0.0), (28.774, 3.057, 0.158))
     a.box(kraft(1), (0.0, 7.966, 0.0), (28.774, 0.097, 0.17))
     # A paper fringe down the sides, big hand-cut checks around the name.

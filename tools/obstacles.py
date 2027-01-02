@@ -39,6 +39,7 @@ SOFT = {
     "AV cable",
     "Saturday knits",
     "Fleece piping",
+    "Wool loops",
     "Fleece",
     "Star quilt",
     "Thread",
@@ -74,7 +75,11 @@ def solids(name, band):
         tf, key = scene.graph[node]
         obj = scene.geometry[key]
         material = obj.visual.material.name
-        if material in SOFT or material.startswith(ROAD):
+        # The trees are seen only through the upstairs windows. Keep their
+        # branches out of the obstacle map even below the floor.
+        if name == "bedroom" and material in {"pnwbark","dogwood"}:
+            continue
+        if material in SOFT or material.startswith('Fibres /') or material.startswith(ROAD):
             continue
         start = 9 if material.startswith(PIER) else 4
         pos = trimesh.transform_points(obj.vertices, tf)

@@ -1,6 +1,6 @@
 """What the child left behind before the race.
 
-One print sheet covers the duvet, pyjama cotton, fleece and school bag.
+A favourite rocket print turns up on a second piece of bedding.
 Coordinates follow one piece of cloth all the way round a fold. The fold
 is part of the silhouette, not painted into the texture.
 """
@@ -77,6 +77,21 @@ def uv(panel, u, v):
     )
 
 
+@lru_cache(maxsize=1)
+def canvas():
+    return stock("Satchel","canvas",1,.813,.0,gain=(1.03,.921,.883),bump=.346)
+
+
+@lru_cache(maxsize=1)
+def flannel():
+    return stock("Pyjama checks","canvas",2,.93,.0,bump=.197)
+
+
+@lru_cache(maxsize=1)
+def shirting():
+    return stock("Blue pillow slip","canvas",3,.883,.0,bump=.193)
+
+
 def cotton(a, start, width, length, panel=1):
     # A forgotten sleeve pinched in a drawer or a blanket caught on a lid.
     u, v = np.meshgrid(np.linspace(0, 1, 39), np.linspace(0, 1, 30))
@@ -91,7 +106,10 @@ def cotton(a, start, width, length, panel=1):
     y = -length * np.maximum(v - 0.174, 0.0) - 0.291 * np.sin(s * 3.1)
     y += 0.384 * np.cos(2.85 * u + v) + 0.184 * np.sin(u * 19.0 - v * 2.0)
     p = start + np.stack((x, y, z), axis=-1)
-    a.grid(print_sheet(), p, uv(panel, u, v), flip=True)
+    if panel == 1:
+        a.grid(flannel(),p,np.stack((u,v),axis=-1),flip=True)
+    else:
+        a.grid(print_sheet(), p, uv(panel, u, v), flip=True)
     for hem in [p[-1], p[:, 0], p[:, -1]]:
         line(a, STITCH if panel == 1 else INK, hem, 0.087, 6)
 
@@ -220,30 +238,6 @@ def dresser(a):
         )
 
 
-def duvet(a, p, fall, width=23.0):
-    # A layer of block printed cotton bunched up below a pillow.
-    u, v = np.meshgrid(np.linspace(0, 1, 56), np.linspace(0, 1, 41))
-    x = width * (u - 0.5) + 0.392 * np.cos(v * 5.36)
-    y = (
-        np.interp(
-            v,
-            [0.0, 0.286, 0.427, 0.609, 0.87, 1.0],
-            [0.034, 0.201, 0.068, -0.237, -0.71, -0.86],
-        )
-        * fall
-    )
-    y += 1.286 * np.sin(u * 9.0 - v) + 0.41 * np.cos(26.0 * u + v * 7.0)
-    z = np.interp(
-        v, [0.0, 0.3, 0.446, 0.72, 1.0], [-0.52 * width, 0.0, 2.082, 3.3, 4.79]
-    )
-    z += 0.721 * np.sin(u * 11.0 + v * 4.0) + 0.39 * np.cos(4.5 * v - 21.0 * u)
-    cloth = p + np.stack((x, y, z), axis=-1)
-    a.grid(print_sheet(), cloth, uv(0, u, v), flip=True)
-    line(a, STITCH, cloth[-1], 0.104, 6)
-    for side in (0, -1):
-        line(a, INK, cloth[:, side], 0.137, 6)
-
-
 def schoolbag(a):
     # A slumped rucksack. The bag, front pocket and folded straps are all
     # made from the same piece of red canvas, with blue webbing on the seams.
@@ -258,15 +252,25 @@ def schoolbag(a):
             return np.sign(x) * np.abs(x) ** n
 
         x = curve(np.sin(u), 0.69) * curve(np.cos(v), 0.566) * (1.0 - 0.17 * np.sin(v))
-        y = curve(np.sin(v), 0.632) + 0.029 * np.cos(3.0 * u + v * 4.0)
+        fade = np.cos(v)**1.92
+        y = curve(np.sin(v), 0.632) + fade*0.029*np.cos(3.0*u + v*4.0)
         z = curve(np.cos(u), 0.54) * curve(np.cos(v), 0.39)
-        z += (
+        z += fade*(
             0.044 * np.sin(4.0 * u + v * 6.2)
             + 0.024 * np.sin(8.0 * u - v * 9.0)
-            - 0.107 * y
-        )
+        )-0.107*y
         shell = np.stack((x, y, z), axis=-1) * np.array(radii) + c
-        a.grid(print_sheet(), shell, uv(3, 0.5 + u * 0.49 / pi, 0.5 - v * 0.99 / pi))
+        # A small inset closes each end of the bag. Avoid clumping all the
+        # longitude UVs at a single point on top of the rucksack.
+        a.grid(canvas(),shell,np.stack((.5+u*.415,.47-v*.438),axis=-1))
+        for sign,edge in ((-1,shell[0,:-1]),(1,shell[-1,:-1])):
+            mid=np.mean(edge,axis=0)+Y*sign*.013
+            patch=np.vstack([mid,edge])
+            verts=len(edge)
+            tri=np.array([[0,k+1,(k+1)%verts+1]for k in range(verts)])
+            a.mesh(canvas(),patch,np.tile(Y*sign,(len(patch),1)),
+                   .3+(patch-mid)[:,::2]*.084,
+                   tri if sign>0 else tri[:,::-1])
         for j in (20, 34):
             if not pocket:
                 line(a, navy, shell[:, j], 0.172, 6)
@@ -410,7 +414,7 @@ def desk(a):
                     (24.0, 1.94),
                     (25.851, 2.227),
                     (26.142, 1.862),
-                    (36.912, 1.871),
+                    (34.643, 1.871),
                 ],
                 Y,
                 20,
@@ -433,7 +437,7 @@ def desk(a):
         knob(a, np.array([14.929 * sign, 31.017, 12.061]))
     c = X * 24.117 + Y * 36.345
     a.revolve(
-        JADE, c, [(0.0, 3.398), (9.0, 3.823), (9.081, 3.496), (1.0, 3.391)], Y, 20
+        JADE, c, [(0.0, 3.398), (8.76, 3.813), (8.942, 3.823), (9.081, 3.786), (9.094, 3.582), (8.96, 3.49), (8.786,3.481), (1.0, 3.391)], Y, 20
     )
     band(a, SILVER, c + Y * 8.83, Y, 3.95, 0.35, 0.386)
     for j in range(7):
@@ -484,31 +488,46 @@ def stool(a):
     )
 
 
-def pillow(a, c, b, w, d, h, panel):
-    u, v = np.meshgrid(np.linspace(0, 1, 39), np.linspace(0, 1, 21))
-    x, z = (u - 0.5) * w, (v - 0.5) * d
-    cushion = np.sqrt(np.sin(u * pi) * np.sin(v * pi))
-    x *= 1.0 - 0.068 * np.sin(v * pi)
-    z *= 1.0 - 0.068 * np.sin(u * pi)
-    heave = 1.02 * np.sin(2.0 * pi * u + v) - 0.684 * np.cos(8.0 * u - 4.0 * v)
-    for s in (-1, 1):
-        y = heave + s * (h * cushion + 0.081)
-        y += 0.463 * np.sin(u * 48.0 + v * 3.0) * np.exp(-2.0 * cushion)
-        p = c + np.stack((x, y, z), axis=-1) @ b
-        a.grid(print_sheet(), p, uv(panel, u, v), flip=s > 0)
-    seam = c + np.stack((x, heave, z), axis=-1) @ b
-    for edge in (seam[0], seam[-1], seam[:, 0], seam[:, -1]):
-        line(a, STITCH, edge, 0.161, 6)
-
+def pillow(a, c, b, w, d, h, panel, on_floor=False):
+    # A boxed pillow keeps a plump centre. Pinched seams, rolls towards
+    # two corners, and a shallow dent left by a sleepy head break its outline.
+    u, v = np.meshgrid(np.linspace(0, 1, 119), np.linspace(0, 1, 89))
+    i, j = 2*u-1, 2*v-1
+    x = i*w*.5*(1.-.044*np.cos(.5*pi*j)+.032*np.cos(1.16*pi*i+.713*j))
+    z = j*d*.5*(1.-.061*np.cos(.5*pi*i)+.029*np.sin(1.53*pi*j-i))
+    fill = np.maximum(0,(1.-i**6)*(1.-j**6))**.508
+    wrinkle = .47*np.sin(39*u+3.16*np.sin(4.31*v))+.41*np.cos(v*37+3.96*u)
+    wrinkle += .171*np.cos(u*78+5.23*v)+.103*np.sin(v*91-6.65*u)
+    crimp=(1-fill)*wrinkle
+    heave=1.169*np.sin(pi*i+v)-.941*np.cos(5.67*u-4.741*v)+.778*crimp
+    x+=.438*crimp
+    z+=.281*crimp
+    fit=np.exp(-np.square((u-.621)*5.3)-np.square((v-.52)*4.84))
+    for sign in (-1,1):
+        roll=fill*(h-.627*np.cos(8.*u-3.54*v)+.881*crimp)
+        if sign>0:
+            roll-=fill*fit*1.841
+        y=heave+sign*(roll+.078)
+        p=c+np.stack((x,y,z),axis=-1)@b
+        if on_floor:
+            # Compression takes up the volume of the stuffing at contact.
+            p[...,1]=np.maximum(.033,p[...,1])
+        if panel==1 and not on_floor:
+            a.grid(shirting(),p,np.stack((u*1.84,v*2.7),-1),flip=sign>0)
+        else:
+            a.grid(print_sheet(),p,uv(panel,u,v),flip=sign>0)
+    seam=c+np.stack((x,heave,z),axis=-1)@b
+    for edge in (seam[0],seam[-1],seam[:,0],seam[:,-1]):
+        line(a,STITCH if panel==1 else INK,edge,.158,8)
 
 def soft_corner(a):
     # Overshot the last bend? This is a soft den by the window.
     # Lift the far end of the cushion against the wall.
-    pillow(a, np.array([-43.74, 5.324, 69.424]), rot_y(-0.29), 41.6, 28.6, 6.27, 1)
+    pillow(a, np.array([-43.74, 5.324, 69.424]), rot_y(-0.29), 41.6, 28.6, 6.27, 1,True)
     pillow(
         a,
-        np.array([-50.26, 14.641, 71.81]),
-        rot_z(-0.282) @ rot_y(0.16),
+        np.array([-48.16, 15.861, 71.61]),
+        rot_z(-0.129) @ rot_y(0.187),
         34.0,
         23.0,
         6.191,
@@ -518,7 +537,9 @@ def soft_corner(a):
 
 def furnish(a):
     from stands import crowd
-    from room import plant, pictures
+    from cuttings import cuttings
+    from flight import suspend
+    from sill import walls
 
     # Clear the glazing for warm, directional daylight. The desk and chair
     # have space underneath for a car to take the very long way round.
@@ -528,10 +549,9 @@ def furnish(a):
     part(a, schoolbag, (21.26, 0.0, -123.624), rot_y(0.317))
     part(a, store, (247.996, 0.0, 29.091), rot_y(-pi * 0.5))
     part(a, door, (260.291, 0.0, -52.86), rot_y(-pi * 0.5))
-    part(a, plant, (-7.0, 0.0, -135.968), np.eye(3), 4.396)
-    part(a, plant, (228.0, 0.0, 86.314), np.eye(3), 6.42)
+    cuttings(a)
+    suspend(a)
     # A couple of drawings stuck up at a child's eye level.
-    pictures(a, 74.0, -149.35)
-    pictures(a, 262.24, 29.91, -pi * 0.5, 1)
+    walls(a)
     soft_corner(a)
     crowd(a)
