@@ -1,0 +1,8 @@
+{
+  "pad_script": "window-taps.json",
+  "warmup": 270,
+  "frames": 240,
+  "size": "1600x900",
+  "hz": 60,
+  "require_pass": ["secondary view opaque 0", "secondary view opaque 1"]
+}

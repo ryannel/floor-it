@@ -2,28 +2,32 @@
   "steps": [
     {
       "frame": 0,
-      "pad": 1,
-      "buttons": [
-        "NORTH"
-      ]
+      "pad": 1
     },
     {
       "frame": 0,
       "pad": 2
     },
     {
-      "frame": 1,
+      "frame": 4,
+      "pad": 1,
+      "buttons": [
+        "NORTH"
+      ]
+    },
+    {
+      "frame": 5,
       "pad": 1
     },
     {
-      "frame": 2,
+      "frame": 7,
       "pad": 2,
       "buttons": [
         "DPAD_RIGHT"
       ]
     },
     {
-      "frame": 3,
+      "frame": 8,
       "pad": 2
     },
     {

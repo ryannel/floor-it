@@ -206,29 +206,40 @@ def difference(a, b):
 
 
 def solo_instruments(shot):
-    # The solo car has a blue rank at top left and its own rev counter
+    # The solo car has a navy rank at top left and its own cream speedometer
     # at far right. In split screen that dial would belong to player two.
     w, h = shot.size
 
     def coverage(box, test):
         return round(
-            sum(test(*pixel) for pixel in box.getdata()) / (box.width * box.height), 3
+            sum(
+                test(*box.getpixel((x, y)))
+                for y in range(box.height)
+                for x in range(box.width)
+            )
+            / (box.width * box.height),
+            3,
         )
 
     def deep_blue(r, g, b):
-        return r < 81 and b > 110 and g > r + 27 and b > g + 27
+        return r < 74 and 42 < b < 150 and g > r + 7 and b > g + 16
 
-    rank = coverage(shot.crop((18, 19, 80, 52)), deep_blue)
-    k = h * 1.08 / 1000
-    cx, cy = round(w - 109 * k), round(h - 105 * k)
+    rank = coverage(shot.crop((21, 20, 54, 51)), deep_blue)
+    k = h * 1.08 * 0.981 / 1000
+    cx, cy = round(w - 113 * k), round(h - 109 * k)
     half = round(53 * k)
     gauge = shot.crop((cx - half, cy - half, cx + half, cy + half))
-    ink = coverage(gauge, lambda r, g, b: r < 61 and g < 81 and b < 97 and b >= r)
-    y = cy + round(64 * k)
-    gear = shot.crop((cx - 11, y - 6, cx + 11, y + 6))
-    blue = coverage(gear, deep_blue)
-    assert rank > 0.43 and ink > 0.42 and blue > 0.42, (rank, ink, blue)
-    return dict(rank=rank, dial=ink, gear=blue)
+    ivory = coverage(
+        gauge,
+        lambda r, g, b: r > 186 and g > 151 and b > 116 and r > g + 5 and g > b + 13,
+    )
+    x, y = cx - round(90 * 0.809 * k), cy + round(90 * 0.688 * k)
+    gear = shot.crop((x - 8, y - 7, x + 8, y + 7))
+    blue = coverage(
+        gear, lambda r, g, b: r < 78 and b > 84 and b > g + 34 and g > r + 15
+    )
+    assert rank > 0.42 and ivory > 0.51 and blue > 0.42, (rank, ivory, blue)
+    return dict(rank=rank, dial=ivory, gear=blue)
 
 
 def solo_starts(binary, root):
@@ -237,6 +248,7 @@ def solo_starts(binary, root):
         shots, _, pcm = record(binary, root, name)
         end = root / name / "frames" / f"{len(SOLO_FRAMES) - 1:04d}.png"
         hud = solo_instruments(shots[SOLO_FRAMES[-1]])
+        on_track(end, solo=True)
         try:
             on_track(end)
         except ValueError:
