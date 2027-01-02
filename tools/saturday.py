@@ -399,9 +399,12 @@ def console(a):
 
 def video(a, index, sleeve=True):
     # A two-piece black VHS cassette, with white toothed tape spools.
+    import home_video
+
     colour = [purple, coral, turq, chart][index % 4]
     if sleeve:
         rounded(a, colour, (0, 0, 0), (11.07, 18.09, 2.98), 0.364, q=1)
+        home_video.sleeve(a, index, ink)
         rounded(a, ink, (0, -0.826, 1.439), (10.84, 15.52, 0.192), 0.071, q=1)
         decal(a, art(1), np.array([0.0, 0.252, 1.582]), X * 10.56, Y * 14.106)
         decal(
@@ -416,6 +419,7 @@ def video(a, index, sleeve=True):
         )
     else:
         rounded(a, carbon, (0, 0, 0), (10.46, 18.01, 2.74), 0.271, q=1)
+        home_video.cassette(a, index, ink, plastic)
         rounded(a, plastic, (4.411, 0, 1.242), (1.464, 17.87, 0.333), 0.134, q=1)
         for sign in (-1, 1):
             t = np.array([-0.31, sign * 5.61, 1.436])
@@ -429,7 +433,7 @@ def video(a, index, sleeve=True):
         a.box(pale, (-0.63, 0.0, 1.412), (6.414, 4.27, 0.125))
         decal(
             a,
-            label("SAT AM", 0x183154),
+            label(home_video.SLIPS[6 + index % 2][0], 0x183154, size=384),
             np.array([-0.67, 0.0, 1.516]),
             X * 5.483,
             Y * 1.489,
@@ -482,16 +486,6 @@ def tv_stand(a):
             (14.039, space + 1.492 + j * 3.073, -8.067 - j * 0.682),
             rot_x(-pi * 0.5) @ rot_y(0.027 - 0.019 * j),
             j,
-        )
-        p = np.array([14.039, space + 1.492 + j * 3.073, 0.978 - j * 0.682])
-        b = rot_y(0.027 - 0.019 * j)
-        rounded(a, cream, p + 0.179 * b[2], (8.765, 1.99, 0.052), 0.026, b)
-        decal(
-            a,
-            label(["CARTOONS", "HOLIDAY", "SAT AM"][j], 0x29354A),
-            p + b[2] * 0.225,
-            b[0] * 7.74,
-            b[1] * 1.18,
         )
     # Composite video, left and right audio. Let them hang over the rim
     # and run back into the open bay rather than disappearing into the floor.
