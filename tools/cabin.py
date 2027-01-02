@@ -121,11 +121,11 @@ def steering(size):
         rim_black,
         (0, 0, 0),
         [
-            (-(13. / 15.) * thickness, size),
-            (0., size + thickness),
-            ((13. / 15.) * thickness, size),
-            (0., size - thickness),
-            (-(13. / 15.) * thickness, size),
+            (-(13.0 / 15.0) * thickness, size),
+            (0.0, size + thickness),
+            ((13.0 / 15.0) * thickness, size),
+            (0.0, size - thickness),
+            (-(13.0 / 15.0) * thickness, size),
         ],
         Z,
         n,
@@ -172,14 +172,26 @@ def dash(a, k, w, front, back, y, seat_z, shift=0.0):
     if isinstance(a, Mechanism):
         cabin_floor(a, k, w, front, back, y, seat_z)
     if k == 0:
-        block(a, leather, (0.0, y - 0.119, back - 0.276), (w * 1.63, 0.153, 0.382))
-        block(
+        # The parcel shelf follows the sloped backlight. Give the rolled
+        # edge of the bench room below the inner seal even at the pillars.
+        block(a, leather, (0.0, y - 0.119, back - 0.358), (w * 1.57, 0.153, 0.382))
+        backrest = np.array([0.0, y - 0.022, back - 0.212])
+        pitch = rot_x(0.167)
+        block(a, leather, backrest, (w * 1.57, 0.305, 0.119), 0.053, pitch)
+        tube(
             a,
-            leather,
-            (0.0, y + 0.021, back - 0.114),
-            (w * 1.635, 0.374, 0.121),
-            0.056,
-            rot_x(0.27),
+            rim_black,
+            [
+                backrest + X * (x * w) + pitch[1] * h + pitch[2] * 0.052
+                for x, h in [
+                    (-0.747, 0.089),
+                    (-0.68, 0.136),
+                    (0.68, 0.136),
+                    (0.747, 0.089),
+                ]
+            ],
+            0.008,
+            5,
         )
     block(a, base, (0, y - 0.029, front + 0.139), (w * 1.846, 0.161, 0.238), 0.05)
     if not isinstance(a, Mechanism):

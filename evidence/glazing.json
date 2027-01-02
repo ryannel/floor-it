@@ -1,0 +1,175 @@
+[
+  {
+    "name": "button",
+    "triangles": 240,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 16185
+  },
+  {
+    "name": "parcel",
+    "triangles": 102,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 15905
+  },
+  {
+    "name": "comet",
+    "triangles": 28,
+    "poses": 10,
+    "maximum_inset": {
+      "Enamel / Vermilion": 0.000876,
+      "Gunmetal": 0.015964,
+      "Leather": 0.002462,
+      "Polished nickel": 0.022194
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 7728
+  },
+  {
+    "name": "grape",
+    "triangles": 132,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 13598
+  },
+  {
+    "name": "tango",
+    "triangles": 84,
+    "poses": 10,
+    "maximum_inset": {
+      "Leather": 0.000378
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 9744
+  },
+  {
+    "name": "frank",
+    "triangles": 0,
+    "poses": 0,
+    "faces_with_shading_checked": 11418
+  },
+  {
+    "name": "skipper",
+    "triangles": 24,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 14229
+  },
+  {
+    "name": "scoops",
+    "triangles": 96,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 15894
+  },
+  {
+    "name": "orbit",
+    "triangles": 760,
+    "poses": 10,
+    "maximum_inset": {
+      "Polished steel": 0.00889
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 11330
+  },
+  {
+    "name": "chomp",
+    "triangles": 60,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 12440
+  },
+  {
+    "name": "cabbie",
+    "triangles": 120,
+    "poses": 10,
+    "maximum_inset": {
+      "Chestnut vinyl": 0.005658
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 14184
+  },
+  {
+    "name": "whistle",
+    "triangles": 64,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 14730
+  },
+  {
+    "name": "alarm",
+    "triangles": 80,
+    "poses": 10,
+    "maximum_inset": {
+      "Enamel / Pump red": 0.00206
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 20091
+  },
+  {
+    "name": "static",
+    "triangles": 456,
+    "poses": 10,
+    "maximum_inset": {
+      "Enamel / Plum rim": 0.012519
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 11978
+  },
+  {
+    "name": "matchstick",
+    "triangles": 100,
+    "poses": 10,
+    "maximum_inset": {},
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 15434
+  },
+  {
+    "name": "kickflip",
+    "triangles": 0,
+    "poses": 0,
+    "faces_with_shading_checked": 17357
+  },
+  {
+    "name": "dodgem",
+    "triangles": 0,
+    "poses": 0,
+    "faces_with_shading_checked": 15865
+  },
+  {
+    "name": "sunset",
+    "triangles": 160,
+    "poses": 10,
+    "maximum_inset": {
+      "Chestnut vinyl": 0.002334
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 16278
+  },
+  {
+    "name": "soapbox",
+    "triangles": 0,
+    "poses": 0,
+    "faces_with_shading_checked": 12550
+  },
+  {
+    "name": "rally",
+    "triangles": 120,
+    "poses": 10,
+    "maximum_inset": {
+      "Black chrome": 0.003281,
+      "Enamel / Works cobalt": 0.00271,
+      "Leather": 0.004187
+    },
+    "unresolved_pairs": 0,
+    "faces_with_shading_checked": 15746
+  }
+]

@@ -9,6 +9,8 @@ plaster=stock("Blue plaster","shop",3,.87,.0,bump=.146,colour=0x65a0c1)
 trim=stock("Satin woodwork","shop",3,.412,.016,colour=0xffeed9,bump=.119)
 mahogany=oak(2,4,256)
 night=sw("Deep blue",0x173458,.9)
+# Shared by the bench lights and suspended toys.
+cord=sw("Cable",0x352537,.73)
 leaf=sw("Foliage",0x669842,.793)
 fern=sw("Light green",0x9ebd54,.736)
 sunlight=sw("Summer sky",0xffe6c4,.9,light=.98)

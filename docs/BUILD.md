@@ -72,6 +72,12 @@ For a shorter edit cycle, change a recipe, run its stage and inspect the result 
 4. **src/suspension.rs** is the fixed-step simulation. **tools/roll.rs** samples the same code for **tools/portable.py** and the Blender driver rigs in **tools/mechanical.py**. See [the portable rig guide](MODELS.md) and [the Blender controls](../WORKSHOP.md). The GLBs play a recording. The game responds to new input every tick.
 5. The shared Craft primitives, camera and gamepad features, replay hooks and tests live in their upstream workspaces. The game owns its car designs, rules, balance, views and artwork.
 
+### Check the visible surfaces
+
+Run `tools/check_glazing.py` with the Craft interpreter. The models build does this automatically. It checks which way the centre of every triangle faces on the driving parts, including the lenses, running gear and toys with open cockpits. A face that shines from the inside usually needs a wider bend or a split along a fold.
+
+The second check measures where the upholstery, pillars and latches meet each window, first assembled for the race and then through nine stages of opening the panels. The rubber lip may meet the edge of the glass. A seat poking through a window fails the build. The small metal frames with wider edges have individual limits in the recipe. See [the measurements](../evidence/glazing.json) and [the wheel clearance checks](../evidence/steering.md).
+
 ### Light the bedroom from its own geometry
 
 The sky, clock and casement face the same way for both players. Sun shadows are

@@ -211,10 +211,65 @@ def scissor(a, p, zs, mask):
         )
 
 
+def side_intake(a, s, b0, b1, t0, t1):
+    """Press a solid black intake into the flying buttress of the engine bay."""
+
+    # The back quarter in the die-cast reference is a louvred duct.
+    # Roll the surround into the shoulder and cant its blades towards the cab.
+    def sample(u, h, proud):
+        lo = b0 * (1 - u) + t0 * u
+        hi = b1 * (1 - u) + t1 * u
+        p = lo * (1 - h) + hi * h
+        return p + s * X * (0.012 * sin(pi * u) + proud) + Y * proud * 0.25
+
+    def rim(x, y, proud):
+        return np.array(
+            [
+                sample(u, h, proud)
+                for u, h in (
+                    (x, y + 0.067),
+                    (x, 1 - y - 0.074),
+                    (x + 0.032, 1 - y),
+                    (0.48, 1 - y),
+                    (1 - x - 0.041, 1 - y),
+                    (1 - x, 1 - y - 0.081),
+                    (1 - x, y + 0.113),
+                    (1 - x - 0.036, y),
+                    (0.46, y),
+                    (x + 0.024, y),
+                    (x, y + 0.067),
+                )
+            ]
+        )
+
+    outer = rim(0.011, 0.013, 0.003)
+    fold = rim(0.071, 0.107, 0.019)
+    seat = rim(0.084, 0.134, 0.015)
+    inner = rim(0.102, 0.153, -0.001)
+    skin(a, clementine, [outer, fold, seat], s < 0)
+    skin(a, ink, [seat, inner], s < 0)
+    # A bent backing plate follows the curve of the haunch.
+    mid = sample(0.5, 0.53, -0.006)
+    fan(a, soot, inner, mid, s * X)
+    for u in np.linspace(0.148, 0.842, 8):
+
+        def blade(h):
+            return [
+                sample(u + d, h, lift)
+                for d, lift in (
+                    (-0.021, -0.006),
+                    (-0.012, 0.013),
+                    (0.002, 0.016),
+                    (0.021, 0.012),
+                    (0.021, -0.007),
+                )
+            ]
+
+        skin(a, ink, [blade(0.12), blade(0.87)], s > 0)
+
+
 def quarterlights(a, s, a0, a1, b0, b1, t0, t1):
     """Fixed quarter lights and side air scoops stop at the two jambs."""
-    from cabin import window
-
     m = clementine
     f, top, rear, tail = a.cockpit[s]
     # The triangular forward light on the fixed scuttle has its own bezel.
@@ -224,34 +279,35 @@ def quarterlights(a, s, a0, a1, b0, b1, t0, t1):
     q = np.vstack((q, q[0]))
     r = np.vstack((points, points[0]))
     skin(a, m, [r, q])
-    tube(a, ink, q, 0.005, 5)
+    # A thin pressed gasket fits the acute tips where round cord would pinch.
+    bevel = q * 0.81 + r * 0.19
+    skin(a, ink, [bevel, (bevel + q) * 0.5 + s * 0.006 * X, q])
     fan(a, pane, q, mid - 0.005 * X * s, s * X)
     skin(a, m, [[top, a0], [a1, a0 - 0.014 * Z]], s < 0)
     skin(a, m, [[tail + 0.015 * Y, top + 0.015 * Y], [b1, a1]], s < 0)
     skin(a, m, [[b0, rear], [b1, tail]], s < 0)
-    window(
-        a,
-        [t0, b0, b1, t1] if s > 0 else [b0, t0, t1, b1],
-        m,
-        frame=0.02,
-        r=0.019,
-        bow=0.014,
-    )
-    for line in [[a0, a1, b1, t1, t0], [b0, b1], [a0, f], [b0, t0]]:
+    # The door kicks outwards before it swings up. Recess the jamb
+    # until the outer haunch clears the top rear corner of the glass.
+    low = np.array([s * 0.522, 0.662, 0.514])
+    high = np.array([s * 0.433, 0.867, 0.617])
+    skin(a, m, [[b0, b1], [low, high]], s < 0)
+    side_intake(a, s, low, high, t0, t1)
+    for line in [[a0, a1, b1, high, t1, t0], [b0, b1], [a0, f], [b0, low, t0]]:
         tube(a, m, line, 0.015, 6)
     for line in [[f, top], [top + 0.015 * Y, tail + 0.015 * Y], [tail, rear]]:
         returned(a, m, line, -X * s * 0.055, s < 0)
-    for i in range(6):
-        u = (i + 1) / 7
-        tube(
-            a,
-            ink,
-            [s * 0.026 * X + b0 * (1 - u) + t0 * u, b1 * (1 - u) + t1 * u],
-            0.014,
-            5,
-        )
     skin(
-        a, m, [[b0, t0], [[0.596 * s, 0.627, 0.447], [0.631 * s, 0.687, 0.961]]], s > 0
+        a,
+        m,
+        [
+            [b0, low, t0],
+            [
+                [0.596 * s, 0.627, 0.447],
+                [0.602 * s, 0.641, 0.514],
+                [0.631 * s, 0.687, 0.961],
+            ],
+        ],
+        s > 0,
     )
     # Flush opening behind the sill with a set of small intake vanes.
     q = np.array(

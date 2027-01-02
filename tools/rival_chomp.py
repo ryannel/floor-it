@@ -324,7 +324,7 @@ def cab(a, model):
         n=3,
     )
     # A recessed driver's seat, dials and Bakelite wheel.
-    seat(a, [0.0, 1.596, -0.182], 0.369, 0.231, 0.209, leather, mustard, False)
+    seat(a, [0.0, 1.584, -0.231], 0.369, 0.231, 0.209, leather, mustard, False)
     gauges(a, model, 0.637, 0.155, -0.008)
 
     def base(u):

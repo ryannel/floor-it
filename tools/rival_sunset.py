@@ -28,6 +28,8 @@ def face(a,fore,glass):
     lower[:,1]=.661
     pit=lower.copy()
     pit[:,0]*=.529
+    # Return all four sides towards the floor of the engine bay.
+    pit[:,2]=-.987+(lower[:,2]+.987)*.79
     bot=pit.copy()
     bot[:,1]=.373
     skin(a,base,[lip,lower,pit,bot])

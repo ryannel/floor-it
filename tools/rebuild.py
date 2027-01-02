@@ -76,6 +76,7 @@ def models():
     run("tools/roll.command")
     make("inspect_toys", "--full")
     make("check_openings")
+    make("check_glazing")
     make("check_pumper")
     make("check_rc")
     make("rival_check", "--strict")

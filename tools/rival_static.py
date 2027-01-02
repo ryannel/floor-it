@@ -8,6 +8,26 @@ mould=Trace(13)
 yellow=links.COLOUR
 
 
+def aerial_socket(a, hood):
+    """Continue the rear canopy into a rubber eye for the aerial nut."""
+    mask = np.ones((len(hood) - 1, hood.shape[1] - 1), dtype=bool)
+    mask[:2, 6:8] = False
+    a.grid(pane, hood, cells=mask)
+    edge = hood[[0,0,0,1,2,2,2,1,0], [6,7,8,8,8,7,6,6,6]]
+    centre = np.array([0., 1.224, .264])
+    # Tilt the socket along the canopy slope. Keep the nut upright.
+    spoke = edge - centre
+    spoke[:, 1] = -0.074 * spoke[:, 2]
+    spoke = unit(spoke)
+    hole = centre + spoke * .084
+    a.grid(pane, [edge, hole])
+    a.grid(rim_black, [
+        hole, centre + spoke * .078 + Y * .009,
+        centre + spoke * .065 + Y * .009,
+        centre + spoke * .064 - Y * .014, hole - Y * .012, hole,
+    ])
+
+
 def shell(a,m):
     lid=a.leaf("bubble","Lexan canopy",[0,.647,-1.037],-X,1.012)
     # The rear blister stays on the car, supporting the aerial independently
@@ -28,12 +48,15 @@ def shell(a,m):
     mask[:,[0,-1]]=True
     q=mould.form(q,"roof",.041,fair=.148,lock=mask)
     for part,surface in [(lid,q[:10]),(a,q[10:])]:
-        skin(part,pane,surface)
+        if part is lid:
+            skin(part,pane,surface)
+        else:
+            aerial_socket(part, surface)
         for j in [0,-1]:
             tube(part,violet,surface[:,j],.014,6)
         for j in [0,-1]:
             tube(part,violet,surface[j],.012,5)
-    fan(a,violet,q[-1],np.mean(q[-1],0),Z)
+    fan(a,violet,q[-1],[0.,.933,.855],Z)
     for s in (-1,1):
         a.bar(chrome,[s*.026,.647,-1.037],[s*.144,.647,-1.037],.014,6)
         a.bar(AL,[s*.128,.562,-1.076],[s*.128,.646,-1.038],.026,6)
@@ -76,7 +99,7 @@ def spoiler(a):
         stud(a,chrome,[s*.544,1.248,1.001],s*X,.024,.016,7)
         tube(a,candy,[[s*.512,1.411,.955],[s*.512,1.539,1.426]],.015,7)
     foot=np.array((0.,1.273,.264))
-    turn(a,chrome,[0,1.206,.264],[(0,.069),(.039,.068),(.071,.058),(.077,.044),(.028,.039)],Y,12)
+    turn(a,chrome,[0,1.206,.264],[(0,.063),(.039,.063),(.071,.058),(.077,.044),(.028,.039)],Y,12)
     aerial=a.leaf("aerial","Aerial",foot,-X,.178)
     curve=np.array([[.107*t**1.25,1.28+.948*t-.349*t*t,.264+.149*t+.342*t*t] for t in np.linspace(0,1,13)])
     tube(aerial,chrome,curve,.017,7)
@@ -137,10 +160,17 @@ def towers(a,m):
                 a.bar(AL,attachment,[s*.303,.606,-.604],.03,7)
             else:
                 a.bar(AL,attachment,[s*.206,.69,.923],.037,7)
-                a.bar(gunlight,attachment,[s*.212,.784,.754],.037,7)
+                # Anchor the bright brace under the lip of the shell. Its
+                # former tip stopped in mid-air inside the transparent cab.
+                toe = np.array([s*.206,.767,.832])
+                a.bar(gunlight,attachment,toe,.037,7)
+                a.bar(AL,toe,[s*.139,.624,.889],.034,7)
+                stud(a,gun,toe - s*.046*X,s*X,.048,.095,9)
+                stud(a,chrome,toe + s*.047*X,s*X,.028,.012,6)
             stud(a,race,p+.116*normal,normal,.047,.079,8)
         # Deep rear bridge also carries the two wing stays.
         tube(a,race,[[s*.244,1.158,1.031],[s*.209,.862,.932],[s*.136,.628,.896]],.047,7)
+    a.bar(AL,[-.206,.767,.832],[.206,.767,.832],.026,7)
     a.bar(AL,[-.322,1.212,1.013],[.322,1.212,1.013],.05,8)
     block(a,race,[0,.671,1.111],[.352,.456,.291],.052)
     badge(a,gun,[0,.68,1.253],X,Y,.3,.239,.04,.027)

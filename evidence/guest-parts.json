@@ -2,8 +2,8 @@
   {
     "name": "Skipper",
     "triangles": 11469,
-    "bytes": 5994440,
-    "sha256": "4a5a0b89a0d6f9f10a9eba9ed561b4648983c938d8cca60dcb9bf708b56353b5",
+    "bytes": 5996068,
+    "sha256": "069128e855134e67ff7c3dd2aba350841e563cfda96ebc6decda8d3d89e4ae6e",
     "model": "skipper",
     "primitives": 8,
     "authoring_primitives": 26
@@ -21,7 +21,7 @@
     "name": "Spring and damper",
     "triangles": 252,
     "bytes": 10992,
-    "sha256": "acfe630f8e0ca07ab474af5bd1086f8c26e90ffbdaaeb67f58cf566a20d6205d",
+    "sha256": "95b28a1a3058f80787afa385917f5fc7ccb36c4d7f93f260ec6f7a7d770de9a1",
     "model": "coil0",
     "primitives": 1,
     "authoring_primitives": 3
@@ -56,8 +56,8 @@
   {
     "name": "Driving lights",
     "triangles": 474,
-    "bytes": 91136,
-    "sha256": "981b69556b6bfa7d053ba5c79fe1b5a0c75596ee93142e21d068713e7cb8cea2",
+    "bytes": 91132,
+    "sha256": "613cd63fdee48b1e695bcf6cbe8125a6e16f6b2bb14c5029b1a34da79a7df3dc",
     "model": "head0",
     "primitives": 1,
     "authoring_primitives": 1
@@ -74,8 +74,8 @@
   {
     "name": "Scoops",
     "triangles": 13793,
-    "bytes": 7461344,
-    "sha256": "e24f4cdd555e021ce31a90bcf37bee44e545f144dad46729a2e05b53a68f9f3f",
+    "bytes": 7461536,
+    "sha256": "8b424bab23fbcaf94a4898a6077aad0777ab9c7cf2b54ec0ba8bb6ad1e0bb187",
     "model": "scoops",
     "primitives": 9,
     "authoring_primitives": 35
@@ -92,8 +92,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299820,
-    "sha256": "a3f6c954e0f5655ca7c664bf442db496a86d625cc2fe201630bcaaa3d1a69d46",
+    "bytes": 1299816,
+    "sha256": "1697a6f80250f4bc35a087cd1f827734de119b4691c7efea9bdf2eb124c872d4",
     "model": "coil1",
     "primitives": 3,
     "authoring_primitives": 3
@@ -156,7 +156,7 @@
     "name": "Orbit",
     "triangles": 8788,
     "bytes": 4827832,
-    "sha256": "de878a24097a0df357d65a3e6a1b0bf992cac98a8ad1034d6b2f9131ec817001",
+    "sha256": "4e0250a92bd0196419615f8f2be162f0d5b5bd0da45c0a19ffa0beef07b8a352",
     "model": "orbit",
     "primitives": 6,
     "authoring_primitives": 21
@@ -174,7 +174,7 @@
     "name": "Spring and damper",
     "triangles": 252,
     "bytes": 10988,
-    "sha256": "83639cf250ed596af3ef1e491c00317ba80f61f99da43ec9958f061850202d37",
+    "sha256": "af724ad76a3e2e962764df65e45f01a00a0ae33003ba73e4c9da6962add70e5a",
     "model": "coil2",
     "primitives": 1,
     "authoring_primitives": 3
@@ -227,8 +227,8 @@
   {
     "name": "Chomp",
     "triangles": 8912,
-    "bytes": 5241776,
-    "sha256": "4029d92d300c5e74953d571c4807d057dd9fa62cdac97f14fd76a6b982a40334",
+    "bytes": 5241772,
+    "sha256": "14684422c29ff7f1d696ab8311147fba767a0a391fbf36675149d6849260a0d9",
     "model": "chomp",
     "primitives": 7,
     "authoring_primitives": 24
@@ -246,7 +246,7 @@
     "name": "Spring and damper",
     "triangles": 528,
     "bytes": 17836,
-    "sha256": "10baa7453896e8c24ad2888ba96bc004567eaaf0cf387f98d0679910d7258f8d",
+    "sha256": "6acfbfa3371c9a6b535002a93f1ce80616d7411b29656b7e9aa0fecc7dfc9e1a",
     "model": "coil3",
     "primitives": 1,
     "authoring_primitives": 3
@@ -308,8 +308,8 @@
   {
     "name": "Cabbie",
     "triangles": 11800,
-    "bytes": 3269736,
-    "sha256": "6d54607b0dd031d5efce89636a52b13d6522d49cb8537739dc273dffae0b634c",
+    "bytes": 3274504,
+    "sha256": "57176f1a4d597a0dc2b1672aa96d8f300f0d873fa5bb767817c23081d33bb08e",
     "model": "cabbie",
     "primitives": 8,
     "authoring_primitives": 23
@@ -326,8 +326,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299820,
-    "sha256": "fd721e4f2e0904fa349a3007a47c6ae290ff2e4195078535e0d1e83496e00859",
+    "bytes": 1299824,
+    "sha256": "7cf1ace41658df0b256d0de13b1ecabc7931d008db35bb8ed02c0f8fc1c3f183",
     "model": "coil4",
     "primitives": 3,
     "authoring_primitives": 3
@@ -362,8 +362,8 @@
   {
     "name": "Driving lights",
     "triangles": 528,
-    "bytes": 94628,
-    "sha256": "dd2f647cd712b796c3f99f479ab664b3d5e515ca567cd68faa222fa6ef901cf9",
+    "bytes": 94624,
+    "sha256": "4d3153b6847227bfb175a0a49cea0e550ad366bb7eac878d7e5dccd9508841e0",
     "model": "head4",
     "primitives": 1,
     "authoring_primitives": 1
@@ -381,7 +381,7 @@
     "name": "Whistle",
     "triangles": 12233,
     "bytes": 6132900,
-    "sha256": "c6ebf804e0f883dc835cd29a2e01a6f4e2b51b964be4b49087fddbeea3807633",
+    "sha256": "17290bc420125c1330a15e06fb5ddb4ca49ca63fe62da18aef5f552f9b98fa3a",
     "model": "whistle",
     "primitives": 7,
     "authoring_primitives": 26
@@ -398,8 +398,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 10988,
-    "sha256": "41f3e118667d01e94a66e662aeb9eb11c38ecaa6b64f43fcd6f7b671f8ffd236",
+    "bytes": 10992,
+    "sha256": "ef5952b78f26b24c60adbdf52eef43bd7b200b6a4f548cdf8521e71c0459d79e",
     "model": "coil5",
     "primitives": 1,
     "authoring_primitives": 3
@@ -461,8 +461,8 @@
   {
     "name": "Five Alarm",
     "triangles": 18107,
-    "bytes": 4598580,
-    "sha256": "1e2df2500967b1f0d893086eafbb1a0740b5c86d5da19d4ee87b0fbf31a87563",
+    "bytes": 4603112,
+    "sha256": "8641358b4063324c2d96da1499b0dba4c1b398f00e46d1544e163ebe8a7406a3",
     "model": "alarm",
     "primitives": 6,
     "authoring_primitives": 26
@@ -479,8 +479,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299820,
-    "sha256": "973ba6007dec3bfc9a46977fa5255ea34553aa8153704ccfde6abd982d874f9d",
+    "bytes": 1299816,
+    "sha256": "6660921a054639c98527ad1ba16dc0c4dbe9c1bba861e9df6fb9c83e08ba9556",
     "model": "coil6",
     "primitives": 3,
     "authoring_primitives": 3
@@ -515,8 +515,8 @@
   {
     "name": "Driving lights",
     "triangles": 362,
-    "bytes": 86140,
-    "sha256": "31a93066848aa738cd854a291ed4bd77a943ec908a6626e4f44301e3d6bf5e7d",
+    "bytes": 86136,
+    "sha256": "8765a93b5b3c01ad4b318558e390fb41ddb0cfe25fb437bfbfa8ba01ddf56589",
     "model": "head6",
     "primitives": 1,
     "authoring_primitives": 1
@@ -541,12 +541,12 @@
   },
   {
     "name": "Static",
-    "triangles": 7663,
-    "bytes": 4974244,
-    "sha256": "857a30f768c75eb46052733dddeba6bfb237143d6a5f4114c6c8ad19a0c799e2",
+    "triangles": 7917,
+    "bytes": 4986420,
+    "sha256": "adbbb098b3613c9334c25c82a53036f3a75dd28d3bfb90bc06e1086c99fbeb51",
     "model": "static",
     "primitives": 6,
-    "authoring_primitives": 19
+    "authoring_primitives": 20
   },
   {
     "name": "Pin tyre",
@@ -560,8 +560,8 @@
   {
     "name": "Big bore spring",
     "triangles": 670,
-    "bytes": 16428,
-    "sha256": "fa09b65b8dd58963061e440aa7e8b8067558b4518bc456fee5c6b556dfa0eed7",
+    "bytes": 16432,
+    "sha256": "efcd06031ae6d1c5a8dc4d132100c5f046e70784f9d2a0dd434038aa689f4f8f",
     "model": "coil7",
     "primitives": 2,
     "authoring_primitives": 2
@@ -615,7 +615,7 @@
     "name": "Aerial",
     "triangles": 395,
     "bytes": 1303668,
-    "sha256": "97f96deb8afc44e2b9ef114db49e8f8b85660e4ccbb68cd1428a393662054fa2",
+    "sha256": "96132289aabed3854e9ef217a9eb25777682adee0e1c138a70153ef995163222",
     "model": "act7",
     "primitives": 2,
     "authoring_primitives": 4
@@ -650,8 +650,8 @@
   {
     "name": "Matchstick",
     "triangles": 13201,
-    "bytes": 4899416,
-    "sha256": "129e0f5ad6e129e2127efb498b2f4d5cfa707513c4bee9b130732a04fecd226d",
+    "bytes": 4900024,
+    "sha256": "b81c8bdf10f0230185f9900bca22902c3f0e842f1f7b8faf92d60fb9f9b31685",
     "model": "matchstick",
     "primitives": 6,
     "authoring_primitives": 25
@@ -668,8 +668,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299816,
-    "sha256": "3e704a32353977b0151bd315f38d47d66366b20d43c35f1f12070d0a9d2678d2",
+    "bytes": 1299820,
+    "sha256": "d8169b3ecc68a1c9caae1538bddd20c6cd139d8e0304e67484c06919ded71072",
     "model": "coil8",
     "primitives": 3,
     "authoring_primitives": 3
@@ -705,7 +705,7 @@
     "name": "Driving lights",
     "triangles": 250,
     "bytes": 81628,
-    "sha256": "b218ffdbb760bf21bdc0ed716835b396f437782c696ac895885a8e2ee881c1d8",
+    "sha256": "92c1cad7b8c985ccacd252c0f8c05c2bbf86f9b6f745a5aa16e0a2f8c724f796",
     "model": "head8",
     "primitives": 1,
     "authoring_primitives": 1
@@ -732,7 +732,7 @@
     "name": "Kickflip",
     "triangles": 15516,
     "bytes": 3832104,
-    "sha256": "a0653f54d3f1b775bdadf18388a69e7905813bd7b42771e1439fbe7664fc96f4",
+    "sha256": "2640455a9ad4bd5495bef1666b052928290d0f11af2cecdd2c04d635339fee3b",
     "model": "kickflip",
     "primitives": 7,
     "authoring_primitives": 27
@@ -749,8 +749,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299828,
-    "sha256": "077761c31f93610e474a940f45280c1dfb81670d7e4220d312db4a2b472e7363",
+    "bytes": 1299824,
+    "sha256": "f94e0ee5758e20459f3c4c43f8fece3ee53aef5f8982277a16630f31dc961a35",
     "model": "coil9",
     "primitives": 3,
     "authoring_primitives": 3
@@ -786,7 +786,7 @@
     "name": "Driving lights",
     "triangles": 306,
     "bytes": 83884,
-    "sha256": "6d1bb65c25337ed2bc8c550c3f53da7c73a7839d70dad49c1130ecc2ab39378e",
+    "sha256": "cfce20352e5fe5594aa884d572ee4fc685ff2b1ff16185ea97dacd0ffb853e62",
     "model": "head9",
     "primitives": 1,
     "authoring_primitives": 1
@@ -804,7 +804,7 @@
     "name": "Dodgem",
     "triangles": 13275,
     "bytes": 6177176,
-    "sha256": "50c3614c055d3f706f2d3ff37142382cafe8d122c111563a4b4828b55a4d58df",
+    "sha256": "4a42934c1eca5d172378caa7c9e7d55e3b2b19327f3c71702ae8cde04cf73594",
     "model": "dodgem",
     "primitives": 7,
     "authoring_primitives": 23
@@ -821,8 +821,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299820,
-    "sha256": "ff4d3470fb05fc6a48da4db313aba0e515a212db1ec110a96527d7b119c6a6a9",
+    "bytes": 1299816,
+    "sha256": "49d8501a10a08ca55b5ff2536e46fd880d12d256768bb2768d1bec6092811664",
     "model": "coil10",
     "primitives": 3,
     "authoring_primitives": 3
@@ -876,16 +876,16 @@
     "name": "Pennant",
     "triangles": 854,
     "bytes": 2374320,
-    "sha256": "961e051dc8613e55cafc2f3d3fefc212495b7b1226b4b38db483d838bc7cc690",
+    "sha256": "7c3213560d1215f6c44392855a36813f0f4c1c7ce84e09ece65996863f2cc904",
     "model": "act10",
     "primitives": 3,
     "authoring_primitives": 3
   },
   {
     "name": "Sunset",
-    "triangles": 14206,
-    "bytes": 4967324,
-    "sha256": "214300ee055d8bcfe212368de0526437deb8921a8ff109cc69385d14fe787613",
+    "triangles": 14210,
+    "bytes": 4970196,
+    "sha256": "f188919b93b4bea4f7b7eaee2765666ca05849171e1e452d9288c98e7fc8bc9f",
     "model": "sunset",
     "primitives": 10,
     "authoring_primitives": 32
@@ -902,8 +902,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299828,
-    "sha256": "bd77a728c41f220f978c7a9fa2e8585556a9b5bdeda145ef7fb430ffe2d836d1",
+    "bytes": 1299824,
+    "sha256": "5413a4f2c1b2407772aa60f8c859ef145836eae5e98b5dd390a0c184e2960857",
     "model": "coil11",
     "primitives": 3,
     "authoring_primitives": 3
@@ -956,8 +956,8 @@
   {
     "name": "Splinter",
     "triangles": 9595,
-    "bytes": 4300132,
-    "sha256": "3b91d97cce3083a6712a100294857268926103ebb8134b54d26bbae0231384fa",
+    "bytes": 4301568,
+    "sha256": "f7c1a4d370cbd2ed9efad88a56d3177a28a9c8fb58a4660ff2a97e1210fac702",
     "model": "soapbox",
     "primitives": 8,
     "authoring_primitives": 23
@@ -974,8 +974,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 1299828,
-    "sha256": "0fec2058b3739d3993e9e7c81aaa0fb307549db3e22597c6c6dcf909a43409c2",
+    "bytes": 1299824,
+    "sha256": "d29072304d13ce5e83b894211cbe3e8564915524cfc2cd7526f11279913caa44",
     "model": "coil12",
     "primitives": 3,
     "authoring_primitives": 3
@@ -1010,8 +1010,8 @@
   {
     "name": "Driving lights",
     "triangles": 334,
-    "bytes": 85012,
-    "sha256": "89c0e5dd5f63e3c463eda131a094d1aa15d9383790b65275990bf5feafaca86d",
+    "bytes": 85016,
+    "sha256": "64798406a2949e13eadb714bdfdfcb8d2a8383967404eb57863ee63cadae1a58",
     "model": "head12",
     "primitives": 1,
     "authoring_primitives": 1
@@ -1037,8 +1037,8 @@
   {
     "name": "Blue Streak",
     "triangles": 13630,
-    "bytes": 3990788,
-    "sha256": "1fec86b9b109ec5139471bb9d01bfe2bf2cf471a70b413577e67808990d5064d",
+    "bytes": 3993732,
+    "sha256": "c5e4b12d946789a6a9e0d338631bbeb7f7bf2bb085d5fa3529eec943422bcedf",
     "model": "rally",
     "primitives": 7,
     "authoring_primitives": 22
@@ -1056,7 +1056,7 @@
     "name": "Spring and damper",
     "triangles": 252,
     "bytes": 1299824,
-    "sha256": "d1fac65f13668afe0886f1895a443dbb3f1cb79babfb8e5ffe47601f7fd36cb5",
+    "sha256": "a8aaed98df127380df201735d02d04c8c019c8d6e33304b0dbd654d0fd6598c7",
     "model": "coil13",
     "primitives": 3,
     "authoring_primitives": 3

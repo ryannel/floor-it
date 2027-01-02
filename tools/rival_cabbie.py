@@ -158,7 +158,7 @@ def side(a,m,s):
         skin(a,saddle,bend0-s*.023*X,sign!=s)
     # Close both corners under the swept glass. Stay inside the glass
     # thickness at the fixed return, avoiding skylight under the C post.
-    low=np.array([[s*.509,.708,.543],[s*.521,.71,.685],[s*.467,.718,.76]])
+    low=np.array([[s*.519,.708,.663],[s*.521,.71,.685],[s*.467,.718,.76]])
     high=np.array([[s*.375,.949,.445],[s*.38,.969,.448],[s*.328,.977,.502]])
     skin(a,yellow,[low,high],s>0)
     outer=np.array([[s*.53,.688,.714],[s*.521,.71,.685],[s*.431,.722,.758]])
@@ -306,7 +306,7 @@ def endcap(a,sign,lip,sides):
         inside[:,1]-=.008
         skin(a,yellow,[path,inside],s==sign)
         fan(a,yellow,np.array([path[0],mid[-1],mid[-2],path[1]]),
-             .5*(path[0]+mid[-2]),norm)
+             .5*(mid[-1]+path[1]),norm)
     q=rolled_end(a,r,chrome,sign,[(.182,1.484,.574,.181),(.217,1.495,.601,.195),
         (.277,1.522,.617,.219),(.303,1.528,.614,.216),(.325,1.478,.599,.193)],.017,10,.205)
     chip(a,q[2],349+sign,16,.004,sign*Z)

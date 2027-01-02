@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from scipy.interpolate import PchipInterpolator
 from random import Random
 from thrum_pipeline.asset.fabrication.forms import chamfer
+from thrum_pipeline.asset.fabrication.bends import bent_section
 
 TITLES = [
     "Button",
@@ -199,7 +200,8 @@ def tube(a, m, q, r=0.009, n=5):
     if len(q) == 2:
         a.bar(m, q[0], q[1], r, n, cap=False)
     else:
-        a.hose(m, q, r, n)
+        points, normals = bent_section(q, r, n)
+        a.grid(m, points, normal=normals)
 
 
 def turn(a, m, c, profile, axis, n=16, s=1.0):

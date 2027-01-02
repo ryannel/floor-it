@@ -46,7 +46,7 @@ def paint_uv(points):
 
 def skin(a, mat, p, flip=False):
     p = np.asarray(p)
-    a.grid(mat, p, paint_uv(p), flip=flip)
+    a.grid(mat, p, paint_uv(p), flip=flip, crease=np.deg2rad(86.0))
 
 
 def returned(a, m, line, direction, flip=False):
@@ -532,6 +532,14 @@ def side_doors(a, k, p, samples, mask, first, last):
         # The lower return of the front wing has a moulded radius.
         q[0, 0, 2] += 0.012
         q[-1, 0, 2] -= 0.012
+        # The van's last sample is closer to the edge than the shut gap.
+        # Fit the intermediate ribs inside the new outline so the metal
+        # cannot double back round the corner under its own window.
+        if k:
+            t = (outline[..., 2] - outline[0, :, 2]) / (
+                outline[-1, :, 2] - outline[0, :, 2]
+            )
+            q[..., 2] = (1 - t) * q[0, :, 2] + t * q[-1, :, 2]
         pivot = np.array(
             [s * 0.755, 0.664, -0.351] if not k else [s * 0.688, 0.613, -0.55]
         )
@@ -742,7 +750,8 @@ def rear_surround(a, k, p, last, w, low, high):
             # A rolled quarter, closing all the way to the shut line.
             roll = ledge * 0.38 + trim * 0.62 + X * s * 0.012
             skin(a, m, [ledge, roll, trim], flip=s > 0)
-            a.plate(m, anchor, trim[0], ledge[0], roll[0])
+            # The crease runs from the lip to the rolled corner.
+            skin(a, m, [[anchor, ledge[0]], [trim[0], roll[0]]], s > 0)
     inner = np.array([[x, y, aft(y)] for x, y in inner])
     for s in (-1, 1):
         rim = np.stack([outside, inner]) * [s, 1, 1]

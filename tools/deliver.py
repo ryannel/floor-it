@@ -1,6 +1,7 @@
 """Cook the working parts and their mechanical dimensions into Floor It."""
 
 from foundry import *
+from glazing import split
 from dataclasses import fields
 from castings import DRIVER, PIVOT, LIFT, popup, steering
 from thrum_pipeline.asset.fabrication.swatches import batch_swatches
@@ -10,13 +11,6 @@ from io import BytesIO
 import json
 import sys
 import subprocess
-
-
-def split(body, surface, name):
-    part = Assembly(name)
-    if surface in body.parts:
-        part.parts[surface] = body.parts.pop(surface)
-    return part
 
 
 def fit(data, side):

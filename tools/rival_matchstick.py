@@ -197,7 +197,7 @@ def cab(a,m):
         for j,t in enumerate((0.,.213,.47,.706,1.)):
             u=np.array([0.,.276,.539,.793,1.])
             p=wind[j,col]+(edge_a[j]-wind[j,col])*u[:,None]
-            p[:,0]+=.019*s*np.sin(pi*u)
+            p[:,0]+=(.019-.01*t)*s*np.sin(pi*u)
             post.append(p)
         post=np.array(post)
         skin(a,coal,post,s>0)

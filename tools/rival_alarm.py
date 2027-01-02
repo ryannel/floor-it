@@ -406,7 +406,7 @@ def pump(a,m):
         for j,t in [(0,-1),(-1,1)]:
             face=np.array([liner[j],reveal[j],hem[j],rim[j],line[j],flange[j],
                   skirt[1,j],skirt[2,j],skirt[2,j]-s*X*.347])
-            fan(a,r,face,[s*.439,.61,d.b+t*.718],t*Z)
+            fan(a,r,face,[s*.439,.377,d.b+t*.718],t*Z)
             skin(a,base, [face[:2],face[:2]-.042*Y])
         chip(a,rim,530+s,18,.0037,X*s)
         # A roll of canvas hose on a brass spindle with two cheek plates.

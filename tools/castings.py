@@ -246,7 +246,7 @@ def hatch_shell(a, k, stations, sill, shoulder):
         stripes[last:, [15, -16]] = True
         a.grid(porcelain, p, uv, cells=stripes & mask)
         mask &= ~stripes
-    a.grid(m, p, uv, cells=mask)
+    a.grid(m, p, uv, cells=mask, crease=np.deg2rad(86.0))
     for index in [first] if k else (first, last):
         edge = p[index, 10:-10]
         lower = edge.copy()
@@ -800,6 +800,45 @@ baked = sw("Crust", 0xB65A27, 0.494, 0.129)
 seam = sw("Tied ends", 0x821708, 0.375, 0.148)
 
 
+def piping(a, top):
+    # Each bend marks a turn of the squeeze bottle. Join neighbouring
+    # circles with their common inside tangent so the bead never pinches.
+    centres = np.array(
+        [
+            [-0.084, -1.032],
+            [0.100, -0.812],
+            [-0.092, -0.607],
+            [0.086, -0.378],
+            [-0.107, -0.154],
+            [0.070, 0.044],
+        ]
+    )
+    radii = [0.080, 0.085, 0.078, 0.081, 0.078, 0.079]
+    sweep = []
+    a0 = -0.38
+    for i, ((cx, cz), r) in enumerate(zip(centres, radii)):
+        side = np.sign(cx)
+        a1 = 0.39
+        if i + 1 < len(centres):
+            d = centres[i + 1] - centres[i]
+            length = np.linalg.norm(d)
+            u = d / length
+            ratio = (r + radii[i + 1]) / length
+            normal = ratio * u - side * np.sqrt(1 - ratio**2) * np.array([-u[1], u[0]])
+            a1 = np.arctan2(normal[1], side * normal[0])
+        angles = np.linspace(a0, a1, round(3.2 * (a1 - a0)) + 1)
+        arc = np.column_stack((cx + side * r * np.cos(angles), cz + r * np.sin(angles)))
+        if sweep:
+            sweep.extend(np.linspace(sweep[-1], arc[0], 5)[1:-1])
+        sweep.extend(arc)
+        a0 = -a1
+    q = [[x, top(x, z) + 0.052 + 0.004 * sin((z + 1.057) * 16.88), z] for x, z in sweep]
+    hood = a.leaves["bonnet"]
+    tube(hood, mustard, q, 0.063, 10)
+    for e in [0, -1]:
+        hood.ball(mustard, q[e], (0.0635,) * 3, 10, 6)
+
+
 def frank():
     k = 5
     g = gauge(k)
@@ -851,15 +890,7 @@ def frank():
         )
         stud(a, seam, c, Z * sign0, 0.036, 0.023, 8)
         stud(a, frank_red, c + Z * sign0 * 0.021, Z * sign0, 0.021, 0.011, 7)
-    q = []
-    for t in np.linspace(0.0, 1.0, 60):
-        z = -1.057 + 1.125 * t
-        x = -0.179 * cos(t * 5.8 * pi)
-        q.append([x, top(x, z) + 0.052 + 0.004 * sin(t * 19.0), z])
-    hood = a.leaves["bonnet"]
-    tube(hood, mustard, q, 0.063, 8)
-    for e in [0, -1]:
-        hood.ball(mustard, q[e], (0.061,) * 3, 9, 5)
+    piping(a, top)
     # Two halves of a toasted bun. Leave a slot for the red casting and a
     # curved recess by each tyre so it can turn at full lock.
     belly(a, k, 0.358, 0.206, 0.356, 0.205)
@@ -1115,8 +1146,9 @@ def grape():
     ]
     ys = (
         [1.36, 1.475, 1.559, 1.608]
-        + [float(g.heights(0.171, z)) - 0.007 for z in zs[4:-1]]
-        + [1.682]
+        + [float(g.heights(0.171, z)) - 0.007 for z in zs[4:-2]]
+        # Roll down into the scuttle ahead of the glass, including the trim.
+        + [1.655, 1.612]
     )
     widths = [0.267, 0.32, 0.383, 0.438, 0.453, 0.467, 0.469, 0.472, 0.482, 0.49, 0.5]
     power_wagon(a, zs, widths, ys)
@@ -1335,7 +1367,7 @@ def tango():
     locker(a, p, zs, mask)
     scissor(a, p, zs, mask)
     access(a, p, zs, mask)
-    a.grid(m, p, cells=mask)
+    a.grid(m, p, cells=mask, crease=np.deg2rad(86.0))
     for s in [-1, 1]:
         a.box(ink, (s * 0.391, 0.237, -1.161), (0.249, 0.014, 0.325))
         # A short return closes the dark gap aft of the lamp hinge.
@@ -1362,7 +1394,7 @@ def tango():
             low[:, 1] = 0.237
             a.grid(ink, [edge, low], flip=(i == 0) == (s < 0))
     for i, s in [(0, -Z), (-1, Z)]:
-        fan(a, m, p[i, :: int(s[2])], [0.0, 0.458 if i == -1 else 0.201, p[i, 0, 2]], s)
+        fan(a, m, p[i, :: int(s[2])], [0.0, 0.458 if i == -1 else 0.243, p[i, 0, 2]], s)
     # Continuous flat underfloor between the wheel wells.
     block(a, ink, (0.0, 0.146, -0.003), (0.594, 0.078, 2.505))
     for sign0 in [-1, 1]:
@@ -1386,7 +1418,7 @@ def tango():
         a.box(base, (s * 0.281, 0.317, -0.764), (0.014, 0.226, 0.363))
         a.box(base, (s * 0.275, 0.411, 0.921), (0.012, 0.426, 0.53))
     # A shallow, wraparound greenhouse. Narrow black seals around the glass.
-    low = 0.611
+    low = 0.639
     l = np.array([-0.489, low, -0.562])
     r = l.copy()
     r[0] *= -1.0
@@ -1399,7 +1431,7 @@ def tango():
         a,
         m,
         [
-            (0.489 * u, 0.617, -0.562 - 0.023 * (1.0 - u * u))
+            (0.489 * u, 0.627, -0.562 - 0.023 * (1.0 - u * u))
             for u in np.linspace(-1.0, 1.0, 9)
         ],
         0.033,
@@ -1411,8 +1443,8 @@ def tango():
         a1 = np.array([s * 0.357, 0.872, 0.108])
         b0 = np.array([s * 0.496, 0.627, 0.444])
         b1 = np.array([s * 0.361, 0.866, 0.558])
-        t0 = np.array([s * 0.491, 0.668, 0.928])
-        t1 = np.array([s * 0.412, 0.79, 0.926])
+        t0 = np.array([s * 0.507, 0.717, 0.928])
+        t1 = np.array([s * 0.487, 0.801, 0.926])
 
         quarterlights(a, s, a0, a1, b0, b1, t0, t1)
         # A slim daytime light in the chin. Leave the big reflector inside

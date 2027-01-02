@@ -493,7 +493,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/act1", [-0.1066, -0.191, -0.1084], [0.109, 0.014, 0.1084]);
     /// guests/act10.
     pub const ACT10: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/act10", [-0.069, -0.0003, -0.0442], [0.0662, 0.655, 0.461]);
+        ::thrum::ModelAsset::new("guests/act10", [-0.069, -0.0003, -0.0431], [0.0662, 0.655, 0.461]);
     /// guests/act12.
     pub const ACT12: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/act12", [-0.061, 0.0174, -0.0367], [0.131, 0.523, 0.408]);
@@ -559,49 +559,49 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/cabbie", [-0.651, 0.1242, -1.5415], [0.651, 1.2337, 1.5415]);
     /// guests/chomp.
     pub const CHOMP: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/chomp", [-0.7554, 0.298, -1.5788], [0.753, 1.969, 1.577]);
+        ::thrum::ModelAsset::new("guests/chomp", [-0.7644, 0.298, -1.5788], [0.7631, 1.969, 1.577]);
     /// guests/coil0.
     pub const COIL0: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil0", [-0.057, -0.0143, -0.0555], [0.0534, 1.0126, 0.0555]);
+        ::thrum::ModelAsset::new("guests/coil0", [-0.057, -0.0143, -0.0555], [0.0545, 1.0121, 0.0555]);
     /// guests/coil1.
     pub const COIL1: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil1", [-0.0448, -0.0141, -0.0437], [0.0421, 1.0105, 0.0437]);
+        ::thrum::ModelAsset::new("guests/coil1", [-0.0448, -0.0141, -0.0437], [0.0428, 1.0111, 0.0437]);
     /// guests/coil10.
     pub const COIL10: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil10", [-0.0461, -0.0175, -0.0449], [0.0437, 1.0148, 0.0449]);
+        ::thrum::ModelAsset::new("guests/coil10", [-0.0461, -0.0175, -0.0449], [0.0444, 1.0127, 0.0449]);
     /// guests/coil11.
     pub const COIL11: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil11", [-0.0388, -0.013, -0.0378], [0.0366, 1.0127, 0.0378]);
+        ::thrum::ModelAsset::new("guests/coil11", [-0.0388, -0.013, -0.0378], [0.037, 1.0123, 0.0378]);
     /// guests/coil12.
     pub const COIL12: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil12", [-0.0388, -0.0278, -0.0378], [0.0366, 1.02, 0.0378]);
+        ::thrum::ModelAsset::new("guests/coil12", [-0.0388, -0.0278, -0.0378], [0.0377, 1.0256, 0.0378]);
     /// guests/coil13.
     pub const COIL13: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil13", [-0.0388, -0.0129, -0.0378], [0.0366, 1.0123, 0.0378]);
+        ::thrum::ModelAsset::new("guests/coil13", [-0.0388, -0.0129, -0.0378], [0.0371, 1.0124, 0.0378]);
     /// guests/coil2.
     pub const COIL2: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil2", [-0.0485, -0.0326, -0.0473], [0.0459, 1.0272, 0.0473]);
+        ::thrum::ModelAsset::new("guests/coil2", [-0.0485, -0.0326, -0.0473], [0.0469, 1.0302, 0.0473]);
     /// guests/coil3.
     pub const COIL3: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil3", [-0.1123, -0.0583, -0.1126], [0.1123, 1.0506, 0.1119]);
+        ::thrum::ModelAsset::new("guests/coil3", [-0.1156, -0.0583, -0.1158], [0.1142, 1.0613, 0.1158]);
     /// guests/coil4.
     pub const COIL4: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil4", [-0.0364, -0.013, -0.0354], [0.0343, 1.0126, 0.0354]);
+        ::thrum::ModelAsset::new("guests/coil4", [-0.0364, -0.013, -0.0354], [0.0347, 1.0123, 0.0354]);
     /// guests/coil5.
     pub const COIL5: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil5", [-0.057, -0.0105, -0.0555], [0.0543, 1.0105, 0.0555]);
+        ::thrum::ModelAsset::new("guests/coil5", [-0.057, -0.0105, -0.0555], [0.0551, 1.0096, 0.0555]);
     /// guests/coil6.
     pub const COIL6: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil6", [-0.0376, -0.0137, -0.0366], [0.0353, 1.0128, 0.0366]);
+        ::thrum::ModelAsset::new("guests/coil6", [-0.0376, -0.0137, -0.0366], [0.0356, 1.0105, 0.0366]);
     /// guests/coil7.
     pub const COIL7: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil7", [-0.0971, 0.023, -0.0969], [0.097, 0.977, 0.0975]);
+        ::thrum::ModelAsset::new("guests/coil7", [-0.098, 0.023, -0.0976], [0.0973, 0.977, 0.0981]);
     /// guests/coil8.
     pub const COIL8: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil8", [-0.0509, -0.0146, -0.0496], [0.0478, 1.0143, 0.0496]);
+        ::thrum::ModelAsset::new("guests/coil8", [-0.0509, -0.0146, -0.0496], [0.0488, 1.0134, 0.0496]);
     /// guests/coil9.
     pub const COIL9: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/coil9", [-0.0388, -0.019, -0.0378], [0.0364, 1.018, 0.0378]);
+        ::thrum::ModelAsset::new("guests/coil9", [-0.0388, -0.019, -0.0378], [0.0371, 1.0184, 0.0378]);
     /// guests/dodgem.
     pub const DODGEM: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/dodgem", [-0.9268, 0.121, -1.396], [0.9268, 1.2912, 1.396]);
@@ -619,7 +619,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/head11", [-0.5496, 0.4738, -1.5819], [0.5496, 0.5902, -1.5408]);
     /// guests/head12.
     pub const HEAD12: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/head12", [-0.4203, 0.5322, -1.442], [0.4183, 0.7698, -1.4095]);
+        ::thrum::ModelAsset::new("guests/head12", [-0.4203, 0.5322, -1.4421], [0.4183, 0.7698, -1.4095]);
     /// guests/head13.
     pub const HEAD13: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/head13", [-0.498, 0.4848, -1.536], [0.498, 0.6232, 1.5066]);
@@ -637,7 +637,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/head5", [-0.1123, 1.2172, -1.1363], [0.1104, 1.4408, -1.1009]);
     /// guests/head6.
     pub const HEAD6: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/head6", [-0.6113, 0.58, -1.4327], [0.61, 0.774, -1.4062]);
+        ::thrum::ModelAsset::new("guests/head6", [-0.6113, 0.58, -1.4328], [0.61, 0.774, -1.4062]);
     /// guests/head7.
     pub const HEAD7: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/head7", [-0.4031, 0.7638, -1.1749], [0.4031, 0.8782, -1.1559]);
@@ -691,7 +691,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/hub9", [-0.286, -0.026, -0.026], [0.026, 0.129, 0.026]);
     /// guests/kickflip.
     pub const KICKFLIP: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/kickflip", [-0.6489, 0.1998, -1.3721], [0.6489, 1.8294, 1.372]);
+        ::thrum::ModelAsset::new("guests/kickflip", [-0.6489, 0.1998, -1.372], [0.6489, 1.8296, 1.372]);
     /// guests/matchstick.
     pub const MATCHSTICK: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/matchstick", [-0.611, 0.2375, -1.4823], [0.611, 1.714, 1.486]);
@@ -808,7 +808,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/stop9", [-0.3186, 0.6644, 1.2236], [0.3186, 0.7976, 1.2446]);
     /// guests/sunset.
     pub const SUNSET: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/sunset", [-0.76, 0.1652, -1.608], [0.76, 1.6586, 1.608]);
+        ::thrum::ModelAsset::new("guests/sunset", [-0.76, 0.1652, -1.608], [0.76, 1.6593, 1.608]);
     /// guests/tyre0.
     pub const TYRE0: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/tyre0", [-0.2066, -0.4155, -0.4156], [0.2111, 0.4156, 0.4121]);
@@ -856,7 +856,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/upper7", [-0.031, -0.0268, -0.122], [0.3549, 0.0268, 0.122]);
     /// guests/whistle.
     pub const WHISTLE: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/whistle", [-0.5524, 0.144, -1.428], [0.555, 1.9349, 1.2589]);
+        ::thrum::ModelAsset::new("guests/whistle", [-0.555, 0.144, -1.4299], [0.555, 1.9349, 1.2582]);
 }
 /// Assets in motors.
 pub mod r#motors {
@@ -1258,28 +1258,28 @@ pub mod r#toys {
         ::thrum::ModelAsset::new("toys/button", [-0.8045, 0.1098, -1.4049], [0.8045, 1.599, 1.4025]);
     /// toys/coil0.
     pub const COIL0: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/coil0", [-0.0521, -0.0152, -0.0508], [0.0491, 1.0149, 0.0508]);
+        ::thrum::ModelAsset::new("toys/coil0", [-0.0521, -0.0152, -0.0508], [0.0499, 1.0151, 0.0508]);
     /// toys/coil1.
     pub const COIL1: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/coil1", [-0.0545, -0.0174, -0.0532], [0.0518, 1.0142, 0.0532]);
+        ::thrum::ModelAsset::new("toys/coil1", [-0.0545, -0.0174, -0.0532], [0.0526, 1.0127, 0.0532]);
     /// toys/coil2.
     pub const COIL2: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/coil2", [-0.0654, -0.0334, -0.0638], [0.062, 1.0284, 0.0638]);
+        ::thrum::ModelAsset::new("toys/coil2", [-0.0654, -0.0334, -0.0638], [0.0632, 1.0323, 0.0638]);
     /// toys/coil3.
     pub const COIL3: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/coil3", [-0.1188, -0.0363, -0.1193], [0.1175, 1.0323, 0.1174]);
+        ::thrum::ModelAsset::new("toys/coil3", [-0.1199, -0.0363, -0.1208], [0.1191, 1.0338, 0.1204]);
     /// toys/coil4.
     pub const COIL4: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/coil4", [-0.0461, -0.0158, -0.0449], [0.0433, 1.0142, 0.0449]);
+        ::thrum::ModelAsset::new("toys/coil4", [-0.0461, -0.0158, -0.0449], [0.0444, 1.0157, 0.0449]);
     /// toys/coil5.
     pub const COIL5: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/coil5", [-0.0715, -0.0342, -0.0697], [0.0678, 1.0294, 0.0697]);
+        ::thrum::ModelAsset::new("toys/coil5", [-0.0715, -0.0342, -0.0697], [0.0689, 1.0338, 0.0697]);
     /// toys/comet.
     pub const COMET: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/comet", [-0.4872, 0.1352, -1.4901], [0.491, 1.3925, 1.462]);
+        ::thrum::ModelAsset::new("toys/comet", [-0.4873, 0.1352, -1.4901], [0.491, 1.3928, 1.462]);
     /// toys/frank.
     pub const FRANK: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/frank", [-0.7858, 0.1807, -1.4355], [0.7858, 1.6297, 1.49]);
+        ::thrum::ModelAsset::new("toys/frank", [-0.7858, 0.1808, -1.4355], [0.7858, 1.6299, 1.49]);
     /// toys/grape.
     pub const GRAPE: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("toys/grape", [-0.781, 0.4046, -1.526], [0.781, 2.113, 1.523]);
@@ -1333,13 +1333,13 @@ pub mod r#toys {
         ::thrum::ModelAsset::new("toys/leaf03", [-0.3645, -0.0058, -0.101], [0.3672, 0.2953, -0.005]);
     /// toys/leaf10.
     pub const LEAF10: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/leaf10", [-0.3147, -0.2022, -0.451], [0.3147, -0.0065, -0.0046]);
+        ::thrum::ModelAsset::new("toys/leaf10", [-0.3147, -0.2022, -0.4516], [0.3147, -0.0065, -0.0046]);
     /// toys/leaf11.
     pub const LEAF11: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/leaf11", [-0.0274, -0.3595, -0.055], [0.252, 0.607, 0.5891]);
+        ::thrum::ModelAsset::new("toys/leaf11", [-0.0274, -0.3595, -0.055], [0.252, 0.607, 0.586]);
     /// toys/leaf12.
     pub const LEAF12: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/leaf12", [-0.252, -0.3595, -0.055], [0.0274, 0.607, 0.5891]);
+        ::thrum::ModelAsset::new("toys/leaf12", [-0.252, -0.3595, -0.055], [0.0274, 0.607, 0.586]);
     /// toys/leaf13.
     pub const LEAF13: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("toys/leaf13", [0.0205, -0.099, -0.1898], [0.394, 0.717, -0.0006]);
@@ -1363,7 +1363,7 @@ pub mod r#toys {
         ::thrum::ModelAsset::new("toys/leaf33", [-0.239, -0.368, -0.115], [0.0136, 0.493, 0.454]);
     /// toys/leaf40.
     pub const LEAF40: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/leaf40", [-0.26, -0.2651, -0.6498], [0.26, -0.0041, -0.0039]);
+        ::thrum::ModelAsset::new("toys/leaf40", [-0.26, -0.2647, -0.6498], [0.26, -0.0041, -0.0043]);
     /// toys/leaf41.
     pub const LEAF41: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("toys/leaf41", [-0.0705, -0.377, 0.0146], [0.299, 0.223, 0.8858]);
@@ -1375,7 +1375,7 @@ pub mod r#toys {
         ::thrum::ModelAsset::new("toys/leaf43", [-0.306, -0.178, 0.019], [0.306, 0.0047, 0.45]);
     /// toys/leaf50.
     pub const LEAF50: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/leaf50", [-0.3335, -0.1752, 0.0108], [0.3335, 0.2582, 1.3687]);
+        ::thrum::ModelAsset::new("toys/leaf50", [-0.3335, -0.1752, 0.0108], [0.3335, 0.2489, 1.3687]);
     /// toys/leaf51.
     pub const LEAF51: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("toys/leaf51", [-0.1554, -0.041, -0.1569], [0.1554, 0.011, 0.1569]);
@@ -1402,7 +1402,7 @@ pub mod r#toys {
         ::thrum::ModelAsset::new("toys/shell1", [-0.7244, 0.135, -1.4375], [0.7244, 1.92, 1.4415]);
     /// toys/shell2.
     pub const SHELL2: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/shell2", [-0.4872, 0.1352, -1.4901], [0.491, 1.3925, 1.462]);
+        ::thrum::ModelAsset::new("toys/shell2", [-0.4873, 0.1352, -1.4901], [0.491, 1.3928, 1.462]);
     /// toys/shell3.
     pub const SHELL3: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("toys/shell3", [-0.781, 0.4046, -1.526], [0.781, 2.113, 1.523]);
@@ -1411,7 +1411,7 @@ pub mod r#toys {
         ::thrum::ModelAsset::new("toys/shell4", [-0.676, 0.087, -1.49], [0.676, 1.0192, 1.4825]);
     /// toys/shell5.
     pub const SHELL5: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("toys/shell5", [-0.7858, 0.1807, -1.4355], [0.7858, 1.6297, 1.49]);
+        ::thrum::ModelAsset::new("toys/shell5", [-0.7858, 0.1808, -1.4355], [0.7858, 1.6299, 1.49]);
     /// toys/steer0.
     pub const STEER0: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("toys/steer0", [-0.134, -0.132, -0.013], [0.134, 0.132, 0.021]);

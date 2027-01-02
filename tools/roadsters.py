@@ -15,7 +15,7 @@ def open_cowl(a, k, p, uv, normals, zs):
     mask = np.ones((len(p) - 1, len(p[0]) - 1), bool)
     mask[i:j, :bands] = False
     mask[i:j, -bands:] = False
-    a.grid(mat, p, uv, normals, cells=mask)
+    a.grid(mat, p, uv, normals, cells=mask, crease=np.deg2rad(86.0))
     # Front hinged clockwork cover, rear hinged racing engine cover. Hinge
     # lines appear in the small gap at the highest point of the radius.
     hinge = cut[-1 if k == 2 else 0, bands] + Y * 0.008

@@ -1,7 +1,7 @@
 {
   "poses": 260,
   "pairs": 4680,
-  "contacts_at_eye_or_pin": 176756,
+  "contacts_at_eye_or_pin": 176776,
   "collisions": {},
   "max_endpoint_error": 1.1102230246251565e-16,
   "lengths": [

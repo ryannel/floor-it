@@ -4,6 +4,7 @@ import bpy
 import numpy as np
 from math import pi, atan, sqrt
 from foundry import *
+from glazing import split
 
 
 def prop(obj, name, value, min, max, hint):
@@ -30,13 +31,6 @@ def empty(st, name, root, at=(0.0, 0.0, 0.0), yaw=0.0):
     node.empty_display_size = 0.142
     node.empty_display_type = "PLAIN_AXES"
     return node
-
-
-def split(body, surface, name):
-    part = Assembly(name)
-    if surface in body.parts:
-        part.parts[surface] = body.parts.pop(surface)
-    return part
 
 
 def mount_segment(obj, root, start, end, axis):
