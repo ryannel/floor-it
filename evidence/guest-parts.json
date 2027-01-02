@@ -2,8 +2,8 @@
   {
     "name": "Skipper",
     "triangles": 11469,
-    "bytes": 2981088,
-    "sha256": "ff5126defabb90dd25bc7b75fe757ae82e8513a62e0af3d2694cde0708309525",
+    "bytes": 5994440,
+    "sha256": "4a5a0b89a0d6f9f10a9eba9ed561b4648983c938d8cca60dcb9bf708b56353b5",
     "model": "skipper",
     "primitives": 8,
     "authoring_primitives": 26
@@ -11,8 +11,8 @@
   {
     "name": "Balloon",
     "triangles": 1560,
-    "bytes": 956360,
-    "sha256": "2ba9b90a15a457830c00faf346d104bb9c61ead3c2290c6bd6a147305e5006c8",
+    "bytes": 2150380,
+    "sha256": "7ab72625537fe5b355eb5e11f890df0449fe95ebaec1d0f4c9714cf5ad432420",
     "model": "tyre0",
     "primitives": 3,
     "authoring_primitives": 6
@@ -47,8 +47,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "ae125f7bc114f38f3b945e861844f78dd17c0bbb632b06f200be61a653aef55b",
+    "bytes": 1297740,
+    "sha256": "5e594f6e13da709ba59873ff45b93ddbbd51a284a3dc80e68837bf8bb9bb4c94",
     "model": "steer0",
     "primitives": 2,
     "authoring_primitives": 4
@@ -74,8 +74,8 @@
   {
     "name": "Scoops",
     "triangles": 13793,
-    "bytes": 3589412,
-    "sha256": "590d90d3fd3166b16d67b0319e3f9485b07101e086e98b2695174cff1a2b1c60",
+    "bytes": 7461344,
+    "sha256": "e24f4cdd555e021ce31a90bcf37bee44e545f144dad46729a2e05b53a68f9f3f",
     "model": "scoops",
     "primitives": 9,
     "authoring_primitives": 35
@@ -83,8 +83,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 802,
-    "bytes": 1148300,
-    "sha256": "79b8a0387cf2f6ba7dad934ac96dfbcfe94e7bd359e7a63c883f6fabe69602a4",
+    "bytes": 3126492,
+    "sha256": "9c7094a5d8466a458e9b431a893053634cf5102aed2e1a49c44c27f2edd5d05d",
     "model": "tyre1",
     "primitives": 4,
     "authoring_primitives": 7
@@ -92,8 +92,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322128,
-    "sha256": "52cb52441fee638672d461aa080b93403fe53ac1dc0b49e5d7ceb8e510ddbff0",
+    "bytes": 1299820,
+    "sha256": "a3f6c954e0f5655ca7c664bf442db496a86d625cc2fe201630bcaaa3d1a69d46",
     "model": "coil1",
     "primitives": 3,
     "authoring_primitives": 3
@@ -119,8 +119,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "12d3c1a3b1e999f85aff3cea4105d7f9f53d85438df24fbcd17b3176e37562f5",
+    "bytes": 1297740,
+    "sha256": "4abc1899bb1f8ee11a5ac7b5d59dac9fb794202a2d4a06c019dd8e193349b503",
     "model": "steer1",
     "primitives": 2,
     "authoring_primitives": 4
@@ -155,8 +155,8 @@
   {
     "name": "Orbit",
     "triangles": 8788,
-    "bytes": 1967208,
-    "sha256": "ee43a1aab35297e49e75e1264a085f43da029a7a9a3f3a63f75f2135ab82fe57",
+    "bytes": 4827832,
+    "sha256": "de878a24097a0df357d65a3e6a1b0bf992cac98a8ad1034d6b2f9131ec817001",
     "model": "orbit",
     "primitives": 6,
     "authoring_primitives": 21
@@ -164,8 +164,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 812,
-    "bytes": 894132,
-    "sha256": "38b789a2c2c4c3b363496bfed6c90331b1ca5b55a3d08cacd60dc6ce628108f3",
+    "bytes": 2098304,
+    "sha256": "2c491cbd8a051c84b375bf9fe4f961fdf6286bfa81ea7b372da58b61cf3a81cf",
     "model": "tyre2",
     "primitives": 3,
     "authoring_primitives": 7
@@ -200,8 +200,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "12d3c1a3b1e999f85aff3cea4105d7f9f53d85438df24fbcd17b3176e37562f5",
+    "bytes": 1297740,
+    "sha256": "4abc1899bb1f8ee11a5ac7b5d59dac9fb794202a2d4a06c019dd8e193349b503",
     "model": "steer2",
     "primitives": 2,
     "authoring_primitives": 4
@@ -227,8 +227,8 @@
   {
     "name": "Chomp",
     "triangles": 8912,
-    "bytes": 2398244,
-    "sha256": "4fc64f30c09b697e9a448829a233f7257bf088f4632255e08b4ce1acab89d99f",
+    "bytes": 5241776,
+    "sha256": "4029d92d300c5e74953d571c4807d057dd9fa62cdac97f14fd76a6b982a40334",
     "model": "chomp",
     "primitives": 7,
     "authoring_primitives": 24
@@ -236,8 +236,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 1230,
-    "bytes": 631504,
-    "sha256": "43fdd11c68ae2a758ce45ca70938ab2626e1159aaa878c054357b1900a1f1c8f",
+    "bytes": 847828,
+    "sha256": "016732f592dc42ba59a3d3af0f527f1d872d6a2f4e1f84bc1f1cbd10734ff6e2",
     "model": "tyre3",
     "primitives": 2,
     "authoring_primitives": 7
@@ -272,8 +272,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "b651266a770e4a4575ebb9b584ae93bcf32b1459d0ac53f14c72b1a62a9ce4b1",
+    "bytes": 1297740,
+    "sha256": "412a321042aa75d9a934c10724c4a385e70767e37ae4bd585598318f0caa60a3",
     "model": "steer3",
     "primitives": 2,
     "authoring_primitives": 4
@@ -299,8 +299,8 @@
   {
     "name": "Dinosaur jaw",
     "triangles": 1160,
-    "bytes": 512576,
-    "sha256": "1d23fa6aa120397cacebbea0bbb5be39965c4388817fd1e1da7f9fa44b78465b",
+    "bytes": 1006632,
+    "sha256": "80eb40067e0b3aeba84ea4ac6131d0acbb5903502592b3f53277ddb217809efb",
     "model": "act3",
     "primitives": 2,
     "authoring_primitives": 5
@@ -308,8 +308,8 @@
   {
     "name": "Cabbie",
     "triangles": 11800,
-    "bytes": 1693704,
-    "sha256": "ce2ddb8ea5c2bd13f3243bba2f26ae70769ffab20bb004b2055df736f8d9c21e",
+    "bytes": 3269736,
+    "sha256": "6d54607b0dd031d5efce89636a52b13d6522d49cb8537739dc273dffae0b634c",
     "model": "cabbie",
     "primitives": 8,
     "authoring_primitives": 23
@@ -317,8 +317,8 @@
   {
     "name": "City whitewall",
     "triangles": 948,
-    "bytes": 1154008,
-    "sha256": "3789bc6c3730a59ecf507b6ccf586d06e577497c03dadbb42ec78397e3f8c731",
+    "bytes": 3132200,
+    "sha256": "b153814d15a9392af8b6cdb246a425c036829f396fc60feac2b7631589a858ae",
     "model": "tyre4",
     "primitives": 4,
     "authoring_primitives": 7
@@ -326,8 +326,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322128,
-    "sha256": "228ee9f17b7cb686db04b50fb2d2b36e4c64e278e31ec38b3cd7935db96e7bad",
+    "bytes": 1299820,
+    "sha256": "fd721e4f2e0904fa349a3007a47c6ae290ff2e4195078535e0d1e83496e00859",
     "model": "coil4",
     "primitives": 3,
     "authoring_primitives": 3
@@ -353,8 +353,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "a4b209452551f87e98fe28e9859ff99cd34354ef72256bf556afe17d3a7cb0c1",
+    "bytes": 1297740,
+    "sha256": "defb1bcbee6ee4b80abf85e045667e00abb788f778578d27e7f6a8b0a714820c",
     "model": "steer4",
     "primitives": 2,
     "authoring_primitives": 4
@@ -380,8 +380,8 @@
   {
     "name": "Whistle",
     "triangles": 12233,
-    "bytes": 2947340,
-    "sha256": "581b443f2c4b271399498962b0fe9549e52302e115ac0e034fab92ad5e81e346",
+    "bytes": 6132900,
+    "sha256": "c6ebf804e0f883dc835cd29a2e01a6f4e2b51b964be4b49087fddbeea3807633",
     "model": "whistle",
     "primitives": 7,
     "authoring_primitives": 26
@@ -389,8 +389,8 @@
   {
     "name": "Locomotive balloon",
     "triangles": 1462,
-    "bytes": 955476,
-    "sha256": "a963f83a9296fb9d75a47ae7dbe4690ce9a633396b37ac223668eb8f9dfd50ba",
+    "bytes": 2149496,
+    "sha256": "3036bce2f3ef9a439e711dac2277c7ed4ae0d21723d019fb0f5b01655f9348b3",
     "model": "tyre5",
     "primitives": 3,
     "authoring_primitives": 5
@@ -425,8 +425,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "37f70901691536de7717bd52ec7ab41db09074d4acd1d05c6043f09c73c1b4d8",
+    "bytes": 1297736,
+    "sha256": "27aa3ea415e60fb58cee6c3a1dd587d3cd7913b8e2e004fc2068adf061e7ef39",
     "model": "steer5",
     "primitives": 2,
     "authoring_primitives": 4
@@ -461,8 +461,8 @@
   {
     "name": "Five Alarm",
     "triangles": 18107,
-    "bytes": 2514416,
-    "sha256": "4b99f4da4f9a8db292717a118e9284ff3d81557242dc4bb2bd06d68916b7678d",
+    "bytes": 4598580,
+    "sha256": "1e2df2500967b1f0d893086eafbb1a0740b5c86d5da19d4ee87b0fbf31a87563",
     "model": "alarm",
     "primitives": 6,
     "authoring_primitives": 26
@@ -470,8 +470,8 @@
   {
     "name": "Pumper balloon",
     "triangles": 640,
-    "bytes": 888548,
-    "sha256": "fbf89e2233928bdf9ad4d71913020313f44b4489fc6e17272804f6824dc3944a",
+    "bytes": 2092724,
+    "sha256": "45b762b0c4e4093f42250e44e200fd38d20259c24bb98a51b4c206ceb01b0349",
     "model": "tyre6",
     "primitives": 3,
     "authoring_primitives": 5
@@ -479,8 +479,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322124,
-    "sha256": "528b52b6240e5744646270d21243c45d5786be8d93c33412982df524bcaf47dd",
+    "bytes": 1299820,
+    "sha256": "973ba6007dec3bfc9a46977fa5255ea34553aa8153704ccfde6abd982d874f9d",
     "model": "coil6",
     "primitives": 3,
     "authoring_primitives": 3
@@ -506,8 +506,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "a57bff64218698ccc14819df45394dcfc330fc74ea90fbe0438c69fe7b8e4b87",
+    "bytes": 1297740,
+    "sha256": "9f0eca6778bfce2339b2494f4c26bb2f29d325c9282ee79fba433af70dda8cad",
     "model": "steer6",
     "primitives": 2,
     "authoring_primitives": 4
@@ -542,8 +542,8 @@
   {
     "name": "Static",
     "triangles": 7663,
-    "bytes": 2415948,
-    "sha256": "5db05255c601422cb31609d29556865cce1a7d9d7494169f15430ef22f75f279",
+    "bytes": 4974244,
+    "sha256": "857a30f768c75eb46052733dddeba6bfb237143d6a5f4114c6c8ad19a0c799e2",
     "model": "static",
     "primitives": 6,
     "authoring_primitives": 19
@@ -551,8 +551,8 @@
   {
     "name": "Pin tyre",
     "triangles": 1428,
-    "bytes": 637508,
-    "sha256": "57be0b6202d5b6586ade6291e6057cea7c34ceea8aa132f92f238dc31735ab40",
+    "bytes": 853832,
+    "sha256": "3bbeed191738cd9833420dfb82a4ae7114197e5f84d8f9a51a0a0b37feffa3f8",
     "model": "tyre7",
     "primitives": 2,
     "authoring_primitives": 5
@@ -569,8 +569,8 @@
   {
     "name": "Steering upright",
     "triangles": 108,
-    "bytes": 316824,
-    "sha256": "a25b4bb0f18419adbfbd2541a1d01f25d30094b9dc4a5345a31210cc30ee0752",
+    "bytes": 1294516,
+    "sha256": "43971bee710150a4d3e2573d490debdc611cdb848ed9a24620e7732a9674f9c1",
     "model": "hub7",
     "primitives": 3,
     "authoring_primitives": 3
@@ -587,8 +587,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "7f59e299718a56369f20514d5d1b14b2082f820875215070d2d4b35fb04f7464",
+    "bytes": 1297740,
+    "sha256": "a158d10df108c63c8518147682a1cf229f238e9705e574c83f01db5ea8c2a6d0",
     "model": "steer7",
     "primitives": 2,
     "authoring_primitives": 4
@@ -614,8 +614,8 @@
   {
     "name": "Aerial",
     "triangles": 395,
-    "bytes": 325976,
-    "sha256": "97cf57578b9382c5270d77ab1c83ef39c3d99ea44ad3b2d05e3648dd38a9f48c",
+    "bytes": 1303668,
+    "sha256": "97f96deb8afc44e2b9ef114db49e8f8b85660e4ccbb68cd1428a393662054fa2",
     "model": "act7",
     "primitives": 2,
     "authoring_primitives": 4
@@ -641,8 +641,8 @@
   {
     "name": "Piston rod",
     "triangles": 78,
-    "bytes": 314364,
-    "sha256": "26741952998ad4634bb7d4c045e9e8a4a13cd64395878a5273dfa7a2c2f6ad05",
+    "bytes": 1292052,
+    "sha256": "38aeff8bfe8fe1e1fd0f16a114082fd9c4209632c827cf1a40914287613646d8",
     "model": "rod7",
     "primitives": 2,
     "authoring_primitives": 2
@@ -650,8 +650,8 @@
   {
     "name": "Matchstick",
     "triangles": 13201,
-    "bytes": 2358592,
-    "sha256": "3d1f968149b528d78a3893dad1b5dd979166bd95129a072f7a54eea14e0bae54",
+    "bytes": 4899416,
+    "sha256": "129e0f5ad6e129e2127efb498b2f4d5cfa707513c4bee9b130732a04fecd226d",
     "model": "matchstick",
     "primitives": 6,
     "authoring_primitives": 25
@@ -659,8 +659,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 1057,
-    "bytes": 902308,
-    "sha256": "87b7a36035da10d1fb6944bcf301d07781c402c0bf38404b21ffb0e04109c88a",
+    "bytes": 2106484,
+    "sha256": "557a8bb74cfea9d3a6465ddaa781e605a8f4d74a4170c719085100a7273b2e3d",
     "model": "tyre8",
     "primitives": 3,
     "authoring_primitives": 7
@@ -668,8 +668,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322124,
-    "sha256": "a77b35d5ed935c4f6b553714d78f6bae4c4f7616233c15141eef8de0df3d7480",
+    "bytes": 1299816,
+    "sha256": "3e704a32353977b0151bd315f38d47d66366b20d43c35f1f12070d0a9d2678d2",
     "model": "coil8",
     "primitives": 3,
     "authoring_primitives": 3
@@ -695,8 +695,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320040,
-    "sha256": "4f759021e88afdae304fa89ce7604b22c9fd985e3ac19f469f9a8b47d3c4013b",
+    "bytes": 1297736,
+    "sha256": "7a08844516fc5627d817ece7ce5be02189ceee4440fb5691562f4a4785e193a1",
     "model": "steer8",
     "primitives": 2,
     "authoring_primitives": 4
@@ -722,8 +722,8 @@
   {
     "name": "Rear whitewall",
     "triangles": 144,
-    "bytes": 258324,
-    "sha256": "5a3ed3d02e20efc1d7d544418a41f590c5ba682201058162d7fe6f1218b1df56",
+    "bytes": 1032340,
+    "sha256": "b2d30adcb1b2a926b327c619219ef7b1be1031c9e44876b570f004d4084a09a4",
     "model": "painted8",
     "primitives": 1,
     "authoring_primitives": 1
@@ -731,17 +731,17 @@
   {
     "name": "Kickflip",
     "triangles": 15516,
-    "bytes": 2345328,
-    "sha256": "e327f1e52b2186aa4b15a4f96e296943d49aa90c151db178973d4f5a58e54829",
+    "bytes": 3832104,
+    "sha256": "a0653f54d3f1b775bdadf18388a69e7905813bd7b42771e1439fbe7664fc96f4",
     "model": "kickflip",
     "primitives": 7,
     "authoring_primitives": 27
   },
   {
     "name": "Orange roller",
-    "triangles": 723,
-    "bytes": 20756,
-    "sha256": "23c865f933c1ac3db248a1ca8f69a09e9e893b07d7ed4b433130aac23361f898",
+    "triangles": 843,
+    "bytes": 23492,
+    "sha256": "da14914445b08bc6f1f9a8350d8da57077456dc8c4c0d35427614e4bae40ad81",
     "model": "tyre9",
     "primitives": 1,
     "authoring_primitives": 4
@@ -749,8 +749,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322132,
-    "sha256": "4a9eda7002527160f1076c159f23386d07153a080c8ff167d704012517a082d6",
+    "bytes": 1299828,
+    "sha256": "077761c31f93610e474a940f45280c1dfb81670d7e4220d312db4a2b472e7363",
     "model": "coil9",
     "primitives": 3,
     "authoring_primitives": 3
@@ -776,8 +776,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "325fb01a45a762588849a28ac6dda1076efa5829210ce6654d80c6c7630f4df3",
+    "bytes": 1297740,
+    "sha256": "ef926d2efd0cce41a2b8bdabf430e2a464a4c73d36f7a5152d709d2602edd3e0",
     "model": "steer9",
     "primitives": 2,
     "authoring_primitives": 4
@@ -803,8 +803,8 @@
   {
     "name": "Dodgem",
     "triangles": 13275,
-    "bytes": 2679120,
-    "sha256": "105409435637ede0b0654ef12a4d13aaadf65055a1ebd73b3f4dd3d5b64bc832",
+    "bytes": 6177176,
+    "sha256": "50c3614c055d3f706f2d3ff37142382cafe8d122c111563a4b4828b55a4d58df",
     "model": "dodgem",
     "primitives": 7,
     "authoring_primitives": 23
@@ -812,8 +812,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 812,
-    "bytes": 894040,
-    "sha256": "e79aa774aa531c4c7f42fbd2f93b676746601605f77837ab175ac5a5fcd9d572",
+    "bytes": 2098216,
+    "sha256": "f4a5887e56778f1a5863e880d996becfbba2c86cf9b30bd490656a417c967475",
     "model": "tyre10",
     "primitives": 3,
     "authoring_primitives": 6
@@ -821,8 +821,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322128,
-    "sha256": "37dcf4b1be1f39b7b06d5abff449212aceb09d1eaeebf6d1760c98653c1ecaf6",
+    "bytes": 1299820,
+    "sha256": "ff4d3470fb05fc6a48da4db313aba0e515a212db1ec110a96527d7b119c6a6a9",
     "model": "coil10",
     "primitives": 3,
     "authoring_primitives": 3
@@ -848,8 +848,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "442194e967f0867afd1c329d7187f7b63427c063291405d2f7d88d522f596633",
+    "bytes": 1297736,
+    "sha256": "c745f2ae58a237d1af8f6a004dd562d02c4cabcfa68930a3769d0bd6c3f86a13",
     "model": "steer10",
     "primitives": 2,
     "authoring_primitives": 4
@@ -875,8 +875,8 @@
   {
     "name": "Pennant",
     "triangles": 854,
-    "bytes": 836284,
-    "sha256": "f947490c88c2324798ac8257a399b60cea54f05a46c6d746971b7be6c98468d4",
+    "bytes": 2374320,
+    "sha256": "961e051dc8613e55cafc2f3d3fefc212495b7b1226b4b38db483d838bc7cc690",
     "model": "act10",
     "primitives": 3,
     "authoring_primitives": 3
@@ -884,8 +884,8 @@
   {
     "name": "Sunset",
     "triangles": 14206,
-    "bytes": 2981932,
-    "sha256": "54d6bc730c0489457ed00936b7ed61d4179dedcc5048ba2391ef795fb7a836a2",
+    "bytes": 4967324,
+    "sha256": "214300ee055d8bcfe212368de0526437deb8921a8ff109cc69385d14fe787613",
     "model": "sunset",
     "primitives": 10,
     "authoring_primitives": 32
@@ -893,8 +893,8 @@
   {
     "name": "City whitewall",
     "triangles": 840,
-    "bytes": 837356,
-    "sha256": "831a8093f0bc00c49f39010113cc32fb570af3978c702e7745143064a56251b3",
+    "bytes": 1837864,
+    "sha256": "c394afef577b46310970b04893601a54489a673e4ca183a01d1df4abaf5fb91a",
     "model": "tyre11",
     "primitives": 3,
     "authoring_primitives": 7
@@ -902,8 +902,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322132,
-    "sha256": "7e2384a91287cf48c6632e8854952ce35bb43a0b43716cb9d3942b5c6b9f512d",
+    "bytes": 1299828,
+    "sha256": "bd77a728c41f220f978c7a9fa2e8585556a9b5bdeda145ef7fb430ffe2d836d1",
     "model": "coil11",
     "primitives": 3,
     "authoring_primitives": 3
@@ -929,8 +929,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "b5a6b93ac45eca07ab19cd7e1c917512ff5e1fbec56fe77e5a0c7ff28d38a00f",
+    "bytes": 1297740,
+    "sha256": "3bc063213af31925b6711c7526e998d5ac9ae4493dca84db9659889863700c90",
     "model": "steer11",
     "primitives": 2,
     "authoring_primitives": 4
@@ -956,8 +956,8 @@
   {
     "name": "Splinter",
     "triangles": 9595,
-    "bytes": 2227824,
-    "sha256": "0cacf9c7f7960b1455af15b59c3fbd36200906a6eb9cae00412d10453f853410",
+    "bytes": 4300132,
+    "sha256": "3b91d97cce3083a6712a100294857268926103ebb8134b54d26bbae0231384fa",
     "model": "soapbox",
     "primitives": 8,
     "authoring_primitives": 23
@@ -965,8 +965,8 @@
   {
     "name": "Pram wheel",
     "triangles": 1707,
-    "bytes": 924660,
-    "sha256": "7ab710f1435beb90f46b8b0878f38e8367627e169f2323298afaaa42da2c901f",
+    "bytes": 2128836,
+    "sha256": "ea939414ea09f989e5e1a83bb74ed14d25c360c7c57385ae163bac9631b94676",
     "model": "tyre12",
     "primitives": 3,
     "authoring_primitives": 5
@@ -974,8 +974,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322132,
-    "sha256": "979d532494c313ebe0e12562f969452235c99f5ac59f9ca6ac4105e86de9e5cf",
+    "bytes": 1299828,
+    "sha256": "0fec2058b3739d3993e9e7c81aaa0fb307549db3e22597c6c6dcf909a43409c2",
     "model": "coil12",
     "primitives": 3,
     "authoring_primitives": 3
@@ -1001,8 +1001,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320040,
-    "sha256": "6741530a0eb9f6082753a90eb8a94d57a664bf1cd10d88376986702e742e7384",
+    "bytes": 1297732,
+    "sha256": "87b0863df0014270ab865661855fb4fa47c7bbe9c0b5487b17c0c3736b271b03",
     "model": "steer12",
     "primitives": 2,
     "authoring_primitives": 4
@@ -1028,8 +1028,8 @@
   {
     "name": "Pennant",
     "triangles": 222,
-    "bytes": 966740,
-    "sha256": "d3e8a481db201c4bf8d65e77937628a639277c1741010e147d1e2f2e323f85c5",
+    "bytes": 1956420,
+    "sha256": "8365b9844bf7da3ced2c57837840d7bb367c479d01ab4d7819b20203069c3c39",
     "model": "act12",
     "primitives": 3,
     "authoring_primitives": 3
@@ -1037,8 +1037,8 @@
   {
     "name": "Blue Streak",
     "triangles": 13630,
-    "bytes": 1986784,
-    "sha256": "5a6ef39b4b7ec1217a977314992f506d8c2ba9372ada7ea97e5299833bb82f52",
+    "bytes": 3990788,
+    "sha256": "1fec86b9b109ec5139471bb9d01bfe2bf2cf471a70b413577e67808990d5064d",
     "model": "rally",
     "primitives": 7,
     "authoring_primitives": 22
@@ -1046,8 +1046,8 @@
   {
     "name": "Spoked wheel",
     "triangles": 1052,
-    "bytes": 592832,
-    "sha256": "37843da7c9c3087db7f1e4c49233ce0cbc3719a8ce3aa003b2f81a9e885c821e",
+    "bytes": 819312,
+    "sha256": "34394fb83d22e953dc1546277b67a354a172abf1e02ddda6858692f7e7b408b6",
     "model": "tyre13",
     "primitives": 2,
     "authoring_primitives": 6
@@ -1055,8 +1055,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322132,
-    "sha256": "d05bfeb8283e0ca18df6a107bb9f860a144fa0928cf1ae0a76912f20c7b064e6",
+    "bytes": 1299824,
+    "sha256": "d1fac65f13668afe0886f1895a443dbb3f1cb79babfb8e5ffe47601f7fd36cb5",
     "model": "coil13",
     "primitives": 3,
     "authoring_primitives": 3
@@ -1082,8 +1082,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "504a93ee8976ba78bbfbe102f3fcd75a5bf2e38499ebc81df8cf39b99af29c8f",
+    "bytes": 1297740,
+    "sha256": "537975910b99f0b28bc19140837dc715078127253b2ab1b55319f1c0e1ab7a44",
     "model": "steer13",
     "primitives": 2,
     "authoring_primitives": 4

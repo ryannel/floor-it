@@ -2,17 +2,17 @@
   {
     "name": "Button \u2022 No. 8",
     "triangles": 13525,
-    "bytes": 1657904,
-    "sha256": "fff12f160f836f0ed12fcdc239da0cd58327408ed3fd8492085181694d58a1f6",
+    "bytes": 4415212,
+    "sha256": "583b3f196958ec4ec4358136b1669488c0b90877936bfd3cb784641b218d0135",
     "model": "button",
-    "primitives": 7,
-    "authoring_primitives": 23
+    "primitives": 8,
+    "authoring_primitives": 24
   },
   {
     "name": "Rolled tyre",
     "triangles": 812,
-    "bytes": 1148840,
-    "sha256": "35f6fd0fab7d035f3b317387507ccc0e73cb25cdb4fd5d6402eb1f826e779d7f",
+    "bytes": 3127032,
+    "sha256": "89609bf6459d5fddd88501d92d4b8dc1e787dde140d36710b62c352b1b20a737",
     "model": "tyre",
     "primitives": 4,
     "authoring_primitives": 7
@@ -47,8 +47,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "e4e9f8878702a5f379481a5564e9b1df7a1a2250cda383150d2ed54f174302bb",
+    "bytes": 1297736,
+    "sha256": "222379f187bd65e2cbbdb5602cfc02b0651a3a84b015fcc5c678244c92e47ee4",
     "model": "steer0",
     "primitives": 2,
     "authoring_primitives": 4
@@ -74,17 +74,17 @@
   {
     "name": "Button \u2022 No. 8",
     "triangles": 15057,
-    "bytes": 2265320,
-    "sha256": "c4a3568334929d053e779d9e160621a9356dbcab142ad759e989a34beb71b1ce",
+    "bytes": 5625268,
+    "sha256": "932fa569148fb1a5177a79d1041dbdf592aaf380bf6b2f3f7c69c63c3e38fedb",
     "model": "shell0",
-    "primitives": 7,
-    "authoring_primitives": 26
+    "primitives": 8,
+    "authoring_primitives": 27
   },
   {
     "name": "Bonnet",
     "triangles": 1048,
-    "bytes": 725704,
-    "sha256": "a7899bb71e4d09e05f3d74e4b28f95a5719b9f9b45ac6503fa8b22f8ff287669",
+    "bytes": 2057884,
+    "sha256": "e15252dce9d6229ed91c719a080042d533221549d0b54d380b7c8304c4fd7e66",
     "model": "leaf00",
     "primitives": 4,
     "authoring_primitives": 4
@@ -92,8 +92,8 @@
   {
     "name": "Left door",
     "triangles": 645,
-    "bytes": 831268,
-    "sha256": "899785bce847b8fa1a2a21a6b524dfd571dad1ebf5da56951f1eb2ccaa4278ec",
+    "bytes": 2367128,
+    "sha256": "f0e70d176f9837cb44e3cbcfd8bfdc013f14032961da0926ba934ed493508cc0",
     "model": "leaf01",
     "primitives": 5,
     "authoring_primitives": 9
@@ -101,8 +101,8 @@
   {
     "name": "Right door",
     "triangles": 645,
-    "bytes": 831256,
-    "sha256": "1bc1c460d054f206ee49ab0ca98b44d9afcf81bbbb9ca840423c5bf4ad12007a",
+    "bytes": 2367116,
+    "sha256": "f6c52447561a14fd44713427c6c5b47cdbd6bd74ecac2800ec78582aba236de6",
     "model": "leaf02",
     "primitives": 5,
     "authoring_primitives": 9
@@ -110,17 +110,17 @@
   {
     "name": "Drop boot",
     "triangles": 498,
-    "bytes": 769980,
-    "sha256": "440817d2bdb38e93e0df102cb23927ba05b29e8be95e4d6f81a41d7d69b3bca7",
+    "bytes": 2750776,
+    "sha256": "70e26d301f4453e1b8e732278ee92ba524af687841b839e9f25fa391d50f3884",
     "model": "leaf03",
-    "primitives": 3,
-    "authoring_primitives": 5
+    "primitives": 4,
+    "authoring_primitives": 6
   },
   {
     "name": "Special Delivery",
     "triangles": 13909,
-    "bytes": 1934276,
-    "sha256": "6fb63ac828c16f098d8d3866117045b335e70aa3d5b4deb9806482c0245eacb9",
+    "bytes": 4048316,
+    "sha256": "f33ccff44fa60ae23d68bb90308fc51b199c4ae4519c32302e633d89433d0027",
     "model": "parcel",
     "primitives": 6,
     "authoring_primitives": 24
@@ -128,8 +128,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 802,
-    "bytes": 895908,
-    "sha256": "aaf3f7ddd10de1139bf315a3edb79cb83821555a430d511724409e13de3b5e72",
+    "bytes": 2100080,
+    "sha256": "2df7c2bc938fdd5e5bce1169939cc2753afda202aed965372451bf971cee2987",
     "model": "tyre1",
     "primitives": 3,
     "authoring_primitives": 6
@@ -137,8 +137,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322128,
-    "sha256": "eb0496ec35b4487875119873ace5c7d3d91fa08b81b16a7fa92a700038a7d9b7",
+    "bytes": 1299820,
+    "sha256": "0d9902bd8cc7538c3902dcb8402bc9f3dcc1c5077e1f477e1d4363a33a71de8e",
     "model": "coil1",
     "primitives": 3,
     "authoring_primitives": 3
@@ -164,8 +164,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "7f59e299718a56369f20514d5d1b14b2082f820875215070d2d4b35fb04f7464",
+    "bytes": 1297740,
+    "sha256": "a158d10df108c63c8518147682a1cf229f238e9705e574c83f01db5ea8c2a6d0",
     "model": "steer1",
     "primitives": 2,
     "authoring_primitives": 4
@@ -191,8 +191,8 @@
   {
     "name": "Special Delivery",
     "triangles": 15462,
-    "bytes": 2285640,
-    "sha256": "c12ef761f6db58ede64dbc808384c322ab814c5fdc54cb79df69013e5571aafb",
+    "bytes": 5173700,
+    "sha256": "2af8ad0e1573a8b6a3463b54388bfda476fc8a6999ad5efac1734b4de376d803",
     "model": "shell1",
     "primitives": 7,
     "authoring_primitives": 32
@@ -200,8 +200,8 @@
   {
     "name": "Bonnet",
     "triangles": 992,
-    "bytes": 456024,
-    "sha256": "85e10249361fafe5b04d042c7819d85fe4e5e282ac0be297919b5c059ed6e009",
+    "bytes": 989724,
+    "sha256": "501b7a3a6a4a0490a1087bbeec817332196fed113841ae422a42dc04a95434db",
     "model": "leaf10",
     "primitives": 3,
     "authoring_primitives": 3
@@ -209,8 +209,8 @@
   {
     "name": "Left door",
     "triangles": 575,
-    "bytes": 800808,
-    "sha256": "02abc8323b8abae44bf6070c5aeeec466a29c4cd613123c14868e371bcac32e0",
+    "bytes": 2312208,
+    "sha256": "80317f07314cc9bbe339986d33dfb81b73ec32c16f6a8c5eb955d9c25dd5da81",
     "model": "leaf11",
     "primitives": 4,
     "authoring_primitives": 8
@@ -218,8 +218,8 @@
   {
     "name": "Right door",
     "triangles": 575,
-    "bytes": 800820,
-    "sha256": "36718ab461a466cebfe52afc10d6b7207b5e1d4efce25bd4a5257463f0be9755",
+    "bytes": 2312216,
+    "sha256": "2f2106c9a01547d337d1a93456651843c95b117805de26970bc656dd1b685eb2",
     "model": "leaf12",
     "primitives": 4,
     "authoring_primitives": 8
@@ -227,8 +227,8 @@
   {
     "name": "Left cargo door",
     "triangles": 296,
-    "bytes": 786000,
-    "sha256": "879df409c031e0d7beb855a24835070ba82760b6b3f9e0ac48b029c6a1749919",
+    "bytes": 2297396,
+    "sha256": "e169b72f39c71b4c9daf0ec3ce82baa5fb689dd4cd7ee78ef8f1ca5bfe19f42b",
     "model": "leaf13",
     "primitives": 4,
     "authoring_primitives": 7
@@ -236,8 +236,8 @@
   {
     "name": "Right cargo door",
     "triangles": 296,
-    "bytes": 786000,
-    "sha256": "df588d20a5915a1c61597f11c6ca4f100f453346cdf8972901eafdd2c655e931",
+    "bytes": 2297392,
+    "sha256": "e357166d52fdd9c9071c968acb48361519c21b5b7c2dda3276f8c92249e40d17",
     "model": "leaf14",
     "primitives": 4,
     "authoring_primitives": 7
@@ -245,8 +245,8 @@
   {
     "name": "Red Racer",
     "triangles": 5854,
-    "bytes": 1140304,
-    "sha256": "f02cf2ec2268ad3dccc567a68937971771ba902ec5469ec0ac4bea9ebba9017f",
+    "bytes": 2720644,
+    "sha256": "e2a554d6a23e881dc6d7965d6e5f9d8055fb507a85bd095cce835ffc2b4f5063",
     "model": "comet",
     "primitives": 6,
     "authoring_primitives": 14
@@ -254,8 +254,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 812,
-    "bytes": 896480,
-    "sha256": "d5e6d5e06b4e0206a5756cd8dcbe7ffb525077aa9bc1ff50b61a224e472edbc1",
+    "bytes": 2100656,
+    "sha256": "3dc114db09837fc7d133d90c476264f4579f888213f01c54e264c7423c2595d8",
     "model": "tyre2",
     "primitives": 3,
     "authoring_primitives": 6
@@ -290,8 +290,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "11e0fce0e32e539aefd76984ed93d549c3dd0d4bf0f62d6ec4c3fe96471942c4",
+    "bytes": 1297740,
+    "sha256": "c511aff0688ca050fbcff52ea4cc36649958fa3b4351d1eec27eba6f2b1282ea",
     "model": "steer2",
     "primitives": 2,
     "authoring_primitives": 4
@@ -317,8 +317,8 @@
   {
     "name": "Red Racer",
     "triangles": 7873,
-    "bytes": 1484956,
-    "sha256": "cf51bbe5d747d534d11345161b42ec095ed6e711f806f817cf57b07dd160bf59",
+    "bytes": 3839312,
+    "sha256": "52094ffcb48207350892be88d86e0f0769368c301e02f8d45eb3fa68ffc862e3",
     "model": "shell2",
     "primitives": 6,
     "authoring_primitives": 19
@@ -326,8 +326,8 @@
   {
     "name": "Engine cowling",
     "triangles": 732,
-    "bytes": 885052,
-    "sha256": "1e0ed7d6450dcfd827ece06e4a2fee496b1c4e96eb3ae88a2251c1512bd65378",
+    "bytes": 2465400,
+    "sha256": "b73dc7eb978e15d8c6f18e5e7af4c4b12eccee511ceeaf41cbbb507cf4a6868d",
     "model": "leaf20",
     "primitives": 4,
     "authoring_primitives": 6
@@ -335,8 +335,8 @@
   {
     "name": "Grape Stomper",
     "triangles": 10934,
-    "bytes": 1729276,
-    "sha256": "06ef15a2616c945c39de87365ea0622ba4c2e98f861982d57d2a568137b436a1",
+    "bytes": 3213608,
+    "sha256": "adc76bd4ffc44d8ec00f3f7925b7408401ae4612fae15becfb22670f761d0bb2",
     "model": "grape",
     "primitives": 6,
     "authoring_primitives": 21
@@ -344,8 +344,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 1230,
-    "bytes": 631500,
-    "sha256": "939cf346cc2bd0167bbcdf8ff08efdbe30c22b7079d5602953bd61d7bd7343c5",
+    "bytes": 847824,
+    "sha256": "843cb2360f4b8b9cdcdb5282e48490507eb32363d477e90a7db7c4edd3fa77e0",
     "model": "tyre3",
     "primitives": 2,
     "authoring_primitives": 6
@@ -380,8 +380,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "12d3c1a3b1e999f85aff3cea4105d7f9f53d85438df24fbcd17b3176e37562f5",
+    "bytes": 1297740,
+    "sha256": "4abc1899bb1f8ee11a5ac7b5d59dac9fb794202a2d4a06c019dd8e193349b503",
     "model": "steer3",
     "primitives": 2,
     "authoring_primitives": 4
@@ -407,8 +407,8 @@
   {
     "name": "Grape Stomper",
     "triangles": 12501,
-    "bytes": 2006716,
-    "sha256": "518efdf4d73856e867c225c141b57a7b961b728abb06bb741a14ba1dc45322de",
+    "bytes": 4326088,
+    "sha256": "11f16724f8c1867175cdd22a103bd55a4be8ed36084b74c55913e616c33c4f32",
     "model": "shell3",
     "primitives": 7,
     "authoring_primitives": 24
@@ -416,8 +416,8 @@
   {
     "name": "Tailgate",
     "triangles": 212,
-    "bytes": 891632,
-    "sha256": "797709f890cfdc1e338fc6a12557275feb1fc8f22aaca6bc11239d5dc5fb1a54",
+    "bytes": 2375964,
+    "sha256": "407f19adcf2894082ebf35fb00cbb87a6a27e16a091d986cd1f999554f232d5b",
     "model": "leaf30",
     "primitives": 3,
     "authoring_primitives": 3
@@ -425,8 +425,8 @@
   {
     "name": "Bonnet",
     "triangles": 420,
-    "bytes": 574588,
-    "sha256": "b0dc1b38c71304e51cc52f6b641a96f1c85fa63614aa70f5464f1191be664e9a",
+    "bytes": 1552280,
+    "sha256": "3b439f787d5b0c8777ac05fd30ac8dbc7a6a2394e9b118a05da4495e2693f310",
     "model": "leaf31",
     "primitives": 4,
     "authoring_primitives": 4
@@ -434,8 +434,8 @@
   {
     "name": "Left door",
     "triangles": 468,
-    "bytes": 1187616,
-    "sha256": "1b5024a4a46f35c976c5a68651c526d51214d230bd203f6bc8e6540b01465df9",
+    "bytes": 2671956,
+    "sha256": "6a5df53dcda5b5ad4a952d5a0c6031ab4e91349e2208b837ba30fcad93c78cf0",
     "model": "leaf32",
     "primitives": 5,
     "authoring_primitives": 10
@@ -443,8 +443,8 @@
   {
     "name": "Right door",
     "triangles": 468,
-    "bytes": 1187620,
-    "sha256": "51c9169bceed8ee7ec056b2f3953944b1b4562b5c211b75c4677914d307d1a7b",
+    "bytes": 2671964,
+    "sha256": "73a30248c0a96c38b102217e334a3c10da08a5a8998e167b0e83e23975b5780a",
     "model": "leaf33",
     "primitives": 5,
     "authoring_primitives": 10
@@ -452,8 +452,8 @@
   {
     "name": "Tangerine",
     "triangles": 7908,
-    "bytes": 1792792,
-    "sha256": "dc61d35a247ef5bb03af0371d7e6267db49a487d8eded18747a57f3cd995d0df",
+    "bytes": 3933476,
+    "sha256": "402ff04dfc3289fa8989d842fe87186f76c581694c4be55bba67137b69eef97e",
     "model": "tango",
     "primitives": 6,
     "authoring_primitives": 20
@@ -461,8 +461,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 812,
-    "bytes": 894084,
-    "sha256": "ca5a2583eb726c4ab335b6f2ab65a21444ae7b4c8fa6ce7cda2ade723d08d290",
+    "bytes": 2098256,
+    "sha256": "704feea95c70af1b14b5b2937313defe7e548607f47fab43cf3aa6f4879dc733",
     "model": "tyre4",
     "primitives": 3,
     "authoring_primitives": 7
@@ -470,8 +470,8 @@
   {
     "name": "Spring and damper",
     "triangles": 252,
-    "bytes": 322124,
-    "sha256": "4a4128de8364320e620eca12983ccfa8b412e491d88abf8a514e7ea26eabb36e",
+    "bytes": 1299816,
+    "sha256": "28ed0397ecfbf3e874c13ab9814ea11618ee515dc5e1482fcd4d51181bc6bc78",
     "model": "coil4",
     "primitives": 3,
     "authoring_primitives": 3
@@ -497,8 +497,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320048,
-    "sha256": "4453bf06c0d2e89ed9fa61a2002c53a65223ee74f919deaaa648c68fad938b61",
+    "bytes": 1297740,
+    "sha256": "c4984fdabd9c148b2b6d228aa268648f2995a5d09fa2c1e8372d286aca673eec",
     "model": "steer4",
     "primitives": 2,
     "authoring_primitives": 4
@@ -524,8 +524,8 @@
   {
     "name": "Pop-ups",
     "triangles": 344,
-    "bytes": 1081628,
-    "sha256": "2b938f0a320aee708d996013bf57c03a212ff080cb17bbda254636ca59c51154",
+    "bytes": 3393684,
+    "sha256": "6fb0bb0631ccb7346aaed5442e17fe6051b0988c5494ecd08b26189ddad23c64",
     "model": "lift",
     "primitives": 5,
     "authoring_primitives": 5
@@ -542,8 +542,8 @@
   {
     "name": "Tangerine",
     "triangles": 9081,
-    "bytes": 1846988,
-    "sha256": "5d52d94e4bdf13601c24187e50330cd0c2913ae891fe468b39d5df7c733aa647",
+    "bytes": 3987668,
+    "sha256": "de405bca21d9c9900f4ae0d957123273f01524aaad54b9bd69f6d240d381efb6",
     "model": "shell4",
     "primitives": 6,
     "authoring_primitives": 22
@@ -551,8 +551,8 @@
   {
     "name": "Front boot",
     "triangles": 584,
-    "bytes": 514068,
-    "sha256": "ed767fe79803fd111880974520b23ebc94dbb78413b63773349e3414c221b680",
+    "bytes": 1074416,
+    "sha256": "c45aa916951a7b516216c774b2fc1dd24feacc4c9711967868a8cc29742dd1e5",
     "model": "leaf40",
     "primitives": 3,
     "authoring_primitives": 3
@@ -560,8 +560,8 @@
   {
     "name": "Left scissor door",
     "triangles": 519,
-    "bytes": 870336,
-    "sha256": "3fd8d1190f53927fcb5ec6efa56e0ca6d8d6ea8745b59857f12109577cfb552a",
+    "bytes": 2408380,
+    "sha256": "f3097178b013fdcd3bb796b660949966888290549dc20f3982596f4b92f47fb6",
     "model": "leaf41",
     "primitives": 4,
     "authoring_primitives": 9
@@ -569,8 +569,8 @@
   {
     "name": "Right scissor door",
     "triangles": 519,
-    "bytes": 870348,
-    "sha256": "011235d4f19e3338defe4ae5f2be8a071739cb054b33ccde3967597ec3d24d00",
+    "bytes": 2408392,
+    "sha256": "96c38c722dbdbac806756d992d0381758b464b78b5c068551c9247007b18f0ce",
     "model": "leaf42",
     "primitives": 4,
     "authoring_primitives": 9
@@ -578,8 +578,8 @@
   {
     "name": "Engine cover",
     "triangles": 204,
-    "bytes": 507292,
-    "sha256": "f272cdac0133f932fd163dc906a813fa7337d546d7620885b18d3af34d138a32",
+    "bytes": 1067636,
+    "sha256": "0536499d8c821074a5d391b79efdc77d63c39d6fba52b155c98034ea05392b62",
     "model": "leaf43",
     "primitives": 2,
     "authoring_primitives": 6
@@ -587,8 +587,8 @@
   {
     "name": "Top Dog",
     "triangles": 9088,
-    "bytes": 1512760,
-    "sha256": "9f8787c041fe43a65da0f633ef475e9482e6a0c63a55e58ccfef0122f245590b",
+    "bytes": 3057680,
+    "sha256": "3e7470285af7c6357cdd030df1d3d86b917d8def7907a5831b9f5b8d594a3275",
     "model": "frank",
     "primitives": 6,
     "authoring_primitives": 18
@@ -596,8 +596,8 @@
   {
     "name": "Rolled tyre",
     "triangles": 812,
-    "bytes": 894132,
-    "sha256": "d62fd74f980c0302be493717cb55c289eb5d4d684c774768eaecfa81b31c371b",
+    "bytes": 2098304,
+    "sha256": "23e20fdb8a94eb665092f52eb372f41433b142244f078706fe24e43994eff44f",
     "model": "tyre5",
     "primitives": 3,
     "authoring_primitives": 7
@@ -632,8 +632,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 320044,
-    "sha256": "56e81c0ce5b861aa709f7c68e0d7f4ca4114653b4651fe81995e4aa894fd7b87",
+    "bytes": 1297736,
+    "sha256": "225c3ebe7e99f7d4329669909743164c959d1fef03a928515403d4835464d9bc",
     "model": "steer5",
     "primitives": 2,
     "authoring_primitives": 4
@@ -659,8 +659,8 @@
   {
     "name": "Top Dog",
     "triangles": 9411,
-    "bytes": 1536164,
-    "sha256": "5e9220e955ec990dd22b8d83739fb2a7c30744df07d93d28746310738b3ecbbf",
+    "bytes": 3081088,
+    "sha256": "458183312d0e88d6d52b29a4e096431c6638e3dc0f85a078410a33c42ef7b485",
     "model": "shell5",
     "primitives": 6,
     "authoring_primitives": 20
@@ -668,8 +668,8 @@
   {
     "name": "Mustard lid",
     "triangles": 1836,
-    "bytes": 919488,
-    "sha256": "ff956f8f471cf8fc08999ae363bf992c32e3bd81c4d96ca938d65245694633a6",
+    "bytes": 2464420,
+    "sha256": "11e389007375457ce75beb68bbd138b6e88bad8d0efa647f5d96252573e3777d",
     "model": "leaf50",
     "primitives": 3,
     "authoring_primitives": 6

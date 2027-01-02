@@ -508,7 +508,7 @@ pub mod r#guests {
         ::thrum::ModelAsset::new("guests/act7", [-0.0395, -0.026, -0.0385], [0.1799, 0.682, 0.5662]);
     /// guests/alarm.
     pub const ALARM: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("guests/alarm", [-0.754, 0.107, -1.5655], [0.7506, 1.6971, 1.5955]);
+        ::thrum::ModelAsset::new("guests/alarm", [-0.754, 0.107, -1.5655], [0.7506, 1.6971, 1.6395]);
     /// guests/arm0.
     pub const ARM0: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("guests/arm0", [-0.0015, -0.0159, -0.0993], [1.0015, 0.0159, 0.0993]);
