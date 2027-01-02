@@ -34,6 +34,19 @@ def check_signature():
             raise ValueError(f"Stale course sound list in app: {sorted(packaged ^ expected)}")
 
 
+def rig_modules(name):
+    """Use the exact physics sources behind the Mac build during SDK comparisons."""
+    path = ROOT / "tools/rig_sdk.rs"
+    if not (sdk := os.environ.get("FLOOR_IT_ENGINE")):
+        return path
+    engine = Path(sdk).resolve(strict=True)
+    (engine / "crates/thrum-game/src/ride/road.rs").resolve(strict=True)
+    out = OUT / f"{name}-sdk.rs"
+    adapter = path.read_text().replace("../../../thrum-studio/engine/", engine.as_posix() + "/")
+    out.write_text(adapter)
+    return out
+
+
 def compile_tool(name, source, *extra):
     exe = OUT / name
     # Compile against the exact math types already used by the local Thrum build.
@@ -58,7 +71,7 @@ def compile_tool(name, source, *extra):
             "glam=" + str(max(candidates, key=lambda f: f.stat().st_mtime)),
             "--cfg",
             "tracks",
-            "tools/rig_sdk.rs",
+            rig_modules(name),
             "-o",
             sdk,
         ],

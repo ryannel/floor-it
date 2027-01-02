@@ -9227,10 +9227,10 @@ index 0000000..dd799a0
 +}
 diff --git a/crates/thrum-game/src/ride/road.rs b/crates/thrum-game/src/ride/road.rs
 new file mode 100644
-index 0000000..b6f15f9
+index 0000000..7af3b83
 --- /dev/null
 +++ b/crates/thrum-game/src/ride/road.rs
-@@ -0,0 +1,560 @@
+@@ -0,0 +1,618 @@
 +//! Support a cylindrical tread on the upper side of tagged triangles. Mesh construction
 +//! builds a flat bounding volume hierarchy. The per-wheel query does not allocate.
 +
@@ -9475,11 +9475,39 @@ index 0000000..b6f15f9
 +    best: Option<Patch>,
 +}
 +impl Wheel {
++    // At a shared edge two faces can support exactly the same cylinder
++    // height but have different normals and tags. BVH order changes when
++    // geometry is added anywhere in a room. Prefer the face taking more of
++    // the strut load, then the contact nearest the middle of the tread.
++    // Order exact geometric ties without depending on traversal order.
++    fn prefer(&self, face: &Face, point: V, previous: Patch) -> bool {
++        let normal = V::from_array(previous.normal);
++        let middle = |p: V| (p - self.centre).dot(self.right).abs();
++        face.normal
++            .dot(self.axis)
++            .total_cmp(&normal.dot(self.axis))
++            .then_with(|| middle(V::from_array(previous.point)).total_cmp(&middle(point)))
++            .then_with(|| previous.tag.cmp(&face.tag))
++            .then_with(|| {
++                face.normal
++                    .to_array()
++                    .into_iter()
++                    .chain(point.to_array())
++                    .zip(previous.normal.into_iter().chain(previous.point))
++                    .map(|(a, b)| a.total_cmp(&b))
++                    .find(|compare| !compare.is_eq())
++                    .unwrap_or(std::cmp::Ordering::Equal)
++            })
++            .is_gt()
++    }
 +    fn keep(&mut self, face: &Face, point: V, height: f32) {
 +        if height < self.low || height > self.high || !height.is_finite() {
 +            return;
 +        }
-+        if self.best.is_some_and(|p| height <= p.height) {
++        if self
++            .best
++            .is_some_and(|p| height <= p.height && !self.prefer(face, point, p))
++        {
 +            return;
 +        }
 +        self.best = Some(Patch {
@@ -9653,6 +9681,36 @@ index 0000000..b6f15f9
 +    const FORWARD: [f32; 3] = [0., 0., -1.];
 +    fn query(track: &RoadMesh, x: f32, z: f32) -> Option<Patch> {
 +        track.contact([x, 0.5, z], UP, FORWARD, 0.5, 0.4, -0.4..=0.4, |_| true)
++    }
++
++    #[test]
++    fn level_and_bevel_share_a_lip_without_a_change_in_normal_or_material() {
++        let flat = ([[-1., 0., 0.], [1., 0., 0.], [0., 0., -2.]], 7);
++        let slope = ([[1., 0., 0.], [-1., 0., 0.], [0., -0.8, 2.]], 3);
++        let duplicate = (flat.0, 12);
++        let distant = ([[-9., 0., 1.], [-7., 0., 1.], [-8., 0., -1.]], 1);
++        for mut faces in [
++            [slope, flat, duplicate],
++            [duplicate, flat, slope],
++            [duplicate, slope, flat],
++        ] {
++            for count in 0..15 {
++                let mesh =
++                    RoadMesh::new(faces.into_iter().chain(std::iter::repeat_n(distant, count)));
++                let p = query(&mesh, 0., 0.).expect("shared lip");
++                assert_eq!(p.tag, 7);
++                assert!(V::from_array(p.normal).distance(V::Y) < 1e-5);
++                assert!(V::from_array(p.point).length() < 1e-5);
++                faces.reverse();
++            }
++        }
++        let mesh = RoadMesh::new([slope, duplicate, flat]);
++        let bevel = mesh
++            .contact([0., 0.5, 0.], UP, FORWARD, 0.5, 0.4, -0.4..=0.4, |tag| {
++                tag == 3
++            })
++            .expect("the filter still owns material selection");
++        assert_eq!(bevel.tag, 3);
 +    }
 +
 +    #[test]

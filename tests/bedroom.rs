@@ -259,6 +259,14 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
                 driver.drive(&solo, 0).0
             }
         };
+        // Compare equal physics ticks. In solo the camera starts its
+        // four-times run-out as soon as the first seat crosses. In split
+        // screen the other person is still playing in real time. Defer
+        // only that playback clock until the second seat reaches the line.
+        if solo.flagged() {
+            assert!(solo.players[0].finish.is_some());
+            solo.flag_time = pads.flag_time.max(STEP);
+        }
         solo.tick([player, Input::default()]);
         for (total, car) in seconds.iter_mut().zip(&solo.players) {
             if car.burn {
@@ -275,6 +283,10 @@ fn replaying_the_cpu_as_the_second_pad_produces_an_identical_eight_car_race() {
         braking += i32::from(pad.brake > 0.05);
         edge = pad;
         pads.tick([player, pad]);
+        assert_eq!(
+            solo.elapsed, pads.elapsed,
+            "both must be on the same physics tick"
+        );
         for (a, b) in solo.players.iter().zip(pads.players.iter()) {
             assert_eq!(
                 [a.d, a.x, a.speed, a.fuel, a.height, a.stun],

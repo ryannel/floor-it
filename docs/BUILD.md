@@ -76,6 +76,8 @@ For a shorter edit cycle, change a recipe, run its stage and inspect the result 
 
 Run `python3 tools/two_seats.py` with Pillow installed after exporting the app. It sends a matching drive to the keyboard, two simulated pads and both mixed layouts. The two camera regions should agree down to compositing noise. The sound must match exactly. It then pulls the only pad out of P2's hands while P1 uses WASD. A new pad ID must get that car back and produce the same drive as a regular pause. The input plans, images, traces and comparison stay in `target/checks/inputs`. This checks the device path under scripted input. Test keyboard rollover, controller pairing, audio on speakers and the feel of the rumble on the actual machines too.
 
+For an isolated SDK comparison, point `FLOOR_IT_ENGINE` at the engine directory used in that build. The offline driving tools will compile that checkout's ride modules. The normal layout needs no variable.
+
 ### Pillow Fort on 0.18
 
 The first ramp spans the grid. The launch test in [driving.rs](../tests/driving.rs) holds the stick centred until after landing for all six cars, both slots and both boost choices. All 24 starts clear the scenery. Turning remains up to the driver. The same file tests lifting off, braking, recovery and grip through a long slide.
