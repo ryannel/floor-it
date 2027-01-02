@@ -18,7 +18,9 @@ fn trace(r: Race, args: &[String]) {
     let pace: f32 = args[2].parse().unwrap();
     let toy: usize = args[3].parse().unwrap();
     let boost = args.iter().any(|a| a == "boost");
-    let full = boost || args.iter().any(|a| a == "full");
+    let pulse = args.iter().any(|a| a == "pulse");
+    let full = boost || pulse || args.iter().any(|a| a == "full");
+    let clock = args.iter().any(|a| a == "clock");
     let k = if toy < 6 {
         Kit::new(toy)
     } else {
@@ -38,6 +40,12 @@ fn trace(r: Race, args: &[String]) {
         .collect();
     let mut game = r;
     game.kit[0] = k;
+    // A follower testing the last corner sees the same open hinge
+    // as the driver using the banked line in compare().
+    if args.iter().any(|a| a == "open") {
+        game.bridge_clock = 0.5;
+        game.bridge_lap = 0;
+    }
     let mut p = Driver {
         d: start,
         x,
@@ -58,7 +66,8 @@ fn trace(r: Race, args: &[String]) {
     game.players[0] = p;
     let mut i = 0;
     let mut dist = 0.;
-    println!("time,x,z,s,side,along,speed,step,hit,tag,reset,handle,ix,heading");
+    let mut ruler = false;
+    println!("time,x,z,s,side,along,speed,step,hit,tag,reset,handle,ix,heading,ruler,free_floor");
     for tick in 0..(35. / STEP) as u32 {
         let frame = p.frame(w);
         let at = frame.at.with_y(0.);
@@ -85,13 +94,14 @@ fn trace(r: Race, args: &[String]) {
             } else {
                 ((pace - p.speed) * 0.45 + 0.72).clamp(0., 1.)
             },
-            a: boost,
+            a: boost || pulse && (tick as f32 * STEP) < 0.85,
             x: steer,
             ..Default::default()
         };
-        if tick % 6 == 0 || p.contact.count > 0 && tick % 2 == 0 {
+        ruler |= p.shortcut;
+        if clock || tick % 6 == 0 || p.contact.count > 0 && tick % 2 == 0 {
             println!(
-                "{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{tick},{},{},{},{:.2},{i},{:.2}",
+                "{:.4},{:.2},{:.2},{:.4},{:.2},{:.2},{:.2},{tick},{},{},{},{:.2},{i},{:.2},{},{}",
                 tick as f32 * STEP,
                 at.x,
                 at.z,
@@ -103,7 +113,9 @@ fn trace(r: Race, args: &[String]) {
                 p.contact.tag,
                 p.contact.resets,
                 steer,
-                p.yaw
+                p.yaw,
+                u8::from(ruler),
+                u8::from(p.floor.is_some())
             );
         }
         if i + 2 >= line.len()
@@ -118,7 +130,7 @@ fn trace(r: Race, args: &[String]) {
         dist += (p.frame(w).at - at).with_y(0.).length();
         if p.contact.count > 0 && !args.iter().any(|a| a == "follow") {
             println!(
-                "{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{tick},{},{},{},{:.2},{i},{:.2}",
+                "{:.4},{:.2},{:.2},{:.4},{:.2},{:.2},{:.2},{tick},{},{},{},{:.2},{i},{:.2},{},{}",
                 tick as f32 * STEP,
                 at.x,
                 at.z,
@@ -130,7 +142,9 @@ fn trace(r: Race, args: &[String]) {
                 p.contact.tag,
                 p.contact.resets,
                 steer,
-                p.yaw
+                p.yaw,
+                u8::from(ruler),
+                u8::from(p.floor.is_some())
             );
             break;
         }
@@ -144,12 +158,15 @@ fn trace(r: Race, args: &[String]) {
 // Boost column 0 = save it, 1 = hold, 2 = 0.85 s at entry then lift.
 fn compare(base: Race, args: &[String]) {
     let w = base.track();
+    let centred = args.iter().any(|s| s == "centre");
     let starts = if args.first().is_some_and(|s| s == "bedroom") {
         vec![
             (180., 306.),
             (300., 510.),
+            (330., 630.),
             (488., 608.),
             (660., 960.),
+            (960., w.length + 30.),
             (990., w.length + 30.),
         ]
     } else if args.len() >= 2 {
@@ -185,7 +202,7 @@ fn compare(base: Race, args: &[String]) {
             .into_iter()
             .any(|d| start < d && target > d);
         let ruler = start < w.cut_limits().0 && target > w.cut_limits().1;
-        let entry = if fork {
+        let entry = if centred || fork {
             0.
         } else if ruler {
             3.2

@@ -9,12 +9,13 @@ tougher than the driving test in cutlines.rs.
 
 import argparse
 from pathlib import Path
+
 import cv2
 import numpy as np
+from obstacles import FORMAT
+from paths import WAYS
 from scipy.sparse import diags
 from scipy.sparse.csgraph import dijkstra
-from paths import WAYS
-from obstacles import FORMAT
 from shortway import chord, line_at
 
 
@@ -89,40 +90,45 @@ def plan(edges, *, pitch=3.0, radius=0.638, shapes=(), plot=None):
     return w, grid, xz, via, free, closed
 
 
-def routes(edges, spacing=30.0, span=245.0, **config):
+def routes(edges, spacing=30.0, span=245.0, *, pairs=None, **config):
     w, grid, xz, via, free, closed = plan(edges, **config)
     t = np.arange(0.0, w.length, spacing)
     gates = t[w.forks(t) < 0.08]
+    if pairs:
+        gates = np.asarray(sorted({d for pair in pairs for d in pair}), float)
     pts = grid(w.path.at(gates)[:, ::2])[:, ::-1]
     if np.any(closed[tuple(pts.T)]):
         raise ValueError(f"obstacle over mark {gates[closed[tuple(pts.T)] > 0]}")
+
+    def trips(graph, i, d, test):
+        seed = np.ravel_multi_index(pts[i], closed.shape)
+        cost, prev = dijkstra(graph, indices=seed, return_predecessors=True)
+        paths = []
+        for j in test:
+            last = np.ravel_multi_index(pts[j], closed.shape)
+            if not np.isfinite(cost[last]):
+                raise ValueError(f"unreachable from {d:.1f} to {gates[j]:.1f}")
+            ids = [last]
+            while ids[-1] != seed:
+                ids.append(prev[ids[-1]])
+            p = xz(
+                np.column_stack(np.unravel_index(ids[::-1], closed.shape))[..., ::-1]
+            )
+            length = np.linalg.norm(np.diff(p, axis=0), axis=-1).sum()
+            paths.append((length, p))
+        return paths
+
     for i, d in enumerate(gates):
         advance = (gates - d) % w.length
         test = np.where((advance >= 40.0) & (advance <= span))[0]
+        if pairs:
+            test = [j for j in test if (d, gates[j]) in pairs]
         if len(test) == 0:
             continue
 
-        def trips(graph):
-            seed = np.ravel_multi_index(pts[i], closed.shape)
-            cost, prev = dijkstra(graph, indices=seed, return_predecessors=True)
-            paths = []
-            for j in test:
-                last = np.ravel_multi_index(pts[j], closed.shape)
-                if not np.isfinite(cost[last]):
-                    raise ValueError(f"unreachable from {d:.1f} to {gates[j]:.1f}")
-                ids = [last]
-                while ids[-1] != seed:
-                    ids.append(prev[ids[-1]])
-                p = xz(
-                    np.column_stack(np.unravel_index(ids[::-1], closed.shape))[
-                        ..., ::-1
-                    ]
-                )
-                length = np.linalg.norm(np.diff(p, axis=0), axis=-1).sum()
-                paths.append((length, p))
-            return paths
-
-        for j, (fair, route), (direct, line) in zip(test, trips(via), trips(free)):
+        for j, (fair, route), (direct, line) in zip(
+            test, trips(via, i, d, test), trips(free, i, d, test)
+        ):
             yield d, gates[j], fair, direct, line
 
 
