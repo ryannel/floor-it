@@ -59,13 +59,26 @@ def fuselage(a):
     ring = q[::-1]
     # The opening is part of the body topology. The return and the
     # skylight use the same set of lip stations.
-    low = ring.copy()
-    low[:, 1] = 0.367
-    skin(a, leather, [ring, low], True)
-    fan(a, base, low, [0, 0.367, 0.12], Y)
+    # The coaming rolls into a tapered, padded cockpit.  On the port
+    # side +Z across the row and -Y down the wall give the inward +X.
+    def inset(width, length):
+        p = ring.copy()
+        p[:, 0] *= width
+        p[:, 2] = 0.147 + (p[:, 2] - 0.147) * length
+        return p
+
+    lip = inset(0.953, 0.968) - 0.026 * Y
+    foot = inset(0.86, 0.90)
+    foot[:, 1] = 0.434
+    low = inset(0.775, 0.875)
+    low[:, 1] = 0.403
+    skin(a, gun, [ring, lip])
+    skin(a, leather, [lip, foot, low])
+    fan(a, base, low, [0, 0.403, 0.147], Y)
+    tube(a, caramel, lip - 0.013 * Y, 0.006, 4)
     tube(a, chrome, ring + Y * 0.006, 0.022, 6)
     tube(a, rim_black, ring + Y * 0.021, 0.011, 4)
-    lid = a.leaf("bubble", "Bubble canopy", [0, 0.907, 0.639], X, np.deg2rad(64))
+    lid = a.leaf("bubble", "Bubble canopy", [0, 0.918, 0.63], X, np.deg2rad(64))
     tube(lid, gunlight, ring + Y * 0.043, 0.012, 5)
     layers = []
     for t in np.linspace(0.0, pi / 2, 10, endpoint=False):
@@ -77,7 +90,7 @@ def fuselage(a):
     lid.grid(pane, layers)
     fan(lid, pane, layers[-1], [0.0, 1.214, 0.152], Y)
     for s in (-1, 1):
-        a.bar(chrome, [s * 0.03, 0.903, 0.641], [s * 0.104, 0.903, 0.641], 0.014, 8)
+        inset_hinge(a, lid, s * 0.032, Y * 0.012 - Z * 0.011, -Y * 0.017 - Z * 0.008, radius=0.002, half=0.004)
     return ring
 
 
@@ -154,7 +167,7 @@ def fin(a, s):
             ]
         )
         foot = np.array(
-            [s * (0.33 - 0.065 * u), 0.611 + 0.033 * sin(pi * u), 0.261 + 0.877 * u]
+            [s * (0.357 - 0.092 * u), 0.611 + 0.033 * sin(pi * u), 0.261 + 0.877 * u]
         )
         t = 0.079 * (1.0 + u * 0.13)
         profile = []
@@ -189,6 +202,21 @@ def orbit(model):
     from dataclasses import replace
 
     subframe(a, replace(model, exhaust=()))
+    # A shallow keel follows the changing section of the rocket. The
+    # inspection hatch and cooling slots sit between the axle fairings.
+    keel=[]
+    for z in np.linspace(-.786,1.077,19):
+        w=.294-.117*((z-.19)/1.02)**2
+        keel.append([point(z,t,offset) for t,offset in
+                     [(pi+w,.0),(pi+.85*w,.014),(pi,.017),
+                      (pi-.85*w,.014),(pi-w,.0)]])
+    skin(a,gun,keel)
+    chassis.sump(a,[0,.135,.041],.185,.477,.026,iron,fins=5)
+    for z,h in ((-.454,.131),(.493,.131)):
+        chassis.bolt(a,0,h,z,.037,.571)
+    for s in (-1,1):
+        p=[point(z,pi-s*.486,.003) for z in np.linspace(.339,1.024,14)]
+        tube(a,brass,p,.014,5)
     block(a, midnight, (0, 0.293, 0.204), (0.592, 0.208, 1.816), 0.076)
     for z in [model.d.f, model.d.b]:
         for s in (-1, 1):
@@ -219,7 +247,10 @@ def orbit(model):
         )
     stripes(a)
     gauges(a, model, 0.404, 0.119, -0.017)
-    seat(a, [0, 0.476, 0.248], 0.362, 0.463, 0.394, leather, caramel)
+    seat(a, [0, 0.478, 0.300], 0.362, 0.453, 0.322, leather, caramel)
+    pedals(a, model, 0.403, -0.155, 0.84)
+    for s in (-1, 1):
+        a.box(iron, [s * 0.12, 0.418, 0.139], [0.026, 0.038, 0.329])
     # Spun nose cone and lamps mounted into the nickel ring.
     p = np.array([0, 0.397, -1.117])
     turn(

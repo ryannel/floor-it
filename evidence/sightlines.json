@@ -1,0 +1,319 @@
+{
+  "button": {
+    "race": {
+      "floor": 12540,
+      "well 0/-1": 2964,
+      "well 0/1": 2964,
+      "well 1/-1": 2964,
+      "well 1/1": 2964
+    },
+    "rigged": {
+      "floor": 12540,
+      "well 0/-1": 2964,
+      "well 0/1": 2964,
+      "well 1/-1": 2964,
+      "well 1/1": 2964
+    }
+  },
+  "parcel": {
+    "race": {
+      "floor": 9159,
+      "well 0/-1": 2652,
+      "well 0/1": 2652,
+      "well 1/-1": 2652,
+      "well 1/1": 2652
+    },
+    "rigged": {
+      "floor": 9159,
+      "well 0/-1": 2652,
+      "well 0/1": 2652,
+      "well 1/-1": 2652,
+      "well 1/1": 2652
+    }
+  },
+  "comet": {
+    "race": {
+      "floor": 7548
+    },
+    "rigged": {
+      "floor": 7548
+    }
+  },
+  "grape": {
+    "race": {
+      "floor": 11890,
+      "well 0/-1": 4836,
+      "well 0/1": 4836,
+      "well 1/-1": 4836,
+      "well 1/1": 4836
+    },
+    "rigged": {
+      "floor": 11890,
+      "well 0/-1": 4836,
+      "well 0/1": 4836,
+      "well 1/-1": 4836,
+      "well 1/1": 4836
+    }
+  },
+  "tango": {
+    "race": {
+      "floor": 12243,
+      "well 0/-1": 2145,
+      "well 0/1": 2145,
+      "well 1/-1": 2496,
+      "well 1/1": 2496
+    },
+    "rigged": {
+      "floor": 12243,
+      "well 0/-1": 2145,
+      "well 0/1": 2145,
+      "well 1/-1": 2496,
+      "well 1/1": 2496
+    }
+  },
+  "frank": {
+    "race": {
+      "floor": 10528
+    },
+    "rigged": {
+      "floor": 10528
+    }
+  },
+  "skipper": {
+    "race": {
+      "floor": 11020,
+      "well 0/-1": 3783,
+      "well 0/1": 3783,
+      "well 1/-1": 3939,
+      "well 1/1": 3939,
+      "bucket side -1": 336,
+      "bucket side 1": 336
+    },
+    "rigged": {
+      "floor": 11020,
+      "well 0/-1": 3783,
+      "well 0/1": 3783,
+      "well 1/-1": 3939,
+      "well 1/1": 3939,
+      "bucket side -1": 336,
+      "bucket side 1": 336
+    }
+  },
+  "scoops": {
+    "race": {
+      "floor": 4554,
+      "well 0/-1": 2457,
+      "well 0/1": 2457,
+      "well 1/-1": 2457,
+      "well 1/1": 2457,
+      "liner 0/-1": 6072,
+      "liner 0/1": 6072,
+      "liner 1/-1": 6006,
+      "liner 1/1": 6006,
+      "cab floor -1": 504,
+      "counter support -1": 644,
+      "cab floor 1": 504,
+      "counter support 1": 644
+    },
+    "rigged": {
+      "floor": 4554,
+      "well 0/-1": 2457,
+      "well 0/1": 2457,
+      "well 1/-1": 2457,
+      "well 1/1": 2457,
+      "liner 0/-1": 6072,
+      "liner 0/1": 6072,
+      "liner 1/-1": 6006,
+      "liner 1/1": 6006,
+      "cab floor -1": 504,
+      "counter support -1": 644,
+      "cab floor 1": 504,
+      "counter support 1": 644
+    }
+  },
+  "orbit": {
+    "race": {
+      "floor": 6188,
+      "bucket -1/0": 731,
+      "bucket -1/-0.62": 731,
+      "bucket 1/0": 731,
+      "bucket 1/-0.62": 731,
+      "footwell": 1836
+    },
+    "rigged": {
+      "floor": 6188,
+      "bucket -1/0": 731,
+      "bucket -1/-0.62": 731,
+      "bucket 1/0": 731,
+      "bucket 1/-0.62": 731,
+      "footwell": 1836
+    }
+  },
+  "chomp": {
+    "race": {
+      "floor": 5772
+    },
+    "rigged": {
+      "floor": 5772
+    },
+    "doorway": 3360
+  },
+  "cabbie": {
+    "race": {
+      "floor": 9471,
+      "well 0/-1": 2340,
+      "well 0/1": 2340,
+      "well 1/-1": 2379,
+      "well 1/1": 2379,
+      "nose": 1488,
+      "sills": 9021,
+      "tail": 2604,
+      "bench support -1": 192,
+      "bench support 1": 192
+    },
+    "rigged": {
+      "floor": 9471,
+      "well 0/-1": 2340,
+      "well 0/1": 2340,
+      "well 1/-1": 2379,
+      "well 1/1": 2379,
+      "nose": 1488,
+      "sills": 9021,
+      "tail": 2604,
+      "bench support -1": 192,
+      "bench support 1": 192
+    }
+  },
+  "whistle": {
+    "race": {
+      "floor": 4235
+    },
+    "rigged": {
+      "floor": 4235
+    }
+  },
+  "alarm": {
+    "race": {
+      "floor": 9360,
+      "well 0/-1": 2886,
+      "well 0/1": 2886,
+      "well 1/-1": 2652,
+      "well 1/1": 2652,
+      "well 2/-1": 2652,
+      "well 2/1": 2652,
+      "cheek -1": 950,
+      "wing -1": 3225,
+      "cheek 1": 950,
+      "wing 1": 3225
+    },
+    "rigged": {
+      "floor": 9360,
+      "well 0/-1": 2886,
+      "well 0/1": 2886,
+      "well 1/-1": 2652,
+      "well 1/1": 2652,
+      "well 2/-1": 2652,
+      "well 2/1": 2652,
+      "cheek -1": 950,
+      "wing -1": 3225,
+      "cheek 1": 950,
+      "wing 1": 3225
+    }
+  },
+  "static": {
+    "race": {
+      "floor": 4046
+    },
+    "rigged": {
+      "floor": 4046
+    }
+  },
+  "matchstick": {
+    "race": {
+      "floor": 11100
+    },
+    "rigged": {
+      "floor": 11100
+    }
+  },
+  "kickflip": {
+    "race": {
+      "floor": 15400
+    },
+    "rigged": {
+      "floor": 15400
+    }
+  },
+  "dodgem": {
+    "race": {
+      "floor": 19364
+    },
+    "rigged": {
+      "floor": 19364
+    }
+  },
+  "sunset": {
+    "race": {
+      "floor": 9758,
+      "well 0/-1": 2418,
+      "well 0/1": 2418,
+      "well 1/-1": 2457,
+      "well 1/1": 2457,
+      "front floor joint": 1394,
+      "rear floor joint": 1394,
+      "rear door post -1": 203,
+      "bench support -1": 114,
+      "rear door post 1": 203,
+      "bench support 1": 114
+    },
+    "rigged": {
+      "floor": 9758,
+      "well 0/-1": 2418,
+      "well 0/1": 2418,
+      "well 1/-1": 2457,
+      "well 1/1": 2457,
+      "front floor joint": 1394,
+      "rear floor joint": 1394,
+      "rear door post -1": 203,
+      "bench support -1": 114,
+      "rear door post 1": 203,
+      "bench support 1": 114
+    }
+  },
+  "soapbox": {
+    "race": {
+      "floor": 12540
+    },
+    "rigged": {
+      "floor": 12540
+    }
+  },
+  "rally": {
+    "race": {
+      "floor": 9675,
+      "well 0/-1": 2574,
+      "well 0/1": 2574,
+      "well 1/-1": 2613,
+      "well 1/1": 2613,
+      "lamp pocket -1": 2961,
+      "front wing return -1": 510,
+      "rear bulkhead -1": 190,
+      "lamp pocket 1": 2961,
+      "front wing return 1": 510,
+      "rear bulkhead 1": 190
+    },
+    "rigged": {
+      "floor": 9675,
+      "well 0/-1": 2574,
+      "well 0/1": 2574,
+      "well 1/-1": 2613,
+      "well 1/1": 2613,
+      "lamp pocket -1": 2961,
+      "front wing return -1": 510,
+      "rear bulkhead -1": 190,
+      "lamp pocket 1": 2961,
+      "front wing return 1": 510,
+      "rear bulkhead 1": 190
+    }
+  }
+}

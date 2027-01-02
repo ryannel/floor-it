@@ -48,6 +48,7 @@ def swing_test(m, strict):
                 else:
                     wheels.append((str(i), Surface(raw, p)))
     for key, part in parts.items():
+        part.check_mount(base)
         for phase in np.linspace(0, 1, 81 if strict else 15):
             active = part.at(phase)
             contact(key, phase, active, "shell", base)

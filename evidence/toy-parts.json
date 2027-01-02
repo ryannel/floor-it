@@ -1,12 +1,12 @@
 [
   {
     "name": "Button \u2022 No. 8",
-    "triangles": 13555,
-    "bytes": 4418464,
-    "sha256": "be195245b5f1cc328afc41e5b1a022078468f38cab8734ba8668d32a976d9026",
+    "triangles": 12959,
+    "bytes": 4674532,
+    "sha256": "185ce8f2f7b14ed20ade6de562bdb98bb69147827bb7ad37d4ade722b7be3d18",
     "model": "button",
-    "primitives": 8,
-    "authoring_primitives": 24
+    "primitives": 9,
+    "authoring_primitives": 25
   },
   {
     "name": "Rolled tyre",
@@ -73,57 +73,57 @@
   },
   {
     "name": "Button \u2022 No. 8",
-    "triangles": 15087,
-    "bytes": 5628516,
-    "sha256": "b8ffaa7863fc0ff2a21914794b372ac1bf04e344e9f292fb067606f61bb1a670",
+    "triangles": 14777,
+    "bytes": 5902644,
+    "sha256": "b8a50b3a1d1e7f091dbdab1a096078f489b14ba8a86c5e64b826d4e9a332c152",
     "model": "shell0",
-    "primitives": 8,
-    "authoring_primitives": 27
+    "primitives": 9,
+    "authoring_primitives": 28
   },
   {
     "name": "Bonnet",
-    "triangles": 1048,
-    "bytes": 2057896,
-    "sha256": "b64ef9e54a0e174eddfd2df097f4fd6626e394134df57480407839777b41c5a7",
+    "triangles": 816,
+    "bytes": 2047472,
+    "sha256": "301586bce01f505c56c45053b1d11e01809838f8b039c24e7f6fe4493b4f5562",
     "model": "leaf00",
-    "primitives": 4,
-    "authoring_primitives": 4
+    "primitives": 3,
+    "authoring_primitives": 3
   },
   {
     "name": "Left door",
-    "triangles": 645,
-    "bytes": 2367128,
-    "sha256": "f0e70d176f9837cb44e3cbcfd8bfdc013f14032961da0926ba934ed493508cc0",
+    "triangles": 717,
+    "bytes": 2368652,
+    "sha256": "570c6c55892aedc35fdf0d86dc40dea83c8f133552437021be729504473af1b7",
     "model": "leaf01",
     "primitives": 5,
-    "authoring_primitives": 9
+    "authoring_primitives": 10
   },
   {
     "name": "Right door",
-    "triangles": 645,
-    "bytes": 2367116,
-    "sha256": "f6c52447561a14fd44713427c6c5b47cdbd6bd74ecac2800ec78582aba236de6",
+    "triangles": 717,
+    "bytes": 2368636,
+    "sha256": "3fc2149cb6ed71d3a2072f6e3e146b448b653f83b9cb29f1bf7ff843835cab71",
     "model": "leaf02",
     "primitives": 5,
-    "authoring_primitives": 9
+    "authoring_primitives": 10
   },
   {
     "name": "Drop boot",
-    "triangles": 498,
-    "bytes": 2750776,
-    "sha256": "70e26d301f4453e1b8e732278ee92ba524af687841b839e9f25fa391d50f3884",
+    "triangles": 594,
+    "bytes": 2753588,
+    "sha256": "d87f20e577a32e668a4001de5410172392d98146ace0fc86e340dd1076db613c",
     "model": "leaf03",
     "primitives": 4,
-    "authoring_primitives": 6
+    "authoring_primitives": 7
   },
   {
     "name": "Special Delivery",
-    "triangles": 13909,
-    "bytes": 4050236,
-    "sha256": "185811896144b458345875f1a5f181c829a4a06d34beb4f5d2f05f0c8260eb32",
+    "triangles": 13155,
+    "bytes": 4291640,
+    "sha256": "a0068f1fd212edeea41e8b9e21f31c1cad425a357a91220a0745b75a5828ef81",
     "model": "parcel",
-    "primitives": 6,
-    "authoring_primitives": 24
+    "primitives": 7,
+    "authoring_primitives": 25
   },
   {
     "name": "Rolled tyre",
@@ -190,66 +190,66 @@
   },
   {
     "name": "Special Delivery",
-    "triangles": 15462,
-    "bytes": 5175620,
-    "sha256": "5e6e1166b1732c61acc9c2b92fed73e94930357d03a75f492f285700dbf451a0",
+    "triangles": 15066,
+    "bytes": 5440040,
+    "sha256": "06e655535eff36027536720230deb85a02950618e9e9f4b683c175ee52006302",
     "model": "shell1",
-    "primitives": 7,
-    "authoring_primitives": 32
+    "primitives": 8,
+    "authoring_primitives": 33
   },
   {
     "name": "Bonnet",
-    "triangles": 992,
-    "bytes": 989736,
-    "sha256": "368c948542fa6312e5063abe719878f802ba00e5b50cdbaaf3b7726d5dbfbbf7",
+    "triangles": 760,
+    "bytes": 980272,
+    "sha256": "210658c6624389311eea218d6afc266bcba434d6447c03c8841c9e071f470088",
     "model": "leaf10",
-    "primitives": 3,
-    "authoring_primitives": 3
+    "primitives": 2,
+    "authoring_primitives": 2
   },
   {
     "name": "Left door",
-    "triangles": 575,
-    "bytes": 2312196,
-    "sha256": "d569c8344f2a8155bd63e99f4dc23ac3b9d50e25650eb6e7c2941102858888c4",
+    "triangles": 647,
+    "bytes": 2313720,
+    "sha256": "fb9f0cf8c09215b464ea801749e05f443de0498712a9daf1a863383920ebf497",
     "model": "leaf11",
     "primitives": 4,
-    "authoring_primitives": 8
+    "authoring_primitives": 9
   },
   {
     "name": "Right door",
-    "triangles": 575,
-    "bytes": 2312208,
-    "sha256": "487471799d5229d1c6b35ece6dc511c680e6073c25993352bad1d2f7871be202",
+    "triangles": 647,
+    "bytes": 2313724,
+    "sha256": "d5ec89babddfcdc247141c9c1e56bd6cb1bd15a088514be2ee942adddbd54295",
     "model": "leaf12",
+    "primitives": 4,
+    "authoring_primitives": 9
+  },
+  {
+    "name": "Left cargo door",
+    "triangles": 404,
+    "bytes": 2300408,
+    "sha256": "fd10a026dad2f2bf77cc41939f06f96ce00d4bad41bf7e8f965d29ee63f16d7d",
+    "model": "leaf13",
     "primitives": 4,
     "authoring_primitives": 8
   },
   {
-    "name": "Left cargo door",
-    "triangles": 296,
-    "bytes": 2297396,
-    "sha256": "e169b72f39c71b4c9daf0ec3ce82baa5fb689dd4cd7ee78ef8f1ca5bfe19f42b",
-    "model": "leaf13",
-    "primitives": 4,
-    "authoring_primitives": 7
-  },
-  {
     "name": "Right cargo door",
-    "triangles": 296,
-    "bytes": 2297392,
-    "sha256": "e357166d52fdd9c9071c968acb48361519c21b5b7c2dda3276f8c92249e40d17",
+    "triangles": 404,
+    "bytes": 2300400,
+    "sha256": "c390872c0afe65be26a67bc8e94547c7d0ee9d441273b0bd47bd9361b141d33e",
     "model": "leaf14",
     "primitives": 4,
-    "authoring_primitives": 7
+    "authoring_primitives": 8
   },
   {
     "name": "Red Racer",
-    "triangles": 5854,
-    "bytes": 2720740,
-    "sha256": "a69b6278f888ff9e9bc7b04cd237b921a80f603ae54443aea2187f2329f4e8da",
+    "triangles": 6168,
+    "bytes": 3016132,
+    "sha256": "7ce14a1f31d24069a56be7fde900833e6f6a10dc1f0629619000ff8e05a93f5b",
     "model": "comet",
-    "primitives": 6,
-    "authoring_primitives": 14
+    "primitives": 7,
+    "authoring_primitives": 16
   },
   {
     "name": "Rolled tyre",
@@ -316,30 +316,30 @@
   },
   {
     "name": "Red Racer",
-    "triangles": 7873,
-    "bytes": 3839408,
-    "sha256": "a7290bcd249c779eb0c7df4e9810b61dd6cf1a9dd35262d08d2401a84be8fe4e",
+    "triangles": 8235,
+    "bytes": 4137468,
+    "sha256": "7282b3b86e74cc8e1053ff579102f0aaa837c007d96c2707991989d0147fc956",
     "model": "shell2",
-    "primitives": 6,
-    "authoring_primitives": 19
+    "primitives": 7,
+    "authoring_primitives": 20
   },
   {
     "name": "Engine cowling",
-    "triangles": 732,
-    "bytes": 2465420,
-    "sha256": "6dd91e848e944c8f66637d487a30dfcba56b4eef655272dc5dec203697f3c831",
+    "triangles": 812,
+    "bytes": 2464928,
+    "sha256": "68fcb576e4fb7303542ab91ee7351861dcfc34c53ef20ba4c6b861a865e92f3d",
     "model": "leaf20",
-    "primitives": 4,
-    "authoring_primitives": 6
+    "primitives": 5,
+    "authoring_primitives": 5
   },
   {
     "name": "Grape Stomper",
-    "triangles": 10934,
-    "bytes": 3213608,
-    "sha256": "ead0629b6748c4000bac8ec5c9fc4c480ace6e8c0e2d87fd81698c9dc7477965",
+    "triangles": 11310,
+    "bytes": 3507880,
+    "sha256": "b66730b1bbff5c3094689f8e105d67166e4208cf8d7463ace7d76a4795b4b154",
     "model": "grape",
-    "primitives": 6,
-    "authoring_primitives": 21
+    "primitives": 7,
+    "authoring_primitives": 22
   },
   {
     "name": "Rolled tyre",
@@ -406,63 +406,63 @@
   },
   {
     "name": "Grape Stomper",
-    "triangles": 12501,
-    "bytes": 4326088,
-    "sha256": "40ed23c22813346b3a0563da7810f2ceccc6be69b4068db5aea965adfab700a8",
+    "triangles": 12781,
+    "bytes": 4614928,
+    "sha256": "2abe0f6e55cb87a1f1ccff6058f508d43b14171c4ab760f0908840d499aba8fb",
     "model": "shell3",
-    "primitives": 7,
-    "authoring_primitives": 24
+    "primitives": 8,
+    "authoring_primitives": 25
   },
   {
     "name": "Tailgate",
-    "triangles": 212,
-    "bytes": 2375964,
-    "sha256": "407f19adcf2894082ebf35fb00cbb87a6a27e16a091d986cd1f999554f232d5b",
+    "triangles": 308,
+    "bytes": 2378228,
+    "sha256": "057aae6d3c2211d0d8b613be51e2270526bedac99bb8fc286c640cb3cd840c1d",
     "model": "leaf30",
     "primitives": 3,
     "authoring_primitives": 3
   },
   {
     "name": "Bonnet",
-    "triangles": 420,
-    "bytes": 1552300,
-    "sha256": "2ccdc89ed9fd5cb853366bdba0c687372f741eac2b407297dc496ddd1bf9b24b",
+    "triangles": 516,
+    "bytes": 265664,
+    "sha256": "67d9da0103b1d84509affcf68b62c3f71120f99b660d8321617403097926a3a3",
     "model": "leaf31",
-    "primitives": 4,
-    "authoring_primitives": 4
+    "primitives": 3,
+    "authoring_primitives": 3
   },
   {
     "name": "Left door",
-    "triangles": 468,
-    "bytes": 2671956,
-    "sha256": "6a5df53dcda5b5ad4a952d5a0c6031ab4e91349e2208b837ba30fcad93c78cf0",
+    "triangles": 548,
+    "bytes": 2673968,
+    "sha256": "c875012f703151a29a3c9d802af07e65e1dcea2b0b53490fa00a7738ddac6333",
     "model": "leaf32",
     "primitives": 5,
-    "authoring_primitives": 10
+    "authoring_primitives": 11
   },
   {
     "name": "Right door",
-    "triangles": 468,
-    "bytes": 2671964,
-    "sha256": "73a30248c0a96c38b102217e334a3c10da08a5a8998e167b0e83e23975b5780a",
+    "triangles": 548,
+    "bytes": 2673972,
+    "sha256": "e2a5f6436139080d7c7ad1ec6d91afc8fc258a4d7556b66c2e741c85ea5c636f",
     "model": "leaf33",
     "primitives": 5,
-    "authoring_primitives": 10
+    "authoring_primitives": 11
   },
   {
     "name": "Tangerine",
-    "triangles": 7644,
-    "bytes": 3928532,
-    "sha256": "1ab8bce715e995e5403f374fb1f04fd8dc6550d6b700f86c90f1b5cd12d20a7d",
+    "triangles": 9554,
+    "bytes": 4281448,
+    "sha256": "f1e7eb015f261682d3c44c7335f35773fe2a64b1edf5a98e3a5b1db83b0c97f4",
     "model": "tango",
-    "primitives": 6,
-    "authoring_primitives": 20
+    "primitives": 7,
+    "authoring_primitives": 21
   },
   {
     "name": "Rolled tyre",
     "triangles": 812,
     "bytes": 2098256,
-    "sha256": "704feea95c70af1b14b5b2937313defe7e548607f47fab43cf3aa6f4879dc733",
+    "sha256": "4ce8ef9d6b9b391568e38d74f8a7a9ce0461a80bf4467c67a158a908e6a7547d",
     "model": "tyre4",
     "primitives": 3,
     "authoring_primitives": 7
@@ -471,7 +471,7 @@
     "name": "Spring and damper",
     "triangles": 252,
     "bytes": 1299820,
-    "sha256": "d2c67dd43c2a534b0983321c02764311d86d7dd9bf6eaa4fe17621e219b003f9",
+    "sha256": "f0142f90388afa48e19f80bbf4b92056880b0aa6f19944d87d10fd799fe8816f",
     "model": "coil4",
     "primitives": 3,
     "authoring_primitives": 3
@@ -479,8 +479,8 @@
   {
     "name": "Hub carrier",
     "triangles": 68,
-    "bytes": 3200,
-    "sha256": "083610608ae7472ea724ffde595441d4b42211d71528125987374f7d571a4277",
+    "bytes": 3196,
+    "sha256": "edfface3fd494bdbe313f7d029995853b2e398b56e38b6248f0b87cefc7fb3fc",
     "model": "hub4",
     "primitives": 1,
     "authoring_primitives": 1
@@ -489,7 +489,7 @@
     "name": "Wishbone",
     "triangles": 24,
     "bytes": 2060,
-    "sha256": "e57c691d87c075170d37f8f3365eb9097179236e7a32c866fe2cbe8b36b67fc8",
+    "sha256": "fd81624136d406f550f9b8491b7e6bf5f214de4b42052247d4022b4ffc4c679f",
     "model": "arm4",
     "primitives": 1,
     "authoring_primitives": 1
@@ -506,8 +506,8 @@
   {
     "name": "Driving lights",
     "triangles": 72,
-    "bytes": 73916,
-    "sha256": "6ec97bbaa00a7717cd9e561534720906faec9805b262f631165197058beda5aa",
+    "bytes": 73912,
+    "sha256": "3b45b33faffaae69c605377a3bda9fd0be008c4009e2bb45b263e8537a847a9e",
     "model": "head4",
     "primitives": 1,
     "authoring_primitives": 1
@@ -523,75 +523,75 @@
   },
   {
     "name": "Pop-ups",
-    "triangles": 344,
-    "bytes": 3393684,
-    "sha256": "6fb0bb0631ccb7346aaed5442e17fe6051b0988c5494ecd08b26189ddad23c64",
+    "triangles": 332,
+    "bytes": 2358448,
+    "sha256": "6109e67e2c4ca828ac53a9b877d24a6272d6a9bcdc4800bc655fed8d779f1cd7",
     "model": "lift",
-    "primitives": 5,
-    "authoring_primitives": 5
+    "primitives": 4,
+    "authoring_primitives": 4
   },
   {
     "name": "Raised headlamps",
     "triangles": 72,
-    "bytes": 73932,
-    "sha256": "03928f361055f750934ca52857f75be957687c8914fdcbaa50dba604d5dce9d9",
+    "bytes": 73936,
+    "sha256": "5cdf46298f0c53becd839aa63720326a4fddd0cf2854c72a2c2fe5eb2433b0e6",
     "model": "lens4",
     "primitives": 1,
     "authoring_primitives": 1
   },
   {
     "name": "Tangerine",
-    "triangles": 8817,
-    "bytes": 3982476,
-    "sha256": "b20119a85090e7e39abf5f1ef0049b6701dc2c8dbd431c59351596830ce0f0b1",
+    "triangles": 10795,
+    "bytes": 4332020,
+    "sha256": "3e1d09811d399aaa8002f8944fdd2e3bad215e5709f1ff865f1b0745f7734524",
     "model": "shell4",
-    "primitives": 6,
-    "authoring_primitives": 22
+    "primitives": 7,
+    "authoring_primitives": 23
   },
   {
     "name": "Front boot",
-    "triangles": 584,
-    "bytes": 1074836,
-    "sha256": "1fb09523db8586657dd709038b674fd1f5c7a530198df2fa3400b686ec5bfedf",
+    "triangles": 680,
+    "bytes": 1076076,
+    "sha256": "edc0dc35800522070bd3b567440c5f5892b85c9d11285453b3555eb63f2b2da4",
     "model": "leaf40",
-    "primitives": 3,
-    "authoring_primitives": 3
+    "primitives": 2,
+    "authoring_primitives": 2
   },
   {
     "name": "Left scissor door",
-    "triangles": 519,
-    "bytes": 2408380,
-    "sha256": "b2ce66a084e7be3afe1b3dded453f66c985a4084f3cec678bf327ed31d80af64",
+    "triangles": 619,
+    "bytes": 2412276,
+    "sha256": "d01e0ffab5e9326fc77ac56c94e8dd6de1e7f8cd6bcb3a965835bddbc3bd5b6d",
     "model": "leaf41",
     "primitives": 4,
-    "authoring_primitives": 9
+    "authoring_primitives": 10
   },
   {
     "name": "Right scissor door",
-    "triangles": 519,
-    "bytes": 2408392,
-    "sha256": "4abecda1967fad6523e7966ab9c73defebb48ba49623243b1e9ee96eec9706ed",
+    "triangles": 619,
+    "bytes": 2412284,
+    "sha256": "89adfca08bb64c0fcc17f02d60ee394ec29903c73f435b321fdb7dbef4c03d27",
     "model": "leaf42",
     "primitives": 4,
-    "authoring_primitives": 9
+    "authoring_primitives": 10
   },
   {
     "name": "Engine cover",
-    "triangles": 204,
-    "bytes": 1067636,
-    "sha256": "0536499d8c821074a5d391b79efdc77d63c39d6fba52b155c98034ea05392b62",
+    "triangles": 332,
+    "bytes": 1072884,
+    "sha256": "599918c0133d6ea2a6add5e39ab1cdc373545af7307f43157f9047fceaea641e",
     "model": "leaf43",
     "primitives": 2,
     "authoring_primitives": 6
   },
   {
     "name": "Top Dog",
-    "triangles": 9480,
-    "bytes": 3066916,
-    "sha256": "cc05338f0e866e5685ec726ab4a6778a0aafe86f453fb97222e1ef19cde5e312",
+    "triangles": 9708,
+    "bytes": 3361420,
+    "sha256": "6cebf177ecc7e0ae51d57b1ad8f4912755e0fba6ee74a42f130d9c52f1afb967",
     "model": "frank",
-    "primitives": 6,
-    "authoring_primitives": 18
+    "primitives": 7,
+    "authoring_primitives": 20
   },
   {
     "name": "Rolled tyre",
@@ -658,21 +658,21 @@
   },
   {
     "name": "Top Dog",
-    "triangles": 9411,
-    "bytes": 3081280,
-    "sha256": "2828e312bbcea13793c0973367c67fdc39a4215688a6439f48ca1bd3aac23cfd",
+    "triangles": 9687,
+    "bytes": 3378452,
+    "sha256": "de2d29201e54c3d5c7cd230d14ec308f230d529ae0210e1a2b1a4ccc9a090f88",
     "model": "shell5",
-    "primitives": 6,
-    "authoring_primitives": 20
+    "primitives": 7,
+    "authoring_primitives": 21
   },
   {
     "name": "Mustard lid",
-    "triangles": 2228,
-    "bytes": 2473448,
-    "sha256": "1f55e50c1da4ddb9880307d33a6f85d897cd3d045ff3d10921d0aa85876ac820",
+    "triangles": 2308,
+    "bytes": 2475344,
+    "sha256": "18dfa1275de78574fe850d33307ead427b5ce7cff3b55e6799e7fbedbf2a9c4c",
     "model": "leaf50",
     "primitives": 3,
-    "authoring_primitives": 6
+    "authoring_primitives": 5
   },
   {
     "name": "18 tooth wheel",

@@ -4,13 +4,42 @@ from coachwork import *
 from thrum_pipeline.asset.fabrication.hinges import Turn
 
 
+def press_top(a, *, wing=False):
+    """A shallow double curvature under the enamel, with a folded edge."""
+    u, v = np.meshgrid(np.linspace(-1., 1., 13), np.linspace(-1., 1., 9))
+    if wing:
+        # A rounded leading edge and a finer, slightly upturned trailing edge.
+        center = 1.279
+        x = .543 * u
+        z = center + .111 * v
+        y = 1.0192 - .013 * u**2 - .022 * v**2 + .009 * v**3
+        floor = .955 + .009 * v
+        roll = .012
+    else:
+        # Keep the underside on the windscreen rail and the door seals.
+        center = .352
+        x = .373 * u
+        z = center + .256 * v
+        y = .923 - .019 * u**2 - .013 * v**2 - .002 * v
+        floor = np.full_like(y, .849)
+        roll = .013
+    top = np.stack([x,y,z], axis=-1)
+    skin(a,clementine,top,True)
+    lip = edge(top)
+    foot = edge(np.stack([x,floor,z],axis=-1))
+    offset = roll * edge(np.stack([u,np.zeros_like(u),v],axis=-1))
+    skin(a,clementine,[lip,lip+.71*offset-.003*Y,lip+offset-.012*Y,
+                       foot+offset+.009*Y,foot])
+    fan(a,clementine,foot,foot[:-1].mean(axis=0),-Y)
+
+
 def locker(a, p, zs, mask):
     # Punch one aperture between the two headlight buckets. The lamps travel
     # in separate recesses, even if somebody opens both parts simultaneously.
     i, j = zs.index(-1.317), zs.index(-0.66)
     mask[i:j, 8:-8] = False
     cut = p[i : j + 1, 8:-8]
-    hinge = cut[-1, 1] + 0.002 * Y
+    hinge = cut[-1, 1] - 0.005 * Y - 0.004 * Z
     leaf = lid(a, clementine, cut, hinge, X, 60, "bonnet", "Front boot")
     well(a.inside, edge(cut), -0.034 * Y, 0.199, felt, 0.053)
     # A horizontal spare wheel, a tool wrap and retaining strap below the lid.
@@ -51,15 +80,8 @@ def locker(a, p, zs, mask):
     for t in np.arange(6) * pi / 3:
         p = c + 0.079 * Y + (0.052 * cos(t)) * X + (0.052 * sin(t)) * Z
         stud(bay, gunlight, p, Y, 0.011, 0.005, 7)
-    for x in [-0.163, 0.165]:
-        pin(bay, hinge + x * X, X, 0.006, 0.052)
-        bay.box(gun, hinge + x * X + 0.018 * Z - 0.051 * Y, (0.054, 0.103, 0.034))
-        leaf.inside.box(
-            gunlight,
-            hinge + x * X - 0.038 * Y - 0.068 * Z,
-            (0.022, 0.012, 0.104),
-            rot_x(-0.307),
-        )
+    for s in (-1, 1):
+        inset_hinge(a, leaf, s * 0.163, -Z * 0.007, radius=0.002)
     block(bay, wire, [-0.195, 0.25, -0.951], (0.078, 0.093, 0.379), 0.019)
     for z in [-1.052, -0.837]:
         bay.box(leather, [-0.195, 0.254, z], (0.086, 0.098, 0.023))
@@ -77,17 +99,24 @@ def scissor(a, p, zs, mask):
     for s in (-1, 1):
         m = clementine
         key = side_key(s)
-        pivot = np.array([s * 0.635, 0.606, -0.384])
-        # A two-bearing knuckle clears the roof edge before it lifts.
-        # The second axis belongs to the outer end of the first bearing.
+        pivot = np.array([s * 0.579, 0.589, -0.305])
+        # Swing clear of the sill and then lift out past the roof. Canting
+        # the lift axis keeps both rotations inside one recessed socket.
         leaf = a.leaf(
             key,
             key.title() + " scissor door",
             pivot,
-            -X,
+            -X + s * 0.58 * Y,
             np.deg2rad(66),
             pre=Turn(s * Y, np.deg2rad(17), end=0.28),
         )
+        # A ball and stem on the moving door engage a cup in the front jamb.
+        turn(a.inside, gun, pivot, [
+            (-0.011, 0), (-0.011, 0.004), (-0.003, 0.005),
+            (-0.001, 0.005), (-0.001, 0.004), (-0.003, 0.003), (-0.004, 0)
+        ], Z, 9)
+        leaf.inside.ball(iron, pivot, [0.0035] * 3, 10, 6)
+        leaf.inside.bar(gun, pivot, pivot + Z * 0.016, 0.0019, 7)
         normal = X * s
         # Lower shut line, belt fold, shoulder and upswept window sill.
         q = np.array(
@@ -120,7 +149,12 @@ def scissor(a, p, zs, mask):
             return np.vstack([g[0, ::-1], g[1]])
 
         skin(leaf, m, [border(inner), border(q)], s > 0)
-        returned(a, m, border(jamb), -0.085 * normal, s < 0)
+        stop = returned(a, m, border(jamb), -0.085 * normal, s < 0)
+        inner_stop=stop.copy()
+        inner_stop[:5,2]+=.039
+        inner_stop[5:,2]-=.038
+        inner_stop[4:6,1]+=.029
+        skin(a,soot,[stop,inner_stop])
         for side, station in enumerate([i, j]):
             sill = p[station, 4:8] * [s, 1, 1]
             pts = np.vstack([sill[0], (sill[0] + sill[1]) * 0.5, sill[1:]])
@@ -193,22 +227,6 @@ def scissor(a, p, zs, mask):
             leaf, gunlight, [s * 0.639, 0.636, -0.192], X, Y, 0.107, 0.051, 0.021, 0.007
         )
         upholstery(leaf, s, 0.541, 0.415, 0.013, 0.446, 0.223, rim_black)
-        pin(a, pivot, Y, 0.012, 0.042)
-        pin(a, pivot - 0.022 * normal, X, 0.009, 0.038)
-        a.box(
-            iron, pivot - 0.027 * Z - 0.037 * normal - 0.018 * Y, (0.079, 0.042, 0.037)
-        )
-        tube(
-            leaf,
-            gunlight,
-            [
-                pivot + 0.017 * Z + 0.024 * normal,
-                pivot + Z * 0.102 - 0.007 * Y,
-                pivot + Z * 0.124 - 0.046 * normal - 0.031 * Y,
-            ],
-            0.009,
-            7,
-        )
 
 
 def side_intake(a, s, b0, b1, t0, t1):
@@ -296,6 +314,11 @@ def quarterlights(a, s, a0, a1, b0, b1, t0, t1):
         tube(a, m, line, 0.015, 6)
     for line in [[f, top], [top + 0.015 * Y, tail + 0.015 * Y], [tail, rear]]:
         returned(a, m, line, -X * s * 0.055, s < 0)
+    stop=np.array([f,top,tail,rear])-.063*s*X
+    skin(a,soot,[stop + np.array([[0,0,-.016],[0,.024,-.017],
+                                 [0,.024,.036],[0,0,.044]]),
+                 stop + np.array([[0,-.012,.045],[0,-.019,.011],
+                                  [0,-.019,-.017],[0,-.01,-.028]])])
     skin(
         a,
         m,
@@ -383,7 +406,7 @@ def access(a, p, zs, mask):
     skin(a, m, centre[6:])
     # Metal turned down around a slot in the casting. The engine is visible
     # through the louvers. Keep it even in the closed racing LOD.
-    hinge = np.array([0, 0.894, 0.633])
+    hinge = np.array([0, 0.867, 0.646])
     leaf = a.leaf("engine", "Engine cover", hinge, -X, np.deg2rad(63))
     for s in (-1, 1):
         q = np.array(
@@ -398,10 +421,10 @@ def access(a, p, zs, mask):
         skin(leaf, m, [q[:, 0], q[:, 0] - Y * 0.021], flip=s > 0)
         skin(leaf, ink, [q[:, 1], q[:, 1] - Y * 0.021], flip=s < 0)
         skin(leaf, m, q - 0.021 * Y, s > 0)
-        pin(a.inside, hinge + 0.243 * X * s, X, 0.007, 0.054)
-        a.inside.box(
-            gun, hinge + 0.243 * X * s - 0.014 * Z - 0.038 * Y, (0.062, 0.081, 0.017)
-        )
+        # Turn both ends of each louvre rail back to the inner skin.
+        for j in (0, -1):
+            skin(leaf, m, [q[j], q[j] - Y * 0.021], (s < 0) ^ (j == 0))
+        inset_hinge(a, leaf, s * 0.29, Z * 0.011, -Z * 0.015 + Y * 0.012)
     for z in np.linspace(0.683, 1.049, 7):
         y = np.interp(z, profile[:, 0], profile[:, 3])
         # Each blade is a closed stamped strip. Leave a line of sight under

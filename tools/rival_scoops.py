@@ -7,7 +7,7 @@ from rival_press import *
 # cut in its own metal half of the back doors.
 def rear(a, model):
     for s in (-1, 1):
-        p = (s * 0.456, 0.987, 1.281)
+        p = (s * 0.4465, 0.987, 1.2475)
         b = a.leaf(
             "back_" + side_key(s), "Rear " + side_key(s), p, Y * s, np.deg2rad(86)
         )
@@ -27,9 +27,8 @@ def rear(a, model):
         block(b, chrome, [s * 0.119, 0.817, 1.279], (0.155, 0.024, 0.054), 0.013)
         button(b, gunlight, [s * 0.063, 0.792, 1.254], Z, 0.016, 0.026, 8)
         block(b.inside, caramel, [s * 0.21, 0.713, 1.217], (0.259, 0.033, 0.03))
-        hinges(a, s * 0.457, 1.272, [0.514, 1.376])
         for y in (0.514, 1.376):
-            b.box(brass, [s * 0.404, y, 1.263], (0.063, 0.046, 0.017))
+            inset_hinge(a, b, (y - p[1]) * s, -s * X * 0.009, radius=0.002)
         # Fold the jamb around the opening. The centre has no fixed mullion.
         q = np.array(
             [
@@ -55,6 +54,7 @@ def rear(a, model):
         stud(a, vanilla, c - Z * 0.068, Z, 0.091, 0.068, 11)
         lamp(a, c, Z, 0.074, scarlet, 10)
     block(a, vanilla, (0, 0.316, 1.189), (1.091, 0.092, 0.125), 0.023)
+    a.box(soot,[0,.373,1.196],[.893,.048,.036])
     block(a, strawberry, (0, 1.537, 1.199), (0.984, 0.059, 0.127))
     a.box(rim_black, (0, 0.348, 1.122), (0.69, 0.024, 0.185))
     for z in (-1.303, 1.302):
@@ -192,12 +192,16 @@ def sales(a):
         0.016,
         6,
     )
-    b = a.leaf("bell", "Service bell", pivot, -X, 0.42)
+    b = a.leaf("bell", "Service bell", pivot + Y * 0.008, -X, 0.42)
+    stud(b, brass, pivot, Y, 0.014, 0.0015, 8)
+    inset_hinge(a, b, 0, -Y * 0.011, Y * 0.022, radius=0.003, half=0.005, live=True)
     turn(
         b,
         gold,
         pivot,
         [
+            (0., 0.012),
+            (-0.008, 0.021),
             (-0.014, 0.028),
             (0.009, 0.049),
             (0.058, 0.059),
@@ -206,19 +210,26 @@ def sales(a):
             (0.161, 0.108),
             (0.164, 0.084),
             (0.084, 0.045),
+            (0.021, 0.012),
         ],
         -Y,
         15,
     )
     stud(b, brass, pivot, -Y, 0.014, 0.169, 8)
-    button(b, gold, np.array(pivot) - Y * 0.14, -Y, 0.037, 0.051, 9)
+    oval(b, gold, np.array(pivot) - Y * 0.167, (0.037, 0.036, 0.037), n=9, t=5)
     # Pots inside the hatch. Chrome tap and polished brass till.
     block(a, porcelain, (-0.414, 0.81, 0.352), (0.307, 0.228, 0.956))
     for j, m in enumerate([strawberry, vanilla, caramel]):
         t = (-0.407, 0.932, 0.13 + 0.213 * j)
         stud(a, chrome, t, Y, 0.096, 0.014, 10)
         stud(a, m, np.array(t) + Y * 0.014, Y, 0.078, 0.01, 10)
-    block(a, caramel, (0.457, 0.954, 0.473), (0.15, 0.55, 1.129), 0.036)
+    # The shelves sit on the back of the refrigerator. Its feet stand
+    # on the raised liner over the rear wheels and the centre floor.
+    block(a, caramel, (0.457, 0.969, 0.473), (0.15, 0.52, 1.129), 0.036)
+    block(a, walnut, (0.451, 0.529, 0.157), (0.137, 0.384, 0.342), 0.021)
+    block(a, iron, (0.449, 0.671, 0.784), (0.105, 0.087, 0.244), 0.014)
+    for z in (0.054, 0.786):
+        a.box(iron, (0.553, 1.134, z), (0.154, 0.039, 0.05))
     for i, c in enumerate([gold, chrome, mustard, vanilla, strawberry]):
         p = (0.424, 1.18, 0.13 + i * 0.164)
         turn(
@@ -307,8 +318,8 @@ def sales(a):
 
 def wings(a, s, model):
     d = model.d
-    q = arch(a, vanilla, s, d.f, d.r, 0.65, 0.346, 0.016, low=0.251, inner=0.313)
-    rear = arch(a, vanilla, s, d.b, d.r, 0.65, 0.357, 0.016, low=0.251, inner=0.313)
+    q = arch(a, vanilla, s, d, d.f, 0.65, 0.346, 0.016)
+    rear = arch(a, vanilla, s, d, d.b, 0.65, 0.357, 0.016)
     # The forward door goes over the front wheel. The raised bead of the
     # wheel arch belongs to the wing. A continuous lower cut follows that bead.
     bottom = np.vstack((q[9:17], [s * 0.65, 0.318, -0.325], [s * 0.65, 0.318, -0.284]))
@@ -339,7 +350,21 @@ def wings(a, s, model):
     a.box(strawberry, (s * 0.57, 0.273, 0.047), (0.149, 0.067, 0.78))
     reveal = np.vstack((hole[1:, 0][::-1], hole[0], hole[1:, -1]))
     skin(a, soot, [reveal - s * X * 0.033, reveal])
-    pivot = [s * 0.663, 0.89, d.f - 0.002]
+    # The moving door seats on the inner flange, including the curved
+    # portion above the arch. The window closes against three rubber stops.
+    seal = reveal - s * X * 0.039
+    margin = seal.copy()
+    margin[2:-2, 1] += 0.034
+    margin[:, 2] += np.clip((-0.516 - margin[:, 2]) * 0.28, -0.024, 0.024)
+    skin(a, soot, [seal + s * X * 0.007, seal, margin])
+    # Lip follows the radius of the lower door. The flat return at the
+    # end of the sill would leave a triangular opening at the turn.
+    path = bottom - s*.051*X
+    skin(a, soot, [path - .009*Y, path + .042*Y + .038*Z])
+    a.box(soot, (s * 0.527, 1.493, -0.479), (0.035, 0.046, 0.423))
+    for start, end in [(-0.716, -0.663), (-0.286, -0.294)]:
+        a.bar(soot, (s * 0.59, 0.978, start), (s * 0.527, 1.504, end), 0.021, 6)
+    pivot = [s * 0.644, 0.79, d.f + 0.005]
     part = a.leaf(side_key(s), "Cab " + side_key(s), pivot, Y * s, np.deg2rad(63))
     # Offset the hem *up*, including the swept lower corner.
     low = bottom + Y * 0.012
@@ -359,8 +384,8 @@ def wings(a, s, model):
     handles(part, s, [s * 0.647, 0.954, -0.39])
     arm = part.inside
     block(arm, caramel, (s * 0.601, 0.809, -0.487), (0.052, 0.031, 0.194))
-    pin(a, pivot, Y, 0.012, 0.124)
-    pin(a, (s * 0.663, 0.727, d.f - 0.002), Y, 0.012, 0.079)
+    for t in (-0.068, 0.068):
+        inset_hinge(a, part, t, Z * 0.009)
     # Fixed quarter light, distinct from the opening door.
     short = np.array([[s * 0.632, 1.008, -0.989], upright[-1]])
     high = np.array([[s * 0.574, 1.512, -0.808], [s * 0.574, 1.503, -0.673]])
@@ -376,6 +401,11 @@ def wings(a, s, model):
         )
         skin(a, strawberry, p, s > 0)
         skin(a, caramel, p - X * s * 0.036, s < 0)
+
+    # Inner door cards extend to the turned-under sill, behind the
+    # painted panels and serving counter.
+    a.box(caramel, (s*0.609, 0.595, 0.068), (0.029, 0.654, 0.692))
+    a.box(caramel, (s*0.605, 0.804, 0.773), (0.035, 0.227, 0.732))
 
     if s < 0:
         plank(-0.284, -0.146)
@@ -465,11 +495,27 @@ def scoops(model):
     subframe(a, model)
     for s in (-1, 1):
         wings(a, s, model)
-        seat(a, [s * 0.249, 0.725, -0.347], 0.423, 0.45, 0.37, caramel, mustard, False)
-        a.box(base, (s * 0.25, 0.655, -0.466), (0.425, 0.075, 0.402))
-        a.box(leather, (s * 0.203, 0.487, 0.79), (0.254, 0.327, 0.573))
-    a.box(iron, (0, 0.294, 0.009), (0.599, 0.078, 2.434))
-    a.box(iron, (0, 0.29, 0.02), (1.151, 0.079, 0.676))
+        seat(a, [s * 0.254, 0.756, -0.305], 0.423, 0.45, 0.309, caramel, mustard, False)
+        a.box(base, (s * 0.25, 0.654, -0.425), (0.389, 0.091, 0.331))
+        a.box(iron, (s * 0.25, 0.465, -0.293), (0.268, 0.299, 0.098))
+    # The two axles pass under a narrow raised centre aisle. Broad floor
+    # sections tie the steps to the wheel arches and both bumper returns.
+    a.box(iron, (0, 0.301, 0.009), (0.234, 0.089, 2.434))
+    for z, length, width in [(-1.156, 0.176, 1.21), (0.026, 0.80, 1.217), (1.171, 0.059, 1.158)]:
+        a.box(iron, (0, 0.288, z), (width, 0.071, length))
+    a.box(leather, (0, 0.35, 0.016), (0.235, 0.025, 2.346))
+    a.box(leather, (0, 0.338, 0.03), (1.194, 0.033, 0.794))
+    block(a, caramel, (0, 0.723, -0.799), (1.121, 0.031, 0.357), 0.014)
+    chassis.backbone(a, model.d, .183, .175)
+    chassis.sump(a,[0,.182,-.453],.216,.32,.034,fins=4)
+    chassis.muffler(a,model.exhaust[0],[.082,.182,.332],width=.095)
+    for s in (-1,1):
+        a.box(chassis.zinc,[.319*s,.257,.027],[.187,.061,.771])
+        chassis.bolt(a,s*.321,.225,.303,.028,s*.73)
+        chassis.bolt(a,s*.321,.225,-.262,.028,s*.47)
+    pedals(a, model, 0.738, -0.817, 0.81)
+    # The dash is bolted to a folded firewall over the cab-over engine.
+    block(a, leather, (0, 0.825, -0.933), (0.978, 0.251, 0.09), 0.038)
     gauges(a, model, 1.163, 0.226, 0.003)
     front(a, model)
     rear(a, model)

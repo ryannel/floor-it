@@ -89,6 +89,11 @@ def endglass(a,top,front):
         tube(a,blue,far,.011,5)
         tube(a,inkline,near+.003*Y,.008,4)
         skin(a,leather,[near-s*sign*.017*X,far-s*sign*.017*X],sign<0)
+        # A flush window closes against the sloping return on the
+        # A/C post. Keep the seal inboard of the door's swept corner.
+        n=s*sign*X
+        rebate=far-.085*n
+        skin(a,soot,[far,rebate,rebate-s*.091*Z])
         high=top[:,0 if s*sign>0 else -1]
         seg=(high[:4] if front else high[-4:][::-1])
         fan(a,blue,np.array([*seg,far[-1],near[-1]]),.55*far[-1]+.45*near[-1],s*sign*X)
@@ -167,18 +172,12 @@ def arch_roll(a,m,s,z0):
     arc1,arc2,arc3,arc4=q
     skin(a,blue,q,s>0)
     skin(a,black,[arc0,arc1],s>0)
-    inner=arc0.copy()
-    inner[:,0]=s*.304
-    skin(a,base,[inner,arc0],s>0)
-    flange=np.array(inner)
-    flange[:,1]=.266
-    flange[:,0]=s*.273
-    skin(a,base,[flange,inner],s>0)
+    wheelhouse(a,m.d,s,z0,arc0,.201,depth=.237,top=.695,trim=carpet)
     for i,sign in [(0,-1),(-1,1)]:
         curved=q[:,i]
         tail=curved.copy()
         tail[:,1]=.196 if (z0>0)==(sign==1) else .18
-        skin(a,blue,[curved,tail],(s*sign)>0)
+        skin(a,blue,[curved,tail],s*sign<0)
         # Flexible red mudguard just behind the tread.
     flap_z=z0+.367
     block(a,wire,[s*.589,.212,flap_z],[.206,.291,.025],.013,rot_x(-.135))
@@ -219,8 +218,11 @@ def doors(a,m,s):
         else:
             bot.extend([[.626*s,.27,z] for z in (-.123,far-.038,far)])
         part=a.leaf(('rear_' if j else '')+side_key(s),('Rear ' if j else 'Front ')+side_key(s),
-                    [s*.654,.583,near-.014],s*Y,np.deg2rad(63 if j==0 else 56))
+                    [s*.630,.519,near-.008],s*Y,np.deg2rad(63 if j==0 else 56))
         q=panel(part,s,bot)
+        if j==1:
+            shut=q[:,-1]-.108*s*X
+            skin(a,soot,[shut-.029*Z,shut+.061*Z])
         graphics(part,s,j)
         windowed(part,s,q,j)
         # Recessed plastic handles, keyed on both doors.
@@ -235,10 +237,11 @@ def doors(a,m,s):
             tube(part,black,[[s*.552,.8,-.321],[s*.587,.857,-.277],p],.023,7)
             block(part,blue,p,[.146,.118,.139],.051,rot_y(s*-.099))
             badge(part,inkline,p+Z*.061,X,Y,.118,.085,.023,.01)
-        for y in (.402,.671):
-            pin(a,[s*.566,y,near-.033],Y,.011,.078)
+        # Reach the recessed A/B post through the gap between the doors.
+        for t in (-.069,.069):
+            inset_hinge(a,part,t,Z*.012,-s*X*.116-(0 if j else .019)*Z)
         mid=-.082 if not j else .362
-        block(part.inside,black,[s*.574,.519,mid],[.05,.289,.426 if not j else .18],.021)
+        door_card(part,q,s,black,[s*.574,.519,mid],[.05,.289,.426 if not j else .18],.021)
         block(part.inside,wire,[s*.541,.533,mid],[.023,.036,.154],.015)
     # A rolled sill and black return behind the lower seam.
     zs=[zf-.003,A-.004,B,zr-.001]
@@ -249,20 +252,14 @@ def doors(a,m,s):
     fore=panel(a,s,[*front,[s*.648,.278,A-.005]],fixed=True)
     # The small crescent between the rolling rear arch and the moving door.
     sub=rear[rear[:,2]<C+.031]
-    skin(a,black,[sub-s*.054*X,sub-s*.054*X+Y*.014],s>0)
+    stop=sub-s*.092*X
+    skin(a,soot,[sub,stop,stop+Y*.046-.036*Z])
+    # Close the corner where the curved heel of the door meets the
+    # straight pillar. Leave the wing return below it clear for the tyre.
+    a.box(black,[.536*s,.683,C-.019],[.034,.058,.068])
     c=np.array([s*.656,np.interp(C+.006,rear[:,2],rear[:,1]),C+.006])
     back=panel(a,s,[c,*rear[rear[:,2]>C+.01]],fixed=True)
-    # End faces wrap around to meet the headlamp and tail lamp reveals.
-    for sign,arc in [(1,rear)]:
-        z=arc[0 if sign<0 else -1,2]
-        outer=np.array([[[s*x,y,z+sign*d] for x,y,d in row] for row in [
-          [(.649,.263,.0),(.654,.39,.0),(.618,.594,.0),(.548,.701,.0)],
-          [(.602,.234,.135),(.646,.411,.096),(.592,.574,.11),(.526,.684,.091)],
-          [(.547,.28,.198),(.571,.409,.184),(.53,.585,.187),(.47,.661,.174)]]])
-        if sign>0:
-            outer[:,:,1]+=[.048,.079,.145,.143]
-            outer[:,:,2]-=np.array([.0,.019,.022])[:,None]
-        skin(a,blue,r.form(outer,"side",.048),s!=sign)
+    # The rear quarter terminates on the same section used by the lamp pressing.
     for sign,arc in [(-1,front),(1,rear)]:
         end=arc[0 if sign<0 else -1]
         q=np.array([[end,end+sign*.012*Z],[end-.096*Y,end-.096*Y+sign*.013*Z]])
@@ -270,7 +267,7 @@ def doors(a,m,s):
     # Amber indicator just ahead of the A post.
     lamp(a,[s*.621,.674,-.478],s*X,.031,amber,9)
 
-    return (fore[-1],fore[:,0]), back[-1]
+    return (fore[-1],fore[:,0]), (back[-1],back[:,-1])
 
 def join_deck(a,inside,outside,s,*,full=False):
     """Match the two polylines without duplicating any point on the moving skin."""
@@ -302,7 +299,9 @@ def front_deck(a,feet,post):
     skin(a,blue,q[:2])
     skin(a,blue,q[-2:])
     hole=q[1:-1]
-    lid0=lid(a,blue,hole,(0,.867,-.526),X,61)
+    lid0=lid(a,blue,hole,(0,.845,-.529),X,61)
+    for s in (-1,1):
+        inset_hinge(a,lid0,s*.029,-Z*.008,radius=.0018)
     lip=edge(hole)
     p=lip-.039*Y
     lower=p.copy()
@@ -324,8 +323,12 @@ def front_deck(a,feet,post):
             [s*.242,.684,-.966],[s*.202,.627,-1.052],[s*.146,.604,-1.044]],.026,7)
         stud(bay,chrome,[s*.242,.66,-.943],Y,.03,.021,8)
     block(bay,gun,[0,.552,-1.226],[.468,.161,.076],.021)
+    for s in (-1,1):
+        bay.box(iron,[s*.157,.449,-1.221],[.041,.124,.047])
+    tube(bay,ink,[[.146,.594,-1.053],[.166,.613,-1.127],
+                  [.166,.613,-1.206]],.019,7)
     bay.box(iron,[0,.64,-1.22],[.413,.027,.059])
-    stud(bay,brass,[.11,.657,-1.219],Y,.029,.018,8)
+    stud(bay,brass,[.11,.651,-1.219],Y,.029,.024,8)
     # Curved inlet. The high spot of the scoop is behind the lip. The
     # sides are part of the bonnet and run back down to the pressed surface.
     scoop=[]
@@ -376,6 +379,9 @@ def fascia(a,sign,levels,metal=blue):
                  [0.,.013,.051,.094,.156,.285,.454,.681,1.])
         q.append(np.c_[w*u,y+u*0,z-sign*t*depths])
     q=r.end(q,sign,.02)
+    if sign<0:
+        # Stop just ahead of the wheel arch so the side return faces out.
+        q[:,[0,-1],2]=np.minimum(q[:,[0,-1],2],-1.196)
     skin(a,metal,q,sign>0)
     return q
 
@@ -385,6 +391,13 @@ def eyes(a,face):
         (.178,-1.514,.652,.333),(.207,-1.454,.649,.269),(.232,-1.434,.649,.25),
         (.351,-1.436,.666,.251),(.384,-1.479,.679,.295),(.426,-1.49,.674,.305),
         (.451,-1.481,.658,.295),(.472,-1.411,.649,.23)])
+    # Roll the lower edge back under the stone guard. The two outer
+    # corners tuck in before the front tyres at full steering lock.
+    fold=q[0].copy()
+    fold[:,0]*=.884
+    fold[:,1]=.159
+    fold[:,2]+=.146-.137*(q[0,:,0]/.614)**4
+    skin(a,blue,[q[0],fold],True)
     # The indicator lens rolls round the corner, into a pressed recess.
     def lens_return(grid):
         x=np.abs(grid[:,0])
@@ -405,8 +418,12 @@ def eyes(a,face):
         h[:-1]+=Y*.012+s*X*.009
         skin(a,blue,[q0,h,q1],s<0)
         # Back the opening at the upper and lower leading edges.
-        sidewall=np.vstack([q[4:,0 if s>0 else -1],lampwall[:,0 if s>0 else -1],h[0]])
-        skin(a,blue,[sidewall,np.array([np.array([np.interp(p[1],endpoint[:,1],endpoint[:,0]),p[1],-1.177]) for p in sidewall])],s>0)
+        sidewall=np.vstack([q[:,0 if s>0 else -1],lampwall[:,0 if s>0 else -1],h[0]])
+        heel=endpoint[0].copy()
+        heel[1]=.18
+        join_returns(a,blue,sidewall,np.vstack([heel,endpoint]),s<0)
+        corner=np.array([sidewall[0],fold[0 if s>0 else -1],heel])
+        fan(a,blue,corner,corner.mean(axis=0),unit(.37*s*X-Y+.41*Z))
     # Cast a mesh grille inside the lower lip.
     badge(a,inkline,[0,.297,-1.449],-X,Y,.616,.217,.048,.011)
     for k in range(-5,6):
@@ -427,9 +444,12 @@ def eyes(a,face):
         stud(bezel,clear,p+n*.047+h*s*.039,n,.044,.008,10)
         badge(bezel,amber,p+n*.041-h*s*.093,h,Y,.062,.123,.023,.009)
         a.join(bend(bezel,Z,lens_return))
-        p=np.array([.489*s,.301,-1.383])
+        p=np.array([.489*s,.301,-1.424])
         h=unit(-X-s*.401*Z)
         n=unit(np.cross(h,Y))
+        # Set the cup on the exact tangent of its bezel. Mirroring it like
+        # a rear light rotates the outer corner right through the lens.
+        block(a,inkline,p-n*.05,[.229,.136,.105],.019,np.array([h,Y,n]))
         badge(a,inkline,p,h,Y,.246,.142,.024,.021)
         badge(a,brass,p+n*.021+Y*.016,h,Y,.228,.088,.022,.011)
         badge(a,amber,p+n*.032+Y*.016,h,Y,.192,.07,.017,.009)
@@ -458,7 +478,9 @@ def tail(a,haunch,post):
     q[2:6]=r.form(q[2:6],"roof",.025)
     q[6:]=r.end(q[6:],1,.025)
     skin(a,blue,q[:2])
-    boot=a.leaf("boot","Boot",[0,.91,1.14],-X,np.deg2rad(57))
+    boot=a.leaf("boot","Boot",[0,.891,1.154],-X,np.deg2rad(57))
+    for s in (-1,1):
+        inset_hinge(a,boot,s*.054,Z*.008,radius=.0018)
     # A single bent sheet, including the underside of the aerofoil.
     cover=inset_grid(q[1:],.009)
     # Bend the edge upwards for the top of each light cluster. A purely
@@ -473,6 +495,7 @@ def tail(a,haunch,post):
     skin(boot,blue,[edge(inner),edge(cover)])
     tube(boot,blue,cover[6],.009,6)
     stud(boot,gunlight,[.211,.612,1.463],Z,.017,.024,8)
+    decks={}
     for s,ix in [(1,0),(-1,-1)]:
         p=np.array([[[s*x,y,z] for z in span] for x,y,span in
                      [(.401,.856,(1.181,1.391)),(.438,.914,(1.215,1.431)),
@@ -481,21 +504,23 @@ def tail(a,haunch,post):
         jamb(boot,blue,p if s<0 else p[:,::-1],s*X,.057,False)
         skin(boot,blue,p-s*.057*X,s<0)
         tube(boot,blue,p[:,0]-s*.026*X,.027,6)
-        outside=haunch[s]
+        outside,_=haunch[s]
         side=q[:,ix]
-        road=np.array([*outside,[s*.555,.8,1.353],[s*.502,.761,1.427]])
-        join_deck(a,side[:8],road,s,full=False)
-        catch=side[7:].copy()
-        catch[:,0]=s*.506
-        catch[:,2]=1.406
-        skin(a,blue,[side[7:],catch],s>0)
+        road=np.array([*outside,[s*.554,.802,1.345],[s*.507,.761,1.437]])
+        decks[s]=join_deck(a,side[:8],road,s,full=False)
     block(boot,blue,[0,1.086,1.403],[.923,.063,.186],.03,rot_x(-.157))
     # Retain a luggage well and the hydraulic latches on the car.
     lip=edge(q[1:])
     c=lip.copy()
     c[:,1]-=.041
     c[:,2]-=np.clip((lip[:,2]-1.313)*.415,0,.06)
-    skin(a,inkline,[c,lip])
+    skin(a,soot,[c,lip])
+    # Continuous boot seal under the acute corner above each lamp.
+    inset=c.copy()
+    inset[:,0]*=.871
+    inset[:,1]=.669+.746*(inset[:,1]-.669)
+    inset[:,2]-=.019
+    skin(a,soot,[c,inset])
     low=c.copy()
     low[:,0]*=.58
     low[:,1]=.548
@@ -506,14 +531,68 @@ def tail(a,haunch,post):
         (.284,1.493,.651,.214),(.33,1.485,.654,.208),(.434,1.534,.658,.256),
         (.475,1.528,.645,.251),(.493,1.511,.632,.241),(.531,1.466,.616,.196)])
     chip(a,surf[5],847,27,.005,Z)
-    block(a,blue,[0,.514,1.389],[1.024,.056,.153],.02)
+    # Rolled landing under the opening. The fixed press joins the bumper
+    # right across its crown, including the return beneath the boot seal.
+    bottom = surf[-1]
+    landing=bottom[7:10].copy()
+    landing[:,1]=.548
+    landing[:,2]=1.441
+    skin(a,blue,[bottom[7:10],landing],True)
+    skin(a,inkline,[landing,landing-.061*Z],True)
+    for s,ix in [(1,0),(-1,-1)]:
+        side=q[7:,ix]
+        deck=decks[s]
+        apron=surf[:,::s]
+        # Trace from the edge of the lid to the outer corner. The outer
+        # lip curls forward around the end of the cluster. Both edges of
+        # the panel share the actual vertices of the surrounding metal.
+        shelf=apron[-1,7::-1]
+        top=deck[-1,::-1]
+        crown=np.vstack([np.linspace(top[0],top[1],4),np.linspace(top[1],top[2],5)[1:]])
+        rows=[crown]
+        for j,p in enumerate(side[1:],1):
+            t=np.clip((.774-p[1])/.227,0,1)
+            end=np.array([s*(.569+.047*t),p[1],1.312-.027*t])
+            u=np.array([0.,.157,.389,.591,.768,.923,.981,1.])
+            row=p+(end-p)*u[:,None]
+            row[:,2]+=(p[2]-end[2])*(u-u**4)
+            row[:,2]-=.026*4*u*(1-u)
+            rows.append(row)
+        panel=np.array([*rows,shelf])
+        skin(a,blue,panel,s>0)
+        skin(a,inkline,panel-s*.017*X-.026*Z,s<0)
+        # Match the return along the corner to the rear wheel flare.
+        flank=haunch[s][1]
+        outer=np.vstack([apron[:-1,0],panel[::-1,-1]])
+        rail=deck[deck[:,0,2]>flank[-1,2],0]
+        path=np.vstack([flank,rail])
+        u=np.linspace(0,1,len(outer))
+        front=np.stack([np.interp(u,np.linspace(0,1,len(flank)),c0) for c0 in flank.T],axis=1)
+        mid=.57*front+.43*outer
+        mid[:,0]+=.009*s
+        # Roll the metal down the outside of the quarter before the lamp
+        # recess. Its upper edge sits below the deck, clear of the boot.
+        mid[-1]+=.02*s*X-.029*Y
+        skin(a,blue,[front,mid,outer],s<0)
+        if len(rail):
+            cap=np.vstack([path[len(flank)-1:],mid[-1]])
+            crown=rail[np.argmin(abs(rail[:,2]-mid[-1,2]))]
+            fan(a,blue,cap,.6*mid[-1]+.4*crown,unit(s*X+.18*Y+.17*Z))
+        # Under the rolled lip the rubber stop joins the pressed sill.
+        foot=np.array([side[-1],landing[0 if s==1 else -1],shelf[0]])
+        fan(a,blue,foot,foot.mean(axis=0),Z)
+    block(a,blue,[0,.356,1.491],[.387,.143,.079],.024)
     badge(a,slate,[0,.356,1.523],X,Y,.385,.143,.024,.01)
     decal(a,label("BLUE 27",0x13182A,0xF5C22A),[0,.356,1.535],X*.35,Y*.108)
     for s in (-1,1):
-        p=np.array([s*.454,.634,1.422])
+        p=np.array([s*.439,.644,1.431])
         h=unit(X-s*.397*Z)
         n=unit(np.cross(h,Y))
-        badge(a,inkline,p,h,Y,.29,.198,.049,.029)
+        # A pressed back for the socket and its wiring under the boot
+        # return. The curved gasket sits forward of the moving lip.
+        block(a,inkline,[s*.349,.67,1.376],[.203,.19,.054],.021)
+        block(a,inkline,p-n*.025,[.283,.19,.076],.033,rot_y(.378*s))
+        badge(a,black,p,h,Y,.292,.205,.048,.029)
         badge(a,scarlet,p+n*.031+Y*.044,h,Y,.269,.094,.028,.014)
         badge(a,amber,p+n*.031-Y*.047+s*h*.047,h,Y,.165,.072,.013,.013)
         badge(a,clear,p+n*.031-Y*.047-s*h*.089,h,Y,.092,.072,.016,.009)
@@ -544,12 +623,34 @@ def rally(m):
         graphics(a,s,2)
     a.box(base,[0,.218,.041],[1.142,.087,.85])
     a.box(base,[0,.202,.018],[.524,.083,2.638])
+    # Blue Streak has a broad front stone guard and a louvred rear diffuser.
+    chassis.pan(a,[(-1.378,.316,.163,.188),(-1.318,.481,.174,.206),
+                   (-1.261,.574,.18,.196),(-1.135,.632,.174,.196)])
+    chassis.pan(a,[(-.478,.622,.166,.181),(.572,.622,.166,.181)])
+    chassis.pan(a,[(1.222,.63,.172,.201),(1.321,.622,.19,.207),
+                   (1.395,.577,.207,.242),(1.449,.47,.216,.257)])
+    chassis.touring(a,m.d,.1605,.266,.331,m.exhaust[0])
+    # A vented alloy shield protects the radiator on landings. Fold the
+    # outboard rails and tie the rear fins together under the differential.
+    chassis.shield(a,.127,-1.385,-.942,.347,vents=4)
+    chassis.flutes(a,.166,.043,.907,.364,count=2,step=.095,metal=iron)
+    chassis.sump(a,[0,.162,1.129],.397,.297,.036,iron,fins=3)
+    for s in (-1,1):
+        for z in (-.324,.405):
+            chassis.bolt(a,.541*s,.167,z,.024,s*.48)
+    for x in [-.384,-.192,0.,.192,.384]:
+        a.box(iron,[x,.175,1.321],[.019,.103,.19],rot_x(-.213))
     a.box(leather,[0,.506,-.385],[1.081,.508,.044])
-    a.box(leather,[0,.672,.912],[.818,.311,.083])
+    # The bulkhead dips between the tubs, with a full-width shoulder
+    # carrying the parcel shelf above both spring seats.
+    a.box(leather,[0,.605,.912],[.457,.197,.083])
+    a.box(leather,[0,.762,.912],[.818,.131,.083])
     a.box(carpet,[0,.784,.935],[.923,.037,.348])
     roll_cage(a)
     gauges(a,m,.85,.153,.015)
+    pedals(a,m,.348,-.29,1.04)
     for s in (-1,1):
+        a.box(felt,[s*.229,.303,.002],[.391,.093,.691])
         seat(a,[s*.214,.422,.142],.347,.676,.34,leather,black,False)
         for t in (-1,1):
             block(a,wire,[s*.214+.058*t,.887,.189],[.036,.301,.023],.01,rot_x(.23))

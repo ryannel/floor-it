@@ -56,7 +56,7 @@ def horn(a, c, axis, length, width, mat=tooth):
 
 
 def jaw(a):
-    pivot = [0.0, 1.13, -0.769]
+    pivot = [0.0, 1.13, -0.722]
     j = a.leaf("jaw", "Dinosaur jaw", pivot, -X, np.deg2rad(10.0))
     # Mandible. The moving half ends before the kingpin. Stagger the
     # lower fangs relative to the upper to allow a complete bite.
@@ -106,7 +106,9 @@ def jaw(a):
                 0.104,
                 0.0495,
             )
-        stud(j, gold, [s * 0.328, 1.124, -0.792], s * X, 0.041, 0.039, 8)
+        # Seat the jaw behind the cheek, between the mandible and neck.
+        inset_hinge(a, j, s * 0.16, -Z * 0.029, Z * 0.037,
+                    radius=0.007, half=0.023, live=True)
 
 
 def snout(a, model):
@@ -186,11 +188,11 @@ def snout(a, model):
 def claws(a, s):
     t = np.array(
         [
-            [0.33, 1.275, -0.168],
-            [0.599, 1.237, -0.201],
-            [0.683, 1.202, -0.243],
-            [0.668, 1.311, -0.382],
-            [0.601, 1.353, -0.494],
+            [0.33, 1.275, -0.612],
+            [0.599, 1.237, -0.623],
+            [0.683, 1.202, -0.671],
+            [0.668, 1.311, -0.81],
+            [0.601, 1.353, -0.922],
         ]
     )
     t[:, 0] *= s
@@ -306,26 +308,106 @@ def tail(a):
     return a
 
 
+def cab_door(a, s):
+    # The green waist, tapered glass and inner card share a single pivot.
+    # The arm grows out of the pillar ahead of the opening.
+    pivot = np.array([s * 0.462, 1.429, -0.526])
+    leaf = a.leaf(side_key(s), "Cab " + side_key(s), pivot, Y * s, np.deg2rad(74))
+    for station in (-0.072, 0.072):
+        inset_hinge(a, leaf, station, Z * 0.021 - s * X * 0.004,
+                    -Z * 0.031 - s * X * 0.014)
+    panel = np.array([
+        [[s * x, y, z] for z in (-0.518, -0.411, -0.211, -0.08)]
+        for x, y in [(0.464, 1.296), (0.478, 1.329), (0.477, 1.488),
+                     (0.469, 1.516), (0.455, 1.537)]
+    ])
+    panel[:, -1, 0] -= s * 0.014
+    head = np.array([[s * 0.366, 1.853, -0.454], [s * 0.36, 1.853, -0.133]])
+    skin(leaf, hide, panel, s > 0)
+    jamb(leaf, dino, panel[:, ::-s], X * s, 0.023, False)
+    skin(leaf, leather, panel - X * s * 0.023, s < 0)
+    pane_side(leaf, dino, s, panel[-1], head, 0.021, 0.024, 0.022)
+    handles(leaf, s, [s * 0.47, 1.467, -0.168], 0.104)
+    # A loop handle has clearance behind the grip and a foot at each end.
+    tube(leaf.inside, mustard, [[s*x, 1.41, z] for x,z in (
+        (.459,-.35), (.425,-.347), (.413,-.331),
+        (.413,-.201), (.425,-.185), (.459,-.182))], .014, 7)
+    for z in (-.35,-.182):
+        stud(leaf.inside, gunlight, [s*.457,1.41,z], -s*X,.022,.012,7)
+
+    # Recessed weatherstrip around all four sides. The opening is clear
+    # right down to the painted sill between the two footholds.
+    gasket = np.array([
+        [0.316, 1.865, -0.476], [0.42, 1.537, -0.532], [0.425, 1.285, -0.532],
+        [0.408, 1.285, -0.067], [0.403, 1.537, -0.067], [0.321, 1.865, -0.12],
+        [0.316, 1.865, -0.476],
+    ]) * [s, 1, 1]
+    tube(a, soot, gasket, 0.017, 6)
+    # Front and rear pillars continue into the roof rail.
+    for sign, foot, crown, lo, hi in [
+        (-1, [0.403, 1.589, -0.624], [0.336, 1.882, -0.492],
+         [0.456, 1.537, -0.532], [0.364, 1.864, -0.467]),
+        (1, [0.399, 1.577, -0.031], [0.334, 1.882, -0.102],
+         [0.438, 1.537, -0.067], [0.358, 1.864, -0.12]),
+    ]:
+        q = np.array([[foot, lo], [crown, hi]]) * [s, 1, 1]
+        q = np.array([q[0] - Y * 0.082, q[0], q[1], q[1] + Y * 0.009])
+        skin(a, dino, q, s != sign)
+        inner = q - s * X * 0.028
+        skin(a, leather, inner, s == sign)
+        skin(a, dino, [q[:, 1], inner[:, 1]], s == sign)
+    block(a, dino, (s * 0.342, 1.875, -0.298), (0.049, 0.031, 0.383), 0.012)
+
+    # Climb up between the balloon tyres. Both treads sit on the frame,
+    # leaving room for the front tyre at full lock and full compression.
+    for z in (-0.298, -0.078):
+        a.bar(gun, [s * 0.234, 0.852, z], [s * 0.53, 0.852, z], 0.023, 6, False)
+        a.bar(gun, [s * 0.53, 0.852, z], [s * 0.417, 1.119, z], 0.024, 6, False)
+    for x, y in [(0.547, 0.87), (0.497, 1.077)]:
+        block(a, iron, [s * x, y, -0.188], [0.172, 0.042, 0.283], 0.019)
+        for t in (-0.028, 0.024):
+            a.box(gunlight, [s * (x + t), y + 0.023, -0.188], [0.019, 0.008, 0.239])
+
+
 def cab(a, model):
-    # Short stamped cab over the motor. Climb in from the top as on
-    # a tin friction toy. The four lower panes stay with their pillars.
-    press(
-        a,
-        hide,
-        [
-            (-0.728, 1.368, 0.37, 0.135, 0.124),
-            (-0.694, 1.319, 0.426, 0.25, 0.135),
-            (-0.631, 1.306, 0.454, 0.286, 0.101),
-            (-0.477, 1.281, 0.482, 0.321, 0.101),
-            (-0.202, 1.282, 0.489, 0.31, 0.123),
-            (0.009, 1.309, 0.449, 0.274, 0.087),
-            (0.061, 1.326, 0.391, 0.229, 0.072),
-        ],
-        n=3,
-    )
-    # A recessed driver's seat, dials and Bakelite wheel.
-    seat(a, [0.0, 1.584, -0.231], 0.369, 0.231, 0.209, leather, mustard, False)
-    gauges(a, model, 0.637, 0.155, -0.008)
+    # The pressed base stops below the driver's feet. Two short returns
+    # support the windscreen and the rear of the cab, leaving a hollow tub.
+    press(a, hide, [
+        (-0.728, 1.258, 0.37, 0.025, 0.021),
+        (-0.694, 1.176, 0.426, 0.107, 0.086),
+        (-0.631, 1.151, 0.454, 0.132, 0.082),
+        (-0.477, 1.122, 0.482, 0.161, 0.063),
+        (-0.202, 1.128, 0.489, 0.155, 0.065),
+        (0.009, 1.159, 0.449, 0.124, 0.077),
+        (0.061, 1.19, 0.391, 0.093, 0.064),
+    ], n=2)
+    press(a, hide, [
+        (-0.722, 1.369, 0.371, 0.119, 0.095),
+        (-0.628, 1.407, 0.454, 0.196, 0.057),
+        (-0.533, 1.396, 0.47, 0.18, 0.043),
+    ], n=2)
+    press(a, hide, [
+        (-0.066, 1.395, 0.455, 0.186, 0.038),
+        (0.009, 1.401, 0.441, 0.194, 0.06),
+        (0.061, 1.397, 0.391, 0.158, 0.07),
+    ], n=2)
+    block(a, felt, [0, 1.276, -0.299], [0.809, 0.031, 0.478], 0.015)
+    block(a, leather, [0, 1.429, -0.07], [0.821, 0.277, 0.028], 0.013)
+    # Upright truck backrest tucked between the column and the sloped
+    # rear window. Its mounting rails stay over the dropped floor.
+    seat(a, [0, 1.374, -0.171], 0.337, 0.327, 0.195, leather, mustard, False,
+         rake=0.078)
+    pedals(a, model, 1.291, -0.469, 0.79)
+    gauges(a, model, 0.672, 0.107, -0.002)
+    for s in (-1, 1):
+        a.box(iron, [s * 0.103, 1.299, -0.253], [0.029, 0.027, 0.217])
+        for r in (0.259, 0.302, 0.345):
+            a.box(gun, [s*r, 1.291, -0.298], [0.019, 0.009, 0.36])
+        cab_door(a, s)
+    # Short floor-mounted shifter on the driver's right.
+    stud(a, ink, [0.204, 1.29, -0.338], Y, 0.036, 0.025, 8)
+    a.bar(gunlight, [0.204, 1.308, -0.338], [0.204, 1.427, -0.297], 0.01, 6, False)
+    oval(a, mustard, [0.204, 1.425, -0.297], [0.023, 0.031, 0.023], n=7, t=4)
 
     def base(u):
         return np.array([u * 0.403, 1.589, -0.624])
@@ -333,50 +415,14 @@ def cab(a, model):
     def roof(u):
         return np.array([u * 0.336, 1.882, -0.492])
 
-    front_seal(a, dino, base, roof, True)
-    front_glass(
-        a,
-        hide,
-        [
-            [-0.399, 1.564, -0.031],
-            [0.399, 1.564, -0.031],
-            [0.334, 1.882, -0.102],
-            [-0.334, 1.882, -0.102],
-        ],
-        Z,
-        0.032,
-        0.039,
-    )
-    for s in (-1, 1):
-        panel = np.array(
-            [
-                [[s * 0.444, 1.563, -0.594], [s * 0.431, 1.564, -0.047]],
-                [[s * 0.362, 1.881, -0.468], [s * 0.357, 1.881, -0.123]],
-            ]
-        )
-        pane_side(a, dino, s, *panel, 0.025, 0.024)
-        skin(a, dino, [[base(s), panel[0, 0]], [roof(s), panel[1, 0]]], s > 0)
-        skin(
-            a,
-            dino,
-            [
-                [panel[0, 1], [s * 0.399, 1.564, -0.031]],
-                [panel[1, 1], [s * 0.334, 1.882, -0.102]],
-            ],
-            s > 0,
-        )
-        tube(
-            a,
-            dino,
-            [
-                [s * 0.445, 1.561, -0.627],
-                [s * 0.442, 1.571, -0.323],
-                [s * 0.42, 1.565, 0.007],
-            ],
-            0.034,
-            6,
-        )
-    lid = a.leaf("hatch", "Cab roof", [0.0, 1.896, -0.531], -X, np.deg2rad(66.0))
+    front_seal(a, dino, base, roof)
+    front_glass(a, hide, [
+        [-0.399, 1.577, -0.031], [0.399, 1.577, -0.031],
+        [0.334, 1.882, -0.102], [-0.334, 1.882, -0.102],
+    ], Z, 0.032, 0.039)
+    for z in (-0.477, -0.115):
+        block(a, dino, [0, 1.875, z], [0.691, 0.029, 0.043], 0.012)
+    lid = a.leaf("hatch", "Cab roof", [0.0, 1.889, -0.505], -X, np.deg2rad(66.0))
     cap(
         lid,
         hide,
@@ -388,9 +434,11 @@ def cab(a, model):
         ],
         n=2,
     )
-    outline(a, rim_black, [0, 1.884, -0.296], X, -Z, 0.712, 0.393, 0.043, 0.009)
+    outline(a, rim_black, [0, 1.884, -0.296], X, -Z, 0.712, 0.393, 0.043, 0.0097)
+
+
     for s in (-1, 1):
-        pin(a, [s * 0.173, 1.896, -0.531], X, 0.008, 0.101)
+        inset_hinge(a, lid, s * 0.173, Y * 0.01, Z * 0.014 - Y * 0.009)
 
 
 def chomp(model):
@@ -398,6 +446,12 @@ def chomp(model):
     subframe(a, model, 0.178, 0.081)
     for s in (-1, 1):
         block(a, base, (s * 0.201, 0.798, -0.082), (0.12, 0.217, 1.787), 0.044)
+        # Exhaust branches follow the raised rails over the differential
+        # and end inside the two chrome tips below the dinosaur's tail.
+        tube(a, iron, [[s*.191,.753,.193],[s*.187,.68,.352],
+                       [s*.174,.668,.589],[s*.163,.69,.777],
+                       [s*.163,.69,.908]], .052, 8)
+        stud(a, gun, [s*.163,.69,.868], Z,.076,.031,9)
         block(a, iron, (s * 0.225, 0.913, 0.004), (0.136, 0.117, 1.644))
         for z in [model.d.f, model.d.b]:
             block(a, gun, (s * 0.176, 0.917, z + 0.154), (0.151, 0.171, 0.171))
@@ -405,6 +459,17 @@ def chomp(model):
     for z in [model.d.f, model.d.b]:
         oval(a, gun, [0, 0.467, z], (0.164, 0.169, 0.151), n=10, t=5)
         block(a, slate, (0, 0.748, z), (0.273, 0.392, 0.261))
+        chassis.sump(a,[0,.339,z],.193,.196,.044,iron)
+        chassis.bolt(a,0,.294,z,.034,-.54)
+    # The transfer case straddles the shaft. Visible braces carry the
+    # elevated cab between the longitudinal rails.
+    block(a,gun,[0,.549,-.112],[.26,.224,.368],.06)
+    block(a,iron,[0,.677,-.112],[.415,.12,.343],.043)
+    chassis.sump(a,[0,.437,-.112],.228,.294,.041,iron,fins=3)
+    for z in [-.534,-.122,.179]:
+        block(a,gun,[0,.933,z],[.686,.093,.132])
+        for side in (-1,1):
+            a.bar(iron,[side*.204,.854,z],[side*.365,1.05,z],.04,7)
     a.bar(gun, (0, 0.456, model.d.f), (0, 0.456, model.d.b), 0.057, 8)
     for z, side in [(model.d.f, -1), (model.d.b, 1)]:
         c = np.array([0.0, 0.528, z + side * 0.126])

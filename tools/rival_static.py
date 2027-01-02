@@ -29,7 +29,7 @@ def aerial_socket(a, hood):
 
 
 def shell(a,m):
-    lid=a.leaf("bubble","Lexan canopy",[0,.647,-1.037],-X,1.012)
+    lid=a.leaf("bubble","Lexan canopy",[0,.62,-.991],-X,1.012)
     # The rear blister stays on the car, supporting the aerial independently
     # of the front canopy. The cockpit opens through a moulded transverse seam.
     rows=[(-.968,.608,.172,.661),(-.874,.632,.205,.728),
@@ -56,11 +56,26 @@ def shell(a,m):
             tube(part,violet,surface[:,j],.014,6)
         for j in [0,-1]:
             tube(part,violet,surface[j],.012,5)
+    # A thin rubber saddle behind the transverse break. Its lip sits
+    # below both pieces of Lexan and clears the moving canopy.
+    seal=q[10].copy()
+    seal[:,0]*=.931
+    seal[:,1]-=.033
+    skin(a,soot,[q[10],seal,seal-.061*Z])
+    # Continue the nose up to the rolled edge of the canopy. Return the
+    # fairing into the cockpit so the fork has a solid mounting face.
+    brow=np.array([[[s*w,y-h*s*s,z] for s in (1.,.61,0.,-.61,-1.)]
+                   for z,w,y,h in [(-1.087,.16,.53,.021),(-1.048,.163,.603,.022),
+                                    (-1.015,.17,.644,.036),(-.999,.174,.652,.039),
+                                    (-.999,.174,.564,.014)]])
+    skin(a,candy,brow)
+    for s in (-1,1):
+        end=brow[:,0 if s==1 else -1]
+        fan(a,candy,end,end.mean(axis=0),s*X)
     fan(a,violet,q[-1],[0.,.933,.855],Z)
     for s in (-1,1):
-        a.bar(chrome,[s*.026,.647,-1.037],[s*.144,.647,-1.037],.014,6)
-        a.bar(AL,[s*.128,.562,-1.076],[s*.128,.646,-1.038],.026,6)
-        lid.bar(violet,[s*.067,.651,-1.004],[s*.067,.647,-.955],.019,7)
+        # A painted nose fairing hides the canopy pivot and seats on the skid.
+        inset_hinge(a,lid,s*.102,.031*Z+.029*Y,-.014*Z-.009*Y,radius=.005,half=.012)
         # Match the rolled flanges to the exteriors of the two transparent parts.
         p=q[:,0 if s==1 else -1].copy()
         p[:,1]-=.028
@@ -69,11 +84,15 @@ def shell(a,m):
         toe=tongue-Y*.076
         toe[:4,0]-=.036*s
         skin(a,race,[p-.032*s*X-Y*.019,p,tongue,toe],s>0)
+        land=p-.033*s*X
+        skin(a,soot,[toe,land-.043*Y,land+.046*Y])
         tube(a,chrome,tongue-Y*.006,.014,5)
         for j in [5,8,12]:
             stud(a,AL,tongue[j]-s*.023*X+Z*.013,Y,.018,.009,6)
     seat(a,[0,.64,.322],.418,.387,.413,slate,violet)
-    gauges(a,m,.367,.115,.046)
+    gauges(a,m,.367,.147,.046)
+    pedals(a,m,.591,-.278,.84)
+    a.box(slate,[0,.659,-.349],[.306,.151,.093])
     # Steering servo, receiver and selector switches.
     a.box(leather,(0,.539,-.003),(.582,.103,1.029))
     for s in (-1,1):
@@ -99,12 +118,16 @@ def spoiler(a):
         stud(a,chrome,[s*.544,1.248,1.001],s*X,.024,.016,7)
         tube(a,candy,[[s*.512,1.411,.955],[s*.512,1.539,1.426]],.015,7)
     foot=np.array((0.,1.273,.264))
-    turn(a,chrome,[0,1.206,.264],[(0,.063),(.039,.063),(.071,.058),(.077,.044),(.028,.039)],Y,12)
+    # The aerial rocks on a ball behind the rolled lip of the socket.
+    turn(a,chrome,foot,[(-.067,.063),(-.028,.063),(.002,.058),(.023,.044),
+                        (.023,.029),(.009,.037),(-.008,.037),(-.026,.028),
+                        (-.038,.017),(-.038,0)],Y,16)
     aerial=a.leaf("aerial","Aerial",foot,-X,.178)
     curve=np.array([[.107*t**1.25,1.28+.948*t-.349*t*t,.264+.149*t+.342*t*t] for t in np.linspace(0,1,13)])
     tube(aerial,chrome,curve,.017,7)
-    turn(aerial,gunlight,foot,[(-.026,0.),(-.014,.028),(.011,.031),(.065,.022),(.082,0)],Y,9)
-    for y in (.027,.049,.071):
+    oval(aerial,gunlight,foot,[.034]*3,n=14,t=8)
+    turn(aerial,gunlight,foot,[(.017,.021),(.04,.023),(.077,.022),(.082,0)],Y,9)
+    for y in (.036,.054,.072):
         stud(aerial,polished,foot+Y*y,Y,.046-y*.24,.012,7)
     oval(aerial,yellow,curve[-1],(.076,.076,.076),n=11,t=6)
 
@@ -122,6 +145,14 @@ def plate(a,s):
     q=np.array(q)
     q=mould.form(q,"side",.025,fair=.087)
     skin(a,race,q,s<0)
+    # The outer splash guards taper up past the suspension links. Fold
+    # their lower edges in to the alloy backbone and close the tub behind
+    # the receiver, below the transparent canopy.
+    inner=q[:,0].copy()
+    inner[:,0]=s*.081
+    inner[:,1]=np.interp(inner[:,2],[-.493,-.33,.29,.686],[.353,.284,.227,.403])
+    skin(a,slate,[q[:,0],inner],s<0)
+    skin(a,slate,[q[:,-1],inner],s>0)
     for i,flip in [(0,s>0),(-1,s<0)]:
         row=q[i]
         skin(a,race,[row,row*[.647,1.,1.]+X*.015*s],flip)
@@ -203,7 +234,8 @@ def nose(a,m):
             a.mesh(yellow,pts,[unit(Y-.692*Z)]*3,pts[:,:2],[[0,1,2]if s>0 else[2,1,0]])
         skin(a,race,[q[:,0 if s==1 else -1],q[:,0 if s==1 else -1]-Y*.087],s<0)
         p=np.array([s*m.head[0],*m.head[1:]])
-        turn(a,race,p,[(-.126,.031),(-.098,.07),(-.069,.082),(-.017,.09)],-Z,11)
+        turn(a,race,p,[(-.126,.031),(-.098,.07),(-.069,.082),(-.017,.09),
+                       (-.013,.071)],-Z,11)
         lamp(a,p,-Z,.075,clear,10)
         tube(a,race,[[s*.154,.337,-1.276],[s*.194,.439,-1.134],[s*.115,.574,-.817]],.033,7)
         a.bar(iron,[s*.088,.366,-.789],[s*.217,.306,-1.347],.038,6)
@@ -226,5 +258,18 @@ def static(m):
     nose(a,m)
     towers(a,m)
     shell(a,m)
+    press(a,slate,[(-.818,.581,.131,.038,.024),(-.684,.598,.147,.049,.036),
+          (-.609,.591,.226,.052,.04),
+          (-.413,.547,.273,.093,.041),(.399,.546,.309,.062,.043),
+          (.521,.619,.319,.121,.043),(.667,.725,.28,.134,.043),
+          (.807,.813,.202,.084,.041),(.871,.854,.135,.071,.036)],n=2)
     spoiler(a)
+    # Battery tray and latch on the underside of the radio buggy.
+    chassis.sump(a,[0,.235,.096],.39,.769,.049,slate)
+    chassis.sump(a,[0,.187,.076],.307,.519,.019,AL,fins=4)
+    for s in (-1,1):
+        a.box(yellow,[s*.112,.18,.389],[.078,.027,.059])
+        chassis.bolt(a,.119*s,.184,-.213,.028,.7*s)
+        for z,y in ((-.756,.277),(.855,.324)):
+            chassis.bolt(a,.062*s,y,z,.026,-.43*s)
     return a

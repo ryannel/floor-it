@@ -62,15 +62,15 @@ def drum(a, model):
                        (.021,.073),(.017,0.)],-Z,23)
     for i in range(10):
         az=tau*i/10
-        p=front-Z*.036+(.307*X*sin(az)+.307*Y*cos(az))
-        button(a,gold,p,-Z,.018,.011,7)
+        p=front-Z*.024+(.307*X*sin(az)+.307*Y*cos(az))
+        button(a,gold,p,-Z,.018,.023,7)
     inner=front-Y*.085-Z*.032
     turn(a,oldgold,inner,[(-.032,.201),(.021,.198),(.036,.175),(.037,.155),(.021,.127),(.01,.121)],-Z,19)
     stud(a,slate,inner,-Z,.123,.012,16)
     for j in (-1,0,1):
-        block(a.inside,coils,inner + [0,.061*j,-.03],(.194,.017,.021))
-    cover=a.leaf('firebox','Boiler door',[-.174,.972,-.997],Y,np.deg2rad(77.))
-    pin(a,[-.174,.972,-.974],Y,.011,.1)
+        block(a.inside,coils,inner + [0,.061*j,-.025],(.194,.017,.031))
+    cover=a.leaf('firebox','Boiler door',[-.17,.972,-.98],Y,np.deg2rad(77.))
+    inset_hinge(a,cover,0.,-Z*.014,Z*.016,radius=.003,half=.012)
     turn(cover,oldgold,inner,[(.048,0.),(.048,.15),(.056,.179),(.078,.132),
                             (.073,.103),(.081,.082),(.083,.0)],-Z,19)
     turn(cover,gold,inner,[(.082,.079),(.099,.075),(.106,.06),(.103,.032),(.094,.0)],-Z,13)
@@ -80,7 +80,7 @@ def drum(a, model):
     p=np.asarray(model.head)
     turn(a,oldgold,p,[(-.219,.118),(-.183,.156),(-.058,.175),(-.016,.181),(.001,.161)],-Z,18)
     lamp(a,p,-Z,.14,n=17)
-    turn(a,gold,p,[(-.032,.164),(.023,.16),(.025,.131)],-Z,18)
+    turn(a,gold,p,[(-.032,.164),(.023,.16),(.025,.131),(.017,.116)],-Z,18)
     stack=np.array([.0,1.44,-.632])
     turn(a,coal,stack,[(-.056,.139),(.097,.136),(.126,.159)],Y,19)
     turn(a,gold,stack,[(.106,.138),(.115,.148),(.146,.139),(.283,.154),(.391,.19),
@@ -210,10 +210,11 @@ def cab(a,model):
     block(a,red,[0.,1.183,.403],(.782,.461,.131),.046)
     front_seal(a,red,lambda u: [u*.376,1.399,.336],lambda u: [u*.39,1.748,.346],True)
     block(a,red,[0.,1.723,1.083],(.765,.13,.117),.025)
-    seat(a,[.024,1.019,.887],.471,.431,.351,saddle,caramel)
-    gauges(a,model,.626,.176,-.04)
-    a.bar(brass,(.236,.989,.533),(.236,1.316,.65),.022,7)
-    button(a,edge_red,(.236,1.298,.632),Y,.047,.061,7)
+    seat(a,[0.,1.055,.938],.447,.461,.288,saddle,caramel)
+    gauges(a,model,.626,.135,-.04)
+    pedals(a,model,.975,.552,.815)
+    a.bar(brass,(.236,.968,.533),(.236,1.337,.65),.022,7)
+    oval(a,edge_red,(.236,1.334,.649),(.047,.046,.047),n=8,t=4)
     rows=[]
     for z,b,t in [(1.238,.48,1.884),(1.205,.513,1.883),(1.128,.532,1.899),
                (.938,.534,1.931),(.741,.534,1.937),(.549,.524,1.926),
@@ -245,8 +246,21 @@ def cab(a,model):
 def whistle(model):
     a = die(model)
     subframe(a, model, 0.438)
+    # Riveted boiler cradle, two brass bands and a stepped gearbox
+    # between the axles, under the drive for the key.
+    chassis.backbone(a,model.d,.252,.283,frame=iron)
+    chassis.sump(a,[0,.252,.455],.323,.386,.046,chassis.zinc,fins=4)
+    for z in (-.234,.175):
+        a.box(oldgold,[0,.251,z],[.496,.034,.057])
+        for s in (-1,1):
+            chassis.bolt(a,.178*s,.234,z,.023,s*.717)
+    chassis.flutes(a,.252,.0,.78,.062,count=1,metal=iron)
     for s in (-1, 1):
         block(a, gun, [s * 0.204, 0.433, 0.072], (0.171, 0.243, 1.741), 0.061)
+        # A pair of pipes curves down from the frame, under the cab floor.
+        tube(a,iron,[[s*.21,.422,.813],[s*.227,.371,.923],
+                     [s*.247,.353,.988],[s*.247,.353,1.045]],.042,8)
+        stud(a,gun,[s*.247,.353,1.003],Z,.052,.025,9)
         # A cast axle box and bosses left and right of the frame.
         for j in (0,2):
             d=model.d

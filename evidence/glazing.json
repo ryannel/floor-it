@@ -5,7 +5,7 @@
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 16185
+    "faces_with_shading_checked": 15589
   },
   {
     "name": "parcel",
@@ -13,20 +13,18 @@
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 15905
+    "faces_with_shading_checked": 15151
   },
   {
     "name": "comet",
-    "triangles": 28,
+    "triangles": 20,
     "poses": 10,
     "maximum_inset": {
-      "Enamel / Vermilion": 0.000876,
-      "Gunmetal": 0.015964,
-      "Leather": 0.002462,
-      "Polished nickel": 0.022194
+      "Gunmetal": 0.017404,
+      "Polished nickel": 0.013252
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 7728
+    "faces_with_shading_checked": 8034
   },
   {
     "name": "grape",
@@ -34,7 +32,7 @@
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 13598
+    "faces_with_shading_checked": 13974
   },
   {
     "name": "tango",
@@ -44,13 +42,13 @@
       "Leather": 0.000378
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 9744
+    "faces_with_shading_checked": 11642
   },
   {
     "name": "frank",
     "triangles": 0,
     "poses": 0,
-    "faces_with_shading_checked": 11418
+    "faces_with_shading_checked": 11646
   },
   {
     "name": "skipper",
@@ -58,7 +56,7 @@
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 14229
+    "faces_with_shading_checked": 15025
   },
   {
     "name": "scoops",
@@ -66,7 +64,7 @@
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 15894
+    "faces_with_shading_checked": 17597
   },
   {
     "name": "orbit",
@@ -76,15 +74,15 @@
       "Polished steel": 0.00889
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 11330
+    "faces_with_shading_checked": 12406
   },
   {
     "name": "chomp",
-    "triangles": 60,
+    "triangles": 48,
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 12440
+    "faces_with_shading_checked": 14074
   },
   {
     "name": "cabbie",
@@ -94,7 +92,7 @@
       "Chestnut vinyl": 0.005658
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 14184
+    "faces_with_shading_checked": 15978
   },
   {
     "name": "whistle",
@@ -102,7 +100,7 @@
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 14730
+    "faces_with_shading_checked": 15297
   },
   {
     "name": "alarm",
@@ -112,7 +110,7 @@
       "Enamel / Pump red": 0.00206
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 20091
+    "faces_with_shading_checked": 21535
   },
   {
     "name": "static",
@@ -122,7 +120,7 @@
       "Enamel / Plum rim": 0.012519
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 11978
+    "faces_with_shading_checked": 13147
   },
   {
     "name": "matchstick",
@@ -130,19 +128,19 @@
     "poses": 10,
     "maximum_inset": {},
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 15434
+    "faces_with_shading_checked": 19004
   },
   {
     "name": "kickflip",
     "triangles": 0,
     "poses": 0,
-    "faces_with_shading_checked": 17357
+    "faces_with_shading_checked": 17937
   },
   {
     "name": "dodgem",
     "triangles": 0,
     "poses": 0,
-    "faces_with_shading_checked": 15865
+    "faces_with_shading_checked": 17462
   },
   {
     "name": "sunset",
@@ -152,13 +150,13 @@
       "Chestnut vinyl": 0.002334
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 16278
+    "faces_with_shading_checked": 18836
   },
   {
     "name": "soapbox",
     "triangles": 0,
     "poses": 0,
-    "faces_with_shading_checked": 12550
+    "faces_with_shading_checked": 13219
   },
   {
     "name": "rally",
@@ -170,6 +168,6 @@
       "Leather": 0.004187
     },
     "unresolved_pairs": 0,
-    "faces_with_shading_checked": 15746
+    "faces_with_shading_checked": 17998
   }
 ]

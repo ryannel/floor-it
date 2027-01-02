@@ -110,6 +110,15 @@ def sides(a,m,s):
 def box(a,m):
     subframe(a,m,.347)
     block(a,oak,(0,.352,-.034),(.657,.102,2.451),.018)
+    # Two timber runners and U-bolted cross pieces under the planked floor.
+    for s in (-1,1):
+        a.box(pine,[s*.227,.296,.014],[.087,.049,2.297])
+        a.box(iron,[s*.184,.294,.009],[.034,.051,2.275])
+    for z in (m.d.f,-.29,.418,m.d.b):
+        block(a,steel,[0,.274,z],[.653,.047,.088],.016)
+        for s in (-1,1):
+            chassis.bolt(a,.227*s,.25,z,.033,s*.582)
+    chassis.sump(a,[0,.283,-.569],.262,.372,.03,iron,fins=2)
     block(a,pine,(0,.38,.42),(.947,.052,1.581),.018)
     for s in (-1,1):
         block(a,iron,[s*.311,.302,-.067],[.052,.085,2.382],.019)
@@ -171,9 +180,8 @@ def deck(a):
         for i in [1,-2]:
             v=q[i,1 if s>0 else -2]
             button(h,polished,v,Y,.028,.012,9)
+        inset_hinge(a,h,s*.22,-Z*.015,-Y*.068+Z*.018,radius=.004)
         skin(a,tool_red,[[[s*x,y,-1.305] for x in (.037,.15)] for y in (.362,.501)],s>0)
-        block(a,gunlight,[s*.273,1.051,-.104],[.054,.075,.061],.017)
-        pin(a,(s*.273,1.102,-.1),X,.015,.079)
     # A pocket for two high drain cells and nickel contact springs.
     p=a.inside
     block(p,gun,[0,.443,-.649],[.584,.077,.597],.023)
@@ -192,13 +200,12 @@ def pennant(a):
     # A proper captive socket, spring ferrule and two-sided cloth pennant.
     c=np.array([.0,1.161,1.149])
     block(a,iron,[.0,1.094,1.146],[.123,.133,.125],.019)
-    turn(a,gold,c,[(-.031,.076),(.026,.059),(.026,0.)],Y,11)
-    flag=a.leaf("flag","Pennant",c+Y*.031,X,.325)
-    p=c+Y*.053
+    flag=a.leaf("flag","Pennant",c+Y*.047,X,.325)
+    p=c+Y*.089
     b=c+Y*.493+.055*Z
-    flag.bar(steel,p,b,.025,9)
-    a1=unit(b-p)
-    for i in (0.,.443):button(flag,gold,p+a1*i,a1,.037,.023,8)
+    profile=[(-.078,.076),(.011,.059),(.019,.051)]
+    a1=pennant_socket(a,flag,gold,profile,steel,b)
+    button(flag,gold,p,a1,.037,.023,8)
     oval(flag,gold,b,[.061]*3,n=9)
     for t in (-1,1):
         q=[[[x+t*.004,y,z] for y in [lo,hi]] for x,z,lo,hi in
@@ -212,6 +219,8 @@ def soapbox(m):
     deck(a)
     pennant(a)
     # Separate bolsters with full channel seams following the seat back.
+    for z in (.394,.659):
+        block(a,oak,[0,.495,z],[.714,.191,.081],.01)
     seat(a,[0,.666,.743],.762,.628,.52,backrest,berry,False)
     for i in range(-2,3):
         q=rot_x(.24)
@@ -220,4 +229,5 @@ def soapbox(m):
     for i in range(4):
         rounded(a,berry,[0,.713,.321+i*.116],[.69,.105,.116],.049,None,1)
     gauges(a,m,.641,.233,.025)
+    pedals(a,m,.406,-.136,1.71)
     return a

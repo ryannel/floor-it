@@ -61,6 +61,19 @@ def oval(a, m, c, r, b=None, n=12, t=6):
     a.join(lathe, c, np.diag(r) @ (np.eye(3) if b is None else b))
 
 
+def pennant_socket(a, rod, finish, profile, pole, end):
+    """The ball on the flagpole rocks inside the rolled lip of the ferrule."""
+    pivot = rod.hinge.pivot
+    cup = [(0.024, 0.038), (0, 0.046), (-0.024, 0.038), (-0.042, 0.02), (-0.044, 0)]
+    turn(a, finish, pivot, [*profile, *cup], Y, 12)
+    oval(rod, finish, pivot, [0.0405] * 3, n=12, t=6)
+    # Neck the pole down at the lip so it clears the cup at full tilt.
+    axis = unit(end - pivot)
+    length = np.linalg.norm(end - pivot)
+    turn(rod, pole, pivot, [(0, .02), (.04, .02), (.052, .025), (length, .025)], axis, 9)
+    return axis
+
+
 def button(a, m, c, d, r, h=0.038, n=9):
     turn(a, m, c, [(0, r), (0.69 * h, 0.86 * r), (h, 0.54 * r), (h, 0)], d, n)
 
@@ -78,10 +91,10 @@ def hoop(a, m, feet, x, y, r=0.12, span=0.63, height=0.57, wire=0.041, n=9):
     tube(a, m, [feet + u * x + v * y for u, v in points], wire, n)
 
 
-def seat(a, c, w, h, d, m=caramel, trim=mustard, side=True):
+def seat(a, c, w, h, d, m=caramel, trim=mustard, side=True, *, rake=.239):
     # Chunky channel-stitched vinyl on a simple mounting rail.
     c = np.array(c)
-    back = rot_x(0.239)
+    back = rot_x(rake)
     block(
         a, leather, c - Y * 0.036 - Z * d * 0.406, (w * 0.738, 0.091, d * 0.738), 0.032
     )
@@ -122,6 +135,18 @@ def seat(a, c, w, h, d, m=caramel, trim=mustard, side=True):
             0.004,
             4,
         )
+
+
+def pedals(a, model, floor, z, scale=1.0):
+    """Two rubber pads on a pivoting plate, centred on the column's footwell."""
+    for offset, width in [(-0.054, 0.075), (0.055, 0.046)]:
+        foot = np.array([model.driver[0] + offset * scale, floor, z])
+        axis = rot_x(-0.45)
+        centre = foot + axis[1] * (0.061 * scale)
+        a.box(iron, centre, np.array([width, 0.135, 0.019]) * scale, axis)
+        for t in (-0.039, 0, 0.039):
+            a.box(ink, centre + (axis[1] * t + axis[2] * 0.012) * scale,
+                  np.array([width * 0.95, 0.019, 0.009]) * scale, axis)
 
 
 def gauges(a, model, width, length=0.165, rise=0.01):
@@ -196,6 +221,23 @@ def handles(a, s, p, length=0.116):
     stud(a, gunlight, np.asarray(p) + Z * 0.027 - Y * 0.031, s * X, 0.009, 0.012, 6)
 
 
+def door_card(leaf, sheet, s, material, centre, size, bevel):
+    """Return a padded inner card to the curved door on a pair of flanges."""
+    block(leaf.inside, material, centre, size, bevel)
+    _, y, z = centre
+    width, height, length = size
+    rear = s * centre[0] + .32 * width
+    # Measure on the same ruled panel that carries the handle. The raised
+    # sections end within the double skin of the door, under the paint.
+    for station in (z - .29 * length, z + .29 * length):
+        x0, y0 = (np.array([np.interp(station, row[:, 2], row[:, j])
+                            for row in sheet]) for j in (0, 1))
+        end = s * np.interp(y, y0, x0) - .009
+        if end > rear:
+            leaf.inside.box(leather, [s * .5 * (end + rear), y, station],
+                            [end - rear, .58 * height, .028])
+
+
 def mirror(a, s, p):
     p = np.asarray(p)
     tip = p + s * X * 0.087 + Y * 0.072
@@ -220,9 +262,10 @@ def rocker(a, m, s, z0, z1, x, y1, y2):
     return q
 
 
-def arch(a, m, s, z0, hub_y, w, reach, bulge=0.022, low=0.251, inner=0.281, *, rub=4):
+def arch(a, m, s, d, z0, w, reach, bulge=0.022, low=0.251, *, rub=4):
     """Press a rolled wing over a real circular opening. Returns the sill line."""
     theta = np.linspace(0, pi, 17)
+    hub_y = d.r
 
     def lip(r, x):
         p = np.c_[
@@ -234,7 +277,11 @@ def arch(a, m, s, z0, hub_y, w, reach, bulge=0.022, low=0.251, inner=0.281, *, r
             p = np.vstack(([s * x, low, z0 - r], p, [s * x, low, z0 + r]))
         return p
 
-    a.grid(base, [lip(reach, inner), lip(reach, w - 0.042)], flip=s > 0)
+    throat = lip(reach, 0.38)
+    wheelhouse(a, d, s, z0, throat, low, depth=0.117, top=d.top+0.058, trim=caramel)
+    ledge = lip(reach, w - 0.045)
+    a.grid(base, [throat, ledge], flip=s > 0)
+    a.grid(caramel, [throat, ledge], flip=s < 0)
     arc = np.array(
         [
             lip(reach, w - 0.045),
@@ -244,7 +291,8 @@ def arch(a, m, s, z0, hub_y, w, reach, bulge=0.022, low=0.251, inner=0.281, *, r
             lip(reach + 0.048, w),
         ]
     )
-    skin(a, m, arc, s < 0)
+    skin(a, m, arc, s > 0)
+    skin(a, leather, arc[[0, -1]], s < 0)
     q = arc[-1]
     chip(a, arc[rub], 73 + s, 9, 0.005, s * X)
     return q
@@ -299,9 +347,6 @@ def liner(a, m, s, z0, z1, h, level):
     a.box(m, (s * (h - 0.012), level, (z0 + z1) / 2.0), (0.025, 0.038, z1 - z0))
 
 
-def hinges(a, x, z, heights):
-    for y in heights:
-        pin(a, (x, y, z), Y, 0.012, 0.091)
 # The family wagon and crate use the same veneer swatch as the skate.
 weave = stock("Green high top canvas", "trunk", 0, .627, .009, colour=0x284326)
 veneer = stock("Woodgrain", "trunk", 1, .34, .087, gain=(.96,.97,1.02))

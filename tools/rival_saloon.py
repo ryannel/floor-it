@@ -38,16 +38,19 @@ def archway(a,m,s,z0):
     relief=.024 if z0>0 else .015
     outer=np.array([track(.306,.313+relief,.008),track(.317,.322+relief,.016),top])
     outer=r.form(outer,"side",.019)
-    # Relieve the trailing quadrant under the wood trim. The door cut and
-    # hinge edge at the forward quadrant keep their original stations.
+    # In a banked landing the rear shoulders sweep opposite ends of the
+    # same arch. Carry the extra room into both the liner and the door cut.
     if z0>0:
-        outer[:,:,2]+=.021*np.clip((outer[:,:,2]-z0)/.274,0.,1.)**2
+        end=np.clip((outer[:,:,2]-z0)/.274,-1.,1.)
+        outer[:,:,2]+=np.where(end<0,-.021,.038)*end**2
+    else:
+        # A long wheelbase and short travel put the shoulder farther
+        # forward under compression and body roll. Carry that relief up
+        # the leading edge and around the crown of the front opening.
+        outer[:,:,2]-=.061*np.clip((z0-outer[:,:,2]+.051)/.298,0.,1.)
+        outer[:,:,1]+=.024*yy[None,:]
     edge0=outer[0]
-    inner=edge0.copy()
-    inner[:,0]=s*.273
-    low=inner.copy()
-    low[:,1]=.241
-    skin(a,base,[low,inner,edge0],s>0)
+    wheelhouse(a,m.d,s,z0,edge0,.215,depth=.241,top=.67,trim=carpet)
     skin(a,trim,outer,s>0)
     chip(a,outer[1],43+s,8,.004,s*X)
     return outer[-1]
@@ -104,7 +107,7 @@ def sides(a,m,s):
     rear=archway(a,m,s,m.d.b)
     def p(z,y):return np.array([s*half(y,z),y,z])
     k=np.interp(C+.009,rear[:,2],rear[:,1])
-    fore=flank(a,s,[p(-1.418,.296),p(-1.364,.277),*front,p(A-.005,.259)])
+    fore=flank(a,s,[p(-1.418,.296),p(-1.398,.277),*front,p(A-.005,.259)])
     back=flank(a,s,[p(C+.009,k),*rear[rear[:,2]>C+.01],p(1.168,.259),
                           p(1.33,.262),p(1.397,.294),p(1.427,.358)])
     for sign,q in [(-1,fore),(1,back)]:
@@ -113,7 +116,15 @@ def sides(a,m,s):
         skin(a,trim,[rail,rail+sign*Z*.016-s*X*.006],s==sign)
     for z,b in [(A-.018,.327),(B,.318),(C+.023,.593)]:
         a.box(base,[s*.563,(b+.79)*.5,z],[.034,.787-b,.029])
+    # Continue the rebate round the rear door frame and under both doors.
+    # The pillar alone finishes behind the seam when viewed square on.
+    a.box(soot,[s*.553,.706,C],[.029,.232,.078])
+    a.box(soot,[s*.509,.543,A],[.049,.541,.072])
+    a.box(soot,[s*.529,.543,B],[.028,.542,.048])
     tube(a,leather,[[s*.541,.78,B],[s*.447,1.117,B]],.015,6)
+    for z,b in ((B,B),(C,.6)):
+        skin(a,soot,[[[s*.515,.793,z-.022],[s*.515,.793,z+.028]],
+                     [[s*.426,1.127,b-.022],[s*.426,1.127,b+.028]]])
     # One sill under both openings. It tucks under the dark rock guard.
     lo=front[-1,2]
     hi=rear[0,2]
@@ -121,9 +132,10 @@ def sides(a,m,s):
                [(.42,.183),(.497,.205),(.615,.244),(.634,.268),(.646,.315),(.601,.32)]])
     skin(a,denim,q,s>0)
     die_stripe(a,chrome,q[3],s*X,.009,.006)
+    a.box(soot,[s*.568,.309,(hi+lo)/2],[.035,.067,hi-lo])
     line=rear[rear[:,2]<C+.01].copy()
     line[:,0]-=.036*s
-    skin(a,seals,[line,line+.038*Y],s>0)
+    skin(a,soot,[line,line-.051*s*X,line-.051*s*X+.046*Y-.026*Z])
     for j in (0,1):
         near=(A if not j else B)+.008
         far=(B if not j else C)-.008
@@ -137,7 +149,7 @@ def sides(a,m,s):
                 bottom.append([x,max(.327,y+.016),z-.01])
             bottom.append(p(far,np.interp(far,rear[:,2],rear[:,1])+.015))
         part=a.leaf(('rear_' if j else '')+side_key(s),('Rear ' if j else 'Front ')+side_key(s),
-                    [s*.688,.623,near-.014],s*Y,np.deg2rad(63 if not j else 59))
+                    [s*.676,.534,near-.008],s*Y,np.deg2rad(63 if not j else 59))
         q=flank(part,s,bottom,door=True)
         door_glass(part,s,[.611,.812],near,far,B+.012 if j else -.248,.589 if j else B-.009)
         # Recessed chrome pulls with a shadow on the lacquer.
@@ -147,10 +159,12 @@ def sides(a,m,s):
             tube(part,chrome,[[s*.623,.779,-.438],[s*.658,.799,-.421],v],.016,6)
             button(part,chrome,v,Z,.062,.047,12)
             stud(part,gunlight,v+Z*.038,Z,.051,.011,12)
-        for y in (.406,.693):pin(a,[s*.572,y,near-.031],Y,.011,.077)
+        # Reach the recessed A/B post through the gap between the doors.
+        for t in (-.069,.069):
+            inset_hinge(a,part,t,Z*.012,-s*X*.116-(0 if j else .019)*Z)
         end=hi-.053 if j else far-.047
         c=.5*(end+near+.054)
-        block(part.inside,saddle,[s*.613,.511,c],[.033,.209,end-near-.054],.012)
+        door_card(part,q,s,saddle,[s*.613,.511,c],[.033,.209,end-near-.054],.012)
         block(part.inside,chrome,[s*.59,.551,c],[.021,.032,.172],.011)
     door_glass(a,s,[.608,.813],C+.009,1.352,.611,1.124)
     for zf,zt,zg,zu,sg in [(A-.027,-.311,-.648,-.371,-1),(1.35,1.124,1.413,1.214,1)]:
@@ -167,20 +181,42 @@ def sides(a,m,s):
 def cab(a,m):
     subframe(a,m)
     a.box(base,[0,.232,.003],[.552,.096,2.809])
+    chassis.pan(a,[(-1.462,.526,.234,.271),(-1.411,.611,.216,.259),(-1.354,.632,.204,.248)])
+    chassis.pan(a,[(-.689,.635,.204,.225),(-.641,.623,.204,.218),(-.621,.504,.204,.213),
+                  (.361,.504,.204,.213),(.408,.622,.204,.224)])
+    chassis.pan(a,[(1.071,.647,.205,.251),(1.36,.636,.218,.268),(1.454,.568,.243,.29)])
+    chassis.touring(a,m.d,.184,.284,.421,m.exhaust[0])
+    # Press the round spare-wheel well into the long rear overhang.
+    # Offset it away from the silencer, with a central retaining bolt.
+    spare=np.array([-.034,.184,1.141])
+    turn(a,chassis.zinc,spare,[(-.008,.228),(.029,.213),(.047,.182),
+         (.047,.135),(.031,.122),(.031,.049),(.054,.044),(.054,0)],-Y,16)
+    chassis.bolt(a,spare[0],spare[1]-.054,spare[2],.032,-.71)
+    chassis.shield(a,.163,-1.407,-1.117,.277)
+    for s in (-1,1):
+        a.box(iron,[s*.451,.205,-.128],[.055,.046,1.003])
+        for z in (-.505,.254):
+            chassis.bolt(a,s*.451,.182,z,.023,s*.69)
     a.box(felt,[0,.289,-.061],[1.16,.063,.882])
     a.box(leather,[0,.578,-.527],[1.059,.432,.06])
-    a.box(carpet,[0,.595,.754],[.739,.19,.635])
+    # The centre pedestal fits between the inner arches. The seat cushions
+    # step up to clear the wheel tubs and rest on top of the pedestal.
+    a.box(carpet,[0,.472,.665],[.444,.365,.711])
+    a.box(carpet,[0,.663,.846],[.444,.055,.363])
     front={}
     rear={}
     for s in (-1,1):
         front[s],rear[s]=sides(a,m,s)
         seat(a,[s*.222,.417,.047],.413,.51,.34,caramel,linen,False)
-        for z,y in [(.144,.939),(.695,.919),(1.099,.875)]:
+        for offset in (-.122,.122):
+            a.box(iron,[s*.222+offset,.329,-.089],[.034,.046,.262])
+        for z,y in [(.144,.939),(.649,.919),(1.087,.897)]:
             block(a,caramel,[s*.218,y-.008,z],[.201,.133,.107],.043,rot_x(.157))
-    # Three rows, just like the bench seats visible in the master.
-    for z in (.584,1.029):
-        block(a,caramel,[0,.726,z],[.816,.362,.126],.052,rot_x(.211))
+    for z,low in [(.584,.638),(1.029,.685)]:
+        block(a,caramel,[0,low+.033,z-.155],[.814,.081,.29],.042)
+        block(a,caramel,[0,(low+.912)/2,z],[.816,.912-low,.126],.044,rot_x(.211))
     gauges(a,m,.935,.146,.006)
+    pedals(a,m,.32,-.411,.98)
     # Cast one low curved roof. Stop the trace at the luggage, handled separately.
     u=np.array([1.,.945,.851,.63,.36,0.,-.36,-.63,-.851,-.945,-1.])
     q=[]
@@ -199,6 +235,8 @@ def cab(a,m):
         foot[:,1]=1.126
         foot[:,0]=s*.493
         skin(a,warm,[gutter,foot],s>0)
+        seal=foot-.063*s*X
+        skin(a,soot,[foot,seal,seal-.035*Y])
         tube(a,warm,foot,.01,6)
     base0=np.c_[u*.552,.846-.027*u**2,-.68+.043*u**2]
     strip=np.array([(1-t)*base0+t*roof[0]-.008*Z*sin(t*pi) for t in (0.,.35,.72,1.)])

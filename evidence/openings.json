@@ -7,8 +7,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          1.0119733600616454,
-          -0.669
+          1.0024733600616456,
+          -0.6725
         ],
         "turns": [
           {
@@ -24,7 +24,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 1048,
+        "triangles": 816,
         "witness": [
           [
             0.053,
@@ -43,16 +43,16 @@
         "key": "left",
         "name": "Left door",
         "pivot": [
-          -0.755,
-          0.664,
-          -0.351
+          -0.738,
+          0.62,
+          -0.315
         ],
         "turns": [
           {
             "axis": [
-              -0.16892355748629284,
-              -0.9384642082571825,
-              0.30124701085055555
+              -0.0,
+              -0.9570324531182983,
+              0.28998083329484436
             ],
             "radians": 1.0995574287564276,
             "start": 0.0,
@@ -61,7 +61,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 657,
+        "triangles": 729,
         "witness": [
           [
             -0.853,
@@ -80,16 +80,16 @@
         "key": "right",
         "name": "Right door",
         "pivot": [
-          0.755,
-          0.664,
-          -0.351
+          0.738,
+          0.62,
+          -0.315
         ],
         "turns": [
           {
             "axis": [
-              -0.16892355748629284,
-              0.9384642082571825,
-              -0.30124701085055555
+              0.0,
+              0.9570324531182983,
+              -0.28998083329484436
             ],
             "radians": 1.0995574287564276,
             "start": 0.0,
@@ -98,7 +98,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 657,
+        "triangles": 729,
         "witness": [
           [
             0.853,
@@ -118,8 +118,8 @@
         "name": "Drop boot",
         "pivot": [
           0.0,
-          0.478,
-          1.347
+          0.473,
+          1.312
         ],
         "turns": [
           {
@@ -135,7 +135,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 498,
+        "triangles": 594,
         "witness": [
           [
             0,
@@ -154,9 +154,11 @@
     "drives": [],
     "steps": 81,
     "wheel_poses": 24,
+    "spring_poses": 12,
     "pair_checks": 1014,
     "gear_checks": 0,
     "lamp_poses": 0,
+    "lamp_sightlines": 0,
     "faults": 0
   },
   {
@@ -167,8 +169,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          0.9426169781684876,
-          -0.825
+          0.9311169781684876,
+          -0.8284999999999999
         ],
         "turns": [
           {
@@ -184,7 +186,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 992,
+        "triangles": 760,
         "witness": [
           [
             0.053,
@@ -203,16 +205,16 @@
         "key": "left",
         "name": "Left door",
         "pivot": [
-          -0.688,
-          0.613,
-          -0.55
+          -0.662,
+          0.56,
+          -0.506
         ],
         "turns": [
           {
             "axis": [
-              -0.16892355748629284,
-              -0.9384642082571825,
-              0.30124701085055555
+              -0.0,
+              -0.9654290825583872,
+              0.26066585229076455
             ],
             "radians": 1.1868238913561442,
             "start": 0.0,
@@ -221,7 +223,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 587,
+        "triangles": 659,
         "witness": [
           [
             -0.853,
@@ -240,16 +242,16 @@
         "key": "right",
         "name": "Right door",
         "pivot": [
-          0.688,
-          0.613,
-          -0.55
+          0.662,
+          0.56,
+          -0.506
         ],
         "turns": [
           {
             "axis": [
-              -0.16892355748629284,
-              0.9384642082571825,
-              -0.30124701085055555
+              0.0,
+              0.9654290825583872,
+              -0.26066585229076455
             ],
             "radians": 1.1868238913561442,
             "start": 0.0,
@@ -258,7 +260,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 587,
+        "triangles": 659,
         "witness": [
           [
             0.853,
@@ -277,9 +279,9 @@
         "key": "rear_left",
         "name": "Left cargo door",
         "pivot": [
-          -0.403,
+          -0.383,
           0.491,
-          1.3445680000000002
+          1.3207680000000002
         ],
         "turns": [
           {
@@ -295,7 +297,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 308,
+        "triangles": 416,
         "witness": [
           [
             -0.179,
@@ -314,9 +316,9 @@
         "key": "rear_right",
         "name": "Right cargo door",
         "pivot": [
-          0.403,
+          0.383,
           0.491,
-          1.3445680000000002
+          1.3207680000000002
         ],
         "turns": [
           {
@@ -332,7 +334,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 308,
+        "triangles": 416,
         "witness": [
           [
             0.179,
@@ -351,9 +353,11 @@
     "drives": [],
     "steps": 81,
     "wheel_poses": 24,
+    "spring_poses": 12,
     "pair_checks": 1690,
     "gear_checks": 0,
     "lamp_poses": 0,
+    "lamp_sightlines": 0,
     "faults": 0
   },
   {
@@ -364,8 +368,8 @@
         "name": "Engine cowling",
         "pivot": [
           2.5650325978345928e-17,
-          0.9790670590400696,
-          -0.291
+          0.9620670590400696,
+          -0.296
         ],
         "turns": [
           {
@@ -381,7 +385,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 732,
+        "triangles": 812,
         "witness": [
           [
             0.053,
@@ -400,9 +404,11 @@
     "drives": [],
     "steps": 81,
     "wheel_poses": 24,
+    "spring_poses": 12,
     "pair_checks": 0,
     "gear_checks": 0,
     "lamp_poses": 0,
+    "lamp_sightlines": 0,
     "faults": 0
   },
   {
@@ -413,8 +419,8 @@
         "name": "Tailgate",
         "pivot": [
           0.0,
-          1.343,
-          1.446
+          1.331,
+          1.42
         ],
         "turns": [
           {
@@ -430,7 +436,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 212,
+        "triangles": 308,
         "witness": [
           [
             0,
@@ -450,8 +456,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          1.6907034683227542,
-          -0.711
+          1.6837034683227543,
+          -0.715
         ],
         "turns": [
           {
@@ -467,7 +473,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 420,
+        "triangles": 516,
         "witness": [
           [
             0.053,
@@ -486,16 +492,16 @@
         "key": "left",
         "name": "Left door",
         "pivot": [
-          -0.666,
-          1.456,
-          -0.331
+          -0.636,
+          1.43,
+          -0.307
         ],
         "turns": [
           {
             "axis": [
-              -0.11010198368756816,
-              -0.9330676583692218,
-              0.34243583062150434
+              -0.0,
+              -0.7213873210309515,
+              0.6925318281897135
             ],
             "radians": 1.0995574287564276,
             "start": 0.0,
@@ -504,7 +510,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 480,
+        "triangles": 560,
         "witness": [
           [
             -0.853,
@@ -523,16 +529,16 @@
         "key": "right",
         "name": "Right door",
         "pivot": [
-          0.666,
-          1.456,
-          -0.331
+          0.636,
+          1.43,
+          -0.307
         ],
         "turns": [
           {
             "axis": [
-              -0.11010198368756816,
-              0.9330676583692218,
-              -0.34243583062150434
+              0.0,
+              0.7213873210309515,
+              -0.6925318281897135
             ],
             "radians": 1.0995574287564276,
             "start": 0.0,
@@ -541,7 +547,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 480,
+        "triangles": 560,
         "witness": [
           [
             0.853,
@@ -560,9 +566,11 @@
     "drives": [],
     "steps": 81,
     "wheel_poses": 24,
+    "spring_poses": 12,
     "pair_checks": 1014,
     "gear_checks": 0,
     "lamp_poses": 0,
+    "lamp_sightlines": 0,
     "faults": 0
   },
   {
@@ -573,8 +581,8 @@
         "name": "Front boot",
         "pivot": [
           0.0,
-          0.5918535847663879,
-          -0.66
+          0.588766902371352,
+          -0.664
         ],
         "turns": [
           {
@@ -590,7 +598,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 584,
+        "triangles": 680,
         "witness": [
           [
             0.053,
@@ -609,9 +617,9 @@
         "key": "left",
         "name": "Left scissor door",
         "pivot": [
-          -0.635,
-          0.606,
-          -0.384
+          -0.579,
+          0.589,
+          -0.305
         ],
         "turns": [
           {
@@ -626,8 +634,8 @@
           },
           {
             "axis": [
-              -1.0,
-              -0.0,
+              -0.8650311892618033,
+              -0.501718089771846,
               -0.0
             ],
             "radians": 1.1519173063162575,
@@ -637,7 +645,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 531,
+        "triangles": 631,
         "witness": [
           [
             -0.853,
@@ -656,9 +664,9 @@
         "key": "right",
         "name": "Right scissor door",
         "pivot": [
-          0.635,
-          0.606,
-          -0.384
+          0.579,
+          0.589,
+          -0.305
         ],
         "turns": [
           {
@@ -673,9 +681,9 @@
           },
           {
             "axis": [
-              -1.0,
-              -0.0,
-              -0.0
+              -0.8650311892618033,
+              0.501718089771846,
+              0.0
             ],
             "radians": 1.1519173063162575,
             "start": 0.28,
@@ -684,7 +692,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 12,
-        "triangles": 531,
+        "triangles": 631,
         "witness": [
           [
             0.853,
@@ -704,8 +712,8 @@
         "name": "Engine cover",
         "pivot": [
           0.0,
-          0.894,
-          0.633
+          0.867,
+          0.646
         ],
         "turns": [
           {
@@ -721,7 +729,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 204,
+        "triangles": 332,
         "witness": [
           [
             0.096,
@@ -740,9 +748,11 @@
     "drives": [],
     "steps": 81,
     "wheel_poses": 24,
+    "spring_poses": 12,
     "pair_checks": 1014,
     "gear_checks": 0,
     "lamp_poses": 141,
+    "lamp_sightlines": 946,
     "faults": 0
   },
   {
@@ -753,8 +763,8 @@
         "name": "Mustard lid",
         "pivot": [
           2.0103187416103437e-17,
-          1.0996519090909092,
-          -1.2226363636363635
+          1.0836519090909091,
+          -1.2076363636363636
         ],
         "turns": [
           {
@@ -770,7 +780,7 @@
         ],
         "ratio": 0.0,
         "glass_triangles": 0,
-        "triangles": 2228,
+        "triangles": 2308,
         "witness": [
           [
             0.053,
@@ -856,9 +866,11 @@
     ],
     "steps": 81,
     "wheel_poses": 24,
+    "spring_poses": 12,
     "pair_checks": 0,
     "gear_checks": 81,
     "lamp_poses": 0,
+    "lamp_sightlines": 0,
     "faults": 0
   }
 ]

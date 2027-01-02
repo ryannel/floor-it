@@ -14,8 +14,7 @@ def belly(a, k, height, bottom, width, end):
         (2 * width, height - bottom, d.b - d.f + end * 2),
         0.032,
     )
-    for z in [d.f, d.b]:
-        stud(a, gunlight, [0.0, bottom + 0.003, z], -Y, 0.064, 0.013, 8)
+    chassis.backbone(a, d, bottom, width, rivets=.049)
 
 
 def bearing_plates(a, k):
@@ -44,6 +43,12 @@ def hatch_shell(a, k, stations, sill, shoulder):
     height = PchipInterpolator(*np.array(stations).T)
     start, stop = stations[0][0], stations[-1][0]
     arch = d.r + d.up + 0.015
+    # At full lock the delivery van's outer shoulder moves towards the lamps
+    # on landing. Extend the leading quadrant without cutting into the door.
+    lead = arch + (0.029 if k else 0.0)
+
+    def opening(axle, direction):
+        return lead if axle == d.f and direction < 0 else arch
     belly(
         a,
         k,
@@ -65,25 +70,19 @@ def hatch_shell(a, k, stations, sill, shoulder):
     cabin_front, cabin_back = (-0.483, 1.017) if k == 0 else (-0.674, 1.181)
     side = (-0.236, 0.352) if not k else (-0.442, 0.049)
     seam = [cabin_front, cabin_back, *side] + [
-        z + l * arch + t * l for z, l in boundaries for t in (0.0, 0.042, 0.118)
+        z + l * (opening(z, l) + t) for z, l in boundaries for t in (0.0, 0.042, 0.118)
     ]
-    samples = sorted(
-        set(
-            [
-                round(float(s), 5)
-                for s in [
-                    *rails,
-                    *seam,
-                    *[
-                        z + arch * sin(v)
-                        for z in [d.f, d.b]
-                        for v in np.linspace(-pi / 2, pi / 2, 13)
-                    ],
-                ]
-                if start <= s <= stop
-            ]
-        )
-    )
+    # Keep every closure edge and all curved wing stations. A caliper
+    # reading close to a press station needn't add a second ring of faces.
+    bonnet = (-1.197, -0.669) if not k else (-1.282, -0.825)
+    cuts = [z + opening(z, v) * sin(v) for z in (d.f,d.b)
+            for v in np.linspace(-pi/2, pi/2, 13)]
+    keep = {round(float(v),5) for v in [*bonnet, *cuts, *seam, start, stop]
+            if start <= v <= stop}
+    for z in rails:
+        if side[0] < z < side[1] or min(abs(z-v) for v in keep) > .041:
+            keep.add(float(z))
+    samples = sorted(keep)
     # A two-stage pressing. The outer die rolls the wheel openings into the
     # sides. The inner die carries the bonnet between little raised wings.
     # A handful of stations fit the reference calipers. The bottom of the
@@ -146,7 +145,9 @@ def hatch_shell(a, k, stations, sill, shoulder):
         width = float(quarter(z))
         flank = float(side(z))
         # Lift the bead at the cut, easing out into both ends of the sill.
-        t = np.clip((offset - arch) / 0.113, 0.0, 1.0)
+        reach = lead if z < d.f else arch
+        rise = arch + (lead - arch) * (1.0 - saturation((z - d.f) / 0.27))
+        t = np.clip((offset - reach) / 0.113, 0.0, 1.0)
         fold = 1.0 - t * t * (3.0 - 2.0 * t)
         if z < d.f - 0.22 or z > d.b + 0.19:
             end = min(z - start, stop - z)
@@ -154,8 +155,8 @@ def hatch_shell(a, k, stations, sill, shoulder):
         w0 = flank + fold * (span - flank + (0.017 if not k else 0.007))
         y = (
             sill
-            if offset > arch + 0.0003
-            else d.r + sqrt(max(0.0, arch**2 - offset**2))
+            if offset > reach + 0.0003
+            else d.r + rise * sqrt(max(0.0, 1.0 - (offset/reach)**2))
         )
         edge = min(0.082, (h - y) * 0.345)
         # Chamfer, return, crown, then fade into the shoulder below the glass.
@@ -236,7 +237,7 @@ def hatch_shell(a, k, stations, sill, shoulder):
     mask[first:last, 10:-10] = False
     if k == 1:
         mask[last:, 10:-10] = False
-    i, j = [samples.index(z) for z in ((-1.197, -0.669) if not k else (-1.282, -0.825))]
+    i, j = [samples.index(z) for z in bonnet]
     mask[i:j, 13:-13] = False
     small_bonnet(a, k, p[i : j + 1, 13:-13])
     side_doors(a, k, p, samples, mask, first, last)
@@ -255,6 +256,7 @@ def hatch_shell(a, k, stations, sill, shoulder):
     fan(a, m, p[0, ::-1], [0.0, sill + 0.113, start], -Z)
     if k == 0:
         rally_boot(a, p, last)
+        a.box(base,[0,.265,1.207],[.786,.036,.053])
     else:
         courier_back(a, p, last)
     cap = 0.334 if not k else 0.288
@@ -265,34 +267,38 @@ def hatch_shell(a, k, stations, sill, shoulder):
         # the same height on the straight. The cast base sits between both.
         (sling * (1.63 if k == 0 else 1.72), cap - sill, stop - start - 0.169),
     )
+    # Each apron comes back to the same leading or trailing station as
+    # the wheel housings. Keep the centre plate exposed for the van bands.
+    bottom = sill - (.071 if not k else .058)
+    for u,v in [(start,d.f-lead),(d.f+arch,d.b-arch),(d.b+arch,stop)]:
+        section = []
+        for z in (u, (u+v)*.5, v):
+            w = float(np.interp(z,p[:,0,2],p[:,0,0]))
+            section.append((z, w+.012, sill-.026, sill+.008))
+        chassis.pan(a, section, flange=.022)
+    if k:
+        chassis.flutes(a,bottom,-.343,.767,.104,metal=chassis.zinc)
+        chassis.muffler(a,(-.252,.189,1.356),(-.176,bottom,.613),length=.278)
+        # Leave the centre flat where the rubber bands pass under the van.
+        chassis.shield(a,.129,-1.329,-.979,.233,vents=2)
+        chassis.tank(a,[.073,.176,1.157],.337,.292,.039)
+    else:
+        chassis.flutes(a,bottom,.056,1.106,.084,metal=chassis.zinc)
+        chassis.muffler(a,(.32,.196,1.327),(.219,bottom,.554))
+        chassis.shield(a,.178,-1.206,-.827,.281)
+        chassis.tank(a,[-.063,.227,1.101],.439,.248,.057)
+        chassis.flutes(a,.231,.047,.587,.399,count=1)
+    chassis.sump(a,[0,bottom,d.f+.191],.297,.257,.038, fins=3)
     for sign0 in (-1, 1):
         for s in (d.f, d.b):
-            q = np.linspace(-0.036, pi + 0.035, 19)
-            edge = np.array(
-                [
-                    (
-                        sign0 * (span - 0.013),
-                        d.r + (arch + 0.021) * sin(t),
-                        s + (arch + 0.021) * cos(t),
-                    )
-                    for t in q
-                ]
-            )
-            chip(a, edge, 31 + int((s + sign0) * 11), 17, 0.007, X * sign0)
-            q = np.linspace(-0.169, pi + 0.17, 17)
-            arc = np.array(
-                [
-                    (
-                        sign0 * (span - 0.05),
-                        d.r + (arch + 0.004) * sin(t),
-                        s + (arch + 0.004) * cos(t),
-                    )
-                    for t in q
-                ]
-            )
-            arc2 = arc.copy()
-            arc2[:, 0] = sign0 * (d.x - d.h - 0.104)
-            a.grid(ink, [arc2, arc], flip=sign0 < 0)
+            # Take the paint nicks directly from the rolled lip. A circular
+            # guide would leave them hanging in the air as the wing tapers.
+            take = (p[:, 0, 2] >= s - opening(s, -1) - .0001) & (p[:, 0, 2] <= s + arch + .0001)
+            edge = p[take, 3 if sign0 > 0 else -4]
+            chip(a, edge, 31 + int((s + sign0) * 11), 17, 0.006, X * sign0)
+            lip = p[take, 0 if sign0 > 0 else -1]
+            wheelhouse(a,d,sign0,s,lip,sill,depth=.301 if not k else .242,
+                       top=d.top+.035)
     return height
 
 
@@ -308,8 +314,8 @@ def round_lamps(a, k, dx, y, z, r):
                 (-0.018, r * 0.911),
                 (0.0, r * 1.044),
                 (0.073, r * 1.235),
-                (0.168, r * 1.235),
-                (0.198, r * 0.963),
+                (0.089 if k else 0.168, r * 1.235),
+                (0.104 if k else 0.198, r * 0.963),
             ],
             Z,
             16,
@@ -376,7 +382,9 @@ def button():
             )
         lamp(a, (i * 0.263, 0.486, -1.38), -Z, 0.119, clear, 18)
         taillight(a, (i * 0.533, 0.65, 1.275), 0.071)
+    block(a, base, [0, 0.51, -1.268], (0.731, 0.262, 0.069), 0.029)
     grille(a, (0.0, 0.51, -1.279), 0.756, 0.255, 5)
+    a.box(gun, (0.0, 0.742, -1.251), (0.04, 0.021, 0.029))
     badge(a, chrome, [0.0, 0.742, -1.259], -X, Y, 0.063, 0.032, 0.014, 0.009, 3)
     round_lamps(a, k, 0.493, 0.703, -1.241, 0.135)
     pressed_bumper(a, 1.396, 0.357, -1.279)
@@ -434,14 +442,15 @@ def parcel():
         ]
     )
     height = hatch_shell(a, k, stations, 0.203, 0.729)
-    cabin(
+    roof_front, roof_back = -0.486, 1.121
+    roof = cabin(
         a,
         k,
         0.575,
         0.458,
         -0.748,
-        -0.486,
-        1.121,
+        roof_front,
+        roof_back,
         1.259,
         0.858,
         1.274,
@@ -458,10 +467,15 @@ def parcel():
         taillight(a, (i * 0.502, 0.558, 1.324), 0.067)
         for z in [-1.359, 1.361]:
             block(a, chrome, [i * 0.318, 0.278, z], (0.064, 0.151, 0.157), 0.024)
+    # A narrow post holds the badge off the sloping nose. The faceplate
+    # is thin enough for both rounded edges to keep their full bevel.
+    a.box(gun, (0.0, 0.667, -1.362), (0.078, 0.016, 0.04))
     badge(a, chrome, [0.0, 0.667, -1.374], -X, Y, 0.102, 0.025, 0.01, 0.011)
     # The bodywork is pressed metal. The rocket is a different toy, complete
-    # with a machined nose, folded fins and an imperfect crossing of elastics.
-    c = Y * 1.564 + Z * 0.238
+    # with a machined nose and folded fins. A straight barrel rests on the
+    # roof crown. Use a whole number of facets per quadrant for bottom contact.
+    c = Y * EXHAUST[k][1][1] + Z * 0.238
+    radius = c[1] - roof(0, (roof_front + roof_back) / 2)
     turn(
         a,
         rouge,
@@ -470,15 +484,15 @@ def parcel():
             (-0.628, 0.145),
             (-0.601, 0.166),
             (-0.537, 0.18),
-            (-0.266, 0.193),
-            (0.192, 0.191),
+            (-0.266, radius),
+            (0.192, radius),
             (0.422, 0.184),
             (0.524, 0.152),
             (0.636, 0.121),
             (0.726, 0.082),
         ],
         Z,
-        21,
+        24,
     )
     turn(
         a,
@@ -529,32 +543,11 @@ def parcel():
             sides=12,
         )
         a.join(fin, c, rot_z(ang))
-    for j, (z, tangent) in enumerate(
-        [
-            (-0.046, 0.048),
-            (-0.012, 0.045),
-            (0.232, -0.014),
-            (0.265, -0.015),
-            (0.09, 0.155),
-        ]
-    ):
-        p = [
-            (0.487, 1.263, z + tangent),
-            (0.524, 1.265, z + tangent),
-            (0.536, 1.278, z + tangent),
-            (0.503, 1.338, z + tangent * 0.88),
-        ]
-        for t in np.linspace(0.712, pi - 0.712, 8):
-            p.append((0.204 * cos(t), 1.564 + 0.204 * sin(t), z + tangent * cos(t)))
-        p.extend(
-            [
-                (-0.503, 1.338, z - tangent * 0.91),
-                (-0.536, 1.278, z - tangent),
-                (-0.524, 1.265, z - tangent),
-                (-0.487, 1.263, z - tangent),
-            ]
-        )
-        tube(a, elastic, p, 0.0162 if j < 4 else 0.018, 5)
+    # Slide the loops behind the cab. Both pass under the baseplate
+    # between the axles, ahead of the rear arches and the rocket fins.
+    load = a.frame(details=False)
+    tie_down(a, elastic, load, 0.131 * Z, X + 0.041 * Z, 0.052, 0.015)
+    tie_down(a, elastic, load, 0.332 * Z, X - 0.024 * Z, 0.048, 0.015)
     return finished(a)
 
 
@@ -612,6 +605,9 @@ def speedster(a, k, stations, lip, seat, hoop):
     f = cut[0] - 1
     b = cut[-1] + 1
     edge = np.concatenate([p[f : b + 1, 0], p[b - 1 : f - 1 : -1, -1]])
+    if k == 2:
+        # Pin the bottom of the deflector to the actual lip of the cockpit.
+        a.deflector = np.vstack([p[f + 5 : f : -1, 0], p[f : f + 6, -1]])
     c = edge.mean(axis=0)
     inner = edge + (c - edge) * [0.08, 0.0, 0.062]
     lower = inner + (c - inner) * [0.15, 0.0, 0.19]
@@ -620,6 +616,9 @@ def speedster(a, k, stations, lip, seat, hoop):
     fan(a, leather, lower, lower[:-1].mean(axis=0), Y)
     tube(a, lip, edge, 0.024, 6)
     bucket(a, 0.0, seat[0], seat[1], seat[2])
+    for sign0 in (-1, 1):
+        a.box(iron, [sign0*.131,seat[0]-.083,seat[1]-.141],
+              [.034,.075,.297*seat[2]])
     wheel = np.array(DRIVER[k][:3])
     a.bar(gun, wheel - Y * 0.165 - Z * 0.163, wheel, 0.023, 7)
     # A tiny instrument pod and two lens rings look back at the driver.
@@ -711,6 +710,15 @@ def comet():
     ]
     top = speedster(a, k, p, chrome, (0.526, 0.622, 1.318), (0.998, 1.356, 0.273, 1.02))
     belly(a, k, 0.245, 0.158, 0.145, 0.102)
+    # Narrow centre keel and a finned cover for the straight-six.
+    chassis.flutes(a,.158,.104,1.272,.071,count=1,metal=iron)
+    chassis.sump(a,[0,.15,-.573],.216,.384,.029,fins=6)
+    chassis.sump(a,[0,.153,.579],.195,.272,.024,gun)
+    for s in (-1,1):
+        tube(a,iron,[[s*.063,.165,.732],[s*.078,.162,.956],
+                     [s*.065,.239,1.089],[0,.339,1.237]],.031,7)
+        for z in (-.267,.45):
+            chassis.bolt(a,s*.068,.141,z,.019,s*.786)
     bearing_plates(a, k)
     # The silver surround has a separate rake and raised vertical slats.
     q = rot_x(0.213)
@@ -745,29 +753,22 @@ def comet():
         -q[2],
         20,
     )
-    turn(a, carpet, c, [(-0.012, 0.219), (0.012, 0.202), (0.011, 0.0)], -q[2], 18)
+    turn(a, carpet, c, [(-0.03, 0.219), (0.012, 0.202), (0.011, 0.0)], -q[2], 20)
     for j in range(-4, 5):
         h = sqrt(0.212**2 - (0.044 * j) ** 2)
         p0 = c + X * j * 0.044 - q[2] * 0.019
-        tube(a, chrome, [p0 - h * q[1], p0 - 0.021 * q[2], p0 + h * q[1]], 0.0125, 6)
+        tube(a, chrome, [p0 - h * q[1], p0 - 0.009 * q[2], p0 + h * q[1]], 0.0125, 6)
     # Bent polycarbonate wind deflector with a fine stainless surround.
-    edge = np.array(
-        [
-            (
-                -0.366 + 0.732 * t,
-                0.829 + 0.156 * sin(pi * t),
-                0.157 - 0.327 * sin(pi * t),
-            )
-            for t in np.linspace(0.0, 1.0, 15)
-        ]
-    )
+    edge = a.deflector + 0.016 * Y - 0.008 * Z
     rail = edge.copy()
-    rail[:, 1] += 0.043 + 0.142 * np.sin(np.linspace(0.0, pi, len(rail)))
-    rail[:, 2] += 0.117
+    rail[:, 0] *= 0.948
+    rail[:, 1] = 0.965 + 0.204 * np.sqrt(np.clip(1 - (rail[:, 0] / 0.345)**2, 0, 1))
+    rail[:, 2] += 0.105
     a.grid(pane, [edge, rail], flip=True)
     tube(a, chrome, edge, 0.015, 6)
     tube(a, chrome, rail, 0.009, 5)
     for i in [-1, 1]:
+        stud(a, gun, edge[0 if i < 0 else -1] - 0.044 * Y, Y, 0.028, 0.06, 8)
         tube(a, gun, [edge[0 if i < 0 else -1], rail[0 if i < 0 else -1]], 0.018, 5)
         for t in [0.0, 0.089]:
             pts = np.array(
@@ -893,7 +894,14 @@ def frank():
     piping(a, top)
     # Two halves of a toasted bun. Leave a slot for the red casting and a
     # curved recess by each tyre so it can turn at full lock.
-    belly(a, k, 0.358, 0.206, 0.356, 0.205)
+    belly(a, k, 0.358, 0.193, 0.347, 0.205)
+    # Rolled grill plate under the bun with transverse ribs and raised
+    # brackets for the three chromed headers on each side.
+    chassis.sump(a,[0,.193,.018],.448,1.184,.032,fins=9)
+    for side in (-1,1):
+        a.box(iron,[side*.264,.191,.028],[.053,.052,1.58])
+        for z in (-.496,.503):
+            chassis.bolt(a,side*.264,.164,z,.022,side*.87)
     for i in [-1.0, 1.0]:
         half = Assembly("Bun")
         stations = []
@@ -1059,6 +1067,17 @@ def arches(a, d):
             uv = np.stack(np.meshgrid(distances / 1.76, across / 1.76), axis=-1)
             a.grid(plum, q[1:], uv[1:], flip=sign0 > 0)
             a.grid(ink, q[:2], flip=sign0 > 0)
+            # Keep the axles exposed below the lifted pickup, with a
+            # continuous inner apron above the two spring hangers.
+            inner = q[0].copy()
+            # Press the tower inboard of the full coil envelope, including
+            # the damper's lateral swing as one side of the axle drops.
+            inset = np.clip((0.26 - abs(inner[:, 2] - s)) / 0.115, 0, 1)
+            inner[:, 0] = sign0 * (0.377 - 0.246 * inset)
+            bottom = inner.copy()
+            bottom[:, 1] = 0.954
+            bottom[:, 0] = sign0 * (0.343 - 0.218 * inset)
+            skin(a, base, [bottom, inner, q[0]], sign0 > 0)
             chip(a, q[3] + X * 0.004 * sign0, 53 + end, 16, 0.008, sign0 * X)
             for i in [0, -1]:
                 edge = q[:, i]
@@ -1108,8 +1127,14 @@ def grape():
     a.bar(gun, (0.0, 0.569, d.f), (0.0, 0.553, d.b), 0.053, 8)
     block(a, gun, (0.0, 0.847, -0.012), (0.519, 0.275, 0.549), 0.061)
     block(a, base, (0.0, 0.712, -0.043), (0.49, 0.166, 0.671), 0.042)
+    chassis.sump(a,[0,.629,-.043],.451,.538,.036,fins=6)
+    for s in (-1,1):
+        for z in (-.287,.199):
+            chassis.bolt(a,s*.196,.624,z,.034,s*.633)
     # A real, hollow pickup bed. Raised stake pockets, a rolled lip,
     # crosswise tailgate and stamped ribs on its recessed floor.
+    # Bridge the seam between the cab floor and the bed cross member.
+    a.box(gun, (0.0, 1.152, 0.302), (0.692, 0.16, 0.184))
     block(a, plum, (0.0, 1.282, 0.859), (1.132, 0.106, 1.061), 0.047)
     for i in range(-3, 4):
         a.box(plum, (i * 0.124, 1.342, 0.839), (0.033, 0.017, 0.876))
@@ -1185,7 +1210,8 @@ def grape():
     for j in range(4):
         h = (j - 1.5) * 0.084
         w = 0.779 - 0.051 * abs(j - 1.5)
-        badge(a, chrome, c - Z * 0.044 + Y * h, -X, Y, w, 0.039, 0.018, 0.018, 2)
+        # Roll the back of each bar into the dark radiator pressing.
+        badge(a, chrome, c - Z * 0.034 + Y * h, -X, Y, w, 0.039, 0.018, 0.024, 2)
     badge(a, chrome, [0.0, 1.487, -1.362], -X, Y, 0.173, 0.039, 0.016, 0.018, 2)
     pressed_bumper(a, 1.409, 0.989, -1.432, 0.18)
     for i in [-1, 1]:
@@ -1214,41 +1240,44 @@ LIFT = 0.735
 
 def popup():
     a = Assembly("Pop-ups")
-    # Bonnet hinge shared by both buckets. X rotation raises the forward edge.
+    # Both pods rotate about a cross shaft behind the reflectors.
     b = rot_x(-0.427)
     for i in [-1, 1]:
-        c = np.array([i * 0.389, 0.0, 0.0])
-        block(
-            a,
-            clementine,
-            c + b[2] * (-0.115) - b[1] * 0.031,
-            (0.231, 0.084, 0.232),
-            0.013,
-            b,
-        )
-        # A flush pebbled reflector in each hinged lid remains visible with
-        # the headlights stowed. Both plates ride on the same local datum.
-        inset = c - b[2] * 0.145 + b[1] * 0.0105
-        badge(a, rim_black, inset, X, -b[2], 0.208, 0.125, 0.011, 0.003, steps=1)
-        badge(
-            a,
-            porcelain,
-            inset + b[1] * 0.0028,
-            X,
-            -b[2],
-            0.191,
-            0.108,
-            0.008,
-            0.003,
-            steps=1,
-        )
-        block(
-            a, ink, c + b[2] * (-0.19) - b[1] * 0.062, (0.213, 0.097, 0.083), 0.013, b
-        )
+        # A painted lid matches the slope of the bonnet in both directions.
+        # The leading edge sits over the whole lens with the bucket down.
+        u, z = np.meshgrid(np.linspace(-1, 1, 5), [-.245, -.198, -.085, .027])
+        x = i * .391 + .116 * u
+        y = .447 * z - i * .0057 * u + .0018 * (1 - u**2)
+        cover = np.stack([x,y,z], axis=-1)
+        skin(a, clementine, cover, True)
+        rim = edge(cover)
+        bottom = rim - .015 * Y
+        skin(a, clementine, [rim, bottom])
+        fan(a, ink, bottom, bottom.mean(axis=0), -b[1])
+        c = np.array([i * .391, 0., 0.])
+        # Return the front seal under the lid. Its step blocks the glint
+        # of glass through the seam as the camera passes over the nose.
+        front = bottom[:cover.shape[1]]
+        seal = front + .018 * Z - .033 * Y
+        seat = c + (u[0] * .109)[:,None] * X - .235*b[2] - .015*b[1]
+        skin(a, ink, [front,seal,seat])
+        # A curved shroud stays behind the lower lip for the whole sweep.
+        # Carry its sides all the way back to the pivot so that a raised
+        # light still has a housing when viewed through the recess.
+        profile = [(0., -.008), (-.238, -.008), (-.235, -.022),
+                   (-.235, -.12)]
+        profile += [(-.264 * cos(t), -.264 * sin(t))
+                    for t in np.linspace(.498, .959, 6)]
+        profile += [(-.04, -.082), (.004, -.026), profile[0]]
+        shell = np.array([[c + dz*b[2] + dy*b[1] + x*X for x in (-.11, .11)]
+                          for dz, dy in profile])
+        skin(a, rim_black, shell)
+        for side, sign in ((shell[:,0], -1), (shell[:,1], 1)):
+            fan(a, ink, side, c + sign*.11*X - .15*b[2] - .078*b[1], sign*X)
         badge(
             a,
             chrome,
-            c - b[2] * 0.235 - b[1] * 0.062,
+            c - b[2] * 0.235 - b[1] * 0.072,
             -X,
             b[1],
             0.209,
@@ -1259,7 +1288,7 @@ def popup():
         badge(
             a,
             clear,
-            c - b[2] * 0.244 - b[1] * 0.062,
+            c - b[2] * 0.244 - b[1] * 0.072,
             -X,
             b[1],
             0.191,
@@ -1275,7 +1304,7 @@ def tango():
     m = clementine
     d = DESIGNS[k]
     g = gauge(k)
-    from wedge import locker, scissor, quarterlights, access
+    from wedge import locker, scissor, quarterlights, access, press_top
 
     a = Mechanism("Tangerine")
     front = -1.477
@@ -1312,7 +1341,7 @@ def tango():
     H = PchipInterpolator(z0, h0)
     W = PchipInterpolator(z0, w0)
     axles = [
-        (s, d.radius(j), d.radius(j) + d.up + 0.017) for j, s in [(0, d.f), (2, d.b)]
+        (s, d.radius(j), d.radius(j) + d.up + 0.040) for j, s in [(0, d.f), (2, d.b)]
     ]
     arches_z = [
         s + float(sin(t)) * a
@@ -1369,11 +1398,11 @@ def tango():
     access(a, p, zs, mask)
     a.grid(m, p, cells=mask, crease=np.deg2rad(86.0))
     for s in [-1, 1]:
-        a.box(ink, (s * 0.391, 0.237, -1.161), (0.249, 0.014, 0.325))
+        a.box(ink, (s * 0.391, 0.188, -1.161), (0.249, 0.014, 0.325))
         # A short return closes the dark gap aft of the lamp hinge.
         aft = q[-1, 7:9].copy()
         aft[:, 0] *= s
-        a.grid(m, [aft, aft - [0, 0.01, 0.024]], flip=s > 0)
+        a.grid(m, [aft, aft - [0, 0.006, 0.004]], flip=s > 0)
         # A painted apron under the piston door fills the leading edge
         # of the cutout. Its recessed lip clears the lens throughout the arc.
         leading = q[0, 7:9].copy()
@@ -1385,13 +1414,13 @@ def tango():
             edge = q[:, 7 if x > 0.4 else 8].copy()
             edge[:, 0] *= s
             low = edge.copy()
-            low[:, 1] = 0.237
+            low[:, 1] = 0.188
             a.grid(ink, [edge, low], flip=(x > 0.4) == (s > 0))
         for i in [0, -1]:
             edge = q[i, 7:9].copy()
             edge[:, 0] *= s
             low = edge.copy()
-            low[:, 1] = 0.237
+            low[:, 1] = 0.188
             a.grid(ink, [edge, low], flip=(i == 0) == (s < 0))
     for i, s in [(0, -Z), (-1, Z)]:
         fan(a, m, p[i, :: int(s[2])], [0.0, 0.458 if i == -1 else 0.243, p[i, 0, 2]], s)
@@ -1399,24 +1428,31 @@ def tango():
     block(a, ink, (0.0, 0.146, -0.003), (0.594, 0.078, 2.505))
     for sign0 in [-1, 1]:
         for s, radius, arch in axles:
-            q = np.linspace(-0.19, pi + 0.19, 17)
-            arc = np.array(
-                [
-                    (
-                        sign0 * (d.x + d.h - 0.011),
-                        radius + (arch + 0.0011) * sin(t),
-                        s + (arch + 0.0011) * cos(t),
-                    )
-                    for t in q
-                ]
-            )
-            arc2 = arc.copy()
-            arc2[:, 0] = sign0 * (d.x - d.h - 0.095)
-            a.grid(ink, [arc2, arc], flip=sign0 < 0)
-    # Recessed wheel backing plates run alongside both service cavities.
+            lip = p[np.abs(p[:,0,2]-s) <= arch+.0001, 0 if sign0 > 0 else -1]
+            wheelhouse(a,d,sign0,s,lip,.14,depth=.272,top=d.top+.028)
+    # Low moulded aerodynamic floor with two fences either side of the keel.
+    for front, rear, height in [(-1.392, -.981, .131), (-.401, .627, .131), (1.305, 1.423, .196)]:
+        # Tuck the flange into the turned edge at both ends. A constant
+        # width would emerge through the body as it narrows at the nose.
+        sections = []
+        for z, low, high in ((front, .116, height), (rear, .117, height + .009)):
+            lip = np.interp(z, p[:, 0, 2], p[:, 0, 0])
+            sections.append((z, lip + .027, low, high))
+        chassis.pan(a, sections)
+    chassis.backbone(a,d,.107,.301,rivets=.032)
+    chassis.flutes(a,.107,.141,1.297,.123, count=3, step=.065)
+    chassis.sump(a,[0,.104,.671],.373,.455,.027, fins=6)
+    # Low radiator duct behind the chin, picked up by the crossmember.
+    # The fences under the engine climb towards the four exhaust tips.
+    chassis.shield(a,.092,-1.334,-.792,.286,vents=4)
+    chassis.sump(a,[0,.109,1.172],.506,.244,.017,iron)
+    for x in (-.208,-.113,0.,.113,.208):
+        a.box(gunlight,[x,.120,1.202],[.014,.054,.277],rot_x(-.192))
     for s in [-1, 1]:
-        a.box(base, (s * 0.281, 0.317, -0.764), (0.014, 0.226, 0.363))
-        a.box(base, (s * 0.275, 0.411, 0.921), (0.012, 0.426, 0.53))
+        # The front spring lands under the arch liner. The taller rear arch
+        # carries a shelf off the inner wheelhouse at the same pickup height.
+        a.box(base, (s * d.pin_x(), d.top + 0.009, d.f), (0.072, 0.018, 0.076))
+        a.box(base, (s * 0.321, d.top + 0.009, d.b), (0.088, 0.018, 0.076))
     # A shallow, wraparound greenhouse. Narrow black seals around the glass.
     low = 0.639
     l = np.array([-0.489, low, -0.562])
@@ -1426,17 +1462,14 @@ def tango():
     rt = lt.copy()
     rt[0] *= -1.0
     window(a, [r, l, lt, rt], m, frame=0.033, r=0.033, bow=0.022)
-    block(a, m, (0.0, 0.876, 0.352), (0.772, 0.056, 0.537), 0.024)
-    tube(
-        a,
-        m,
-        [
-            (0.489 * u, 0.627, -0.562 - 0.023 * (1.0 - u * u))
-            for u in np.linspace(-1.0, 1.0, 9)
-        ],
-        0.033,
-        7,
-    )
+    press_top(a)
+    u = np.linspace(-1.0, 1.0, 9)
+    scuttle = np.c_[0.489 * u, np.full_like(u, 0.627), -0.562 - 0.023 * (1.0 - u * u)]
+    tube(a, m, scuttle, 0.033, 7)
+    for corner in [scuttle[0], scuttle[-1]]:
+        a.ball(m, corner, (0.034, 0.034, 0.034), 8, 5)
+    # Turn the windscreen rail down onto the nose and back into the dash.
+    skin(a, m, [scuttle - 0.062 * Y - 0.009 * Z, scuttle, scuttle - 0.086 * Y + 0.062 * Z], True)
     dash(a, k, 0.49, -0.41, 0.558, 0.622, 0.388)
     for s in [-1, 1]:
         a0 = np.array([s * 0.489, low, -0.562])
@@ -1447,22 +1480,23 @@ def tango():
         t1 = np.array([s * 0.487, 0.801, 0.926])
 
         quarterlights(a, s, a0, a1, b0, b1, t0, t1)
-        # A slim daytime light in the chin. Leave the big reflector inside
-        # the hinged pod so the pop-up reads as a single lamp in motion.
-        c = np.array([s * 0.368, 0.231, -1.477])
-        badge(a, chrome, c, -X, Y, 0.166, 0.031, 0.011, 0.007)
-        badge(a, clear, c - Z * 0.008, -X, Y, 0.143, 0.017, 0.007, 0.004)
-        badge(
-            a, amber, c - Z * 0.008 + X * s * 0.071, -X, Y, 0.018, 0.021, 0.005, 0.005
-        )
+        # Recessed sidelights share the upper rail of each brake duct
+        # with an amber direction indicator.
+        c = np.array([s * .335, .232, -1.477])
+        badge(a, rim_black, c, -X, Y, .165, .029, .008, .007)
+        badge(a, clear, c - Z*.008 - X*s*.026, -X, Y, .096, .015, .005, .004)
+        badge(a, amber, c - Z*.008 + X*s*.052, -X, Y, .05, .017, .005, .005)
     # Spoiler supports bridge the working engine cover.
     for s in [-1, 1]:
         block(
             a, m, (s * 0.403, 0.81, 1.222), (0.072, 0.328, 0.141), 0.024, rot_x(0.635)
         )
-    block(a, m, (0.0, 0.982, 1.279), (1.114, 0.061, 0.247), 0.029, rot_x(-0.068))
+    press_top(a, wing=True)
     # Rear diffuser, recessed outlets and a contrasting ridge at bumper height.
-    block(a, base, (0.0, 0.274, 1.334), (0.857, 0.137, 0.233), 0.029)
+    # Keep the trailing edge aligned with the bumper. The tyre reaches
+    # z=1.295 when the chassis pitches and rolls on landing.
+    a.box(base, (0.0, 0.165, 1.251), (0.59, 0.072, 0.146))
+    block(a, base, (0.0, 0.274, 1.38), (0.857, 0.137, 0.141), 0.029)
     block(a, m, (0.0, 0.343, 1.427), (1.019, 0.089, 0.111), 0.038)
     for x in [-0.123, -0.042, 0.042, 0.123]:
         a.box(gun, (x, 0.209, 1.367), (0.012, 0.077, 0.134))
@@ -1497,5 +1531,7 @@ def tango():
             0.012,
             0.008,
         )
+        for y in (.173,.196):
+            a.box(gun, [i*.335,y,front_z-.009], [.149 if i else .423,.006,.004])
     block(a, m, (0.0, 0.113, -1.376), (0.989, 0.052, 0.224), 0.02)
     return finished(a)

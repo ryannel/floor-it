@@ -16,11 +16,11 @@ def open_cowl(a, k, p, uv, normals, zs):
     mask[i:j, :bands] = False
     mask[i:j, -bands:] = False
     a.grid(mat, p, uv, normals, cells=mask, crease=np.deg2rad(86.0))
-    # Front hinged clockwork cover, rear hinged racing engine cover. Hinge
-    # lines appear in the small gap at the highest point of the radius.
-    hinge = cut[-1 if k == 2 else 0, bands] + Y * 0.008
-    if k == 5:
-        hinge = hinge - 0.017 * Z
+    # Front pivot on the clockwork toy, rear pivot on the racing cowling.
+    if k == 2:
+        hinge = cut[-1, bands] - 0.009 * Y - 0.005 * Z
+    else:
+        hinge = cut[0, bands] - 0.008 * Y - 0.002 * Z
     label = "Engine cowling" if k == 2 else "Mustard lid"
     hood = lid(
         a,
@@ -36,20 +36,20 @@ def open_cowl(a, k, p, uv, normals, zs):
     )
     # Only the turned lip and the two release catches are visible in a race.
     line = edge(cut)
-    returned(a, mat, line, -Y * 0.037, True)
+    stop = returned(a, mat, line, -Y * 0.037, True)
+    if k == 2:
+        centre = stop[:-1].mean(axis=0)
+        skin(a, soot, [stop, stop + (centre - stop) * [0.122, 0, 0.083]])
+    else:
+        # Leave room at the trailing edge for the wind-up cassette.
+        front = stop[:len(cut[0])]
+        skin(a, soot, [front, front + 0.032 * Z - 0.018 * Y])
     well(a.inside, line - 0.037 * Y, -0.018 * Y, 0.359 if k == 2 else 0.716, gun, 0.131)
     for s in (-1, 1):
-        mount = hinge + s * 0.057 * X
-        pin(a, mount, X, 0.006, 0.064)
-        z = -1 if k == 2 else 1
-        a.inside.box(gun, mount - 0.043 * Y - 0.015 * z * Z, (0.059, 0.091, 0.029))
-        hood.inside.bar(
-            gunlight,
-            mount + z * Z * 0.014 - 0.008 * Y,
-            mount + z * Z * 0.08 - 0.035 * Y,
-            0.009,
-            5,
-        )
+        if k == 2:
+            inset_hinge(a, hood, s * 0.033, -Z * 0.009)
+        else:
+            inset_hinge(a, hood, s * 0.081, Z * 0.012, radius=0.002)
         index = 2 if k == 2 else -2
         corner = cut[index, bands + (bands - 1) * s]
         u = unit(corner - cut[index, bands])

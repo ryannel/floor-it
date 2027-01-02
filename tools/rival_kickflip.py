@@ -46,11 +46,21 @@ def deck(a,m):
     # swept by the steering rods free.
     for z in (m.d.f,m.d.b):
         block(a,gunlight,(0,.421,z),(.698,.054,.213),.025)
+        for x in (-.222,.222):
+            for h in (-.061,.061):
+                chassis.bolt(a,x,.394,z+h,.028,x*2.7+h)
         for s in (-1,1):
             stud(a,chrome,[s*.314,.422,z],Y,.047,.045,10)
             a.bar(iron,[s*.139,.233,z],[s*.288,.393,z],.05,7)
         turn(a,iron,[0,.352,z],[(-.074,.089),(-.041,.123),(.03,.134),(.06,.099)],Y,12)
         turn(a,caramel,[0,.389,z],[(-.067,.095),(-.052,.137),(-.026,.129)],Y,12)
+        stud(a,steel,[0,.301,z],-Y,.087,.033,6)
+        chassis.bolt(a,0,.267,z,.039,.41)
+    # Sacrificial slide rails under the veneer, between the trucks.
+    for s in (-1,1):
+        block(a,celery,[s*.409,.434,0.],[.061,.045,1.08],.021)
+        for z in [-.457,0.,.457]:
+            chassis.bolt(a,.409*s,.411,z,.021,.326*s)
 
 
 def foxing(a):
@@ -165,6 +175,7 @@ def sneaker(a):
         seam(a,ribbon[:,i]+Z*.006,n=13)
     # A high-back vinyl bucket seat visible above the collar.
     cap(a,leather,[(.796,.625,.323,.431,.265),(.871,.636,.314,.423,.271)])
+    block(a,leather,[0,.936,.615],(.381,.162,.338),.043)
     seat(a,[0.,1.074,.796],.523,.622,.414,cushion,nubuck,False)
     rounded(a,cushion,[0.,1.652,.927],(.481,.339,.251),.124,rot_x(.24),2)
     for x in (-.123,-.042,.042,.123):
@@ -174,8 +185,8 @@ def sneaker(a):
 def laces(a):
     # The tongue is a battery lid. Its upholstered face, eyelets, crossed
     # cotton laces and both loops of the bow travel on one hinge.
-    lid=a.leaf("tongue","Tongue",[0,1.108,-.548],-X,.908)
-    path=np.array([[-.516,1.109],[-.468,1.124],[-.367,1.144],[-.263,1.171],
+    lid=a.leaf("tongue","Tongue",[0,1.095,-.565],-X,.908)
+    path=np.array([[-.555,1.109],[-.468,1.124],[-.367,1.144],[-.263,1.171],
                    [-.157,1.21],[-.077,1.252],[.01,1.295],[.107,1.36],
                    [.162,1.414],[.209,1.493],[.241,1.538]])
     sheet=np.array([[[x,h-.632*x*x,z] for x in np.linspace(.284,-.284,11)] for z,h in path])
@@ -209,10 +220,8 @@ def laces(a):
         # Strap in a cell pack and expose the fuse box when the shoe opens.
         block(a,slate,[s*.135,.852,-.272],(.217,.109,.468))
         a.bar(sky,[s*.121,.928,-.479],[s*.121,.928,-.025],.075,10)
-        a.bar(chrome,[s*.304,.971,-.548],[s*.304,1.102,-.548],.014,7)
-        a.bar(gun,[s*.267,1.108,-.548],[s*.326,1.108,-.548],.015,8)
-        lid.bar(brass,[s*.234,1.108,-.548],[s*.234,1.056,-.496],.012,7)
-        lid.bar(brass,[s*.221,1.108,-.548],[s*.264,1.108,-.548],.015,7)
+        # Hinge the battery lid to the toe cap beneath the rolled seam.
+        inset_hinge(a,lid,s*.10,Z*.017,-Z*.026,radius=.003)
     for z in (-.383,-.151): block(a,slate,[0,1.,z],(.416,.019,.042))
     oval(lid,cotton,[0,1.538,.057],[.093,.082,.107])
     for x in (-.035,.035):
@@ -231,6 +240,13 @@ def kickflip(m):
         a.bar(chrome,[s*.252,.559,1.201],[s*.252,.749,1.201],.031,8)
     for end in (-1,1):
         tube(a,chrome,[[-.398,.619,1.164*end],[-.299,.619,1.241*end],[0.,.619,1.263*end],[.299,.619,1.241*end],[.398,.619,1.164*end]],.034,7)
-    gauges(a,m,.532,.132,.014)
+    gauges(a,m,.532,.117,.014)
+    # A two-legged dashboard stand leaves space for the pedals and
+    # clears the moving tongue at the front of the cockpit.
+    for s in (-1,1):
+        tube(a,iron,[[s*.187,.856,.395],[s*.187,1.032,.359],
+                     [s*.187,1.167,.223],[s*.187,1.241,.207]],.022,7)
+        stud(a,gun,[s*.187,.867,.395],Y,.038,.023,8)
+    pedals(a,m,.871,.311,.86)
     laces(a)
     return a

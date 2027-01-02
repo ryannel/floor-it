@@ -32,7 +32,7 @@ pub const TOYS: [Spec; 6] = [
         joints: &[
             Joint {
                 name: "Bonnet",
-                pivot: [0., 1.011973, -0.669],
+                pivot: [0., 1.002473, -0.6725],
                 ratio: 0.,
                 glass: (15552, 15552),
                 turns: &[Turn {
@@ -44,11 +44,11 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Left door",
-                pivot: [-0.755, 0.664, -0.351],
+                pivot: [-0.738, 0.62, -0.315],
                 ratio: 0.,
                 glass: (15552, 16416),
                 turns: &[Turn {
-                    axis: [-0.168924, -0.938464, 0.301247],
+                    axis: [-0., -0.957032, 0.289981],
                     travel: 1.099557,
                     start: 0.,
                     end: 1.,
@@ -56,11 +56,11 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Right door",
-                pivot: [0.755, 0.664, -0.351],
+                pivot: [0.738, 0.62, -0.315],
                 ratio: 0.,
                 glass: (16416, 17280),
                 turns: &[Turn {
-                    axis: [-0.168924, 0.938464, -0.301247],
+                    axis: [0., 0.957032, -0.289981],
                     travel: 1.099557,
                     start: 0.,
                     end: 1.,
@@ -68,7 +68,7 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Drop boot",
-                pivot: [0., 0.478, 1.347],
+                pivot: [0., 0.473, 1.312],
                 ratio: 0.,
                 glass: (17280, 17280),
                 turns: &[Turn {
@@ -111,7 +111,7 @@ pub const TOYS: [Spec; 6] = [
         joints: &[
             Joint {
                 name: "Bonnet",
-                pivot: [0., 0.942617, -0.825],
+                pivot: [0., 0.931117, -0.8285],
                 ratio: 0.,
                 glass: (38448, 38448),
                 turns: &[Turn {
@@ -123,11 +123,11 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Left door",
-                pivot: [-0.688, 0.613, -0.55],
+                pivot: [-0.662, 0.56, -0.506],
                 ratio: 0.,
                 glass: (38448, 39312),
                 turns: &[Turn {
-                    axis: [-0.168924, -0.938464, 0.301247],
+                    axis: [-0., -0.965429, 0.260666],
                     travel: 1.186824,
                     start: 0.,
                     end: 1.,
@@ -135,11 +135,11 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Right door",
-                pivot: [0.688, 0.613, -0.55],
+                pivot: [0.662, 0.56, -0.506],
                 ratio: 0.,
                 glass: (39312, 40176),
                 turns: &[Turn {
-                    axis: [-0.168924, 0.938464, -0.301247],
+                    axis: [0., 0.965429, -0.260666],
                     travel: 1.186824,
                     start: 0.,
                     end: 1.,
@@ -147,7 +147,7 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Left cargo door",
-                pivot: [-0.403, 0.491, 1.344568],
+                pivot: [-0.383, 0.491, 1.320768],
                 ratio: 0.,
                 glass: (40176, 41040),
                 turns: &[Turn {
@@ -159,7 +159,7 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Right cargo door",
-                pivot: [0.403, 0.491, 1.344568],
+                pivot: [0.383, 0.491, 1.320768],
                 ratio: 0.,
                 glass: (41040, 41904),
                 turns: &[Turn {
@@ -193,13 +193,13 @@ pub const TOYS: [Spec; 6] = [
         head: [0.253, 0.449, -1.465],
         stop: [0.26, 0.53, 1.429],
         exhaust: &[[0., 0.339, 1.382]],
-        glass: (51264, 53280),
-        bench_glass: (49248, 51264),
+        glass: (50688, 52128),
+        bench_glass: (49248, 50688),
         joints: &[Joint {
             name: "Engine cowling",
-            pivot: [0., 0.979067, -0.291],
+            pivot: [0., 0.962067, -0.296],
             ratio: 0.,
-            glass: (51264, 51264),
+            glass: (50688, 50688),
             turns: &[Turn {
                 axis: [1., 0., 0.],
                 travel: 1.047198,
@@ -234,14 +234,14 @@ pub const TOYS: [Spec; 6] = [
         head: [0.474, 1.349, -1.459],
         stop: [0.506, 1.283, 1.513],
         exhaust: &[[-0.363, 1.01, 1.376], [0.363, 1.01, 1.376]],
-        glass: (62784, 72288),
-        bench_glass: (53280, 61056),
+        glass: (61632, 71136),
+        bench_glass: (52128, 59904),
         joints: &[
             Joint {
                 name: "Tailgate",
-                pivot: [0., 1.343, 1.446],
+                pivot: [0., 1.331, 1.42],
                 ratio: 0.,
-                glass: (61056, 61056),
+                glass: (59904, 59904),
                 turns: &[Turn {
                     axis: [1., 0., 0.],
                     travel: 1.570796,
@@ -251,9 +251,9 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Bonnet",
-                pivot: [0., 1.690703, -0.711],
+                pivot: [0., 1.683703, -0.715],
                 ratio: 0.,
-                glass: (61056, 61056),
+                glass: (59904, 59904),
                 turns: &[Turn {
                     axis: [1., 0., 0.],
                     travel: 1.134464,
@@ -263,11 +263,11 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Left door",
-                pivot: [-0.666, 1.456, -0.331],
+                pivot: [-0.636, 1.43, -0.307],
                 ratio: 0.,
-                glass: (61056, 61920),
+                glass: (59904, 60768),
                 turns: &[Turn {
-                    axis: [-0.110102, -0.933068, 0.342436],
+                    axis: [-0., -0.721387, 0.692532],
                     travel: 1.099557,
                     start: 0.,
                     end: 1.,
@@ -275,11 +275,11 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Right door",
-                pivot: [0.666, 1.456, -0.331],
+                pivot: [0.636, 1.43, -0.307],
                 ratio: 0.,
-                glass: (61920, 62784),
+                glass: (60768, 61632),
                 turns: &[Turn {
-                    axis: [-0.110102, 0.933068, -0.342436],
+                    axis: [0., 0.721387, -0.692532],
                     travel: 1.099557,
                     start: 0.,
                     end: 1.,
@@ -295,19 +295,19 @@ pub const TOYS: [Spec; 6] = [
         h: 0.121,
         up: 0.037,
         drop: 0.085,
-        axle: 0.038,
-        top: 0.584,
-        pin: 0.235,
+        axle: 0.03,
+        top: 0.503,
+        pin: 0.196,
         steer: 0.335,
         rear_ratio: 1.18,
         camber: 0.37,
         id: 4,
         tray: [0.058, 2.0245, 2.335, 1.293],
-        steering: [-0.237, 0.704, 0.052],
+        steering: [-0.223, 0.704, 0.052],
         dials: &[
-            [-0.36, 0.654, -0.134],
-            [-0.237, 0.654, -0.134],
-            [-0.114, 0.654, -0.134],
+            [-0.346, 0.654, -0.134],
+            [-0.223, 0.654, -0.134],
+            [-0.1, 0.654, -0.134],
         ],
         grip: 0.082,
         head: [0.389, 0.481, -1.332],
@@ -318,14 +318,14 @@ pub const TOYS: [Spec; 6] = [
             [0.244, 0.218, 1.466],
             [0.349, 0.218, 1.466],
         ],
-        glass: (78336, 84384),
-        bench_glass: (72288, 76608),
+        glass: (77184, 83232),
+        bench_glass: (71136, 75456),
         joints: &[
             Joint {
                 name: "Front boot",
-                pivot: [0., 0.591854, -0.66],
+                pivot: [0., 0.588767, -0.664],
                 ratio: 0.,
-                glass: (76608, 76608),
+                glass: (75456, 75456),
                 turns: &[Turn {
                     axis: [1., 0., 0.],
                     travel: 1.047198,
@@ -335,9 +335,9 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Left scissor door",
-                pivot: [-0.635, 0.606, -0.384],
+                pivot: [-0.579, 0.589, -0.305],
                 ratio: 0.,
-                glass: (76608, 77472),
+                glass: (75456, 76320),
                 turns: &[
                     Turn {
                         axis: [-0., -1., -0.],
@@ -346,7 +346,7 @@ pub const TOYS: [Spec; 6] = [
                         end: 0.28,
                     },
                     Turn {
-                        axis: [-1., -0., -0.],
+                        axis: [-0.865031, -0.501718, -0.],
                         travel: 1.151917,
                         start: 0.28,
                         end: 1.,
@@ -355,9 +355,9 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Right scissor door",
-                pivot: [0.635, 0.606, -0.384],
+                pivot: [0.579, 0.589, -0.305],
                 ratio: 0.,
-                glass: (77472, 78336),
+                glass: (76320, 77184),
                 turns: &[
                     Turn {
                         axis: [0., 1., 0.],
@@ -366,7 +366,7 @@ pub const TOYS: [Spec; 6] = [
                         end: 0.28,
                     },
                     Turn {
-                        axis: [-1., -0., -0.],
+                        axis: [-0.865031, 0.501718, 0.],
                         travel: 1.151917,
                         start: 0.28,
                         end: 1.,
@@ -375,9 +375,9 @@ pub const TOYS: [Spec; 6] = [
             },
             Joint {
                 name: "Engine cover",
-                pivot: [0., 0.894, 0.633],
+                pivot: [0., 0.867, 0.646],
                 ratio: 0.,
-                glass: (78336, 78336),
+                glass: (77184, 77184),
                 turns: &[Turn {
                     axis: [-1., -0., -0.],
                     travel: 1.099557,
@@ -409,14 +409,14 @@ pub const TOYS: [Spec; 6] = [
         head: [0.422, 0.455, -1.467],
         stop: [0.352, 0.614, 1.451],
         exhaust: &[[-0.719, 0.319, 0.422], [0.719, 0.319, 0.422]],
-        glass: (84384, 84384),
-        bench_glass: (84384, 84384),
+        glass: (83232, 83232),
+        bench_glass: (83232, 83232),
         joints: &[
             Joint {
                 name: "Mustard lid",
-                pivot: [0., 1.099652, -1.222636],
+                pivot: [0., 1.083652, -1.207636],
                 ratio: 0.,
-                glass: (84384, 84384),
+                glass: (83232, 83232),
                 turns: &[Turn {
                     axis: [-1., -0., -0.],
                     travel: 0.977384,
@@ -428,7 +428,7 @@ pub const TOYS: [Spec; 6] = [
                 name: "18 tooth wheel",
                 pivot: [0.032, 0.932, -0.857],
                 ratio: 0.5,
-                glass: (84384, 84384),
+                glass: (83232, 83232),
                 turns: &[Turn {
                     axis: [0., 1., 0.],
                     travel: 6.283185,
@@ -440,7 +440,7 @@ pub const TOYS: [Spec; 6] = [
                 name: "12 tooth wheel",
                 pivot: [0.032, 0.932, -0.617],
                 ratio: -0.75,
-                glass: (84384, 84384),
+                glass: (83232, 83232),
                 turns: &[Turn {
                     axis: [0., 1., 0.],
                     travel: 6.283185,
@@ -452,7 +452,7 @@ pub const TOYS: [Spec; 6] = [
                 name: "16 tooth wheel",
                 pivot: [0.032, 0.932, -0.393],
                 ratio: 0.5625,
-                glass: (84384, 84384),
+                glass: (83232, 83232),
                 turns: &[Turn {
                     axis: [0., 1., 0.],
                     travel: 6.283185,

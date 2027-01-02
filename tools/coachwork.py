@@ -49,6 +49,35 @@ def skin(a, mat, p, flip=False):
     a.grid(mat, p, paint_uv(p), flip=flip, crease=np.deg2rad(86.0))
 
 
+def wheelhouse(a, d, side, z, lip, sill, *, depth, top, trim=None):
+    """Return a wing to the chassis around the spring seat and axle.
+
+    The input runs from the leading to the trailing edge. The wheel sees
+    the underside of the arch, the cabin sees the other side of the press.
+    Draw the tower inboard of the swept tyre shoulder.
+    """
+    lip = np.asarray(lip)
+    if lip[0, 1] > sill + .001:
+        lip = np.vstack([[lip[0,0], sill, lip[0,2]], lip])
+    if lip[-1, 1] > sill + .001:
+        lip = np.vstack([lip, [lip[-1,0], sill, lip[-1,2]]])
+    cap = lip.copy()
+    cap[:, 0] = side * (d.pin_x() + 1.48 * d.axle)
+    span = np.maximum(0, abs(cap[:, 2] - z) - 1.6 * d.axle)
+    crown = top - 1.58 * span
+    cap[:, 1] += np.maximum(crown-cap[:, 1], 0) * np.clip(1.7-span/0.119, 0, 1)
+    inner = cap.copy()
+    inner[:, 0] = side * depth
+    skin(a, base, [inner, cap, lip], side > 0)
+    # A folded wall at the back of the recess keeps the links outboard
+    # of the bulkhead. Extend to the floor even on high-waisted bodies.
+    centre = [side * depth, (sill + top) * 0.5, z]
+    fan(a, base, inner, centre, side * X)
+    if trim is not None:
+        skin(a, trim, [inner, cap, lip], side < 0)
+        fan(a, trim, inner, centre, -side * X)
+
+
 def returned(a, m, line, direction, flip=False):
     """Turn a shut face and fit a rubber lip behind the opening."""
     delta = np.asarray(direction)
@@ -65,12 +94,45 @@ def pin(a, p, d, r=0.013, h=0.091):
         a.bar(chrome, p + t * h * 0.238 * d, p + t * h * 0.473 * d, r * 1.14, 8, False)
 
 
+def inset_hinge(
+    a, leaf, station, tongue, foot=None, *, radius=0.0024, half=0.006, live=False
+):
+    """Fit a pin in the seam between two folded edges, on the rotation axis.
+
+    The stationary fork carries the axle. The panel owns the hollow sleeve
+    between its ears. Keep fittings on the racing mesh only for parts
+    that can still swing while driving.
+    """
+    fixed, moving = (a, leaf) if live else (a.inside, leaf.inside)
+    axis = leaf.hinge.turns[0].axis
+    c = leaf.hinge.pivot + station * axis
+    foot = -tongue if foot is None else foot
+    r = radius
+    end = 1.5 * half + 0.0005
+    fixed.bar(gun, c - end * axis, c + end * axis, 0.45 * r, 6, False)
+    bore = 0.65 * r
+    turn(moving, iron, c, [
+        (-half, r), (half, r), (half, bore), (-half, bore), (-half, r)
+    ], axis, 6)
+
+    def tab(part, center, delta, width, start, thickness):
+        span = delta - axis * np.dot(delta, axis)
+        direction = unit(span)
+        frame = [axis, direction, np.cross(axis, direction)]
+        part.box(iron, center + (span + direction * start) / 2,
+                 (width, np.linalg.norm(span) - start, thickness), frame)
+
+    tab(moving, c, tongue, 1.8 * half, 0.8 * r, r)
+    for sign in (-1, 1):
+        tab(fixed, c + sign * end * axis, foot, half, -0.75 * r, 1.7 * r)
+
+
 def cushion_y(k, y):
     # The seat cushion sits below the waist. Leave space under the wheel.
     return y - [0.241, 0.219, 0.129, 0.156, 0.162, 0.129][k]
 
 
-def cabin_floor(a, k, w, front, back, y, z):
+def cabin_floor(a, k, w, front, back, y, z, spacing):
     # Recessed footwell and the visible pair of kick panels. The seat runners
     # have a crossmember under each cushion, right down to the undertray.
     f = [0.354, 0.304, 0.0, 1.24, 0.249][k]
@@ -103,7 +165,7 @@ def cabin_floor(a, k, w, front, back, y, z):
             [s * (width - 0.012), 0.5 * (y + f) - 0.091, (front + low_z) * 0.5],
             [0.019, y - f - 0.184, low_z - front],
         )
-        p = s * w * 0.455
+        p = s * spacing
         size = [0.932, 0.867, 0.0, 0.711, 0.674][k]
         top = cushion_y(k, y) - 0.05 * size
         deep.box(
@@ -337,7 +399,7 @@ def lid(
 def small_bonnet(a, k, hole):
     m = finish[k]
     y = hole[-1, :, 1].max()
-    h = Y * (y + 0.003) + Z * hole[-1, 0, 2]
+    h = Y * (y - (0.0085 if k else 0.0065)) + Z * (hole[-1, 0, 2] - 0.0035)
     leaf = lid(a, m, hole, h, X, 65, striped=k == 0)
     well(a.inside, edge(hole), -0.036 * Y, 0.416, iron, 0.128)
     # The radiator cap just clears the underside at the lowest leading edge.
@@ -376,20 +438,7 @@ def small_bonnet(a, k, hole):
                 0.005,
                 5,
             )
-        pivot = h + X * 0.192 * s
-        pin(a.inside, pivot, X, 0.009, 0.061)
-        a.inside.box(gun, pivot - 0.046 * Y + 0.018 * Z, (0.059, 0.098, 0.039))
-        # Two short moving straps carry the lid up off the firewall.
-        leaf.inside.box(
-            iron, pivot - 0.031 * Y - 0.068 * Z, (0.033, 0.013, 0.105), rot_x(-0.241)
-        )
-        leaf.inside.bar(
-            gunlight,
-            pivot - 0.021 * Y - 0.016 * Z,
-            pivot - 0.009 * Y - 0.012 * Z,
-            0.009,
-            6,
-        )
+        inset_hinge(a, leaf, s * 0.041, -Z * 0.006, radius=0.002)
         p = np.array([0.207 * s, y - 0.152, h[2] - 0.074])
         if s < 0:
             block(a.inside, base, p, (0.087, 0.078, 0.079), 0.008)
@@ -479,7 +528,9 @@ def ticket(leaf, s, q):
         np.stack([-s * (points[:, :, 2] - 0.044), 0.608 - points[:, :, 1]], axis=-1)
         / 0.479
     )
-    leaf.grid(m, points + s * 0.0029 * X, uv * 0.5 + 0.5, flip=s < 0)
+    # Match the press's diagonal through each non-planar quad exactly.
+    leaf.grid(m, points + s * 0.0029 * X, uv * 0.5 + 0.5,
+              flip=s < 0, crease=np.deg2rad(86.0))
 
 
 @memo(None)
@@ -496,7 +547,7 @@ def side_doors(a, k, p, samples, mask, first, last):
     m = finish[k]
     front, rear = [(-0.236, 0.352), (-0.442, 0.049)][k]
     znew = [
-        [-0.236, -0.261, -0.302, -0.339, -0.398, -0.429, -0.447, -0.455],
+        [-0.236, -0.261, -0.296, -0.3455, -0.398, -0.429, -0.447, -0.455],
         [-0.442, -0.461, -0.493, -0.529, -0.566, -0.595, -0.607, -0.617],
     ][k]
     i, j = samples.index(front), samples.index(rear)
@@ -541,9 +592,9 @@ def side_doors(a, k, p, samples, mask, first, last):
             )
             q[..., 2] = (1 - t) * q[0, :, 2] + t * q[-1, :, 2]
         pivot = np.array(
-            [s * 0.755, 0.664, -0.351] if not k else [s * 0.688, 0.613, -0.55]
+            [s * 0.738, 0.62, -0.315] if not k else [s * 0.662, 0.56, -0.506]
         )
-        axis = Y - s * X * 0.18 - Z * 0.321
+        axis = Y - Z * (0.27 if k else 0.303)
         # The bottom rail of the window and the paint share one sill.
         u = (q[:, -1:, 2] - q[0, -1, 2]) / (q[-1, -1, 2] - q[0, -1, 2])
         q[:, -1] = q[0, -1] * (1 - u) + q[-1, -1] * u
@@ -565,6 +616,11 @@ def side_doors(a, k, p, samples, mask, first, last):
         dx = -X * s
         # A step at the rear of the opening gives clearance to the door card.
         closed = returned(a, m, lip, 0.078 * dx, flip=s > 0)
+        stop = closed.copy()
+        stop[:7,2] += .029
+        stop[-7:,2] -= .029
+        stop[7:-7,1] += .027
+        skin(a, soot, [closed,stop])
         skin(leaf, m, [jamb(q) + dx * 0.038, jamb(q)], flip=s > 0)
         skin(leaf, leather, q + 0.038 * dx, flip=s > 0)
         # Sill, wheel-side jamb and rear quarter liner end at the reveal.
@@ -586,13 +642,8 @@ def side_doors(a, k, p, samples, mask, first, last):
             [0.493, 0.393][k],
             [0.399, 0.366][k],
         )
-        # Front hinge knuckles mount outside the folded wing. Each fixed
-        # foot and moving strap is built on its own side of the pin.
-        for yy in [0.557, 0.779] if k == 0 else [0.504, 0.724]:
-            c = pivot + axis * (yy - pivot[1])
-            pin(a, c, axis, 0.011, 0.062)
-            a.bar(iron, c - 0.012 * Z, c - s * 0.056 * X - 0.063 * Z, 0.011, 5)
-            leaf.bar(gunlight, c + 0.022 * Z, c - 0.049 * s * X + 0.105 * Z, 0.009, 6)
+        for t in (-0.041, 0.041):
+            inset_hinge(a, leaf, s * t, 0.012 * Z)
         a.rear_corners[s] = p[last, 10] * [s, 1, 1]
         high = (1.354, 1.22)[k]
         x = (0.502, 0.474)[k]
@@ -651,6 +702,13 @@ def side_posts(a, k, s, p):
     )
     dx = -X * s
     returned(a, m, [top + 0.014 * Y, tail + 0.014 * Y], 0.076 * dx, s < 0)
+    # Continuous inner window stop. The top rail and both upright
+    # returns stay with the body when the glass swings away.
+    stop = np.array([f,top,tail,b]) + dx*.062
+    inward = stop + np.array([[0,0,.03],[0,-.023,.025],
+                              [0,-.023,-.026],[0,-.012,-.028]])
+    skin(a,soot,[stop + np.array([[0,0,-.004],[0,.016,-.009],
+                                  [0,.016,.009],[0,-.016,.005]]),inward])
     v = tail.copy()
     v[1] = p[5][1] - 0.023
     q = [p[3], b, v, p[2]] if s > 0 else [b, p[3], p[2], v]
@@ -783,7 +841,7 @@ def rear_surround(a, k, p, last, w, low, high):
 def rally_boot(a, p, last):
     aft = rear_surround(a, 0, p, last, 0.375, 0.464, 0.769)
     m = turquoise
-    pivot = np.array([0, 0.478, 1.347])
+    pivot = np.array([0, 0.473, 1.312])
     leaf = a.leaf("boot", "Drop boot", pivot, X, np.deg2rad(87))
 
     def shape(w, h, r, y, z):
@@ -815,8 +873,7 @@ def rally_boot(a, p, last):
     badge(leaf, chrome, [0, 0.705, 1.325], X, Y, 0.166, 0.039, 0.017, 0.017, 3)
     for x in (-0.185, 0.185):
         stud(leaf, gunlight, [x, 0.61, 1.299], Z, 0.007, 0.006, 6)
-        pin(a, pivot + x * X, X, 0.011, 0.078)
-        leaf.box(gunlight, pivot + x * X + Y * 0.016 - Z * 0.024, (0.029, 0.026, 0.024))
+        inset_hinge(a, leaf, x, Y * 0.014, -Y * 0.013 - Z * 0.024, radius=0.003)
     # Spare and tool roll lie below the parcel shelf, behind the rear seat.
     bay = a.inside
     bay.box(felt, (0, 0.542, 0.893), (0.643, 0.163, 0.061))
@@ -879,7 +936,7 @@ def courier_back(a, p, last):
     normal = unit(Z + 0.188 * Y)
     belt = 0.839
     for s in [-1, 1]:
-        pivot = np.array([s * 0.403, 0.491, aft(0.491) + 0.02])
+        pivot = np.array([s * 0.383, 0.491, aft(0.491) - 0.0038])
         leaf = a.leaf(
             "rear_" + side_key(s),
             side_key(s).title() + " cargo door",
@@ -923,20 +980,16 @@ def courier_back(a, p, last):
             0.014,
             2,
         )
+        # Each door brings half the centre seal. Close the daylight slit
+        # through the van while leaving both doors free to open first.
+        leaf.box(ink, point(0.0065, 0.799) - 0.021 * Z,
+                 (0.01, 0.819, 0.012), facing)
         leaf.inside.box(saddle, x - 0.04 * Z, (0.298, 0.313, 0.018), facing)
         leaf.inside.box(
             rim_black, x - 0.061 * Z + 0.073 * Y, (0.144, 0.022, 0.032), facing
         )
         for y in (0.49, 1.108):
-            c = pivot + (y - pivot[1]) * slope
-            pin(a, c, slope, 0.014, 0.078)
-            # Fixed and moving halves end on opposite sides of the bearing.
-            a.box(
-                gunlight, c + s * 0.031 * X - 0.023 * Z, (0.043, 0.051, 0.035), facing
-            )
-            leaf.box(
-                chrome, c - s * 0.039 * X - 0.015 * Z, (0.037, 0.031, 0.023), facing
-            )
+            inset_hinge(a, leaf, s * (y - pivot[1]) * np.linalg.norm(slope), -s * X * 0.009)
     # Planked floor with two wheel tubs and individual little parcels.
     bay = a.inside
     a.box(felt, (0, 0.337, 0.795), (0.719, 0.076, 0.95))

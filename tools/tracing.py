@@ -109,6 +109,18 @@ def rolled_end(a,tool,finish,sign,levels,reach=.027,n=9,roundness=.085):
     return q
 
 
+def join_returns(a, finish, left, right, flip):
+    """Keep every bend along both rising edges of a pressed corner."""
+    def heights(edge):
+        y = edge[:, 1]
+        return (y - y[0]) / (y[-1] - y[0])
+    u, v = heights(left), heights(right)
+    stations = np.union1d(u, v)
+    def sample(edge, t):
+        return np.stack([np.interp(stations, t, p) for p in edge.T], axis=-1)
+    skin(a, finish, [sample(left, u), sample(right, v)], flip)
+
+
 def die_stripe(a,finish,rail,axis,half=.006,raise_by=.003):
     """A narrow chrome or rubber feature pressed into a moving panel."""
     rail=np.asarray(rail)

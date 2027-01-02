@@ -10,11 +10,7 @@ import subprocess as sp
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from castings import DRIVER, LIFT, PIVOT
-from foundry import DESIGNS, EXHAUST, NAMES
-
 root = Path(__file__).resolve().parents[1]
-from bench import GUESTS
 
 corners = ("FL", "FR", "RL", "RR")
 rust = ["rustup", "run", "1.100.1", "rustc", "--edition=2024"]
@@ -25,6 +21,9 @@ def sha(b):
 
 
 def describe(i, entry, name, data, model=None):
+    from castings import DRIVER, LIFT, PIVOT
+    from foundry import DESIGNS, EXHAUST
+
     assert entry["sha256"] == sha(data)
     doc = json.loads(data[20 : 20 + struct.unpack_from("<I", data, 12)[0]])
     assert [a["name"] for a in doc["animations"]] == ["Rolling road", "Open panels"]
@@ -109,18 +108,9 @@ def describe(i, entry, name, data, model=None):
     )
 
 
-def package(guests=False):
-    folder = "Floor It - Visitors" if guests else "Floor It - Six cars"
-    log = "visitors" if guests else "six-cars"
-    name = "guest-rigs" if guests else "portable"
+def pack_sources(names, guests):
+    """Files shared by the standalone pack writer and the offline release audit."""
     docs = "VISITORS" if guests else "MODELS"
-    book = json.loads((root / "evidence" / (name + ".json")).read_text())
-    names = GUESTS if guests else NAMES
-    models = [None] * 6
-    if guests:
-        from rival_garage import MODELS
-
-        models = MODELS
     inputs = {
         "README.md": (root / ("docs/" + docs + ".md")).read_bytes(),
         "detail/handwheel.glb": (root / "assets/moving/handwheel.glb").read_bytes(),
@@ -142,10 +132,9 @@ def package(guests=False):
     ).read_bytes()
     inputs["tools/ride.rs"] += b'\n#[path = "beam.rs"] mod beam;\npub use beam::WalkingBeam;\n'
     inputs["tools/ride.rs"] += b'\n#[path = "arms.rs"] mod arms;\npub use arms::ParallelArm;\n'
-    inputs["tools/arms.rs"]=(engine/"crates/thrum-game/src/ride/arms.rs").read_bytes()
+    inputs["tools/arms.rs"] = (engine / "crates/thrum-game/src/ride/arms.rs").read_bytes()
     inputs["tools/beam.rs"] = (engine / "crates/thrum-game/src/ride/beam.rs").read_bytes()
     inputs["THRUM-ENGINE-LICENSE.txt"] = (engine / "LICENSE-MIT").read_bytes()
-    rigs = []
     glbs = root / "art/rigged"
     if guests:
         glbs = glbs / "rivals"
@@ -168,9 +157,30 @@ def package(guests=False):
             inputs["portraits/" + key + ".png"] = (
                 root / "captures/compare" / key / "wide.png"
             ).read_bytes()
+    for name in names:
+        file = name + ".glb"
+        inputs[file] = (glbs / file).read_bytes()
+    return inputs
+
+
+def package(guests=False):
+    from bench import GUESTS
+    from foundry import NAMES
+
+    folder = "Floor It - Visitors" if guests else "Floor It - Six cars"
+    log = "visitors" if guests else "six-cars"
+    name = "guest-rigs" if guests else "portable"
+    book = json.loads((root / "evidence" / (name + ".json")).read_text())
+    names = GUESTS if guests else NAMES
+    models = [None] * 6
+    if guests:
+        from rival_garage import MODELS
+
+        models = MODELS
+    inputs = pack_sources(names, guests)
+    rigs = []
     for i, (n, entry) in enumerate(zip(names, book, strict=True)):
         file = n + ".glb"
-        inputs[file] = (glbs / file).read_bytes()
         rigs.append(describe(i, entry, file, inputs[file], models[i]))
     calibration = dict(
         axes={"forward": "-Z", "up": "+Y", "right": "+X"},

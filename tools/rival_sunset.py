@@ -2,6 +2,7 @@
 from rival_saloon import *
 
 suit=sw("Oxblood belt",0x612610,.486)
+strap=sw("Rack leather",0x6E311B,.527)
 claret=stock("Rolled blanket","trunk",0,.66,.008,colour=0x9E281F)
 binding=sw("Scarlet cord",0xBA3628,.47)
 
@@ -20,9 +21,15 @@ def face(a,fore,glass):
     skin(a,denim,q[:3])
     skin(a,denim,q[-2:])
     hole=q[2:-1]
-    near=lid(a,denim,hole,[0,.86,-.715],X,62)
+    near=lid(a,denim,hole,[0,.832,-.721],X,62)
+    for s in (-1,1):
+        inset_hinge(a,near,s*.061,-Z*.01,Z*.008,radius=.0018,half=.005)
     for i in [3,5,-4]:
-        die_stripe(near,chrome if i==5 else denim,hole[:,i]+.003*Y,Y,.006 if i==5 else .015,.007)
+        # Keep each ridge on the moving bonnet, short of the rolled edges.
+        ridge=hole[:,i]+.003*Y
+        for j,k in [(0,1),(-1,-2)]:
+            ridge[j]+=.016*unit(ridge[k]-ridge[j])
+        die_stripe(near,chrome if i==5 else denim,ridge,Y,.006 if i==5 else .015,.007)
     lip=edge(hole)
     lower=lip.copy()
     lower[:,1]=.661
@@ -165,51 +172,61 @@ def tailgate(a,rear):
     support[:,1]=1.138
     support[:,2]=1.193
     skin(a,seals,[strip,support])
-    tube(a,chrome,[[x,1.124,1.232] for x in [-.323,.323]],.013,6)
+    for s in (-1,1):
+        inset_hinge(a,flap,s*.21,.034*Z-.04*Y,-.02*Z-.044*Y,radius=.004)
 
 def carrier(a):
     # The long face of the case and its stickers are visible from the side.
     # Both the bedroll and the travel case sit on the same curved rails.
     y=1.293
+    case=Assembly("Case and inner rails")
+    blanket=Assembly("Bedroll and crossbars")
     for z in (-.122,.505,1.04):
-        block(a,iron,(0,y-.022,z),(.872,.038,.057),.013)
+        block(blanket if z==1.04 else a,iron,(0,y-.022,z),(.872,.038,.057),.013)
         for s in (-1,1):
             block(a,chrome,[s*.379,y-.062,z],[.063,.17,.049],.021)
             block(a,warm,[s*.379,y-.124,z],[.085,.082,.114],.021)
-    for x in (-.414,-.139,.139,.414):
-        tube(a,warm if abs(x)>.2 else iron,[[x,y,z] for z in (-.213,1.14)],.021,7)
+    block(blanket,iron,(0,y-.022,.801),(.872,.038,.057),.013)
+    for s in (-1,1):
+        for part,finish,x in [(a,warm,.414),(case,iron,.139)]:
+            tube(part,finish,[[s*x,y,z] for z in (-.213,1.14)],.021,8)
     for s in (-1,1):
         block(a,warm,[0,y,1.14 if s>0 else -.213],[.836,.035,.038],.017)
-    block(a,valise,[0,y+.153,.319],[.638,.177,.78],.061)
-    for dy,h in [(.106,.182),(.244,.133)]:
-        rounded(a,valise,[.0,y+dy,.319],[.652,h,.809],min(.077,h*.47),None,2)
+    block(case,valise,[0,y+.159,.319],[.638,.177,.78],.061)
+    for dy,h in [(.112,.182),(.25,.133)]:
+        rounded(case,valise,[.0,y+dy,.319],[.652,h,.809],min(.077,h*.47),None,2)
     # Dark edge of the opening. The buckles fasten on the large face.
-    tube(a,suit,ring((0,y+.206,.319),Z,X,.816,.665,.082,3),.007,5)
+    tube(case,suit,ring((0,y+.212,.319),Z,X,.816,.665,.082,3),.007,5)
+    a.join(case)
     for s in (-1,1):
         t=.319+s*.247
-        loop=ring((0,y+.163,t),X,Y,.669,.315,.059,2)
-        skin(a,suit,[loop-Z*.025,loop+Z*.025])
-        die_stripe(a,trim,loop+Z*.024,Z,.002,.003)
+        # Pass each buckled belt beneath both inner rails, between the bars.
+        tie_down(a,strap,case,t*Z,X,.05,.009)
         for o in (-1,1):
-            block(a,brass,[o*.336,y+.17,t],[.022,.092,.075],.014)
-            block(a,suit,[o*.35,y+.172,t],[.011,.052,.044],.011)
-            stud(a,gold,[o*.355,y+.175,t],o*X,.009,.005,6)
+            # A slotted frame follows the slope of the belt. The leather
+            # continues underneath the keeper and shows through the centre.
+            front=np.array([o*.3499,y+.17,t])
+            along=unit(Y+o*.11*X)
+            outline(a,brass,front,Z,along,.068,.084,.013,.006,1)
+            block(a,brass,front,[.011,.011,.068],.003,rot_z(-o*.11))
+            stud(a,gold,front+X*o*.005,o*X,.009,.004,6)
             block(a,suit,[o*.288,y+.245,.319+s*.368],[.079,.091,.086],.03)
             block(a,suit,[o*.286,y+.066,.319+s*.369],[.071,.068,.072],.026)
-    tube(a,suit,[[-.079,y+.309,.319],[-.057,y+.349,.319],[.057,y+.349,.319],[.079,y+.309,.319]],.02,6)
+    tube(a,suit,[[-.079,y+.315,.319],[-.057,y+.355,.319],[.057,y+.355,.319],[.079,y+.315,.319]],.02,6)
     for yy,col,ch in [(.091,0xB72907,"GO"),(.241,0x086788,"SKI")]:
         sticker=label(ch,0xFDF0C1,col,96,True,.024)
-        decal(a,sticker,[0,y+.313,.319+1.62*(yy-.17)],X*.149,-Z*.102)
+        decal(a,sticker,[0,y+.319,.319+1.62*(yy-.17)],X*.149,-Z*.102)
         for s in (-1,1):
             decal(a,sticker,[s*.33,y+yy,.319],-s*Z*.161,Y*.08)
     # Rolled blanket. Stitched spiral on each end and two real loops.
-    centre=np.array([0,y+.183,.949])
-    turn(a,claret,centre,[(-.375,0),(-.372,.139),(-.343,.174),(-.307,.179),
-        (.31,.179),(.347,.172),(.373,.15),(.375,0.)],X,18)
+    centre=np.array([0,y+.2,.949])
+    turn(blanket,claret,centre,[(-.375,0),(-.372,.139),(-.343,.174),(-.307,.179),
+        (.31,.179),(.347,.172),(.373,.15),(.375,0.)],X,20)
+    a.join(blanket)
     t=np.linspace(.0,tau*2.04,23)
     radius=.022+.0102*t
     for s in (-1,1):
-        turn(a,suit,centre+s*.199*X,[(-.022,.17),(-.022,.182),(.022,.182),(.022,.17)],X,14)
+        tie_down(a,strap,blanket,s*.199*X,-Z,.044,.009)
         tube(a,binding,centre+np.c_[t*0+s*.379,radius*np.cos(t),radius*np.sin(t)],.022,5)
 
 

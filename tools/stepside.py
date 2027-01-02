@@ -9,7 +9,7 @@ def flatbed(a):
     block(a, plum, (0.0, 1.452, 0.33), (0.996, 0.309, 0.062), 0.026)
     block(a, plum, (0.0, 1.599, 0.335), (1.059, 0.042, 0.093))
     block(a, plum, (0.0, 1.218, 1.379), (0.875, 0.213, 0.096))
-    pivot = np.array([0.0, 1.343, 1.446])
+    pivot = np.array([0.0, 1.331, 1.42])
     gate = a.leaf("tailgate", "Tailgate", pivot, X, np.deg2rad(90))
     block(gate, plum, (0.0, 1.469, 1.398), (0.783, 0.265, 0.074), 0.027)
     badge(gate, plum, [0, 1.466, 1.434], X, Y, 0.716, 0.202, 0.028, 0.012)
@@ -17,14 +17,8 @@ def flatbed(a):
     badge(gate, chrome, [0, 1.559, 1.445], X, Y, 0.149, 0.024, 0.011, 0.012)
     block(gate, plum, (0.0, 1.609, 1.396), (0.787, 0.034, 0.098))
     for i in [-1, 1]:
-        pin(a, pivot + X * i * 0.319, X, 0.012, 0.121)
-        gate.box(
-            gunlight,
-            pivot + X * i * 0.318 + Y * 0.036 - Z * 0.014,
-            (0.059, 0.031, 0.023),
-        )
+        inset_hinge(a, gate, i * 0.302, 0.016 * Y, -0.014 * Y - 0.012 * Z, radius=0.004)
         gate.box(plum, (i * 0.231, 1.466, 1.354), (0.03, 0.176, 0.02))
-        a.box(gun, (i * 0.319, 1.324, 1.433), (0.12, 0.026, 0.031))
         # Stop blocks meet the gate at either end of its arc.
         a.box(plum, (i * 0.389, 1.465, 1.314), (0.059, 0.25, 0.056))
 
@@ -88,7 +82,7 @@ def power_wagon(a, zs, widths, ys):
             -Z if i == 0 else Z,
         )
     cut = p[front : last + 1, 4:9]
-    hinge = cut[-1, 2] + Y * 0.002
+    hinge = cut[-1, 2] - Y * 0.005 - Z * 0.004
     door = lid(a, lilac, cut, hinge, X, 65)
     well(a.inside, edge(cut), -0.033 * Y, 1.325, iron, 0.096)
     motor(a.inside, [0, 1.537, -0.972], 0.793, lilac, True)
@@ -104,13 +98,7 @@ def power_wagon(a, zs, widths, ys):
         path[-1] += unit(path[-2] - path[-1]) * 0.009
         tube(obj, bright, path + Y * 0.007, 0.011, 5)
     for s in (-1, 1):
-        pin(a.inside, hinge + X * 0.165 * s, X, 0.007, 0.062)
-        a.inside.box(
-            gun, hinge + X * s * 0.165 - Y * 0.042 + Z * 0.02, (0.049, 0.082, 0.038)
-        )
-        door.inside.box(
-            chrome, hinge + X * s * 0.165 - Y * 0.018 - Z * 0.063, (0.029, 0.015, 0.087)
-        )
+        inset_hinge(a, door, 0.097 * s, -Z * 0.007, radius=0.002)
         a.inside.box(iron, [s * 0.164, 1.405, -0.987], [0.046, 0.139, 0.199])
         tube(
             a.inside,
@@ -149,8 +137,8 @@ def stepside(a):
     )
     for s in (-1, 1):
         key = side_key(s)
-        pivot = np.array([0.666 * s, 1.456, -0.331])
-        axis = Y - s * X * 0.118 - Z * 0.367
+        pivot = np.array([0.636 * s, 1.43, -0.307])
+        axis = Y - Z * 0.96
         leaf = a.leaf(key, key.title() + " door", pivot, s * axis, np.deg2rad(63))
         p = np.stack([np.c_[s * side, levels, z] for z in [cut, back]])
         jamb = p.copy()
@@ -177,7 +165,10 @@ def stepside(a):
             if not j:
                 end[:4, 2] = [-0.172, -0.192, -0.203, -0.313]
             skin(a, plum, [end, jamb[j]], flip=(s < 0) ^ (j == 1))
-            returned(a, plum, jamb[j], -X * s * 0.108, flip=(s > 0) ^ (j == 1))
+            stop = returned(a, plum, jamb[j], -X * s * 0.108, flip=(s > 0) ^ (j == 1))
+            # The door clears the outside roll and seats against a deeper
+            # rebate that follows the wheel cut all the way to the sill.
+            skin(a, soot, [stop, stop + (0.047 if j == 0 else -0.044) * Z])
         skin(leaf, plum, p, s < 0)
         skin(leaf, leather, p - X * s * 0.046, s > 0)
         rim = np.concatenate([p[0, ::-1], p[1]])
@@ -219,12 +210,8 @@ def stepside(a):
         pts = centre - s * Z * coords[:, :1] + Y * coords[:, 1:]
         ids = np.array([[0, 1, 6], [1, 2, 3], [1, 3, 6], [3, 4, 5], [5, 6, 3]])
         leaf.mesh(chalk, pts, np.broadcast_to(s * X, pts.shape), coords, ids)
-        for t in [-0.049, 0.077]:
-            c = pivot + axis * t
-            pin(a.inside, c, axis, 0.01, 0.054)
-            leaf.inside.bar(
-                gunlight, c + 0.021 * Z, c - 0.053 * s * X + 0.114 * Z, 0.009, 5
-            )
+        for t in (-0.069, 0.069):
+            inset_hinge(a, leaf, t * s, 0.014 * Z, radius=0.002)
         block(a, plum, (s * 0.533, 1.012, -0.029), (0.211, 0.112, 0.459), 0.033)
         a.box(chrome, (s * 0.624, 0.998, 0.009), (0.127, 0.04, 0.411))
 
@@ -236,6 +223,11 @@ def stepside_posts(a, s, p):
     skin(a, lilac, [[tail + 0.026 * Y, top + 0.026 * Y], [p[2], p[1]]], s < 0)
     for ends in [[f, top], [top + 0.026 * Y, tail + 0.026 * Y], [tail, b]]:
         returned(a, lilac, ends, -X * s * 0.076, s < 0)
+    stop = np.array([f, top, tail, b]) - s * 0.076 * X
+    skin(a, soot, [stop + [[0, -0.021, -0.015], [0, 0.032, -0.021],
+                           [0, 0.032, 0.018], [0, -0.021, 0.015]],
+                   stop + [[0, -0.024, 0.042], [0, -0.021, 0.019],
+                           [0, -0.021, -0.02], [0, -0.024, -0.039]]])
     tube(a, lilac, [p[0], p[1], p[2], p[3]], 0.026, 7)
     a.box(leather, (s * 0.514, 1.506, 0.192), (0.036, 0.163, 0.077))
     # Front and rear cabin rails are welded to the shell.

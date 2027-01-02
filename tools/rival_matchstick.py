@@ -96,22 +96,18 @@ def lower(s):
 
 def door(a,s,body):
     q=body.copy()
-    q[:,0,2]+=.009
+    q[:,0,2]+=.013
     q[:,-1,2]-=.015
     q[0,:,1]+=.054
     q[1,:,1]+=.025
-    # True external strap hinge. The light, handle and entire window surround
-    # share the stamping. The hinges sit forward of the flame artwork.
-    leaf=a.leaf(side_key(s),"Cab "+side_key(s),(.485*s,.827,-.318),s*Y,1.048)
+    # The window surround and flame artwork travel with the stamping.
+    leaf=a.leaf(side_key(s),"Cab "+side_key(s),(.449*s,.827,-.307),s*Y+.016*X,1.048)
     skin(leaf,coal,q,s>0)
     jamb(leaf,coal,q if s<0 else q[:,::-1],s*X,.022)
     flames(leaf,s)
-    for y in (.505,.993):
-        p=np.array([s*.485,y,-.318])
-        pin(a,p,Y,.011,.078)
-        a.bar(chrome,[s*.434,y,-.39],p,.014,6,False)
-        leaf.bar(chrome,p+s*.006*X+.023*Z,[s*.499,y,-.227],.012,6,False)
-    block(leaf.inside,cinnamon,(s*.413,.784,-.024),(.041,.39,.395),.039)
+    for t in (-.082,.082):
+        inset_hinge(a,leaf,t*s,.012*Z,-.013*Z+s*.009*X)
+    door_card(leaf,q,s,cinnamon,(s*.413,.784,-.024),(.041,.39,.395),.039)
     block(leaf.inside,iron,(s*.381,.819,.034),(.045,.052,.203),.013)
     handles(leaf,s,[s*.47,1.082,-.16],.165)
     t=sectors
@@ -148,7 +144,9 @@ def bootlid(a,tail):
     block(a.inside,carpet,[0,.689,1.169],[.512,.035,.438],.013)
     for j in (-1,1):
         outline(a.inside,gold,[j*.138,.772,1.214],Z,Y,.25,.145,.05,.009)
-    part=a.leaf("boot","Decklid",[0.,1.287,1.124],-X,1.115)
+    part=a.leaf("boot","Decklid",[0.,1.2661,1.0855],-X,1.115)
+    for s in (-1,1):
+        inset_hinge(a,part,s*.043,Z*.006-Y*.01,-Z*.007+Y*.002,radius=.00175,half=.005)
     cover=inset_grid(q,.009)
     skin(part,coal,cover)
     skin(part,coal,[edge(cover)-.61*vector,edge(cover)])
@@ -225,26 +223,52 @@ def cab(a,m):
         # Exposed, rolled rain-gutter above the door.
         rail=np.vstack([post[-1],side[-1]+.038*Y,corner[-1,:3]])
         tube(a,coal,rail+s*.003*X+Y*.029,.013,5)
+        # A continuous window channel runs behind the door, around the
+        # sloping pillar and under the roof roll. Give each jamb a return.
+        n=s*X
+        for line,lip,depth in ((edge_a,.073*Z,.045),(edge_b,-.053*Z,.063),
+                               (side[-1]+.022*Y,-.046*Y,.063)):
+            skin(a,soot,[line,line-n*depth])
+            skin(a,soot,[line-n*depth,line-n*depth+lip])
+        for line,lip in ((q[:,0],.053*Z),(q[:,-1],-.052*Z),(q[0],.093*Y)):
+            skin(a,soot,[line-n*.036,line-n*.078,line-n*.078+lip])
+        # Close off the little triangular mitres where the sash meets
+        # the header and the rear quarter joins the boot.
+        mitre=np.array([rear[-1,0],shoulder[0],shoulder[1]])
+        fan(a,coal,mitre,mitre.mean(axis=0),n)
         # Close up the door aperture only at the fold. A real opening remains.
         edge0=np.vstack([q[:,0][::-1],q[0,1:],q[1:,-1]])
         skin(a,coal,[edge0,edge0-.038*s*X],s<0)
         tape=edge0-.059*s*X
         tube(a,ink,tape,.011,5)
-        skin(a,slate,[rear[0],rear[0]*[.762,.911,1.]],s>0)
+        # Fold the lower body in over the pan. A shallow sill leaves
+        # the moving door a clear arc even with the long side pipes.
+        threshold=np.vstack([hood[0,:-1],q[0],rear[0,1:]])
+        return0=threshold*[.764,.919,1.]
+        return0[:,2]=np.minimum(return0[:,2],1.319)
+        skin(a,coal,[threshold,return0],s<0)
+        skin(a,base,[threshold,return0],s>0)
         seat(a,[s*.207,.616,.481],.367,.55,.473,cinnamon,mustard,False)
         # Tail lamps live on the cheeks, outside the opening.
-        lamp(a,[s*m.stop[0],*m.stop[1:]],unit(Z+s*.308*X),.075,scarlet,11)
-        tube(a,iron,[[s*.139,.325,1.277],[s*.159,.306,.919],
-             [s*.214,.387,.479],[s*.233,.331,-.469]],.052,7)
+        bulb=np.array([s*m.stop[0],*m.stop[1:]])
+        direction=unit(Z+s*.308*X)
+        stud(a,coal,bulb-.117*direction,direction,.078,.094,11)
+        lamp(a,bulb,direction,.075,scarlet,11)
         a.bar(chrome,[s*.268,.462,1.23],[s*.279,.457,1.447],.035,7)
     block(a,leather,[0,.434,.084],[.743,.131,.817],.057)
     block(a,ebony,[0,.741,.735],[.973,.763,.493],.089)
-    block(a,leather,[0,.826,-.381],[.674,.449,.082],.044)
+    block(a,leather,[0,.826,-.365],[.674,.449,.154],.044)
+    # Steel toes secure the firewall and instrument binnacle to the pan.
+    for s in (-1,1):
+        a.box(iron,[s*.251,.552,-.365],[.066,.242,.085])
     block(a,iron,[0,.406,1.098],[.633,.191,.48],.086)
     a.bar(chrome,[-.325,.461,1.442],[.325,.461,1.442],.038,10)
     for s in (-1,1):
         stud(a,chrome,[s*.274,.462,1.437],Z,.049,.029,8)
-    gauges(a,m,.718,.113,.044)
+    a.box(iron,[0,.513,.268],[.682,.059,.37])
+    block(a,ebony,[0,.857,-.29],[.669,.207,.142],.028)
+    gauges(a,m,.718,.158,.044)
+    pedals(a,m,.499,-.19,1.12)
     # The crown is a fair loft through continuous rings, bounded by the
     # actual header, rain gutters, rear window and C pillars.
     left=np.vstack([wind[-1,5:],post[-1,1:],side[-1]+Y*.022,corner[-1],window[-1,5:-1][::-1]])
@@ -264,36 +288,135 @@ def cab(a,m):
     q[:,-1]=q[:,0]
     skin(a,coal,q,True)
     fan(a,coal,q[-1],np.array([0.,1.714,.411]),Y)
+    roof_lining=loop-[0,.002,0]
+    inner=roof_lining+[0,.061,0]
+    inner[:,0]*=.736
+    inner[:,2]=.431+(inner[:,2]-.431)*.746
+    skin(a,leather,[roof_lining,inner])
+    fan(a,leather,inner,[0,1.607,.414],-Y)
     chip(a,q[1],112,39,.0048,Y)
 
-def engine(a,m):
-    # Three ranks front-to-back, three forward mouths visible abreast.
-    block(a,iron,[0,.702,-.897],[.505,.417,.712],.055)
-    block(a,gunlight,[0,.944,-.912],[.465,.234,.612],.055)
-    block(a,polished,[0,1.06,-.929],[.451,.087,.626],.034)
-    for z in (-1.077,-.868,-.656):
-        for i in (-1,0,1):
-            p=np.array([.151*i,1.099,z])
-            turn(a,chrome,p,[(0.,.061),(.04,.071),(.064,.056),(.096,.056),(.128,.067),(.16,.064)],Y,8 if z<-1 else 5)
-            p+=Y*(.171+.023*abs(i)+.016*(z>-.95))
-            turn(a,tool_red,p,[(.095,.0),(.061,.076),(-.057,.071),
-                 (-.114,.078),(-.129,.077),(-.129,.063)],Z,12 if z<-1 else 8)
-            if z>=-1: continue
-            turn(a,pale,p,[(-.129,.063),(-.074,.042),(-.071,0.)],Z,12)
-            stud(a,ink,p-.092*Z,-Z,.041,.004,9)
+def induction(a):
+    # A single forward-facing bug catcher. Three rolled bores share one
+    # throttle shaft. The sides sweep together over the blower inlet.
+    centre=np.array([0.,1.263,-1.193])
+    theta=np.linspace(0,tau,17)
+    cos_t,sin_t=np.cos(theta),np.sin(theta)
+    unit_circle=np.c_[cos_t,sin_t,theta*0]
+    for j in (-1,0,1):
+        p=centre+j*.158*X
+        uv=unit_circle/np.maximum(abs(cos_t),abs(sin_t))[:,None]
+        outer=p+uv*[.079,.089,0]
+        outside=uv[:,0]*j>.99
+        corners=outside & (np.abs(uv[:,1])>.99)
+        outer[corners]-=uv[corners]*[.014,.016,0]
+        rim=p+.071*unit_circle-.014*Z
+        bore=p+.059*unit_circle-.012*Z
+        back=p+.057*unit_circle+.101*Z
+        skin(a,tool_red,[rim,outer])
+        skin(a,polished,[bore,rim])
+        skin(a,pale,[bore,back],True)
+        fan(a,pale,back,p+.109*Z,-Z)
+        # Omit the interior partitions. Neighbouring lips share an edge.
+        omit=(abs(uv[:,0])>.99)&(uv[:,0]*j<.99)
+        rows=[outer,outer+.131*Z]
+        a.grid(tool_red,rows,paint_uv(np.array(rows)),cells=~(omit[:-1]&omit[1:])[None,:])
+        # Tip the bright face up towards the observer. Each disc is
+        # centred on the same shaft and clears the tapered throat.
+        plate_dir=rot_x(.565)[2]
+        stud(a,gold,p+.043*Z,-plate_dir,.055,.005,13)
+    a.bar(gunlight,centre-.248*X+.043*Z,centre+.248*X+.043*Z,.008,7)
     for s in (-1,1):
-        block(a,polished,[s*.287,.898,-.874],[.224,.246,.664],.092,rot_z(-.327*s))
-        block(a,chrome,[s*.397,.918,-.861],[.059,.146,.576],.029,rot_z(-.188*s))
-        tube(a,gunlight,[[s*.432,.882,-1.092],[s*.432,.886,-.621]],.011,4)
-        for z in [-1.124,-.961,-.801,-.638]:
-            button(a,polished,[s*.435,.93,z],s*X,.023,.013,5)
-            tube(a,chrome,[[s*.199,.792,z],[s*.318,.762,z+.017],[s*.37,.691,z+.066],
-                [s*.395,.616,z+.095],[s*.402,.566,z+.112]],.049,7)
-            tube(a,iron,[[s*.235,1.089,z],[s*.32,1.092,z+.04],[s*.351,.97,z+.068]],.013,5)
-        turn(a,chrome,[s*.407,.576,-1.051],[(0,.0),(.012,.065),(.346,.071),(.481,.068),(.524,.057)],Z,10)
+        button(a,gold,centre+s*.232*X+.043*Z,s*X,.018,.02,6)
+    press(a,tool_red,[(-1.081,1.263,.237,.089,.046),(-.923,1.252,.224,.098,.061),
+             (-.768,1.242,.199,.085,.062),(-.713,1.224,.166,.064,.05),
+             (-.684,1.209,.136,.038,.03)],n=2)
+    block(a,iron,[0,1.148,-.926],[.329,.078,.404],.019)
+    # Twin-lobe case, flange and shaft from the crank pulley to the blower.
+    block(a,gun,[0,.928,-.882],[.385,.127,.588],.039)
+    block(a,polished,[0,.973,-.906],[.416,.032,.569],.014)
+    for s in (-1,1):
+        turn(a,chrome,[s*.09,1.048,-.915],
+             [(-.269,0.),(-.269,.075),(-.247,.097),(.239,.097),(.263,.072),(.263,0.)],Z,11)
+        for k in range(4):
+            a.bar(iron,[s*.174,1.066,-1.116+.132*k],
+                  [s*.174,1.066,-1.077+.132*k],.016,6)
+    a.box(polished,[0,1.131,-.925],[.389,.026,.478])
+    # The crank runs down the centre. The drive is on the right-hand
+    # rotor of the blower, so both tangent runs lean slightly to the side.
+    crank=np.array([0.,.632,-1.166])
+    rotor=np.array([.09,1.048,-1.166])
+    for p in (crank,rotor):
+        turn(a,iron,p,[(-.035,.051),(.028,.052),(.029,.069),(.068,.069),(.07,0.)],-Z,12)
+        stud(a,gunlight,p-Z*.068,-Z,.029,.008,6)
+    tangent=-np.arctan2(rotor[0]-crank[0],rotor[1]-crank[1])
+    path=[]
+    for p,start in [(rotor,tangent),(crank,tangent+pi)]:
+        for t in np.linspace(start,start+pi,8):
+            path.append(p+[.07*cos(t),.07*sin(t),-.029])
+    path=np.array(path+path[:1])
+    skin(a,ink,[path-.039*Z,path])
+
+
+def engine(a,m):
+    # Eight cylinders in two angled banks, feeding four branches per
+    # collector. The crankcase is carried between the chassis rails.
+    block(a,iron,[0,.65,-.865],[.403,.365,.601],.066)
+    block(a,gun,[0,.466,-.865],[.314,.121,.557],.047)
+    induction(a)
+    # Distributor at the firewall, with a lead to every plug boot.
+    turn(a,rim_black,[0,.854,-.552],[(0,.044),(.135,.046),(.151,.071),
+         (.193,.071),(.208,.055),(.209,0.)],Y,10)
+    for s in (-1,1):
+        up=np.array([s*.544,.839,0.])
+        out=np.array([s*.839,-.544,0.])
+        angle=np.array([out*s,up,Z])
+        head=np.array([s*.233,.841,-.87])
+        block(a,gun,head-up*.166,[.237,.282,.648],.032,angle)
+        block(a,chassis.zinc,head,[.257,.137,.663],.027,angle)
+        block(a,polished,head+up*.096,[.249,.055,.695],.024,angle)
+        lid=head+up*.155
+        block(a,chrome,lid,[.204,.112,.664],.051,angle)
+        for t in [-.043,0.,.043]:
+            a.bar(iron,lid+up*.056+out*t-Z*.264,lid+up*.056+out*t+Z*.264,.008,5,False)
+        for t in (-1,1):
+            stud(a,brass,lid+up*.049+Z*t*.286,up,.016,.017,6)
+        for i,z in enumerate([-1.112,-.951,-.789,-.628]):
+            plug=head+out*.119+up*.088+Z*(z-head[2])
+            stud(a,ink,plug,out,.021,.034,7)
+            # Route the leads around the blower, through a four-way
+            # separator on each bank and out to the individual boots.
+            origin=np.array([s*(.021+.011*i),1.055,-.594+.023*i])
+            x=.248+.029*i
+            y=1.124-.005*i
+            path=[origin,origin+[s*.024,.037,0],
+                [s*.138,1.132,-.601+.024*i],[s*(x-.027),y+.009,-.604+.022*i],
+                [s*x,y,-.619+.018*i]]
+            # The last plug is beside the distributor. Go straight over
+            # the end of the cover instead of doubling back to the clips.
+            if i<3:
+                path.append([s*x,y-.006,z+.086])
+            path.extend([[s*(x+.035),y-.014,z+.036],[s*.39,1.078,z],
+                         [s*.431,1.027,z],[s*.446,.954,z],
+                         [s*.43,.896,z],plug+out*.029])
+            wire_path=np.array(path)
+            # Ease the bend over each valve cover.
+            curve=np.stack([.75*wire_path[:-1]+.25*wire_path[1:],
+                            .25*wire_path[:-1]+.75*wire_path[1:]],axis=1)
+            curve[[0,-1],[0,1]]=wire_path[[0,-1]]
+            tube(a,wire,curve.reshape(-1,3),.009,5)
+            tube(a,chrome,[[s*.239,.789,z],[s*.318,.759,z],[s*.37,.691,z+.026],
+                [s*.395,.616,z+.069],[s*.405,.566,z+.079]],.044,8)
+        for i in [0,1]:
+            hold=np.array([s*(.277-.014*i),1.104,-.666-.155*i])
+            a.box(iron,hold,[.093-i*.029,.02,.026])
+            a.bar(iron,hold-.059*Y,hold,.008,5)
+        turn(a,chrome,[s*.407,.576,-1.091],[(0,.0),(.012,.065),(.346,.071),(.53,.068),(.566,.057),(.566,0.)],Z,11)
         tube(a,chrome,[[s*.408,.573,-.636],[s*.431,.525,-.563],[s*.45,.373,-.511],[s*.472,.33,-.461],
-              [s*.515,.324,-.374],[s*.539,.324,.081]],.059,9)
-        pipe(a,[s*.539,.324,.147],.072)
+              [s*.515,.308,-.374],[s*.539,.303,-.227],[s*.539,.302,.066],
+              [s*.493,.291,.154],[s*.361,.27,.25],[s*.228,.265,.368],
+              [s*.213,.271,.617],[s*.19,.279,.984],[s*.139,.326,1.231]],.055,9)
+        a.bar(chrome,[s*.539,.302,-.238],[s*.539,.302,.069],.067,10)
         p=np.array([s*m.head[0],*m.head[1:]])
         lamp_flute(a,p,-Z,.113,False,11)
         a.bar(chrome,[s*.197,.424,-1.308],p+.038*Z,.026,7)
@@ -307,15 +430,50 @@ def engine(a,m):
         rings.append(p)
     skin(a,chrome,rings,True)
     fan(a,ink,rings[-1],np.array([0.,.665,-1.379]),-Z)
+    fan(a,gun,rings[0],[0.,.665,-1.246],Z)
+    # Top and bottom water hoses pass to the left of the drive belt.
+    for y,h in ((.927,.857),(.445,.567)):
+        tube(a,ink,[[-.126,y,-1.264],[-.126,y,-1.214],[-.126,h,-1.172],
+                    [-.126,h,-1.098]],.037,8)
     for x in np.linspace(-.172,.172,10):
         y=sqrt(max(0.,abs(x)-.096)*.051)
-        a.bar(chrome,[x*.943,.274+y,-1.399],[x*1.04,1.047-y,-1.399],.009,6,False)
+        a.bar(chrome,[x*.943,.262+y,-1.399],[x*1.04,1.06-y,-1.399],.009,6,False)
     stud(a,polished,[0,1.082,-1.363],Y,.034,.023,7)
+
+
+def frame(a,m):
+    # Pressed floor follows the widening body, the kick-up between the
+    # big slicks, then the end of the chassis just above the bumper.
+    chassis.pan(a,[(-.493,.32,.298,.324),(-.414,.386,.293,.314),
+         (-.301,.397,.29,.318),(.038,.426,.292,.335),(.289,.439,.294,.347),
+         (.594,.502,.302,.394),(.98,.492,.302,.413),(1.242,.474,.339,.418),
+         (1.289,.427,.364,.417),(1.341,.278,.388,.429)],flange=.035)
+    chassis.backbone(a,m.d,.249,.142,rivets=.035)
+    chassis.sump(a,[0,.246,-.837],.249,.431,.058,fins=6)
+    chassis.sump(a,[0,.243,.553],.219,.334,.036,iron,fins=3)
+    chassis.flutes(a,.248,.007,.737,.055,count=1,metal=chassis.zinc)
+    for s in (-1,1):
+        x=s*.175
+        # Box rails tie the shell, front spring seat and motor mounts
+        # together. No visible shafts terminate in empty space.
+        a.box(gun,[x,.336,-.676],[.073,.092,1.257])
+        for z in (-1.096,-.655):
+            a.bar(iron,[x,.363,z],[s*.119,.487,z],.05,7)
+            chassis.bolt(a,x,.29,z,.026)
+        a.bar(iron,[x,.362,-.932],[s*.214,.548,-.695],.041,7)
+        a.box(iron,[s*.368,.304,.883],[.067,.044,.753])
+        for z in (.551,1.135):
+            chassis.bolt(a,s*.369,.281,z,.025)
+        # Run the long side pipes into twin silencers and the rear tips.
+        chassis.sump(a,[s*.209,.29,.594],.151,.411,.069)
+        a.box(gun,[s*.209,.251,.63],[.155,.076,.031])
+        a.box(gun,[s*.371,.338,.886],[.083,.076,.769])
 
 
 def matchstick(m):
     a=die(m)
     subframe(a,m,.293)
+    frame(a,m)
     engine(a,m)
     cab(a,m)
     return a

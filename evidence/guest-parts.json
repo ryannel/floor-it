@@ -1,12 +1,12 @@
 [
   {
     "name": "Skipper",
-    "triangles": 11469,
-    "bytes": 5996068,
-    "sha256": "069128e855134e67ff7c3dd2aba350841e563cfda96ebc6decda8d3d89e4ae6e",
+    "triangles": 12265,
+    "bytes": 6321924,
+    "sha256": "c64ee5ae5eca8cda45ceaf49c8f4c4bd59b9388193cdfe12fdf6ea8f3b882586",
     "model": "skipper",
-    "primitives": 8,
-    "authoring_primitives": 26
+    "primitives": 9,
+    "authoring_primitives": 27
   },
   {
     "name": "Balloon",
@@ -73,12 +73,12 @@
   },
   {
     "name": "Scoops",
-    "triangles": 13793,
-    "bytes": 7461536,
-    "sha256": "8b424bab23fbcaf94a4898a6077aad0777ab9c7cf2b54ec0ba8bb6ad1e0bb187",
+    "triangles": 15295,
+    "bytes": 7809176,
+    "sha256": "8ea34cc5560410c8985dcf906c533f749b35ee21ed7f72760ac656744a83fc85",
     "model": "scoops",
-    "primitives": 9,
-    "authoring_primitives": 35
+    "primitives": 10,
+    "authoring_primitives": 36
   },
   {
     "name": "Rolled tyre",
@@ -145,21 +145,21 @@
   },
   {
     "name": "Service bell",
-    "triangles": 279,
-    "bytes": 8568,
-    "sha256": "7655b4f36e44cfbb28bccc106e289640a0117bdc7809397c83463bec164789dd",
+    "triangles": 480,
+    "bytes": 15904,
+    "sha256": "540cd3ef08bba256abc9ae886a3cd0050c4570675823ffb935f5484a9027f464",
     "model": "act1",
-    "primitives": 2,
-    "authoring_primitives": 2
+    "primitives": 1,
+    "authoring_primitives": 3
   },
   {
     "name": "Orbit",
-    "triangles": 8788,
-    "bytes": 4827832,
-    "sha256": "4e0250a92bd0196419615f8f2be162f0d5b5bd0da45c0a19ffa0beef07b8a352",
+    "triangles": 9864,
+    "bytes": 4863232,
+    "sha256": "af235793daf787f5463b149b8d21190e5b79373e405fcfa8a377824378f80313",
     "model": "orbit",
     "primitives": 6,
-    "authoring_primitives": 21
+    "authoring_primitives": 22
   },
   {
     "name": "Rolled tyre",
@@ -226,12 +226,12 @@
   },
   {
     "name": "Chomp",
-    "triangles": 8912,
-    "bytes": 5241772,
-    "sha256": "14684422c29ff7f1d696ab8311147fba767a0a391fbf36675149d6849260a0d9",
+    "triangles": 10486,
+    "bytes": 5333856,
+    "sha256": "3cca16f1e20902a766590a6322ca613dc4e1e069b39765c87512df0bf65bea91",
     "model": "chomp",
-    "primitives": 7,
-    "authoring_primitives": 24
+    "primitives": 8,
+    "authoring_primitives": 27
   },
   {
     "name": "Rolled tyre",
@@ -272,8 +272,8 @@
   {
     "name": "Bakelite steering",
     "triangles": 228,
-    "bytes": 1297740,
-    "sha256": "412a321042aa75d9a934c10724c4a385e70767e37ae4bd585598318f0caa60a3",
+    "bytes": 1297736,
+    "sha256": "5e2296857ae424e6d8c9a873d10c21f165583344e6491ead853c25b60e48c610",
     "model": "steer3",
     "primitives": 2,
     "authoring_primitives": 4
@@ -298,21 +298,21 @@
   },
   {
     "name": "Dinosaur jaw",
-    "triangles": 1160,
-    "bytes": 1006632,
-    "sha256": "80eb40067e0b3aeba84ea4ac6131d0acbb5903502592b3f53277ddb217809efb",
+    "triangles": 1232,
+    "bytes": 1009084,
+    "sha256": "60262f0a9a02c727a7810d85cd63861e967438ad43016c06edcbdb7c52116a1e",
     "model": "act3",
     "primitives": 2,
     "authoring_primitives": 5
   },
   {
     "name": "Cabbie",
-    "triangles": 11800,
-    "bytes": 3274504,
-    "sha256": "57176f1a4d597a0dc2b1672aa96d8f300f0d873fa5bb767817c23081d33bb08e",
+    "triangles": 13594,
+    "bytes": 3636804,
+    "sha256": "60733ffe5aaed79360e57c8c5dab73cb60b4e88aafbe80f838b587f305cbd7d7",
     "model": "cabbie",
-    "primitives": 8,
-    "authoring_primitives": 23
+    "primitives": 9,
+    "authoring_primitives": 25
   },
   {
     "name": "City whitewall",
@@ -379,12 +379,12 @@
   },
   {
     "name": "Whistle",
-    "triangles": 12233,
-    "bytes": 6132900,
-    "sha256": "17290bc420125c1330a15e06fb5ddb4ca49ca63fe62da18aef5f552f9b98fa3a",
+    "triangles": 12800,
+    "bytes": 6441084,
+    "sha256": "d90293a693db71df3f5341c163794a40f7160bdb920389a5a6df9ea3c77c15de",
     "model": "whistle",
-    "primitives": 7,
-    "authoring_primitives": 26
+    "primitives": 8,
+    "authoring_primitives": 27
   },
   {
     "name": "Locomotive balloon",
@@ -460,12 +460,12 @@
   },
   {
     "name": "Five Alarm",
-    "triangles": 18107,
-    "bytes": 4603112,
-    "sha256": "8641358b4063324c2d96da1499b0dba4c1b398f00e46d1544e163ebe8a7406a3",
+    "triangles": 19551,
+    "bytes": 4956092,
+    "sha256": "513ad045514165162451571cb8c17259322eccfb681ad3643b05a6d1161f7c35",
     "model": "alarm",
-    "primitives": 6,
-    "authoring_primitives": 26
+    "primitives": 8,
+    "authoring_primitives": 29
   },
   {
     "name": "Pumper balloon",
@@ -541,12 +541,12 @@
   },
   {
     "name": "Static",
-    "triangles": 7917,
-    "bytes": 4986420,
-    "sha256": "adbbb098b3613c9334c25c82a53036f3a75dd28d3bfb90bc06e1086c99fbeb51",
+    "triangles": 8899,
+    "bytes": 5020348,
+    "sha256": "c1c4fde2cd0c86f77a91d646f28898b33dda49196162b3bfed93ca1b885b9f73",
     "model": "static",
-    "primitives": 6,
-    "authoring_primitives": 20
+    "primitives": 7,
+    "authoring_primitives": 22
   },
   {
     "name": "Pin tyre",
@@ -613,9 +613,9 @@
   },
   {
     "name": "Aerial",
-    "triangles": 395,
-    "bytes": 1303668,
-    "sha256": "96132289aabed3854e9ef217a9eb25777682adee0e1c138a70153ef995163222",
+    "triangles": 582,
+    "bytes": 1308772,
+    "sha256": "2eb1718481f4db474c3856f1596a197c51b75d5fe786d8c758ddcf417b57981c",
     "model": "act7",
     "primitives": 2,
     "authoring_primitives": 4
@@ -649,18 +649,18 @@
   },
   {
     "name": "Matchstick",
-    "triangles": 13201,
-    "bytes": 4900024,
-    "sha256": "b81c8bdf10f0230185f9900bca22902c3f0e842f1f7b8faf92d60fb9f9b31685",
+    "triangles": 16731,
+    "bytes": 5340764,
+    "sha256": "7a664bf55b3b0854ab9a3d79ba745a8ef0655f52fd461750ff689e17053f4502",
     "model": "matchstick",
-    "primitives": 6,
-    "authoring_primitives": 25
+    "primitives": 8,
+    "authoring_primitives": 30
   },
   {
     "name": "Rolled tyre",
-    "triangles": 1057,
-    "bytes": 2106484,
-    "sha256": "557a8bb74cfea9d3a6465ddaa781e605a8f4d74a4170c719085100a7273b2e3d",
+    "triangles": 1097,
+    "bytes": 2107336,
+    "sha256": "bf903815739d6323f78682ba48ee14ca31c97841ff33930506a5060177a6ad20",
     "model": "tyre8",
     "primitives": 3,
     "authoring_primitives": 7
@@ -730,11 +730,11 @@
   },
   {
     "name": "Kickflip",
-    "triangles": 15516,
-    "bytes": 3832104,
-    "sha256": "2640455a9ad4bd5495bef1666b052928290d0f11af2cecdd2c04d635339fee3b",
+    "triangles": 16096,
+    "bytes": 4814432,
+    "sha256": "d942f79c4cce9095a742618a1c0322ec7044587d6b73dce5733b6ada100b0fb8",
     "model": "kickflip",
-    "primitives": 7,
+    "primitives": 8,
     "authoring_primitives": 27
   },
   {
@@ -802,12 +802,12 @@
   },
   {
     "name": "Dodgem",
-    "triangles": 13275,
-    "bytes": 6177176,
-    "sha256": "4a42934c1eca5d172378caa7c9e7d55e3b2b19327f3c71702ae8cde04cf73594",
+    "triangles": 14644,
+    "bytes": 6526512,
+    "sha256": "5328a92331bfea01bcf31fe8f22cfa63e70991bae3fd5a124559de8f8873c12c",
     "model": "dodgem",
-    "primitives": 7,
-    "authoring_primitives": 23
+    "primitives": 8,
+    "authoring_primitives": 25
   },
   {
     "name": "Rolled tyre",
@@ -874,21 +874,21 @@
   },
   {
     "name": "Pennant",
-    "triangles": 854,
-    "bytes": 2374320,
-    "sha256": "7c3213560d1215f6c44392855a36813f0f4c1c7ce84e09ece65996863f2cc904",
+    "triangles": 1082,
+    "bytes": 2383328,
+    "sha256": "e4261b066cb1fb3bc00f2ab227bd673057c9dc8c4f10228dbf8981c8df4f2254",
     "model": "act10",
     "primitives": 3,
     "authoring_primitives": 3
   },
   {
     "name": "Sunset",
-    "triangles": 14210,
-    "bytes": 4970196,
-    "sha256": "f188919b93b4bea4f7b7eaee2765666ca05849171e1e452d9288c98e7fc8bc9f",
+    "triangles": 16768,
+    "bytes": 5337636,
+    "sha256": "35be6d840a29c407b7a7d9f8c07f9be32ee1ac018070cd5c08a8e6c5aa2868e1",
     "model": "sunset",
-    "primitives": 10,
-    "authoring_primitives": 32
+    "primitives": 12,
+    "authoring_primitives": 36
   },
   {
     "name": "City whitewall",
@@ -955,12 +955,12 @@
   },
   {
     "name": "Splinter",
-    "triangles": 9595,
-    "bytes": 4301568,
-    "sha256": "f7c1a4d370cbd2ed9efad88a56d3177a28a9c8fb58a4660ff2a97e1210fac702",
+    "triangles": 10166,
+    "bytes": 4342040,
+    "sha256": "ddab833721882ef1ca02ab506143ba08e330e74a02ed9fb92ed27991d78e8751",
     "model": "soapbox",
     "primitives": 8,
-    "authoring_primitives": 23
+    "authoring_primitives": 24
   },
   {
     "name": "Pram wheel",
@@ -1027,21 +1027,21 @@
   },
   {
     "name": "Pennant",
-    "triangles": 222,
-    "bytes": 1956420,
-    "sha256": "8365b9844bf7da3ced2c57837840d7bb367c479d01ab4d7819b20203069c3c39",
+    "triangles": 320,
+    "bytes": 1957324,
+    "sha256": "c1c730547f244915c58d937df8fdf6cd2ee4a7f56b24a754946f7385e7376f8e",
     "model": "act12",
     "primitives": 3,
     "authoring_primitives": 3
   },
   {
     "name": "Blue Streak",
-    "triangles": 13630,
-    "bytes": 3993732,
-    "sha256": "c5e4b12d946789a6a9e0d338631bbeb7f7bf2bb085d5fa3529eec943422bcedf",
+    "triangles": 15882,
+    "bytes": 4377040,
+    "sha256": "dc63eeac52f1f840be68b6cf1cc381813d9c432f88ab7c46b54a032884acabd8",
     "model": "rally",
-    "primitives": 7,
-    "authoring_primitives": 22
+    "primitives": 9,
+    "authoring_primitives": 26
   },
   {
     "name": "Spoked wheel",
@@ -1092,7 +1092,7 @@
     "name": "Driving lights",
     "triangles": 300,
     "bytes": 87132,
-    "sha256": "b712993744982934cd38439586102454aea831e3c9d6fe43b0e4c75d60888b49",
+    "sha256": "0f59382380553a6f5baf170d07f51c44edc148b2069bc8b0e46600fbbdd235f7",
     "model": "head13",
     "primitives": 1,
     "authoring_primitives": 1
@@ -1101,7 +1101,7 @@
     "name": "Brake lamps",
     "triangles": 72,
     "bytes": 3588,
-    "sha256": "3ea448c693df1997fcffe64f2025caa13dcfacc7d1ab75286426941d803e779d",
+    "sha256": "c598862621e60be1e415cd2aecc8daf245340de347775c39d429c65428641405",
     "model": "stop13",
     "primitives": 1,
     "authoring_primitives": 1

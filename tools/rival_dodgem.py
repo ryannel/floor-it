@@ -18,7 +18,12 @@ def skirt(a):
         band.append(loop(t,w-indent,h-indent,y,power=.72))
     skin(a,tread,band,True)
     inner=loop(t,.802,1.249,.163,power=.68)
-    skin(a,iron,[band[0],inner,band[-1]],True)
+    skin(a,iron,[band[0],inner,band[-1]])
+    # A pressed dish riveted into the bumper ring, above the full travel
+    # of the little wheels. The beam and four wheel pockets hang below it.
+    waist=loop(t,.739,1.187,.473,power=.72)
+    skin(a,iron,[band[-1],waist])
+    fan(a,chassis.zinc,waist,[0,.473,0],-Y)
     # Face of each rib is separate from the thin mould line.
     for j in range(54):
         line=np.array([v[4*j] for v in band[1:-1]])
@@ -26,7 +31,15 @@ def skirt(a):
     t=np.linspace(0,tau,49)
     for y,thick,mat in [(.472,.034,iron),(.508,.028,chrome)]:
         tube(a,mat,loop(t,.781,1.228,y),thick,7)
-    a.box(base,(0,.38,0),(.683,.152,2.1))
+    a.box(base,(0,.391,0),(.683,.176,2.1))
+    # Curved transverse ends join the pressed floor to both tow bars.
+    for s in (-1,1):
+        chassis.sump(a,[0,.473,s*1.065],.582,.163,.113,gun)
+        a.box(iron,[s*.467,.405,-.024],[.27,.14,.724])
+        a.box(base,[s*.464,.324,-.024],[.213,.071,.595])
+        for z in (-.25,.214):
+            chassis.bolt(a,.464*s,.288,z,.04,s*.488)
+        a.box(chrome,[s*.683,.434,.0],[.044,.045,1.069])
 
 def tub(a,m):
     t=np.linspace(0,tau,49)
@@ -51,6 +64,7 @@ def tub(a,m):
     bottom[:,1]=.542
     skin(a,leather,[mouth,lip,lip-.081*Y,bottom],True)
     fan(a,leather,bottom[::-1],[0.,.542,.1],Y)
+    block(a,gun,[0,.579,.223],[.594,.091,.474],.031)
     seat(a,[0,.69,.498],.888,.593,.643,pool,surf,False)
     for i in np.arange(-4,5):
         for direction in [-1,1]:
@@ -60,6 +74,7 @@ def tub(a,m):
                 if abs(x)<.373:path.append([x,h,.452+(h-.775)*.244])
             if len(path)>1:tube(a,surf,path,.007,4)
     gauges(a,m,.53,.212,.068)
+    pedals(a,m,.542,-.292,1.49)
     # Bend the ivory stripe over the actual pressed skin, including the centre ridge.
     ribbons(a,vanilla,candy,[[(-w,t),(w,t)] for t,w in
             [(-.298,.062),(-.052,.137),(.19,.209),(.524,.294)]],
@@ -79,7 +94,7 @@ def tub(a,m):
         lamp(a,[s*.486,.836,-1.077],-Z,.129,clear,14)
         turn(a,sky,[s*.486,.836,-1.077],[(.012,.102),(.026,.099),(.036,.073)],-Z,12)
         lamp(a,[s*.313,.786,1.172],Z,.094,scarlet,10)
-        stud(a,chrome,[s*.488,.682,-1.102],-Z,.031,.023,7)
+        stud(a,chrome,[s*.488,.682,-1.086],-Z,.031,.039,7)
         chip(a,q[5:13] if s>0 else q[-13:-5],402+s,12,.006,s*X)
     g=np.linspace(0.,pi,15)
     rail=np.c_[.315*np.cos(g),.532+.29*np.sin(g),-1.228+.032*np.cos(g)**2]
@@ -106,15 +121,27 @@ def dodgem(m):
     a=die(m)
     subframe(a,m,.285)
     skirt(a)
+    # Recessed drive pods and the contact shoe under the centre.
+    chassis.backbone(a,m.d,.121,.149,frame=iron)
+    chassis.flutes(a,.121,-.024,.871,.078,count=1,metal=chassis.zinc)
+    chassis.sump(a,[0,.115,-.024],.168,.462,.035,gold,fins=3)
+    for s in (-1,1):
+        a.box(gun,[s*.228,.244,-.022],[.177,.124,1.685])
+        a.box(iron,[s*.229,.183,-.022],[.076,.042,1.591])
     tub(a,m)
     # The old contact pole has a very flexible tip.
-    turn(a,chrome,[0,1.014,.953],[(0,.091),(.059,.102),(.103,.058),(.125,.046),(.136,0.)],Y,13)
     pivot=[0.,1.166,.953]
     rod=a.leaf("flag","Pennant",pivot,X,.285)
     end=np.array([0.,1.752,1.053])
-    rod.bar(gunlight,[0.,1.171,.953],end,.032,9)
+    profile=[(-.152,.091),(-.093,.102),(-.049,.067),(.012,.053),(.019,.049)]
+    axis=pennant_socket(a,rod,chrome,profile,gunlight,end)
+    # The spring ends land on collars on the shaft.
     t=np.linspace(0,10*tau,71)
-    tube(rod,chrome,np.c_[.043*np.cos(t),1.202+t*.00565,.958+.043*np.sin(t)+t*.00565*.175],.012,5)
+    rise=.069 + .0054*t
+    for y in (rise[0],rise[-1]):
+        button(rod,chrome,pivot+(y-.008)*axis,axis,.044,.016,9)
+    coil = .043*np.cos(t[:,None])*X + .043*np.sin(t[:,None])*np.cross(X,axis)
+    tube(rod,chrome,pivot+rise[:,None]*axis+coil,.012,5)
     oval(rod,chrome,end,[.069]*3,n=11)
     for side in (-1,1):
         skin(rod,clementine,[[[side*.006,y,z] for y in span] for z,span in

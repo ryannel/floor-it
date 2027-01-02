@@ -36,7 +36,9 @@ def vent(a,x):
 def cab(a,m):
     # The moving metal, window and handle share one side section.
     for s in (-1,1):
-        leaf=a.leaf(side_key(s),"Cab "+side_key(s),(.565*s,.89,-.795),s*Y,1.13)
+        leaf=a.leaf(side_key(s),"Cab "+side_key(s),(.544*s,.988,-.746),s*Y,1.13)
+        for t in (-.014,.02):
+            inset_hinge(a,leaf,s*t,Z*.021-s*X*.008,-Z*.026-s*X*.015,radius=.0021,half=.005)
         lower=[]
         for x,y,z,end in [(.542,.394,-.333,-.178),(.554,.484,-.343,-.178),
                            (.562,.625,-.39,-.164),(.566,.755,-.445,-.165),
@@ -65,6 +67,7 @@ def cab(a,m):
         skin(a,r,[near+.012*s*X-Y*.008,near-Y*.034,post],s>0)
         skin(a,base,[near,near+.021*Z-.028*s*X],s<0)
         block(a,r,(s*.464,.344,-.26),(.143,.082,.267),.021)
+        a.box(soot,(s*.463,.391,-.251),(.046,.051,.23))
         block(a,r,(s*.471,.718,-.121),(.127,.726,.037))
         block(a,r,(s*.441,1.2,-.141),(.103,.322,.036))
         tube(a,r,[[s*.415,1.352,-.15],[s*.462,1.32,-.143],
@@ -74,7 +77,8 @@ def cab(a,m):
         block(a,chrome,(s*.545,.307,-.191),(.318,.052,.418),.024)
         for x in [.609,.66]:
             a.bar(iron,(s*x,.334,-.343),(s*x,.334,-.023),.008,5,False)
-        seat(a,(s*.201,.637,-.328),.306,.413,.321,side=False)
+        a.box(iron,(s*.201,.535,-.416),(.206,.07,.217))
+        seat(a,(s*.201,.637,-.293),.306,.413,.252,side=False)
         vent(a,s*.317)
         # The split glazing sits in a single rolled metal aperture instead
         # of floating above the scuttle. The surround continues over the lip.
@@ -114,7 +118,8 @@ def cab(a,m):
     # Tuck the cab floor inside the back of a steered front tyre.
     block(a,slate,(0,.485,-.392),(.638,.073,.557))
     block(a,slate,(0,.818,-.75),(.862,.356,.119))
-    gauges(a,m,.826,.138,.071)
+    gauges(a,m,.826,.105,.017)
+    pedals(a,m,.52,-.601,.737)
     for s in [-1,1]:
         stencil=np.array([[.026,.091],[.164,.091],[.164,.795],[.026,.795]])
         Transfer(stencil[[[0,1,2],[0,2,3]]]*[s,1.],u=X,v=-Z,depth=(1.34,1.456)).apply(
@@ -172,7 +177,9 @@ def stripe(a,q):
 
 
 def bonnet(a,m):
-    cover=a.leaf("bonnet","Bonnet",[0,1.053,-.949],X,1.07)
+    cover=a.leaf("bonnet","Bonnet",[0,1.046,-.9455],X,1.07)
+    for s in (-1,1):
+        inset_hinge(a,cover,s*.061,-Z*.008,Z*.008-Y*.009,radius=.0018)
     q=hood_skin()
     stripe(cover,q)
     # Rolled edge with a return inside the moving lid. Its depth tapers
@@ -184,7 +191,7 @@ def bonnet(a,m):
     skin(cover,r,[edge(inside),edge(q)])
     skin(cover.inside,r,inside,True)
     chip(cover,q[:,0],805,12,.0037,Y)
-    # Engine, manifold, oil cap and two real hinge pins.
+    # Engine, manifold and oil cap below the opening.
     block(a,gun,(0,.534,-1.098),(.609,.519,.487),.042)
     block(a,polished,(0,.812,-1.084),(.478,.141,.327),.043)
     for j in range(5):
@@ -258,7 +265,7 @@ def wing(a,m,s,edge):
         (.662,.859,-.931),(.659,.864,-.88),(.653,.867,-.778),(.642,.837,-.657),
         (.639,.752,-.512),(.643,.641,-.439),(.646,.476,-.369),(.638,.314,-.345)])
     fillet=.435*body+.565*ridge
-    fillet[:,0]-=.023*s
+    fillet[:-1,0]-=.023*s
     fillet[:,1]+=.011
     fillet[:5,2]-=.008
     cheek=.46*ridge+.54*contour
@@ -271,10 +278,12 @@ def wing(a,m,s,edge):
     mask[:,-5:]=True
     q=trace.form(q,"roof",.026,lock=mask,fair=.207)
     q=trace.form(q,"side",.022,lock=mask,fair=.36)
-    skin(a,r,q,s>0)
+    # Columns climb from the bumper to the crown, then turn aft.
+    # At the right headlamp +Y cross +X faces out towards the road.
+    skin(a,r,q,s<0)
     # Amber marker below a warm enamel cheek with a fluted headlight.
     p=np.asarray(m.head)*[s,1.,1.]
-    turn(a,r,p,[(.008,.124),(-.029,.141),(-.059,.155),(-.092,.162)],-Z,16)
+    turn(a,r,p,[(-.092,.162),(-.059,.155),(-.029,.141),(.008,.124)],-Z,16)
     lamp_flute(a,p,-Z,.124,False,19)
     turn(a,gilt,p,[(.009,.126),(.021,.11),(.019,.099)],-Z,19)
     lamp(a,[s*.519,.443,-1.383],-Z,.071,amber,15)
@@ -288,27 +297,37 @@ def wing(a,m,s,edge):
     rim=arc(.393,.699,-.002)
     outer=arc(.412,.709,-.002)
     inner=arc(.399,.245,-.003)
-    skin(a,base,[inner,lip],s<0)
+    skin(a,base,[inner,lip],s>0)
     skin(a,r,[lip,rim,outer],s>0)
     chip(a,rim,56+s,8,.004,s*X)
     mid=.462*outer+.538*q[-1]+X*s*.018
     skin(a,r,[outer,mid,q[-1]],s>0)
     for j,t in [(0,-1),(-1,1)]:
         path=np.array([inner[j],lip[j],rim[j],outer[j],mid[j],*q[::-1,j]])
-        skin(a,r,[path,path-.043*Y], t>0)
+        rolled=path-.043*Y
+        skin(a,r,[path,rolled],(s*t)>0)
+        fan(a,r,rolled,rolled.mean(axis=0),-Y)
     # Drop a flange behind the joint and fold the sheet over to form a seat.
     lower=seal-.034*Y
     lower[0]-=Y*.025
     skin(a,r,[seal,lower,lower-s*X*.072-Y*.024],s<0)
     skin(a,base,[lower-s*X*.072,lower-s*X*.088-Y*.03],s<0)
+    # A stationary gasket closes the slit below the rolled bonnet lip
+    # and turns across the last station under the windscreen.
+    gasket=np.vstack([lower,lower[-1]-.035*Y+.112*Z])
+    skin(a,soot,[gasket+.023*s*X,gasket-.086*s*X-.018*Y])
     root=body.copy()
     root[:,0]=s*.291
     root[:,1]=[.301,.409,.542,.632,.663,.67,.68,.682,.693,.714,
                .741,.749,.757,.758,.772,.673,.632,.561,.464,.32]
     seat=body.copy()
     seat[4:14]=lower
-    skin(a,r,[seat,root],s<0)
-    skin(a,gun,[root,root-Y*.194],s>0)
+    skin(a,r,[seat,root],s>0)
+    # Shorten the flange at both ends of the arch. A constant-depth
+    # return would leave the last two corners hanging below the bumper.
+    bottom=root.copy()
+    bottom[:,1]=np.maximum(.277,bottom[:,1]-.194)
+    skin(a,gun,[root,bottom],s>0)
     # Under-lamp fillet into the rolled guard irons.
     skin(a,r,[body[:4],body[:4]-X*s*.075+Z*.048],s>0)
 
@@ -388,7 +407,7 @@ def pump(a,m):
         rim=pair(.702,.371,.378)
         line=pair(.705,.381,.408,-.004)
         flange=pair(.693,.391,.423,-.017,.009)
-        skin(a,base,[liner,reveal,hem],s<0)
+        skin(a,base,[liner,reveal,hem],s>0)
         skin(a,r,[hem,rim,line,flange],s>0)
         # Tight in plan at the shoulder, full and round low down.
         belt=flange.copy()
@@ -426,7 +445,7 @@ def pump(a,m):
         block(a,r,(s*.452,.712,.158),(.234,.097,.227),.021)
         manifold(a,s)
         for marker in ([s*.577,1.057,.37],[s*.577,.73,.021],[s*.607,.808,1.368]):
-            stud(a,chrome,marker,s*X,.018,.012,6)
+            stud(a,chrome,np.array(marker)-s*.024*X,s*X,.018,.036,6)
         # The tail lamps and pressed surrounds face the player in chase view.
         stop=np.asarray(m.stop)*[s,1.,1.]
         turn(a,r,stop,[(-.047,.134),(-.032,.133),(-.013,.111),(.009,.099)],Z,14)
@@ -459,7 +478,7 @@ def pump(a,m):
     stud(a,r,[-.207,1.145,1.408],Z,.034,.012,9)
     bumper(a,1)
     # Rear hinge and bearing towers sit clear of the beacons.
-    a.bar(chrome,[-.129,1.469,1.254],[.129,1.469,1.254],.019,8)
+    a.bar(chrome,[-.13,1.469,1.254],[.13,1.469,1.254],.018,10)
     for s in [-1,1]:
         block(a,bronze,(s*.087,1.386,1.254),(.071,.174,.103))
         block(a,bronze,(s*.121,1.412,.119),(.087,.132,.095))
@@ -470,7 +489,10 @@ def pump(a,m):
         for j in range(10):
             rail.bar(polished,[s*.167,1.507+.158*(j%2),-.197+j*.154],
                         [s*.167,1.507+.158*((j+1)%2),-.043+j*.154],.023,5,False)
-        stud(rail,chrome,[s*.132,1.469,1.254],s*X,.053,.064,10)
+        # A blind bore captures the end of the cross-pin in each cheek.
+        turn(rail,chrome,rail.hinge.pivot,
+             [(.131,0),(.131,.0195),(.124,.0195),(.124,.053),
+              (.191,.053),(.196,.048),(.196,0)],s*X,12)
     for j in range(8):
         x=.164 if j%2==0 else -.164
         z=-.186+j*.19
@@ -481,10 +503,44 @@ def pump(a,m):
         for z0 in (-.193, .569,1.331):
             rail.bar(polished,(s*.169,1.51,z0),(s*.169,1.664,z0),.019,5,False)
 
+def undercarriage(a,m):
+    # Rolled splash aprons behind both bumpers and a dropped cab step.
+    chassis.pan(a,[(-1.447,.202,.249,.278),(-1.404,.405,.252,.275),
+                   (-1.341,.594,.238,.272),(-1.213,.603,.238,.263)],r)
+    chassis.pan(a,[(-.43,.396,.251,.277),(-.353,.549,.239,.278),
+                   (-.063,.582,.236,.273),(.151,.493,.241,.287)])
+    a.box(base,[0,.262,-.64],[.401,.062,.509])
+    chassis.pan(a,[(1.295,.246,.243,.29),(1.462,.271,.249,.293),
+                   (1.494,.251,.266,.304)],r)
+    # The motor drives the pump by a short shaft and a reduction box.
+    # Each pipe turns up beside the tank ahead of the swinging bogie.
+    chassis.sump(a,[0,.218,-.934],.291,.396,.046,fins=6)
+    chassis.sump(a,[0,.216,.017],.34,.344,.063,iron,fins=3)
+    chassis.backbone(a,m.d,.219,.144,rivets=.032)
+    a.bar(gunlight,[0,.209,-.765],[0,.209,-.124],.026,7)
+    for z in (-.696,-.177):
+        a.bar(bronze,[0,.21,z-.027],[0,.21,z+.027],.043,7)
+    for s in (-1,1):
+        x=s*.175
+        a.box(iron,[x,.242,.031],[.061,.043,2.658])
+        tube(a,bronze,[[s*.113,.212,.025],[x,.196,.134],[x,.195,.972],
+                       [x,.232,1.076],[s*.213,.341,1.163]],.023,7)
+        tube(a,gun,[[s*.226,.297,-1.152],[s*.193,.238,-1.057],
+                  [s*.191,.235,-.377],[s*.24,.235,-.164],
+                  [s*.24,.215,.255],[s*.237,.219,1.355]],.032,7)
+        for z in (.321,.827):
+            a.box(gunlight,[x,.208,z],[.089,.075,.025])
+        for z in (-1.237,-.487,1.184):
+            chassis.bolt(a,x,.221,z,.024,s*.719)
+        # A cast rib under each running board joins it to the frame.
+        a.box(iron,[s*.407,.264,-.176],[.436,.048,.047])
+
+
 def alarm(m):
     a=die(m)
     subframe(a,m,.249)
     cab(a,m)
     bonnet(a,m)
     pump(a,m)
+    undercarriage(a,m)
     return a

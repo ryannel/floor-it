@@ -1,6 +1,7 @@
 """Pressings, opening panels, the cockpit and lighting fixtures."""
 
 from coachwork import *
+import chassis
 
 
 def window(a, corners, m, *, frame=0.049, r=0.049, bow=0.02, bar=False, blank=False):
@@ -143,7 +144,7 @@ DRIVER = [
     (-0.243, 0.968, -0.42, 0.112),
     (0.0, 0.8, 0.087, 0.139),
     (-0.234, 1.725, -0.282, 0.103),
-    (-0.237, 0.704, 0.052, 0.082),
+    (-0.223, 0.704, 0.052, 0.082),
     (0.0, 1.095, 0.359, 0.099),
 ]
 
@@ -153,7 +154,7 @@ def dash(a, k, w, front, back, y, seat_z, shift=0.0):
     for i in (-1, 1):
         bucket(
             a,
-            i * w * 0.455,
+            i * abs(DRIVER[k][0]),
             cushion_y(k, y),
             seat_z,
             [0.932, 0.867, 0.98, 0.711, 0.674, 0.98][k],
@@ -170,7 +171,7 @@ def dash(a, k, w, front, back, y, seat_z, shift=0.0):
                 (0.066, 0.029, 0.141),
             )
     if isinstance(a, Mechanism):
-        cabin_floor(a, k, w, front, back, y, seat_z)
+        cabin_floor(a, k, w, front, back, y, seat_z, abs(DRIVER[k][0]))
     if k == 0:
         # The parcel shelf follows the sloped backlight. Give the rolled
         # edge of the bench room below the inner seal even at the pillars.
@@ -396,7 +397,9 @@ def lamp(a, p, d, r, m=clear, n=16):
     )
     if m is clear:
         turn(a, clear, p, [(0.273, 0.404), (0.321, 0.447), (0.256, 0.501)], d, n, r)
-        stud(a, chalk, p - d * 0.071, d, r * 0.236, r * 0.104, 8)
+        # Seat the bulb in the scaled reflector, including the small
+        # marker lamps. All the dimensions of this pressing follow r.
+        stud(a, chalk, p - d * (0.154 * r), d, r * 0.236, r * 0.104, 8)
 
 
 def pressed_bumper(a, width, y, z, depth=0.141):
@@ -505,7 +508,9 @@ def taillight(a, p, dim=0.066):
     tube(
         a,
         chrome,
-        [p + d * dim * 0.939 * X + Z * dim * 0.522 for d in (-1.0, 1.0)],
+        # Return the divider to the bezel at both ends.
+        [p + dim * (x * X + z * Z)
+         for x, z in [(-1.053, 0.365), (-0.81, 0.50), (0.81, 0.50), (1.053, 0.365)]],
         0.0042,
         4,
     )

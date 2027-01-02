@@ -56,11 +56,14 @@ def archway(a,m,s,z0):
     q=np.array([arc(.303,.305,-.004),arc(.306,.309,.012),arc(.314,.312,.018),
                 arc(.323,.32,.012),arc(.332,.327,.002)])
     q=r.form(q,"side",.022)
-    inner=q[0].copy()
-    inner[:,0]=s*.249
-    base0=inner.copy()
-    base0[:,1]=.215
-    skin(a,base,[base0,inner,q[0]],s>0)
+    wheelhouse(a,m.d,s,z0,q[0],.198,depth=.217,top=.639,trim=carpet)
+    # Return the two short vertical heels to the liner below the flare.
+    for i,sign in [(0,-1),(-1,1)]:
+        end=q[:,i]
+        hem=end.copy()
+        hem[:,1]=.196
+        hem[:,0]=s*np.linspace(.539,.551,len(hem))
+        skin(a,yellow,[end,hem],s*sign<0)
     # Retain clean rolling clearance even at full suspension bump.
     # Keep both rows of checks continuous on the raised return. A shallow
     # non-printed rim is left immediately inside the folded metal.
@@ -119,7 +122,9 @@ def side(a,m,s):
             fan(a,yellow,face,face.mean(axis=0),s*X)
     line=rocker(a,yellow,s,A-.007,B+.007,.581,.164,.249)
     tube(a,gunlight,line[1],.008,5)
-    leaf=a.leaf(side_key(s),"Front "+side_key(s),[s*.632,.498,A-.002],s*Y,np.deg2rad(64))
+    a.box(base,[s*.519,.207,-.041],[.078,.082,.802])
+    a.box(soot,[s*.536,.248,-.041],[.042,.059,.792])
+    leaf=a.leaf(side_key(s),"Front "+side_key(s),[s*.602,.438,A+.001],s*Y,np.deg2rad(64))
     lo=A+.008
     hi=B-.009
     q=flank(leaf,s,[point(z,.259+.014*(abs(z+.035)/.398)**4) for z in np.linspace(lo,hi,7)],True)
@@ -148,7 +153,11 @@ def side(a,m,s):
     block(leaf.inside,iron,[s*.525,.471,-.036],[.039,.042,.252])
     for z in [A-.018,B+.012]:
         a.box(base,[s*.497,.441,z],[.032,.367,.037])
-    for y in (.368,.553):pin(a,[s*.536,y,A-.022],Y,.011,.077)
+        a.box(soot,[s*.427,.657,z],[.034,.137,.071])
+    for z,b in [(A,-.106),(B,.266)]:
+        a.bar(soot,[s*.419,.68,z],[s*.323,.966,b],.022,6)
+    for t in (-.055,.055):
+        inset_hinge(a,leaf,t,.013*Z,-.11*s*X-.02*Z)
     for lower,upper,inner,high,sign in [
        ((.49,.708,-.452),(.377,.973,-.151),(.445,.723,-.458),(.334,.974,-.169),-1),
        ((.521,.71,.685),(.38,.969,.448),(.432,.721,.759),(.328,.977,.502),1)]:
@@ -189,6 +198,10 @@ def roof_and_glass(a):
         foot[:,0]-=.013*s
         foot[:,1]-=.024
         skin(a,yellow,[foot,edge0],s<0)
+        # Hem the gutter back into a rubber channel just inside the
+        # moving door and over the fixed quarter light.
+        strip=foot-.047*s*X
+        skin(a,soot,[foot,strip,strip-.034*Y])
         tube(a,yellow,q[:,i],.014,7)
         chip(a,q[:,i],14+s,6,.004,s*X)
     lower=[]
@@ -219,7 +232,9 @@ def deck(a,sides,sign,window):
     q=r.form(q,"roof",.025,fair=.413,lock=np.isclose(np.array(q)[:,:,2],window[:,2]))
     if front:
         hole=q[2:-1]
-        lid0=lid(a,yellow,hole,[0,.729,-.578],X,62)
+        lid0=lid(a,yellow,hole,[0,.7105,-.582],X,62)
+        for s in (-1,1):
+            inset_hinge(a,lid0,s*.046,-Z*.008,radius=.0018)
         # Three raised folds face the driver. Ink is worn off the edges.
         for i in [3,5,7]:
             ridge=hole[:,i]+Y*.002
@@ -234,7 +249,9 @@ def deck(a,sides,sign,window):
         skin(a,yellow,q[-2:])
     else:
         hole=q[1:-2]
-        lid(a,yellow,hole,[0,.748,.88],-X,64,"boot","Boot")
+        boot=lid(a,yellow,hole,[0,.7185,.887],-X,64,"boot","Boot")
+        for s in (-1,1):
+            inset_hinge(a,boot,s*.052,Z*.008,radius=.0018)
         skin(a,yellow,q[-3:])
         skin(a,yellow,q[:2])
     outline=edge(hole)
@@ -282,19 +299,19 @@ def deck(a,sides,sign,window):
 
 def endcap(a,sign,lip,sides):
     front=sign<0
-    levels=([(.186,1.429,.543,.056),(.247,1.446,.556,.071),(.313,1.423,.582,.042),
-       (.376,1.418,.596,.039),(.487,1.419,.597,.04),(.511,1.431,.59,.056),
-       (.537,1.451,.581,.072)] if front else
-       [(.196,1.373,.531,.067),(.277,1.427,.571,.056),(.316,1.445,.59,.067),
-        (.398,1.463,.597,.084),(.478,1.458,.59,.081),(.5,1.468,.576,.089)])
+    levels=([(.186,1.429,.543),(.247,1.446,.556),(.313,1.423,.582),
+       (.376,1.418,.596),(.487,1.419,.597),(.511,1.431,.59),
+       (.537,1.451,.581)] if front else
+       [(.196,1.373,.531),(.277,1.427,.571),(.316,1.445,.59),
+        (.398,1.463,.597),(.478,1.458,.59),(.5,1.468,.576)])
+    # Leave a short straight return before the flank on each corner.
+    levels=[(y,z,w,max(.008,z-1.395)) for y,z,w in levels]
     face=rolled_end(a,r,yellow,sign,levels,.019,9,.5)
     skin(a,yellow,[face[-1,4:-4],lip if front else lip[::-1]])
     for s in (-1,1):
         rail=sides[s][0 if front else 1][:,0 if front else -1]
         end=face[:,0 if s==sign else -1]
-        dt=np.linspace(end[0,1],end[-1,1],len(rail))
-        mid=np.stack([np.interp(dt,end[:,1],p) for p in end.T],-1)
-        skin(a,yellow,[rail,mid],s!=sign)
+        join_returns(a,yellow,rail,end,s!=sign)
         triangle=face[-1,:5] if s==sign else face[-1,::-1][:5]
         path=np.array([rail[-1],triangle[1]+.036*Y,triangle[2]+.035*Y,triangle[3]+.016*Y,
                        lip[0] if s>0 else lip[-1]])
@@ -305,11 +322,15 @@ def endcap(a,sign,lip,sides):
         inside[:,0]*=.918
         inside[:,1]-=.008
         skin(a,yellow,[path,inside],s==sign)
-        fan(a,yellow,np.array([path[0],mid[-1],mid[-2],path[1]]),
-             .5*(mid[-1]+path[1]),norm)
+        web=np.array([path[0],end[-1],path[1]])
+        fan(a,yellow,web,web.mean(axis=0),norm)
     q=rolled_end(a,r,chrome,sign,[(.182,1.484,.574,.181),(.217,1.495,.601,.195),
         (.277,1.522,.617,.219),(.303,1.528,.614,.216),(.325,1.478,.599,.193)],.017,10,.205)
     chip(a,q[2],349+sign,16,.004,sign*Z)
+    # Turn the front return up short of the tyre during a banked turn.
+    lip_depth=.085 if front else .114
+    skin(a,chrome,[q[0],q[0]*[.962,1,1]-lip_depth*sign*Z],sign<0)
+    skin(a,yellow,[face[-1],face[-1]+.045*Y-.046*sign*Z],sign>0)
     for s in (-1,1):
         block(a,chrome,[s*(.22 if front else .253),.269,sign*1.494],[.065,.174,.095],.024)
         if not front:
@@ -322,7 +343,8 @@ def endcap(a,sign,lip,sides):
         else:
             badge(a,amber,[s*.423,.217,-1.481],-X,Y,.116,.044,.014,.007)
     if not front:
-        decal(a,label("CAB 24",0x302117,0xF9DDA4),[0,.256,1.529],X*.286,Y*.089)
+        block(a,gun,[0,.256,1.512],[.307,.109,.033],.014)
+        decal(a,label("CAB 24",0x302117,0xF9DDA4),[0,.256,1.53],X*.286,Y*.089)
         return
     block(a,iron,[0,.395,-1.375],[1.128,.186,.115],.031)
     trim=Assembly("City grille")
@@ -345,7 +367,7 @@ def endcap(a,sign,lip,sides):
 
 def roof_light(a):
     sign=Assembly("For hire")
-    block(sign,gun,[0,0.,0.],[.486,.046,.183],.02)
+    block(sign,gun,[0,-.009,0.],[.486,.064,.183],.02)
     block(sign,chrome,[0,.023,0.],[.462,.027,.175],.011)
     cap(sign,yellow,[(.033,0,.201,.081,.033),(.09,0,.191,.076,.031),
                (.136,0,.174,.062,.025),(.162,0,.143,.05,.024)],n=3)
@@ -358,6 +380,19 @@ def cabbie(model):
     a=die(model)
     subframe(a,model)
     a.box(base,[0,.187,.041],[.49,.091,2.74])
+    # Sills meet the pressed floor between the wells. The two shorter
+    # aprons cradle the valances and close the ends under the luggage bay.
+    chassis.pan(a,[(-1.435,.488,.182,.193),(-1.357,.559,.171,.188),(-1.234,.568,.17,.182)])
+    chassis.pan(a,[(-.636,.578,.166,.183),(-.429,.543,.164,.169),
+                  (.345,.555,.164,.169),(.464,.587,.166,.183)])
+    chassis.pan(a,[(1.057,.592,.17,.181),(1.313,.562,.171,.19),
+                   (1.39,.499,.182,.204),(1.429,.366,.194,.216)])
+    chassis.touring(a,model.d,.1415,.249,.353,model.exhaust[0])
+    # The short radiator apron sits ahead of the sump. Offset the fuel
+    # tank to leave a clear path for the exhaust on the other side.
+    chassis.shield(a,.125,-1.364,-1.052,.236,vents=2)
+    chassis.tank(a,[-.054,.1415,1.142],.374,.409,.045)
+    chassis.flutes(a,.166,-.086,.86,.325,count=2,step=.088)
     a.box(carpet,[0,.226,-.053],[.935,.07,.796])
     a.box(leather,[0,.438,-.411],[.931,.407,.056])
     sides={}
@@ -366,9 +401,13 @@ def cabbie(model):
         seat(a,[s*.198,.353,.108],.369,.459,.311,leather,saddle,False)
         block(a,saddle,[s*.194,.767,.194],[.199,.178,.116],.049)
         block(a,carpet,[s*.22,.372,.295],[.351,.221,.106])
-    gauges(a,model,.816,.176,.009)
-    block(a,leather,[0,.517,.552],[.726,.273,.114],.046)
-    a.box(felt,[0,.666,.639],[.827,.059,.342])
+    gauges(a,model,.816,.169,.009)
+    pedals(a,model,.261,-.299,.9)
+    # A compact bench with a narrow plinth between the wells. The
+    # shoulders span the rounded upper ends of the wheel housings.
+    block(a,leather,[0,.485,.552],[.413,.217,.113],.035)
+    block(a,leather,[0,.617,.552],[.726,.089,.114],.033)
+    a.box(felt,[0,.67,.639],[.827,.059,.342])
     for sign,window in zip([-1,1],roof_and_glass(a)):
         endcap(a,sign,deck(a,sides,sign,window),sides)
     roof_light(a)

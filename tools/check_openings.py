@@ -8,6 +8,7 @@ import argparse
 from collections import Counter
 import json
 from itertools import combinations
+from foundry import clear
 from inspect_toys import (
     Assembly,
     Clearance,
@@ -18,7 +19,9 @@ from inspect_toys import (
     NAMES,
     PIVOT,
     TITLES,
+    X,
     Y,
+    clementine,
     geom,
     np,
     pane,
@@ -28,6 +31,7 @@ from inspect_toys import (
     scarlet,
     shop,
     steering,
+    suspension,
     wheel,
 )
 from linkage import describe
@@ -54,6 +58,26 @@ class Swing:
 
     def at(self, f):
         return Surface(self.mesh, self.h.apply(self.mesh[0], f))
+
+    def check_mount(self, base):
+        """A panel that drifts away can pass every intersection test."""
+        if getattr(self.leaf, "ratio", 0):
+            return  # Driven shafts are tested with the gear train.
+        # Look near the pivot, so a nearby latch or wing cannot stand in
+        # for a missing mount. Ball sockets and ladder eyes are larger.
+        radius, play = {
+            "flag": (0.05, 0.004),
+            "aerial": (0.045, 0.003),
+            "ladder": (0.06, 0.0015),
+        }.get(self.leaf.key, (0.01, 0.001))
+        p = self.mesh[0]
+        offset = np.cross(p - self.h.pivot, self.h.turns[0].axis)
+        bearing = p[np.linalg.norm(offset, axis=1) < radius]
+        for phase in (0.0, 0.5, 1.0):
+            assert any(
+                base.tree.find_nearest(v)[3] <= play
+                for v in self.h.apply(bearing, phase)
+            ), (self.leaf.key, "detached at pivot", phase)
 
 
 # Short test segments through the intended void, centred on a real piece of
@@ -112,20 +136,78 @@ def gear_train(a, steps, frame):
     return steps
 
 
-def running_gear(k):
+def running_gear(k, body):
     d = DESIGNS[k]
     v, f, m = geom(wheel(k))
-    surfaces = []
+    coil = geom(suspension(k))
+    wheels, springs = [], []
     for j in range(4):
         s = -1 if j % 2 == 0 else 1
         for ride in (-d.drop, 0.0, d.up):
+            # The spring cap can emerge through a low lid even when the
+            # tyre clears it. Include the strut at both stops and at rest.
+            foot = d.hub(j) + Y * ride - s * X * d.pin
+            spring = Surface(coil, coil[0] * [1, d.top - foot[1], 1] + foot)
+            springs.append((f"spring {j}", spring))
+            if k == 4:
+                for i, _ in body.tree.overlap(spring.tree):
+                    assert body.keys[i] != clementine.name, ("strut through wing", j, ride)
             for rack in [-1.0, 0.0, 1.0] if j < 2 else [0.0]:
                 a = np.tan(rack * d.lock)
                 angle = np.arctan2(a, 1 + s * d.x * a / (d.b - d.f))
                 yaw = rot_y((0 if j % 2 else np.pi) + angle)
                 points = v * d.tyre_scale(j) @ yaw + d.hub(j) + Y * ride
-                surfaces.append((str(j), Surface((points, f, m))))
-    return surfaces
+                wheels.append((str(j), Surface((points, f, m))))
+    return wheels, springs
+
+
+def check_popups(frame):
+    """Look at both lids from above, then at the lenses from in front.
+
+    A second white reflector on the lid, or glass visible through its
+    front seam, can clear every collision check while still looking wrong.
+    """
+    count = 0
+    for angle in (0, LIFT):
+        car = Assembly("Headlights")
+        car.join(frame)
+        car.join(popup(), PIVOT, rot_x(angle))
+        p, f, materials = geom(car)
+        keys = np.asarray(materials)
+        a, b, c = p[f].transpose(1, 0, 2)
+        normals = np.cross(b - a, c - a)
+
+        def seen(origins, direction):
+            # Only the outside of the pressing can hide a lens.
+            mask = normals @ direction < -1e-10
+            surface = Surface((p, f[mask], keys[mask]))
+            for origin in origins:
+                hit = surface.ray(origin, direction, 1.52)
+                assert hit is not None, ("open lamp well", origin, angle)
+                yield surface.keys[hit]
+
+        front = [(s * x, y, -1.65) for s in (-1, 1)
+                 for x in np.linspace(.316, .47, 7) for y in np.linspace(.451, .494, 5)]
+        expected = clear.name if angle else clementine.name
+        assert set(seen(front, (0, 0, 1))) == {expected}, ("lamp face", angle)
+        count += len(front)
+        if angle:
+            continue
+        top = [(s * x, .91, z) for s in (-1, 1)
+               for x in np.linspace(.281, .5, 13) for z in np.linspace(-1.265, -1.02, 13)]
+        assert set(seen(top, (0, -1, 0))) == {clementine.name}, "unpainted lid"
+        count += len(top)
+        # Sight along the leading edge, including the shallow angle at
+        # which the glass used to glint through the shut lid.
+        lenses = (keys == clear.name) & (a[:, 1] > .25) & (a[:, 2] < -1.2)
+        glass = p[np.unique(f[lenses])]
+        assert len(glass)
+        for tilt in (.38, .56, .74, .89, 1.02, 1.18):
+            direction = np.array([0, -np.sin(tilt), np.cos(tilt)])
+            hits = set(seen(glass - 1.42 * direction, direction))
+            assert clear.name not in hits, ("exposed stowed lens", tilt)
+            count += len(glass)
+    return count
 
 
 def survey(k, count=81, detail=False):
@@ -141,9 +223,11 @@ def survey(k, count=81, detail=False):
         "only rear lenses should light on braking",
     )
     parts = {name: Swing(p) for name, p in a.leaves.items()}
-    wheels = running_gear(k)
-    poses = [("shell", base)] + wheels
+    wheels, springs = running_gear(k, base)
+    poses = [("shell", base)] + wheels + springs
+    lamp_views = 0
     if k == 4:
+        lamp_views = check_popups(frame)
         pop = geom(popup())
         for angle in np.linspace(0, LIFT, 141):
             light = Surface(pop, pop[0] @ rot_x(angle) + PIVOT)
@@ -166,6 +250,7 @@ def survey(k, count=81, detail=False):
     # Distinct temporal samples guard against a pin briefly cutting a rail,
     # even when neither endpoint nor the halfway station touches it.
     for key, m in parts.items():
+        m.check_mount(base)
         raw = m.mesh[0].astype(float)
         for f in np.linspace(0.0, 1.0, count):
             mov = m.at(float(f))
@@ -244,9 +329,11 @@ def survey(k, count=81, detail=False):
         drives=[describe(p) for p in a.drives.values()],
         steps=count,
         wheel_poses=len(wheels),
+        spring_poses=len(springs),
         pair_checks=checks,
         gear_checks=gear,
         lamp_poses=141 if k == 4 else 0,
+        lamp_sightlines=lamp_views,
         faults=sum(errors.values()),
     )
 

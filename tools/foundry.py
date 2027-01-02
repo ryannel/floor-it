@@ -161,9 +161,10 @@ DESIGNS = [
         0.121,
         0.037,
         0.085,
-        0.038,
-        0.584,
-        0.235,
+        # Keep the strut outboard of the locker and below the arch liner.
+        0.030,
+        0.503,
+        0.196,
         0.335,
         1.18,
         camber=0.37,
@@ -193,6 +194,48 @@ def tray_pose(k):
     yaw = [2.204, 2.101, 2.247, 2.133, 2.335, 2.101][k]
     size = [1.253, 1.215, 1.222, 1.117, 1.293, 1.194][k]
     return (x, z, yaw, size)
+
+
+def tie_down(a, material, load, center, across, width, thickness):
+    """Wrap a flat strap around the selected load and its supports."""
+    from scipy.spatial import ConvexHull
+
+    # A taut loop bridges hollows. Clip the triangles to the whole width
+    # of the strap so even a tilted edge will clear a gutter or a wheel arch.
+    triangles = np.concatenate([p[f] for _, (p, _, _, f) in load.batches()])
+    edges = triangles.reshape(-1, 3)
+    ends = np.roll(triangles, 1, axis=1).reshape(-1, 3)
+    across = unit(across)
+    along = np.cross(across, Y)
+    w = width / 2
+    start = (edges - center) @ along
+    stop = (ends - center) @ along
+    points = [edges[np.abs(start) <= w]]
+    for cut in (-w, w):
+        hit = (start < cut) != (stop < cut)
+        t = (cut - start[hit]) / (stop[hit] - start[hit])
+        points.append(edges[hit] + (ends[hit] - edges[hit]) * t[:, None])
+    basis = np.array([across, Y])
+    xy = (np.vstack(points) - center) @ basis.T
+    hull = xy[ConvexHull(xy).vertices]
+    # Merge almost collinear points left by the triangle diagonals.
+    outline = cv2.approxPolyDP(hull.astype(np.float32), 0.00012, True)[:, 0]
+    path = center + outline @ basis
+    normal = unit(np.cross(np.roll(path, -1, axis=0) - path, along))
+    bisect = unit(normal + np.roll(normal, 1, axis=0))
+    offset = bisect / (bisect * normal).sum(axis=1, keepdims=True)
+
+    # Rolled edges with a flat inner face. Leave a hair of clearance
+    # beyond the simplification tolerance and close both seams.
+    r = thickness * 0.27
+    h = thickness
+    profile = [
+        (w-r, h), (-w+r, h), (-w, h-r), (-w, r),
+        (-w+r, 0), (w-r, 0), (w, r), (w, h-r),
+    ]
+    ring = np.stack([path + u * along + (v + 0.0003) * offset for u, v in profile], axis=1)
+    ring = np.concatenate([ring, ring[:, :1]], axis=1)
+    a.grid(material, np.concatenate([ring, ring[:1]]), crease=np.deg2rad(75))
 
 
 def tube(a, m, q, r=0.009, n=5):

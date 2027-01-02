@@ -58,9 +58,11 @@ def fender(a,m,s,rear):
     inner[:,1]+=np.maximum(0.,(abs(inner[:,2])-.978)*.096)
     skin(a,base,[q[:,-1],inner],s<0)
     curtain=inner.copy()
-    curtain[:,0]=s*.477
+    # Continue the rear tubs down behind the bucket sides to the floor.
+    curtain[:,0]=s*(.533 if rear else .455)
     curtain[:,1]=.541
     skin(a,base,[curtain,inner],s>0)
+    skin(a,base,[curtain,curtain-s*.163*X-Y*.06],s<0)
     inner[:,1]=np.minimum(inner[:,1],q[:,0,1]-.027)
     skin(a,lagoon,[inner,q[:,0]],s<0)
     cover=q[:,-3].copy()
@@ -105,8 +107,14 @@ def shell(a,m):
             for x,t in ((.581,0.),(.678,.087),(.702,.301),(.721,.741),(.736,.935),(.724,1.)):
                 row.append([s*x,foot*(1-t)+(.782+.04*(z+.05)**2)*t,z*(1-t)+top*t])
             stations.append(row)
-        wall=np.array(stations)
-        skin(a,lagoon,r.form(wall,"side",.024),s>0)
+        wall=r.form(np.array(stations),"side",.024)
+        # The folded sill faces out on the body and down under the step.
+        skin(a,lagoon,wall,s<0)
+        skin(a,base,[wall[:,0],wall[:,0]-.139*s*X+.038*Y],s<0)
+        skin(a,lagoon,[wall[:,-1],q[:,-1]],s>0)
+        for i,t in [(0,-1),(-1,1)]:
+            # Keep the seam inside the chord between the sill and its lip.
+            fan(a,lagoon,wall[i],wall[i].mean(axis=0)-s*.015*X,t*Z)
         tube(a,chrome,[[s*.694,y,z] for z,y in [(-.284,.555),(-.162,.491),(.115,.496),(.226,.556)]],.018,6)
         inner=q[:,0]
         base0=inner.copy()
@@ -145,29 +153,31 @@ def nose(a):
     for x in (-.123,.123):
         outline(a.inside,twine,(x,.721,-.766),Z,Y,.317,.231,.057,.014)
     block(a.inside,walnut,(0,.597,-.842),(.498,.042,.493))
-    lid0=lid(a,lagoon,bay,(0,.975,-1.162),-X,61,striped=True)
+    lid0=lid(a,lagoon,bay,(0,.9465,-1.1577),-X,61,striped=True)
     for s in (-1,1):
+        inset_hinge(a,lid0,s*.025,Z*.008,radius=.0018)
         start=q[:4,3:5] if s==1 else q[:4,-5:-3]
         skin(a,porcelain,start-Z*.003+Y*.002)
         p=q[:,0 if s==1 else -1]
         sk=np.array([p,p+s*.041*X-.044*Y,p*[.837,1.,1.]+s*X*.033-.186*Y])
         skin(a,lagoon,sk,s>0)
         point=bay[-1,1 if s==1 else -2]
-        stud(lid0,chrome,point+Y*.003-Z*.037,Y,.016,.014,7)
+        stud(lid0,chrome,point-Y*.014-Z*.037,Y,.016,.031,7)
     press(a,lagoon,[(-1.285,.649,.262,.111,.074),(-1.181,.664,.343,.142,.092),
                 (-.873,.738,.427,.226,.142),(-.442,.766,.496,.248,.084)],n=2)
     block(a,lagoon,[0,.835,-.459],[1.112,.557,.142],.078)
 
 def occupants(a,m):
     gauges(a,m,1.024,.131,.066)
+    pedals(a,m,.639,-.206,1.19)
     for s in (-1,1):
         p=np.array([.297*s,.759,.349])
-        block(a,leather,p-.15*Y-.19*Z,[.342,.151,.366],.029)
-        seat(a,p,.49,.611,.509,honey,wheat,False)
+        block(a,leather,p-.15*Y-.19*Z,[.29,.151,.366],.029)
+        seat(a,p,.42,.611,.509,honey,wheat,False)
         # Rolled bolsters on both sides, the seat follows the hoop's rake.
         back=rot_x(.24)
         for t in (-1,1):
-            v=p+t*.207*X
+            v=p+t*.168*X
             rounded(a,honey,v-.202*Z+Y*.049,(.104,.154,.487),.049,None,1)
             rounded(a,honey,v+back[1]*.304,(.108,.589,.182),.05,back,1)
         block(a,ruby,[s*.058,.803,.132],[.061,.081,.088],.021)
@@ -190,6 +200,17 @@ def skipper(m):
     a=die(m)
     shell(a,m)
     subframe(a,m,.428)
+    # Corrugated skid under the nose, central floor and twin heat guards.
+    chassis.sump(a,[0,.366,-.81],.462,.548,.051,chassis.zinc,fins=5)
+    chassis.backbone(a,m.d,.377,.244)
+    chassis.flutes(a,.38,0,.997,.068,count=3,metal=chassis.zinc)
+    chassis.sump(a,[0,.364,.744],.426,.486,.054,iron,fins=4)
+    chassis.pan(a,[(-1.322,.242,.446,.483),(-1.273,.329,.396,.437),
+                   (-1.132,.368,.376,.423)])
+    for s in (-1,1):
+        a.bar(chrome,[s*.307,.406,-.77],[s*.282,.447,-.194],.028,7)
+        tube(a,iron,[[s*.113,.352,.889],[s*.111,.34,1.061],
+                     [s*.106,.362,1.232]],.042,8)
     nose(a)
     occupants(a,m)
     for s in (-1,1):
