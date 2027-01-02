@@ -34,6 +34,9 @@ SCENES = [
 ]
 SOFT = {
     "Pile",
+    "Crayon supporters",
+    "Folding paper",
+    "AV cable",
     "Saturday knits",
     "Fleece piping",
     "Fleece",

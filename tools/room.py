@@ -176,7 +176,11 @@ def fort(a):
     z=np.interp(u,[0.,.44,.55,.72,.84,1.],[11.,-41.,-52.,-60.,-66.,-71.26])
     y+=1.187*np.cos(x*.471+u*5.)+.874*np.sin(x*.714-u*7.7)+1.2*np.sin(x*.141)
     z+=1.23*np.cos(x*.61+u*4.3)
-    a.grid(nightfabric(),np.stack([x,y,z],axis=-1),np.stack([x/16.,u*6.],axis=-1))
+    # A real duvet doubled back at the foot of the bed.
+    from sleepover import print_sheet, uv, pillow, duvet
+    a.grid(print_sheet(),np.stack([x,y,z],axis=-1),uv(0,(x-34.)/98.,1.-u))
+    pillow(a,np.array([110.56,42.114,-18.96]),rot_y(.076),32.,48.64,6.392,1)
+    duvet(a,np.array([68.,37.55,9.21]),23.59,39.)
     line(a,cream,np.stack([x[-1,:],y[-1,:],z[-1,:]],axis=-1),.139)
     for j in range(4):fairy(a,36.+j*23.,59.+j*23.,12.5,-68.,2.474,8)
     for x0 in [43.,64.,85.,106.]:
@@ -187,13 +191,11 @@ def fort(a):
 def props(a,w):
     from stationery import box
     box(w)
-    for i,(x,z) in enumerate([(-28.,-13.),(-66.,-37.),(45.,-104.),(118.,-110.),(100.,-47.),(111.,84.),(140.,88.),(2.,76.),(-20.,35.)]):
+    for i,(x,z) in enumerate([(118.,-114.),(109.,87.)]):
         stack(a,x,z,9.+sin(i)*5.,13.,18.,4+i%3,86+i)
     for i,(x,z) in enumerate([(21.,-4.),(19.,-13.),(26.,-8.),(13.,-46.),(16.,-46.),(11.,-50.),(8.,-64.),(16.,-61.),(32.,-102.),(41.,32.),(51.,29.),(60.,27.),(142.,-6.),(124.,-41.),(114.,-49.),(154.,-5.)]):
         block(a,np.array([x,2.284,z]),4.568,sin(i*3.51)*.23,i,"FLOORIT"[i%7])
-    part(a,flagline,(3.,0.,-52.),rot_y(.09),66.,0.,20.7,5.67,15)
     part(a,flagline,(153.,0.,-26.),rot_y(.08),69.,0.,37.,8.21,13)
-    part(a,flagline,(89.,0.,58.),rot_y(pi*.5),96.,0.,36.,9.2,21)
 def bedroom():
     w=WAYS[0]
     a=Course('Pillow Fort', layers=True)
@@ -201,19 +203,8 @@ def bedroom():
         parquet(a,92.,-19.,349.,268.,0)
     surface.runner(a,w)
     walls(a,-79.,264.,-151.,112.)
-    pictures(a,74.,-149.35)
-    pictures(a,145.,-149.35,0.,5)
-    pictures(a,262.24,-35.31,-pi*.5,1)
-    part(a,shelf,(45.,0.,-136.22),np.eye(3),86.,41.,2,17.,65)
-    part(a,shelf,(146.,0.,-137.15),np.eye(3),82.,68.,4,17.,5)
-    part(a,shelf,(251.,0.,-66.),rot_y(-pi*.5),108.,79.,4,17.,21)
-    part(a,shelf,(251.,0.,61.),rot_y(-pi*.5),72.,68.,4,17.,2)
-    part(a,shelf,(76.,0.,95.),rot_y(pi),75.,37.,2,18.,17)
-    part(a,shelf,(-47.,0.,12.),rot_y(pi*.5),60.,71.,4,16.,8)
-    part(a,plant,(145.,0.,-113.),np.eye(3),9.38)
-    part(a,plant,(-13.,0.,-129.),np.eye(3),10.32)
-    part(a,plant,(19.,0.,87.),np.eye(3),6.287)
-    part(a,plant,(224.,0.,80.),np.eye(3),9.43)
+    from sleepover import furnish
+    furnish(a)
     # The throws are a visible driving surface.
     from pile import dress
     dress(a, w)

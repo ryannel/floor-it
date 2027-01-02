@@ -234,3 +234,9 @@ Entered the fort high on the ruler, rubbing the left side in traffic. At 282.76 
 Taught the course assembly to identify visual road hardware and separate the books from the rest of the scenery, even in a batch sharing the same finish. The floor-side car still hits the books. Reran the original keystrokes, including the multiple brief releases. The speedometer at tick 1053 read 100 km/h, previously 11. The position changed from 8th to 7th.
 
 [Both decks](../../evidence/driving/19/decks.csv) covers 20 toys × 2 bridges × 2 rails × 3 start points × 3 speeds with constant pressure into the rail. All 720 made contact. The old cook produced 60 runs below 5 m/s and 118 one-step losses above 5 m/s. The new cook had zero of either. The 576 separate end-cap approaches were unchanged. The wide-exit test now found 97 slow recoveries versus 96, including actual floor-level encounters with the book stack. Neither version forced a reset.
+
+### What happens when you look away from the turn?
+
+The old view through the clock and the run home could have been a library. Replaced the repeated book towers with the places the child sleeps, gets dressed and sits. The TV sits on a tape trolley. Follow the leads to the two controllers left on the floor. The crowd on the shoebox is cut with scissors around a child's drawing of their family. The path leaves room for a different line. Torn tape replaces most of the repeated kerb and the notes at corners carry the simpler shapes.
+
+Drove past these changes with two seats and with Button alone. Both races reached the photo and results. The 117 simulation checks passed. All 576 approaches to the launch rails kept at least 19.78 of 22 units per second with no reversing or resets. All 720 raised road approaches reached the far mark without a stop. The room still loses much of its depth away from direct sun. The floor is often more prominent than the toys. Keep these drives to judge the whole picture as the light changes.

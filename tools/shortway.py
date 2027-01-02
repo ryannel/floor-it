@@ -143,7 +143,7 @@ def board(a, w, begin, end, cover=False):
         a.hose(rim, edge, 0.048, 6)
         from kerbs import guard, SHORTCUT
 
-        guard(a, s, edge, SHORTCUT)
+        guard(a, s, edge, SHORTCUT, homemade=True)
     for j in range(len(s)):
         if j == len(s) - 1:
             break

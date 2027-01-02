@@ -43,7 +43,7 @@ def pieces(w):
             yield LIP, ss, edge, -sign
 
 
-def guard(a, s, edge, kind):
+def guard(a, s, edge, kind, homemade=False):
     from house import sw, cream
     from play import foam, amber, teal, pen
 
@@ -61,6 +61,13 @@ def guard(a, s, edge, kind):
     mid = edge + Y * (high * 0.47)
     a.hose(cream if kind != LIP else pen, mid, 0.056, 6)
     r = 0.121 if kind == LIP else 0.145
+    if homemade:
+        # A bent length of orange slot track or the rolled edge of a ruler.
+        # The two bright end caps tell drivers exactly where it starts.
+        a.hose(amber if kind == LIP else cream, top, r, 8)
+        for i in (0,-1):
+            a.ball(amber, top[i], (r*1.41,)*3, 10, 7)
+        return
     n = max(1, round((s[-1] - s[0]) / 2.71))
     idx = np.round(np.linspace(0, len(s) - 1, n + 1)).astype(int)
     for j, (i, k) in enumerate(zip(idx, idx[1:])):
@@ -77,4 +84,4 @@ def guard(a, s, edge, kind):
 
 def rails(a, w):
     for kind, s, edge, _ in pieces(w):
-        guard(a, s, edge, kind)
+        guard(a, s, edge, kind, homemade=w.k==0)

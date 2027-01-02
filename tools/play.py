@@ -68,34 +68,22 @@ def hazard_sign(a, bend, sz, colour, letter, tilt=0.0):
 
 
 def placard(direct):
-    """Fold a card from the inside of a used cereal box.
-
-    The hinge and blue tape stay on the parquet. A single moving mesh carries
-    the chevron on the front and the ruled/scribbled back. Its origin lies at
-    the crease, so even a fully flattened card stays above the floor.
-    """
+    """Notebook paper on a folded cereal carton, hinged at floor level."""
+    from markers import doodle
     a = Assembly("Folding turn card")
     edge = kraft()
-    # A stiff painted paper stem and a second leaf glued to the top.
-    a.box(edge, (0.0, 1.12, 0.0), (1.76, 2.24, 0.063))
-    a.box(cream, (0.0, 1.06, 0.034), (1.73, 2.09, 0.012))
-    a.box(edge, (0.0, 3.772, 0.0), (3.44, 3.42, 0.057))
-    a.box(note, (0.0, 3.751, 0.038), (3.42, 3.357, 0.027))
-    # Two strokes of a broad dark marker over a fine cream keyline.
-    b = rot_z(-0.027*direct)
-    for m, z, width in [(cream, 0.055, 2.962), (pen, 0.061, 2.743)]:
-        chevron(a, m, Y*3.745+Z*z, b[0]*width*direct, b[1]*width*direct)
-    for k in (-1, 1):
-        for i in range(2):
-            a.box(pen, (k*(1.448-i*0.203), 5.185, 0.057), (0.126, 0.112, 0.008))
-    a.box(pen, (0., 1.44, 0.042), (1.535, 0.52, 0.011))
-    for k in range(5):
-        a.box(cream, (-0.612 + 0.306*k, 1.312 + 0.255*(k%2), 0.054), (0.305, 0.256, 0.012))
-    for y in np.arange(2.42, 5.31, 0.399):
-        a.box(sky, (0., y, -0.035), (3.36, 0.017, 0.01))
-    a.box(orange_pen, (1.181, 3.772, -0.037), (0.022, 3.39, 0.011))
-    # A taped paper patch over the crease. The other half stays down.
-    a.box(tape, (0., 0.24, 0.047), (1.78, 0.473, 0.019))
+    a.box(edge, (0.,1.515,0.), (1.548,3.019,.063))
+    a.box(tape, (0.,.236,.047), (1.778,.471,.019))
+    b = rot_z(-.074*direct)
+    c = Y*3.301
+    a.box(edge,c,(3.586,3.372,.062),b)
+    # The glued strip holds, the bottom two corners have curled away.
+    u,v = np.meshgrid(np.linspace(0,1,11), np.linspace(0,1,13))
+    z = .057+.034*np.sin(3.2*v)+(.209+.144*(u-.5)*direct)*v**6
+    p = np.stack(((u-.5)*3.544,(.5-v)*3.413,z),axis=-1)
+    a.grid(doodle(), c+p@b, np.stack((u if direct>0 else 1.-u,v),axis=-1),flip=True)
+    for k in (-1,1):
+        a.box(tape,c+(k*1.193*X+1.566*Y+.108*Z)@b,(.864,.306,.032),rot_z(.163*k)@b)
     save(a, "moving", "foldright" if direct > 0 else "foldleft")
 
 
@@ -131,12 +119,12 @@ def turn_signs(a, w):
             continue
         direct = sign(w.turn(s))
         used = s
-        for i in range(3):
-            t = s + 3.82 * i
+        for i in range(2 if w.k == 0 else 3):
+            t = s + (5.82 if w.k == 0 else 3.82) * i
             b = w.frame(s - 2.0) if abs(w.turn(s)) < 0.04 else w.frame(t - 5.0)
             point = w.point(t, -direct * (9.82 + i * 0.119))
             if w.k == 0:
-                q = rot_y(0.234 * direct) @ b
+                q = rot_y((0.231 + i*.12) * direct) @ b
                 yaw = float(np.arctan2(q[2,0], q[2,2]))
                 part(a, hinge, point, q)
                 cards.append([point[0], point[2], yaw, direct, t])
@@ -221,7 +209,8 @@ def street(a, w):
             else:
                 strip(a, w, s, s + 2.67, 0.02, 0.823, tape, 0.032)
     # A staggered grid with paper squares.
-    for i in range(-10, 10):
+    checks = 18 if w.k == 0 else 10
+    for i in range(-checks, checks):
         for k in range(3):
             strip(
                 a,
