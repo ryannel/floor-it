@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122035">
+<title>Floor It! · Garage</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M10 5q-3 7 0 14c7 0 12-2 12-7s-5-7-12-7ZM2 7h3m-4 5h4m-3 5h3"/></symbol>
+<symbol id="moons" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10ZM18 3v5m-2.5-2.5h5"/></symbol>
+<symbol id="tool" viewBox="0 0 24 24"><path d="M4 5h10m4 0h2M4 12h2m4 0h10M4 19h8m4 0h4"/><circle cx="16" cy="5" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="19" r="2"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12 12.5 12 13 12 14m0 3h.01"/></symbol>
+<symbol id="revert" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.5 7M4 5v6h6"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m0 14-3 3-3-3M5 9l-3 3 3 3m14 0 3-3-3-3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+<symbol id="zoomIn" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="zoomOut" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</defs></svg>
+<main id="stage">
+  <canvas id="scene" tabindex="0" aria-label="Garage. Drag to look around. Click a body panel to move it."></canvas>
+  <div id="status" role="status">Opening the garage…</div>
+  <div id="tooltip" hidden></div>
+  <div id="banner" hidden role="status"></div>
+  <header>
+    <div class="brand"><strong>Floor It!</strong><span>Garage</span><output id="count"></output></div>
+    <div class="choice">
+      <button id="prev" title="Previous car (Q)" aria-label="Previous car"><svg><use href="#left"/></svg></button>
+      <label id="pick"><span id="name">Garage</span><svg><use href="#chevron"/></svg><select id="car" aria-label="Choose a car"></select></label>
+      <button id="next" title="Next car (E)" aria-label="Next car"><svg><use href="#right"/></svg></button>
+    </div>
+  </header>
+  <div class="day">
+    <button id="lights" aria-pressed="false" title="Headlights and tail lights (H)" aria-label="Headlights and tail lights"><svg><use href="#bulb"/></svg><span>Lights</span></button>
+    <button id="night" aria-pressed="false" title="Dusk (V)" aria-label="Dusk"><svg><use href="#moons"/></svg><span>Dusk</span></button>
+    <button id="help" title="Controls (?)" aria-label="Controls"><svg><use href="#question"/></svg></button>
+    <button id="tools" aria-expanded="true" aria-controls="dock" aria-label="Show or hide controls" title="Show or hide controls (I)"><svg><use href="#tool"/></svg></button>
+  </div>
+  <aside id="dock" aria-label="Test bench">
+    <nav id="switch" aria-label="Bench controls">
+      <button id="panelsTab" aria-pressed="true" aria-controls="panels">Bodywork</button>
+      <button id="roadTab" aria-pressed="false" aria-controls="road">Rolling road</button>
+    </nav>
+    <div id="panels">
+      <button id="all" class="primary" title="Open or close all panels (B)">Open all</button>
+      <div id="parts"></div>
+      <div id="stroke">
+        <label for="travel" id="partName"></label><output id="fraction" for="travel">0%</output>
+        <input id="travel" aria-labelledby="partName" type="range" min="0" max="100" step="1" value="0">
+      </div>
+    </div>
+    <div id="road" hidden>
+      <button class="primary" id="run" aria-pressed="false" title="Toggle rollers or hold Space"><svg><use href="#play"/></svg><span>Run rollers</span></button>
+      <div class="caption">Lift a corner</div>
+      <div id="corners">
+        <button data-wheel="0">Front left</button><button data-wheel="1">Front right</button>
+        <button data-wheel="2">Rear left</button><button data-wheel="3">Rear right</button>
+      </div>
+      <div class="hint">Tap for a bump. Hold to keep it raised.</div>
+      <div class="pair">
+        <button id="firm" title="Toggle spring rate (Shift)" aria-pressed="false">Firm springs</button>
+        <button id="horn" title="Play the car horn (F)">Horn</button>
+      </div>
+      <button id="brake" title="Test brake lights (K)" aria-pressed="false">Test brake lights</button>
+      <div id="gauges"><span>Spring travel</span><span id="speed">Stopped</span></div>
+      <div id="meters" aria-label="Spring compression"></div>
+    </div>
+    <footer>
+      <button id="tyres" aria-pressed="false" title="Remove just the tyres and rims (T)">Hide wheels</button>
+      <button id="clay" aria-pressed="false" title="Inspect the bare shape (M)">Clay</button>
+      <button id="room" aria-pressed="false" title="Hide the bench and room (J)">Isolate</button>
+    </footer>
+  </aside>
+  <nav id="views" aria-label="Camera views">
+    <button data-view="garage" aria-pressed="true">Garage</button>
+    <button data-view="driver" title="Driver’s eye (C)">Driver</button>
+    <button data-view="side">Side</button>
+    <button data-view="rear">Rear</button>
+    <button data-view="roof">Roof</button>
+    <button data-view="ramp">Ramp</button>
+    <button data-view="under" aria-label="Underneath">Under<span>neath</span></button>
+  </nav>
+  <nav id="camera" aria-label="Camera controls">
+    <button id="minus" aria-label="Zoom out" title="Zoom out (−)"><svg><use href="#zoomOut"/></svg></button>
+    <button id="plus" aria-label="Zoom in" title="Zoom in (+)"><svg><use href="#zoomIn"/></svg></button>
+    <button id="pan" aria-pressed="false" title="Pan instead of orbit" aria-label="Pan"><svg><use href="#move"/></svg></button>
+    <button id="reset" title="Reset car and camera (R)" aria-label="Reset car and camera"><svg><use href="#revert"/></svg></button>
+  </nav>
+</main>
+<dialog id="instructions">
+  <button id="dismiss" aria-label="Close controls"><svg><use href="#close"/></svg></button>
+  <h1>Garage controls</h1>
+  <p>Click a panel on the car to move it. Drag the slider for a closer look mid-swing. Double-click a detail to centre it.</p>
+  <p>Bookmark this page to keep the car, camera preset, panel positions and light switches.</p>
+  <dl>
+    <dt>Look around</dt><dd>Drag or WASD</dd>
+    <dt>Zoom</dt><dd>Scroll or pinch</dd>
+    <dt>Pan</dt><dd>Right drag or two fingers</dd>
+    <dt>Change car</dt><dd>Q / E</dd>
+    <dt>Choose a panel</dt><dd>← / →</dd>
+    <dt>Open / close</dt><dd>↑ / ↓</dd>
+    <dt>All panels</dt><dd>B</dd>
+    <dt>Driver / garage</dt><dd>C</dd>
+    <dt>Front and rear lights / dusk</dt><dd>H / V</dd>
+    <dt>Test brake lights</dt><dd>K</dd>
+    <dt>Run rollers / lift a wheel</dt><dd>Hold Space / G</dd>
+    <dt>Firm springs / horn</dt><dd>Shift / F</dd>
+    <dt>Hide wheels / clay / isolate</dt><dd>T / M / J</dd>
+    <dt>Hide controls / reset</dt><dd>I / R</dd>
+  </dl>
+</dialog>
+<script src="garage/tray.js"></script>
+<script src="garage/garage.js"></script>
+</body>
+</html>
