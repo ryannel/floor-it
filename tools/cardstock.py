@@ -4,6 +4,8 @@ from atelier import *
 from house import star
 from random import Random
 from math import ceil
+from thrum_pipeline.asset.fabrication.loops import loops
+from thrum_pipeline.asset.fabrication.nap import nap
 
 BOX = 6.131
 DEPTH = 4.704
@@ -80,14 +82,17 @@ def folded(a, at, width, high, angle, seed, thick=WALL, decor=False, *, fine=Tru
         picks = rng.integers(0, len(s), int(width * (32 if fine else 7)))
         hairs = rng.normal(size=(len(picks), 3)) * 0.014
         hairs[:, 1] = rng.uniform(0.009, 0.029, len(picks))
-        tufts(
+        nap(
             a,
             lip,
-            edge[picks] - Y * 0.007,
+            edge[picks] - Y * 0.002,
+            Y,
             hairs,
-            0.0054,
-            normals=Y,
-            segments=1,
+            np.linalg.norm(hairs, axis=1),
+            0.0069,
+            lift=0.83,
+            curl=0.081,
+            steps=2,
             seed=seed,
         )
     # Micro-flutes are visible through the top. The cavity underneath is dark.
@@ -346,46 +351,36 @@ def plush(a, dense=True):
                     else [0x114880, 0x2A6798, 0x154E7F]
                 )[color],
                 0.925,
-                two_sided=True,
             )
             heights = 0.396 + rng.uniform(-0.071, 0.143, (len(p), 1))
-            if dense:
-                # U-shaped pile loops, each with a soft normal and a flyaway fibre.
-                phase = rng.uniform(0, tau, (len(p), 1))
-                u = X * np.cos(phase) + Z * np.sin(phase)
-                v = np.cross(Y, u)
-                t = np.linspace(0.0, pi, 7)[None, :, None]
-                normals = np.cos(t) * u[:, None, :] + Y * np.sin(t)
-                points = (
-                    p[:, None, :]
-                    + (0.127 * Y)
-                    + np.cos(t) * u[:, None, :] * 0.084
-                    + np.sin(t) * (heights[:, None, :] - 0.125) * Y
-                )
-                points += rng.normal(size=points.shape) * 0.016
-                q = np.linspace(0, tau, 6)[None, None, :, None]
-                n = np.cos(q) * normals[:, :, None, :] + np.sin(q) * v[:, None, None, :]
-                pp = points[:, :, None, :] + n * 0.048
-                grid = (
-                    np.arange(len(p) * 42, dtype=np.uint32)
-                    .reshape(-1, 7, 6)[:, :-1, :-1]
-                    .reshape(-1, 1)
-                )
-                a.mesh(
-                    m,
-                    pp,
-                    n,
-                    np.ones((pp.size // 3, 2)),
-                    grid + np.array([0, 6, 7, 0, 7, 1]),
-                )
-            tufts(
+            # Match the rolled loops next to the first turn. Orient the
+            # shorter cut threads to the same direction of brushing.
+            turn = rng.uniform(0.0, tau, (len(p), 1))
+            span = (np.cos(turn) * X + np.sin(turn) * Z) * rng.uniform(
+                0.127, 0.157, (len(p), 1)
+            )
+            loops(
                 a,
                 m,
-                p + Y * 0.31,
-                Y * (heights - 0.122) + rng.normal(0, 0.063, p.shape),
-                0.018 if dense else 0.117,
-                normals=Y,
-                segments=1,
+                p + Y * 0.158,
+                (heights - 0.112) * Y + span * 0.15,
+                span,
+                0.032 if dense else 0.036,
+                steps=6,
+                sides=5,
+            )
+            nap(
+                a,
+                m,
+                p + Y * 0.262,
+                Y,
+                Z * (-0.41) + rng.normal(size=p.shape) * 0.63,
+                heights.ravel() * 0.904,
+                0.028 if dense else 0.036,
+                lift=0.821,
+                curl=0.19,
+                steps=3,
+                seed=156 + color,
             )
 
 
