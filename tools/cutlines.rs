@@ -17,6 +17,8 @@ fn trace(r: Race, args: &[String]) {
     let x: f32 = args[1].parse().unwrap();
     let pace: f32 = args[2].parse().unwrap();
     let toy: usize = args[3].parse().unwrap();
+    let boost = args.iter().any(|a| a == "boost");
+    let full = boost || args.iter().any(|a| a == "full");
     let k = if toy < 6 {
         Kit::new(toy)
     } else {
@@ -78,7 +80,12 @@ fn trace(r: Race, args: &[String]) {
         let turn = ang.sin().atan2(ang.cos());
         let steer = driving::thumb((turn * 3.48 + 0.38 * p.tyres.yaw_rate).clamp(-1., 1.));
         let input = Input {
-            gas: ((pace - p.speed) * 0.45 + 0.72).clamp(0., 1.),
+            gas: if full {
+                1.
+            } else {
+                ((pace - p.speed) * 0.45 + 0.72).clamp(0., 1.)
+            },
+            a: boost,
             x: steer,
             ..Default::default()
         };
@@ -134,9 +141,18 @@ fn trace(r: Race, args: &[String]) {
 // even allow the shortcut to start already pointed towards the exit.
 // Every mode uses the actual tyres, suspension, steering and throttle.
 // A run counts only at the common exit, one straight after rejoining.
+// Boost column 0 = save it, 1 = hold, 2 = 0.85 s at entry then lift.
 fn compare(base: Race, args: &[String]) {
     let w = base.track();
-    let starts = if args.len() >= 2 {
+    let starts = if args.first().is_some_and(|s| s == "bedroom") {
+        vec![
+            (180., 306.),
+            (300., 510.),
+            (488., 608.),
+            (660., 960.),
+            (990., w.length + 30.),
+        ]
+    } else if args.len() >= 2 {
         vec![(args[0].parse().unwrap(), args[1].parse().unwrap())]
     } else {
         vec![
@@ -164,11 +180,31 @@ fn compare(base: Race, args: &[String]) {
             1.
         };
         let aim = b.at + b.right * side * 2.7;
-        let delta = aim - a.at - a.right * side * 4.9;
+        // Enter a split from the centre so either branch is reachable.
+        let fork = [w.fork, track::MOON[0]]
+            .into_iter()
+            .any(|d| start < d && target > d);
+        let ruler = start < w.cut_limits().0 && target > w.cut_limits().1;
+        let entry = if fork {
+            0.
+        } else if ruler {
+            3.2
+        } else {
+            side * 4.9
+        };
+        let delta = aim - a.at - a.right * entry;
         let incoming = -delta.dot(a.right).atan2(delta.dot(a.forward));
         for toy in 0..6 {
-            for boost in [false, true] {
-                for lane in ["cut", "middle", "apex", "inside"] {
+            for boost in [0, 1, 2] {
+                let lanes = ["cut", "middle", "apex", "inside"];
+                let choices: &[&str] = if fork {
+                    &["cut", "left", "right"]
+                } else if ruler {
+                    &["cut", "middle", "ruler"]
+                } else {
+                    &lanes
+                };
+                for &lane in choices {
                     let shortcut = lane == "cut";
                     let mut r = base;
                     let k = Kit::new(toy);
@@ -176,7 +212,7 @@ fn compare(base: Race, args: &[String]) {
                     let yaw = if shortcut { incoming } else { 0. };
                     let mut p = Driver {
                         d: start,
-                        x: 4.9 * side,
+                        x: entry,
                         speed: 22.,
                         dx: -22. * yaw.sin(),
                         yaw,
@@ -189,6 +225,13 @@ fn compare(base: Race, args: &[String]) {
                     p.approach_ramp(w);
                     p.repose(w, k);
                     r.players[0] = p;
+                    // Both drivers may use a bridge just dropped by the leader.
+                    if ruler {
+                        r.bridge_clock = 0.5;
+                        r.bridge_lap = 0;
+                    }
+                    let mut branch = 0;
+                    let mut crossed = false;
                     let mut home = false;
                     let (mut length, mut far, mut t) = (0., 0f32, 0.);
                     let final_mark: f32 = target + 23.;
@@ -221,7 +264,14 @@ fn compare(base: Race, args: &[String]) {
                             // branch of a split instead of following the join.
                             let mut target_x =
                                 inside * track::smooth((final_mark - p.d - 4.) / 19.);
-                            if w.inside(w.wrap(p.d + 10.)) || w.inside(w.wrap(p.d)) {
+                            if lane == "ruler" && p.d < w.cut_limits().1 {
+                                target_x = if p.shortcut { 3.75 } else { 5.05 };
+                            } else if ruler && p.d < w.cut_limits().0 {
+                                target_x = -2.35;
+                            } else if fork && (w.inside(w.wrap(p.d + 25.)) || w.inside(w.wrap(p.d)))
+                            {
+                                target_x = if lane == "left" { -3.58 } else { 3.58 };
+                            } else if w.inside(w.wrap(p.d + 10.)) || w.inside(w.wrap(p.d)) {
                                 target_x = side * target_x.abs().max(2.917);
                             }
                             drivers::aim_stick(&p, k, w, target_x, 1.)
@@ -230,12 +280,16 @@ fn compare(base: Race, args: &[String]) {
                             Input {
                                 x: steer,
                                 gas: 1.,
-                                a: boost,
+                                a: boost == 1 || boost == 2 && t < 0.85,
                                 ..Default::default()
                             },
                             Input::default(),
                         ]);
                         p = r.players[0];
+                        crossed |= p.shortcut;
+                        if p.route != 0 {
+                            branch = p.route;
+                        }
                         length += (p.frame(w).at - at).with_y(0.).length();
                         far = far.max(p.x.abs());
                         t += STEP;
@@ -248,7 +302,15 @@ fn compare(base: Race, args: &[String]) {
                             break;
                         }
                     }
-                    let pass = p.d >= final_mark
+                    let used_line = match lane {
+                        "left" => branch == -1,
+                        "right" => branch == 1,
+                        "ruler" => crossed,
+                        "cut" => true,
+                        _ => !crossed,
+                    };
+                    let pass = used_line
+                        && p.d >= final_mark
                         && p.floor.is_none()
                         && p.x.abs() < 7.3
                         && p.speed > 10.
@@ -256,7 +318,7 @@ fn compare(base: Race, args: &[String]) {
                         && p.contact.resets == 0;
                     println!(
                         "{start},{target},{toy},{},{lane},{length:.2},{:.2},{far:.2},{t:.3},{:.2},{},{},{}",
-                        u8::from(boost),
+                        boost,
                         p.d - start,
                         p.speed,
                         p.contact.count,
