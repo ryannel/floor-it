@@ -50,6 +50,40 @@ impl Surface {
         ][tag as usize]
     }
 }
+
+/// Deterministic spatial micro-undulations so both axles read the exact same
+/// plank crown, tile grout, textile weave, or lawn tussock at speed.
+/// Strictly zero below 0.6 units/s so parked cars and static contact checks stay exact.
+fn surface_texture(material: Surface, point: V, speed: f32) -> f32 {
+    let roll = smooth((speed - 0.6) / 3.2) * super::handling::dynamics().suspension.micro_texture_scale;
+    if roll <= 0. {
+        return 0.;
+    }
+    let x = point.x;
+    let z = point.z;
+    let wave = match material {
+        Surface::Air | Surface::Milk => 0.,
+        Surface::Oak => 0.0022 * ((x * 1.45).sin() * 0.6 + (z * 1.15 + x * 0.35).cos() * 0.4),
+        Surface::Tile => {
+            let seam_x = (x * 1.25).sin().abs().powi(10);
+            let seam_z = (z * 1.25).sin().abs().powi(10);
+            -0.0030 * seam_x.max(seam_z)
+        }
+        Surface::Tape | Surface::Card | Surface::Ruler | Surface::Cut => {
+            0.0016 * (x * 1.7 + z * 1.9).sin()
+        }
+        Surface::Cloth | Surface::Shag | Surface::Quilt | Surface::Fleece => {
+            0.0048 * ((x * 1.95).sin() * (z * 1.55).cos() + 0.35 * (x * 3.1 - z * 2.4).sin())
+        }
+        Surface::Turf => {
+            0.0075 * ((x * 2.1 + z * 1.4).sin() * 0.6 + (z * 2.8 - x * 1.7).cos() * 0.4)
+        }
+        Surface::Soil => {
+            0.0105 * ((x * 2.4 - z * 1.8).sin() * 0.55 + (x * 1.3 + z * 3.2).cos() * 0.45)
+        }
+    };
+    roll * wave
+}
 #[derive(Clone, Copy, Debug)]
 pub struct Foot {
     pub material: Surface,
@@ -424,8 +458,14 @@ impl Driver {
                 self.air = 0.;
                 self.ground = self.sample(w, s, rack);
             }
+            if !road.flying && road.tread.is_some() && s.linkage().is_none() {
+                for patch in &mut self.ground {
+                    patch.height += surface_texture(patch.material, patch.point, road.speed);
+                }
+            }
             road.heights = self.ground.map(|patch| patch.height);
         }
+        road.tuning = super::handling::dynamics().rig_scale();
         let initial = self.springs;
         self.springs.advance(s, road, super::STEP);
         if w.id < 3 && !road.flying {

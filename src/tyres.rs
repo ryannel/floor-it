@@ -1,7 +1,7 @@
 //! Resolve four rolling patches in body axes and express the result on the course.
 //! Observations are divided by mass and scaled back to track units for effects.
 use super::motor::{METRE, STEPS, SUB};
-use super::{Driver, Kit, MAX_SPEED, STEP, road::Surface};
+use super::{Driver, Kit, MAX_SPEED, STEP, handling, road::Surface};
 use crate::track::{Track, smooth};
 use glam::Vec3 as V;
 use thrum::ride::{ChassisMotion, Pedals};
@@ -40,6 +40,9 @@ pub struct Running {
     pub side_force: f32,
     pub slide_drag: f32,
     pub drag: f32,
+    /// Smoothed front-axle pneumatic-trail self-aligning bite fraction (`0..=1`).
+    pub front_bite: f32,
+    pub lateral_slip: [f32; 4],
     pub ready: bool,
 }
 
@@ -134,6 +137,7 @@ impl Driver {
         {
             self.repose(w, k);
         }
+        let dyn_cfg = handling::dynamics();
         let motor = k.geared_for(w.id == 0);
         let s = k.spec();
         let car = k.setup();
@@ -165,13 +169,14 @@ impl Driver {
             ],
             yaw_rate: -warm.yaw_rate,
             spin: [0.; 4],
+            lateral_slip: if warm.ready { warm.lateral_slip } else { [0.; 4] },
         };
         let slip = self.drift.side * (-self.yaw - across.atan2(along));
         let axis = (-warm.yaw_rate - warm.side_force / ground_speed.max(10.)) * self.drift.side;
         let recovery = smooth((slip + axis * 0.132 - 0.393) / 0.136);
         // A stability brake catches a spin when there's no more opposite
-        // lock. A dab on the loaded outside front wheel takes yaw out and
-        // unloads the driven axle so the rear tyres can recover lateral grip.
+        // lock. Stay completely out of the driver's way through normal
+        // slip angles and drifts, only intervening past `spin_catch_angle`.
         let beta = wrap_angle(-self.yaw - across.atan2(along));
         let direction = beta.signum();
         let outside = if direction > 0. { 0 } else { 1 };
@@ -179,15 +184,23 @@ impl Driver {
             - (beta.cos() * warm.side_force + beta.sin() * warm.forward_force)
                 / ground_speed.max(7.);
         let danger = beta.abs() + 0.088 * (direction * rotation).clamp(-1.5, 1.8);
-        let limit = 0.407;
-        let esc = smooth((danger - limit) / 0.114)
-            * smooth((beta.abs() - 0.23) / 0.122)
-            * smooth((ground_speed - 4.) / 7.);
+        let limit = dyn_cfg.assist.spin_catch_angle + 0.12 * d.loose;
+        let esc = dyn_cfg.assist.esc_strength
+            * smooth((danger - limit) / 0.12)
+            * smooth((beta.abs() - (0.25 + 0.18 * d.loose)) / 0.13)
+            * smooth((ground_speed - 4.5) / 7.);
+        let trail_transfer = if (ask.brake > 0.02 || ask.gas < 0.25) && ground_speed > 8. {
+            (-warm.forward_force / crate::suspension::GRAVITY).clamp(0., 0.55)
+                * smooth(rack.abs() / 0.28)
+        } else {
+            0.
+        };
         let mut hill = [0.; 2];
         let mut drag = 0.;
         let mut weight = 0.;
         for (i, t) in wheels.iter_mut().enumerate() {
             t.steer = -s.steering_angle(i, rack);
+            t.relaxation = dyn_cfg.tyre.relaxation_m * smooth((ground_speed - 5.5) / 8.5);
             let patch = self.ground[i];
             let tread = &mut warm.wheel[i];
             if !warm.ready {
@@ -203,7 +216,7 @@ impl Driver {
             } else {
                 0.
             };
-            tread.load += (actual - tread.load) * 0.41;
+            tread.load += (actual - tread.load) * dyn_cfg.suspension.load_filter;
             if !on {
                 continue;
             }
@@ -221,31 +234,33 @@ impl Driver {
             weight += share;
             // Downforce grows with the square of airspeed. It increases
             // the supported tyre load on a straight, not in midair.
-            let aero = 0.185 * (ground_speed / 36.).powi(2) * beta.cos().powi(2);
+            let aero = dyn_cfg.tyre.aero_downforce * (ground_speed / 36.).powi(2) * beta.cos().powi(2);
             t.normal = mass * 9.80665 * share * (1. + aero);
             let slick = if front {
                 0.
             } else {
                 (d.loose * 1.236).min(1.) * (1. - recovery)
             };
-            let grip = car.grip * 0.714;
-            let sensitivity = 1. / (0.89 + 0.11 * tread.load);
-            t.friction = mu
-                * grip
-                * sensitivity
-                * (1.
-                    - (0.625 + 0.243 * car.front
-                        - (0.34 + 0.227 * car.front) * smooth((ground_speed - 25.4) / 16.6))
-                        * slick);
-            t.sliding = if front { 0.789 } else { 0.817 - 0.034 * slick };
-            // Lateral force is a response to actual hub slip. A dragging
+            let grip = car.grip * dyn_cfg.tyre.grip_scale;
+            let sensitivity = tread
+                .load
+                .max(0.25)
+                .powf(-dyn_cfg.tyre.load_sensitivity)
+                .clamp(0.78, 1.20);
+            let slide_drop = dyn_cfg.tyre.slide_rear_grip_drop + 0.243 * car.front
+                - (0.34 + 0.227 * car.front) * smooth((ground_speed - 25.4) / 16.6);
+            t.friction = mu * grip * sensitivity * (1. - slide_drop * slick);
+            t.sliding = if front { 0.805 } else { 0.825 - 0.042 * slick };
+            // Lateral force responds smoothly to carcass slip. A drifting
             // rear tyre retains less side bite than a freely rolling one.
             t.stiffness = [
-                11.6,
+                dyn_cfg.tyre.long_stiffness,
                 if front {
-                    8.26
+                    dyn_cfg.tyre.front_stiffness
                 } else {
-                    10.64 - (9.43 - 1.42 * car.front) * slick
+                    (dyn_cfg.tyre.rear_stiffness
+                        - (dyn_cfg.tyre.slide_rear_stiffness_drop - 1.15 * car.front) * slick)
+                        * (1. - dyn_cfg.brake.trail_rotation_gain * trail_transfer).clamp(0.84, 1.)
                 },
             ];
             drag += static_load * loss + share.min(0.37) * brush;
@@ -264,7 +279,10 @@ impl Driver {
         } else if reverse {
             self.contact.back * 0.53 * (1. - smooth((ground_speed - 4.1) / 2.2))
         } else {
-            ask.gas * (1. - smooth(ask.brake / 0.28)) * if self.stun > 0. { 0.21 } else { 1. }
+            // Allow subtle left-foot trail-braking overlap before cutting drive cleanly.
+            ask.gas
+                * (1. - smooth((ask.brake - 0.08) / dyn_cfg.brake.left_foot_window))
+                * if self.stun > 0. { 0.21 } else { 1. }
         };
         let mut brake = if reverse { 0. } else { ask.brake };
         if finished {
@@ -293,6 +311,7 @@ impl Driver {
         let mut acceleration = [0.; 2];
         let mut turn = 0.;
         let mut heat = 0.;
+        let mut front_align = 0.;
         let mut effects = [0.0_f32; 3];
         // At speed the bluff little bodies shed considerably more
         // energy broadside. The velocity component across the body also
@@ -378,18 +397,29 @@ impl Driver {
                 if k.powered(i) > 0.04 {
                     lost = lost.max(slip * direction);
                 }
-                locks[i] = 1. - 0.933 * smooth((-slip - 0.13) / 0.24);
+                locks[i] = 1.
+                    - (1. - dyn_cfg.assist.abs_min_torque)
+                        * smooth(
+                            (-slip - dyn_cfg.assist.abs_slip_start)
+                                / dyn_cfg.assist.abs_slip_span,
+                        );
             }
-            let cut = smooth((lost - 0.124 - d.loose * (1. - car.front) * 0.344) / 0.233);
+            let cornering_front = car.front * smooth((beta.abs() - 0.15) / 0.18);
+            let slip_start = dyn_cfg.assist.tc_slip_start * (1. - 0.52 * cornering_front)
+                + d.loose * (1. - car.front) * 0.35;
+            let slip_span = dyn_cfg.assist.tc_slip_span * (1. - 0.35 * cornering_front);
+            let max_cut = dyn_cfg.assist.tc_max_cut
+                + (dyn_cfg.assist.tc_corner_cut - dyn_cfg.assist.tc_max_cut) * cornering_front;
+            let cut = smooth((lost - slip_start) / slip_span.max(0.15));
             power.intervention += (cut - power.intervention)
                 * if cut > power.intervention {
-                    0.347
+                    0.28
                 } else {
-                    0.075
+                    0.09
                 };
             power.pedal = gas
                 * (1. - 0.947 * if reverse { 0. } else { esc })
-                * (1. - 0.942 * power.intervention);
+                * (1. - max_cut * power.intervention);
             let drive = power.shaft.step(
                 &engine,
                 &gears,
@@ -428,6 +458,9 @@ impl Driver {
                 *a += value;
             }
             for (i, read) in result.wheels.iter().enumerate() {
+                if i < 2 && read.limit > 0. {
+                    front_align += (read.aligning.abs() / read.limit).min(1.);
+                }
                 let t = &mut warm.wheel[i];
                 let force = read.force;
                 t.forward = force.forward / (mass * METRE);
@@ -459,7 +492,10 @@ impl Driver {
         warm.forward_force = acceleration[0] * factor;
         warm.side_force = acceleration[1] * factor;
         warm.yaw_rate = -motion.yaw_rate;
+        warm.lateral_slip = motion.lateral_slip;
         warm.slide_drag = heat / (STEPS as f32 * ground_speed.max(2.5));
+        let bite_now = (front_align / (2. * STEPS as f32)).clamp(0., 1.);
+        warm.front_bite += (bite_now - warm.front_bite) * 0.25;
         power.pull += (warm.forward_force - power.pull) * 0.192;
         power.bite = power
             .bite
@@ -486,6 +522,7 @@ impl Driver {
             self.speed = 0.;
             self.dx = 0.;
             warm.yaw_rate = 0.;
+            warm.lateral_slip = [0.; 4];
             warm.reversed = false;
             for t in &mut warm.wheel {
                 t.tread = 0.;

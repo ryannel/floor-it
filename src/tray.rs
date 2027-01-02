@@ -91,6 +91,7 @@ impl Tray {
                     touchdown: effort * 9.15,
                     longitudinal: Some(-lean * 23.),
                     lateral_accel: hand * lean * 39.,
+                    tuning: crate::race::handling::dynamics().rig_scale(),
                     ..Default::default()
                 },
                 STEP,

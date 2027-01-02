@@ -1,6 +1,6 @@
 //! Scale the room into SI once. Wheel speeds, shaft speeds, inertia and
 //! gearing all refer to the same rolling radii as the authored tires.
-use super::{Driver, Kit, STEP};
+use super::{Driver, Kit, STEP, handling};
 use crate::{suspension::GRAVITY, track::smooth};
 use std::f32::consts::TAU;
 use thrum::ride::{Chassis, Drivetrain, Engine, Pedals, RollingWheel, Transmission};
@@ -66,6 +66,7 @@ impl Kit {
         } else {
             ([low, 17.42 + step, 23.36, 29.8, 42.68], 24.34, pull)
         };
+        let dyn_cfg = handling::dynamics();
         let setup = self.setup();
         let spec = self.spec();
         let red = redline * TAU / 60.;
@@ -73,20 +74,37 @@ impl Kit {
         let width = (spec.b - spec.f) * yaw;
         let body = Chassis {
             mass: kg,
-            yaw_inertia: kg * METRE * METRE * (width * width + (0.41 * spec.x).powi(2)),
+            yaw_inertia: kg
+                * METRE
+                * METRE
+                * (width * width + (0.41 * spec.x).powi(2))
+                * dyn_cfg.scale.yaw_inertia_scale,
         };
         let wheel = std::array::from_fn(|i| {
             let (x, z) = spec.location(i);
             let r = spec.radius(i) * METRE;
-            RollingWheel::new([-z * METRE, x * METRE], r, kg * setup.inertia * r * r)
+            let mut w = RollingWheel::new([-z * METRE, x * METRE], r, kg * setup.inertia * r * r);
+            w.shoulder = dyn_cfg.tyre.shoulder;
+            w.relaxation = dyn_cfg.tyre.relaxation_m;
+            w
         });
         let ratio = red * radius / (METRE * gearing[0]);
         let max = kg * (pull * METRE) * radius / ratio;
+        let curve = if top > 0.84 {
+            // High-revving screamer: builds progressively toward redline.
+            [0.30, bottom, 0.80, 0.95, 1.02, top * 1.02]
+        } else if bottom >= 0.77 {
+            // Torquey low-end bruiser: fat shove off the line and out of tight bends.
+            [0.38, bottom * 1.02, 0.91, 1.0, 0.955, top]
+        } else {
+            // Balanced sport/roadster: punchy mid-range swell.
+            [0.34, bottom, 0.885, 1.0, 0.96, top]
+        };
         let engine = Engine {
             idle,
             redline,
-            inertia: max * rise / red,
-            torque: [0.33, bottom, 0.881, 1., 0.959, top].map(|p| p * max),
+            inertia: (max * rise / red) * dyn_cfg.scale.flywheel_inertia_scale,
+            torque: curve.map(|p| p * max),
             drag: max * (0.106 + setup.coast * 0.012),
             response: (rise * 0.21).clamp(0.025, 0.076),
         };
@@ -95,11 +113,19 @@ impl Kit {
         // propshaft speed even on staggered wheels.
         let parts: [f32; 4] = std::array::from_fn(|i| self.powered(i) * spec.radius(i) / spec.r);
         let total = parts.iter().sum::<f32>();
+        let pt = dyn_cfg.powertrain;
+        let (power_lock, coast_lock) = if setup.front >= 0.99 {
+            (pt.fwd_power_lock, pt.fwd_coast_lock)
+        } else if setup.front <= 0.01 {
+            (pt.rwd_power_lock, pt.rwd_coast_lock)
+        } else {
+            (pt.awd_power_lock, pt.awd_coast_lock)
+        };
         let gears = Transmission {
             ratios: gearing.map(|v| ratio * total * gearing[0] / v),
             driven: parts.map(|p| p / total),
-            capacity: max * (1.59 + setup.front * 0.22),
-            shift_time: time,
+            capacity: max * (1.59 + setup.front * 0.22) * pt.upshift_bite_kick,
+            shift_time: time * dyn_cfg.scale.shift_time_scale,
             differential: kg
                 * radius
                 * radius
@@ -108,6 +134,8 @@ impl Kit {
                 } else {
                     0.194
                 }),
+            power_lock,
+            coast_lock,
         };
         let rolling = 0.0111 + 0.00124 * setup.coast;
         // Match the straight-line drag at the design point in fourth.

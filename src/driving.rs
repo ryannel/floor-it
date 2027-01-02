@@ -1,7 +1,7 @@
 //! A sliding car has two directions, where its wheels are carrying it and where its
 //! nose is pointing. The difference drives rear grip, opposite lock and tyre marks.
 //! Everything here is driven from the pad, even in a race with computer opponents.
-use super::{Driver, Kit, STEP, handling::Setup};
+use super::{Driver, Kit, STEP, handling::{self, Setup}};
 use crate::track::smooth;
 use thrum::ride::PathVelocity;
 
@@ -102,10 +102,16 @@ impl Driver {
             // Skimming the dusty edge on the way out of a bend costs
             // grip, but doesn't void a slide. A collision still does.
             && (self.clean > 0.04 || (self.drift.side != 0. && self.x.abs() < 10.1));
+        let dyn_cfg = handling::dynamics();
         let d = &mut self.drift;
         d.flash = (d.flash - STEP).max(0.);
         d.flick = (d.flick - STEP).max(0.);
-        if brake >= 0.36 && d.previous_brake < 0.36 && ground && v > 10. && clean {
+        if brake >= dyn_cfg.brake.drift_tap_threshold
+            && d.previous_brake < dyn_cfg.brake.drift_tap_threshold
+            && ground
+            && v > 10.
+            && clean
+        {
             d.flick = 0.194;
         }
         d.previous_brake = brake;
@@ -153,7 +159,7 @@ impl Driver {
         // A short parking-brake pull takes load off the rear contact
         // patches. Countersteer below can only act through the front tyres.
         d.pull = if d.side != 0. {
-            16.8 * (1. - smooth((d.trail - 0.071) / 0.121))
+            dyn_cfg.brake.drift_handbrake_pull * (1. - smooth((d.trail - 0.071) / 0.121))
         } else {
             0.
         };
@@ -170,14 +176,18 @@ impl Driver {
         brake * brake_scale
     }
     pub fn steer_car(&mut self, k: Kit, raw: f32, brake: f32, bend: f32) -> Steering {
+        let dyn_cfg = handling::dynamics();
         let car = k.setup();
         let speed = self.speed;
         let active = smooth((speed - 1.) / 5.8);
         let turn = stick(raw);
         let centring = turn * self.steer <= 0. || turn.abs() < self.steer.abs();
-        let unwind = if centring { 2.1 } else { 1. };
-        let input = (turn - self.steer) * (1. - (-unwind * STEP / car.steering_time()).exp());
-        let rate = if centring { 14.5 } else { 7.1 };
+        let speed_load =
+            1. + (dyn_cfg.scale.steering_weight_scale - 1.) * smooth((speed - 7.) / 19.);
+        let unwind = if centring { 2.1 * speed_load } else { 1. };
+        let tau = car.steering_time() * if centring { 1. } else { speed_load };
+        let input = (turn - self.steer) * (1. - (-unwind * STEP / tau).exp());
+        let rate = if centring { 14.5 } else { 7.1 / speed_load.sqrt() };
         self.steer += input.clamp(-rate * STEP, rate * STEP);
         let stop = self.breakaway(*car, raw, brake, bend);
         let d = self.drift;
@@ -186,7 +196,25 @@ impl Driver {
         // released wheel asks for straight travel, even on a bend. Neither
         // the route, the distance to an edge nor the next gate can turn it.
         let steer = self.steer;
-        let slew = car.authority(speed, stop);
+        let mut front_mu = 0.;
+        let mut front_count = 0.;
+        for patch in &self.ground[..2] {
+            if patch.material != super::road::Surface::Air {
+                front_mu += patch.material.tyre(k).0;
+                front_count += 1.;
+            }
+        }
+        let surface_mu = if front_count > 0. {
+            (front_mu / front_count).clamp(0.45, 1.08)
+        } else {
+            1.
+        };
+        let mu_scale = (1. - dyn_cfg.steer.surface_grip_influence)
+            + dyn_cfg.steer.surface_grip_influence * surface_mu;
+        let front_transfer =
+            (-self.tyres.forward_force / crate::suspension::GRAVITY).clamp(0., 0.55);
+        let tuck = 1. + dyn_cfg.steer.lift_tuck_gain * front_transfer;
+        let slew = car.authority(speed, stop) * mu_scale * tuck;
         let ordinary = steer * slew * (1. - 0.162 * smooth((speed - 19.) / 17.));
         // Once the rear steps out, steering describes a radius instead of
         // asking for a fixed spin rate while speed bleeds off. The tyres
@@ -213,10 +241,10 @@ impl Driver {
         let target = want * speed;
         // Front/rear slip compliances for a small steering input. At speed
         // the front tyres need a little more angle as load transfers.
-        let stiffness = crate::suspension::GRAVITY * 0.714 * car.grip;
-        let rear = target / (10.64 * stiffness) - want * spec.b / speed.max(5.4);
-        let front = target / (8.26 * stiffness);
-        let steady = (kinematic * want).atan() + front - target / (10.64 * stiffness);
+        let stiffness = crate::suspension::GRAVITY * dyn_cfg.tyre.grip_scale * car.grip;
+        let rear = target / (dyn_cfg.tyre.rear_stiffness * stiffness) - want * spec.b / speed.max(5.4);
+        let front = target / (dyn_cfg.tyre.front_stiffness * stiffness);
+        let steady = (kinematic * want).atan() + front - target / (dyn_cfg.tyre.rear_stiffness * stiffness);
         let error = want - yaw;
         let catch = (rear - slip) * (0.28 + 0.155 * smooth(slip.abs() / 0.24));
         let lock = spec.lock();
@@ -231,13 +259,17 @@ impl Driver {
         let at_front = outer[0].forward + outer[1].forward;
         let at_rear = outer[2].lateral + outer[3].lateral;
         let load = (outer[0].capacity + outer[1].capacity).max(17.);
-        let baseline = (-spec.b * at_rear / spec.f + 0.258 * at_front * d.side) / (load * 8.26);
+        let baseline =
+            (-spec.b * at_rear / spec.f + 0.258 * at_front * d.side) / (load * dyn_cfg.tyre.front_stiffness);
+        let align_damp = dyn_cfg.steer.self_align_gain * (1. - self.tyres.front_bite) * d.loose;
         let expected = baseline
             + (angle - slip) * 0.733
             + error * (0.098 + 0.023 * inertial)
-            + (0.049 - 0.023 * d.loose) * (right / speed.max(4.) - yaw);
+            + (0.049 - 0.023 * d.loose + 0.03 * align_damp) * (right / speed.max(4.) - yaw);
         let opposite = entering + expected;
-        let help = d.loose.max(smooth((slip.abs() - 0.047) / 0.125));
+        let help = (d.loose.max(smooth((slip.abs() - 0.047) / 0.125))
+            * dyn_cfg.assist.countersteer_blend)
+            .clamp(0., 1.);
         let delta = ordinary + (opposite - ordinary) * help;
         let through = if spec.id == 15 {
             0.51 + 0.49 * help

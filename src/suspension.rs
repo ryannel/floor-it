@@ -132,11 +132,41 @@ pub struct Road {
     pub firm: bool,
     // A roller stand imposes road speed. On track the tyre solver supplies tread speed.
     pub tread: Option<[f32; 4]>,
+    pub tuning: RigScale,
 }
 
 pub const GRAVITY: f32 = 44.38;
+pub const CADENCE_SCALE: f32 = 0.60;
+pub const CG_ARM_SCALE: f32 = 1.26;
+pub const DIRECT_TRANSFER: f32 = 0.22;
+pub const DIGRESSIVE_KNEE: f32 = 6.2;
+pub const DIGRESSIVE_RATIO: f32 = 0.52;
+
+#[derive(Clone, Copy, Debug)]
+pub struct RigScale {
+    pub cadence: f32,
+    pub cg_arm_scale: f32,
+    pub direct_transfer: f32,
+    pub digressive_knee: f32,
+    pub digressive_ratio: f32,
+}
+impl Default for RigScale {
+    fn default() -> Self {
+        Self {
+            cadence: CADENCE_SCALE,
+            cg_arm_scale: CG_ARM_SCALE,
+            direct_transfer: DIRECT_TRANSFER,
+            digressive_knee: DIGRESSIVE_KNEE,
+            digressive_ratio: DIGRESSIVE_RATIO,
+        }
+    }
+}
+
 impl Spec {
     pub fn rig(self, firm: bool) -> thrum::ride::Suspension {
+        self.rig_with(firm, RigScale::default())
+    }
+    pub fn rig_with(self, firm: bool, scale: RigScale) -> thrum::ride::Suspension {
         // Ride frequency, compression and rebound damping ratios, effective mass
         // height, unsprung ratio and front / rear anti-roll stiffness. Die-cast
         // hatches have short stiff springs. The stepside needs axle articulation.
@@ -164,15 +194,25 @@ impl Spec {
             [3.83, 0.43, 0.604, 0.293, 0.139, 0.112, 0.123],
             [3.49, 0.55, 0.757, 0.22, 0.161, 0.209, 0.161],
         ][self.id];
-        let k = if firm { 1.31 } else { 0.87 };
+        let k = if firm { 1.28 } else { 0.87 };
         thrum::ride::Suspension::new(-self.f, self.b, 2. * self.x)
             .travel(self.up, self.drop)
-            .weight(GRAVITY, arm * 1.18, unsprung)
+            .weight(GRAVITY, arm * scale.cg_arm_scale, unsprung)
             .springs(hz * k, comp + 0.31 * (k - 1.), ext + 0.16 * (k - 1.))
             .anti_roll(front * k, rear * k)
+            .geometry(scale.direct_transfer)
+            .digressive(scale.digressive_knee, scale.digressive_ratio)
+            .cadence(scale.cadence)
     }
 }
 impl Springs {
+    /// Running lights share the red lenses with the brakes. Releasing
+    /// the pedal while the headlights are on leaves a steady red glow.
+    pub fn rear_lamp(&self) -> f32 {
+        let running = 0.26 * self.lift.clamp(0., 1.);
+        running + (1. - running) * self.brake.clamp(0., 1.)
+    }
+
     pub fn height(&self, s: Spec, i: usize) -> f32 {
         let (x, z) = s.location(i);
         self.heave + self.roll * x - self.pitch * z
@@ -208,7 +248,7 @@ impl Springs {
         self.rack = self.steer_next(r.rack, dt);
         self.brake += (r.braking.clamp(0., 1.) - self.brake) * (1. - (-32. * dt).exp());
         self.lift = (self.lift + dt * if r.lights { 5.5 } else { -4.1 }).clamp(0., 1.);
-        let rig = s.rig(r.firm);
+        let rig = s.rig_with(r.firm, r.tuning);
         let before = self.travel;
         // Hold the knuckle angle fixed during the contact solve so the
         // rendered tyre and the swept cylinder share the same orientation.
@@ -252,6 +292,26 @@ impl Springs {
 mod tests {
     use super::*;
     const DT: f32 = 1. / 120.;
+    #[test]
+    fn red_lenses_follow_the_lamps_and_brighten_when_braking() {
+        for car in TOYS {
+            let mut s = Springs::default();
+            assert_eq!(s.rear_lamp(), 0.);
+            let mut step = |lights, braking| {
+                for _ in 0..60 {
+                    s.advance(car, Road { lights, braking, ..Road::default() }, DT);
+                }
+                s.rear_lamp()
+            };
+            let running = step(true, 0.);
+            assert!((0.2..0.35).contains(&running));
+            assert!(step(true, 1.) > 0.99);
+            assert!((step(true, 0.) - running).abs() < 0.0001);
+            assert!(step(false, 1.) > 0.99);
+            assert!(step(false, 0.) < 0.0001);
+        }
+    }
+
     #[test]
     fn neutral_sits_on_all_four_and_parts_point_the_right_way() {
         for d in TOYS {

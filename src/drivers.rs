@@ -170,17 +170,19 @@ pub fn aim_stick(p: &Driver, kit: Kit, w: &crate::track::Track, lane: f32, limit
     let v = p.speed.max(7.);
     let setup = kit.setup();
     let turn = setup.authority(v, 0.) * (1. - 0.162 * smooth((v - 19.) / 17.));
-    let road = if w.id == 0 {
-        // Read the two tangents of the actual plank ahead. The moon ramp,
-        // table top, straight ruler and their exits curve independently of
-        // the centreline. Use real road metres, including on an inside line.
-        let delay = v * 0.173;
+    let road = if w.id < 3 {
+        // Read the two tangents of the actual plank/course ahead.
+        // Multi-point lookahead handles tight hairpins on Kitchen and Lawn
+        // as well as the Bedroom planks.
+        let delay = v * if w.id == 0 { 0.173 } else { 0.21 };
         let span = (v * 0.181).clamp(2.42, 5.63);
         let path = |d: f32| {
             let x = if w.inside(w.wrap(d)) && p.route != 0 && lane * (p.route as f32) <= 0. {
                 (p.route as f32) * 1.58
-            } else {
+            } else if w.id == 0 {
                 lane
+            } else {
+                lane.clamp(-5.2, 5.2)
             };
             w.route(d, x, p.shortcut)
         };
@@ -259,6 +261,8 @@ impl Brain {
             });
             let limit = if ramp {
                 0.26
+            } else if p.x.abs() > 7.5 {
+                1.
             } else {
                 1. - 0.42 * smooth((speed - 18.) / 16.)
             };

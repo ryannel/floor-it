@@ -148,8 +148,9 @@ impl Car {
                 (body, V::ONE)
             }
             19 => {
-                if s.brake > 0.09 {
-                    item.material(Material::glowing(Color::hex(0xff1a05)).glow(3));
+                let tail = s.rear_lamp();
+                if tail > 0.025 {
+                    item.material(Material::glowing(Color::hex(0xfb0501)).glow(0.65 * tail));
                 }
                 (body, V::ONE)
             }
@@ -288,9 +289,10 @@ impl Car {
                 used += 1;
             }
         }
-        if s.brake > 0.1 {
+        let tail = if special { s.brake } else { s.rear_lamp() };
+        if tail > 0.1 {
             let [x, h, z] = if special { [0., 0.31, 1.37] } else { d.stop };
-            let stop = Light3d::point(Color::hex(0xff1b06), 3).lumens(s.brake * 76_000. * share);
+            let stop = Light3d::point(Color::hex(0xff1b06), 3).lumens(tail * tail * 76_000. * share);
             for &side in sides {
                 draw.light(stop, b.p(v(side * x, h, z + 0.087)).to_array());
                 used += 1;
@@ -304,16 +306,7 @@ impl Car {
         // before Tangerine's second pin lifts the door above the belt line.
         let mut rotation = Q::IDENTITY;
         for turn in joint.turns {
-            let angle = if joint.ratio != 0. {
-                (bench.spindle * joint.ratio as f64).rem_euclid(std::f64::consts::TAU) as f32
-            } else {
-                let mut t =
-                    ((bench.open_amount(j) - turn.start) / (turn.end - turn.start)).clamp(0., 1.);
-                if joint.turns.len() > 1 {
-                    t = t * t * (3. - 2. * t);
-                }
-                turn.travel * t
-            };
+            let angle = bench.turn_angle(j, &joint, turn);
             rotation *= Q::from_axis_angle(V::from_array(turn.axis).normalize(), angle);
         }
         self.body().joint(V::from_array(joint.pivot), rotation)

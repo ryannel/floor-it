@@ -2,7 +2,26 @@
 //! The road heights and controls are inputs into the same suspension solver as the race.
 use super::{
     Input, STEP,
-    suspension::{Road, Springs, TOYS},
+    suspension::{Joint, Road, Springs, TOYS, Turn},
+};
+
+// Size the switches for the actual tray. The browser garage also loads
+// the four-door visitors, whose bonnet and boot make six independent lids.
+const PANEL_SLOTS: usize = {
+    let mut largest = 0;
+    let mut k = 0;
+    while k < TOYS.len() {
+        let parts = TOYS[k].joints;
+        let mut n = 0;
+        while n < parts.len() && parts[n].ratio == 0. {
+            n += 1;
+        }
+        if n > largest {
+            largest = n;
+        }
+        k += 1;
+    }
+    largest
 };
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -27,9 +46,9 @@ pub struct Bench {
     pub running: bool,
     pub held: f32,
     pub selected: usize,
-    pub latches: [bool; 5],
+    pub latches: [bool; PANEL_SLOTS],
     // Normalised stroke before easing. Reversing never jumps to an endpoint.
-    pub stroke: [f32; 5],
+    pub stroke: [f32; PANEL_SLOTS],
     pub spindle: f64,
 }
 impl Bench {
@@ -49,8 +68,8 @@ impl Bench {
         self.held = 0.;
         self.spindle = 0.;
         self.selected = 0;
-        self.latches = [false; 5];
-        self.stroke = [0.; 5];
+        self.latches.fill(false);
+        self.stroke.fill(0.);
     }
     pub fn panel_count(toy: usize) -> usize {
         TOYS[toy]
@@ -62,6 +81,16 @@ impl Bench {
     pub fn open_amount(&self, i: usize) -> f32 {
         let t = self.stroke[i];
         t * t * (3. - 2. * t)
+    }
+    pub fn turn_angle(&self, j: usize, joint: &Joint, turn: &Turn) -> f32 {
+        if joint.ratio != 0. {
+            return (self.spindle * joint.ratio as f64).rem_euclid(std::f64::consts::TAU) as f32;
+        }
+        let mut t = ((self.open_amount(j) - turn.start) / (turn.end - turn.start)).clamp(0., 1.);
+        if joint.turns.len() > 1 {
+            t = t * t * (3. - 2. * t);
+        }
+        turn.travel * t
     }
     pub fn opening(&self) -> f32 {
         self.stroke.iter().copied().fold(0., f32::max)
@@ -156,6 +185,7 @@ impl Bench {
                 lights: self.lights,
                 braking: if before > self.speed { 0.95 } else { 0. },
                 lateral_accel: -rack * 5.2,
+                tuning: crate::race::handling::dynamics().rig_scale(),
                 ..Road::default()
             },
             STEP,
