@@ -1,11 +1,11 @@
 [
   {
     "toy": "Skipper",
-    "poses": 5200,
+    "poses": 5388,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.15746668,
-      0.26296222
+      0.16366653,
+      0.26186976
     ],
     "failed": 0,
     "materials": {},
@@ -13,11 +13,11 @@
   },
   {
     "toy": "Scoops",
-    "poses": 5220,
+    "poses": 5508,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.1634952,
-      0.3744378
+      0.23453344,
+      0.46
     ],
     "failed": 0,
     "materials": {},
@@ -25,11 +25,11 @@
   },
   {
     "toy": "Orbit",
-    "poses": 4808,
+    "poses": 4988,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.18799078,
-      0.4150852
+      0.17315196,
+      0.28940156
     ],
     "failed": 0,
     "materials": {},
@@ -37,11 +37,11 @@
   },
   {
     "toy": "Chomp",
-    "poses": 5084,
+    "poses": 5276,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.22928172,
-      0.24080923
+      0.2805806,
+      0.26378122
     ],
     "failed": 0,
     "materials": {},
@@ -49,11 +49,11 @@
   },
   {
     "toy": "Cabbie",
-    "poses": 5084,
+    "poses": 5364,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.18846299,
-      0.26892444
+      0.12844877,
+      0.30337328
     ],
     "failed": 0,
     "materials": {},
@@ -61,11 +61,11 @@
   },
   {
     "toy": "Whistle",
-    "poses": 5056,
+    "poses": 5356,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.2122105,
-      0.2669221
+      0.20123908,
+      0.27446383
     ],
     "failed": 0,
     "materials": {},
@@ -73,77 +73,23 @@
   },
   {
     "toy": "Five Alarm",
-    "poses": 7770,
+    "poses": 7962,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.20198864,
+      0.24138749,
       0.46
     ],
-    "failed": 4,
-    "materials": {
-      "Polished nickel": 159
-    },
-    "examples": [
-      {
-        "case": 12,
-        "tick": 4884,
-        "wheel": 2,
-        "travel": -0.039875343,
-        "pitch": 0.18822396,
-        "roll": 0.33831114,
-        "rack": 0.40258807,
-        "materials": {
-          "Polished nickel": 39
-        },
-        "at": [
-          -0.5860000252723694,
-          0.31200000643730164,
-          1.4229999780654907
-        ]
-      },
-      {
-        "case": 12,
-        "tick": 4890,
-        "wheel": 2,
-        "travel": -0.021403074,
-        "pitch": 0.20198864,
-        "roll": 0.42892212,
-        "rack": 0.44225657,
-        "materials": {
-          "Polished nickel": 39
-        },
-        "at": [
-          -0.5860000252723694,
-          0.2919999957084656,
-          1.4290000200271606
-        ]
-      },
-      {
-        "case": 12,
-        "tick": 4891,
-        "wheel": 2,
-        "travel": -0.019035555,
-        "pitch": 0.20140211,
-        "roll": 0.4432166,
-        "rack": 0.4477919,
-        "materials": {
-          "Polished nickel": 41
-        },
-        "at": [
-          -0.5429999828338623,
-          0.31200000643730164,
-          1.4259999990463257
-        ]
-      }
-    ]
+    "failed": 0,
+    "materials": {},
+    "examples": []
   },
   {
     "toy": "Static",
-    "poses": 4948,
+    "poses": 5128,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.21001078,
-      0.22844057
+      0.16983245,
+      0.24162334
     ],
     "failed": 0,
     "materials": {},
@@ -151,11 +97,11 @@
   },
   {
     "toy": "Matchstick",
-    "poses": 4940,
+    "poses": 5216,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.16735968,
-      0.27574313
+      0.12144375,
+      0.20589589
     ],
     "failed": 0,
     "materials": {},
@@ -163,11 +109,11 @@
   },
   {
     "toy": "Kickflip",
-    "poses": 5148,
+    "poses": 5340,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.1835967,
-      0.25144765
+      0.17102195,
+      0.30049995
     ],
     "failed": 0,
     "materials": {},
@@ -175,10 +121,10 @@
   },
   {
     "toy": "Dodgem",
-    "poses": 5156,
+    "poses": 5532,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.25529695,
+      0.32008383,
       0.46
     ],
     "failed": 0,
@@ -187,11 +133,11 @@
   },
   {
     "toy": "Sunset",
-    "poses": 5172,
+    "poses": 5412,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.17599152,
-      0.35043615
+      0.18363418,
+      0.46
     ],
     "failed": 0,
     "materials": {},
@@ -199,11 +145,11 @@
   },
   {
     "toy": "Splinter",
-    "poses": 5016,
+    "poses": 5292,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.18235482,
-      0.31369182
+      0.118542865,
+      0.21748018
     ],
     "failed": 0,
     "materials": {},
@@ -211,11 +157,11 @@
   },
   {
     "toy": "Blue Streak",
-    "poses": 5076,
+    "poses": 5180,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.19920684,
-      0.24151166
+      0.14759736,
+      0.28698173
     ],
     "failed": 0,
     "materials": {},

@@ -1,11 +1,11 @@
 [
   {
     "toy": "Button",
-    "poses": 5660,
+    "poses": 5856,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.20618935,
-      0.28738904
+      0.19838771,
+      0.23998056
     ],
     "failed": 0,
     "materials": {},
@@ -13,11 +13,11 @@
   },
   {
     "toy": "Special Delivery",
-    "poses": 5716,
+    "poses": 6060,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.1848731,
-      0.23697108
+      0.17830586,
+      0.31443834
     ],
     "failed": 0,
     "materials": {},
@@ -25,11 +25,11 @@
   },
   {
     "toy": "Red Racer",
-    "poses": 5516,
+    "poses": 5628,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.17832227,
-      0.28112438
+      0.12813225,
+      0.23572935
     ],
     "failed": 0,
     "materials": {},
@@ -37,11 +37,11 @@
   },
   {
     "toy": "Grape Stomper",
-    "poses": 5652,
+    "poses": 5780,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.21421866,
-      0.23885687
+      0.1987736,
+      0.28978014
     ],
     "failed": 0,
     "materials": {},
@@ -49,11 +49,11 @@
   },
   {
     "toy": "Tangerine",
-    "poses": 5644,
+    "poses": 5800,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.17842732,
-      0.33352628
+      0.15577012,
+      0.25768197
     ],
     "failed": 0,
     "materials": {},
@@ -61,11 +61,11 @@
   },
   {
     "toy": "Top Dog",
-    "poses": 5592,
+    "poses": 5828,
     "detailed": true,
     "peak_pitch_and_roll": [
-      0.16753313,
-      0.25401202
+      0.13729353,
+      0.23992696
     ],
     "failed": 0,
     "materials": {},

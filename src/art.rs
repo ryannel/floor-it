@@ -1071,7 +1071,7 @@ pub mod r#moving {
         ::thrum::ModelAsset::new("moving/letters", [-2.475, 0.5005, -0.9375], [2.475, 2.4135, 0.9375]);
     /// moving/paw.
     pub const PAW: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("moving/paw", [-12.5174, -1.977, -2.2558], [4.2267, 2.7097, 3.2816]);
+        ::thrum::ModelAsset::new("moving/paw", [-12.3982, -1.977, -2.0918], [4.0612, 2.582, 3.134]);
     /// moving/pinklady.
     pub const PINKLADY: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/pinklady", [-0.96, -0.956, -0.9567], [1.046, 1.292, 0.9567]);
@@ -1164,16 +1164,16 @@ pub mod r#music {
 pub mod r#places {
     /// places/alarm.
     pub const ALARM: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/alarm", [-73.7536, -0.028, -136.9047], [17.5928, 37.8848, -85.5322]);
+        ::thrum::ModelAsset::new("places/alarm", [-76.6275, -0.0024, -136.9047], [25.9921, 38.3157, -85.5322]);
     /// places/arcade.
     pub const ARCADE: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/arcade", [157.618, -0.0062, -146.5117], [258.1383, 45.838, -28.869]);
     /// places/bedroom.
     pub const BEDROOM: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/bedroom", [-269.6745, -37.4011, -315.9466], [424.5101, 146.572, 302.6745]);
+        ::thrum::ModelAsset::new("places/bedroom", [-313.6046, -70.0552, -393.6462], [293.4238, 143.002, 344.9396]);
     /// places/fort.
     pub const FORT: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/fort", [33.9309, -0.193, -72.6237], [132.0623, 48.6018, 14.8827]);
+        ::thrum::ModelAsset::new("places/fort", [30.4323, -0.193, -70.9404], [135.9471, 53.1014, 14.7978]);
     /// places/kitchen.
     pub const KITCHEN: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/kitchen", [-229.6745, -37.4011, -313.9466], [393.4786, 134.524, 293.6745]);
@@ -1182,13 +1182,13 @@ pub mod r#places {
         ::thrum::ModelAsset::new("places/lawn", [-125.0, -3.0009, -290.0], [385.0, 104.9161, 205.0]);
     /// places/marmalade.
     pub const MARMALADE: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/marmalade", [74.3559, -1.216, -62.6289], [124.6153, 15.6484, -37.9589]);
+        ::thrum::ModelAsset::new("places/marmalade", [74.5584, -1.216, -62.629], [124.3854, 15.4784, -38.2097]);
     /// places/mixtape.
     pub const MIXTAPE: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/mixtape", [171.68, 0.0, -29.4576], [239.9201, 35.3623, 91.3199]);
+        ::thrum::ModelAsset::new("places/mixtape", [171.68, 0.0, -29.4576], [239.9201, 20.88, 91.3199]);
     /// places/moon.
     pub const MOON: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/moon", [42.47, -0.3466, -40.095], [151.1542, 21.04, 3.9757]);
+        ::thrum::ModelAsset::new("places/moon", [44.5517, -0.3466, -40.3485], [151.1542, 21.04, 3.9757]);
     /// places/shortcut.
     pub const SHORTCUT: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/shortcut", [0.1205, -0.294, 23.8055], [43.4464, 1.9086, 47.3759]);
@@ -1200,13 +1200,13 @@ pub mod r#places {
         ::thrum::ModelAsset::new("places/station", [85.2825, -0.26, -4.2957], [126.258, 10.265, 45.3392]);
     /// places/teddy.
     pub const TEDDY: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/teddy", [7.1851, -0.8628, -52.9179], [27.236, 23.6204, -33.7347]);
+        ::thrum::ModelAsset::new("places/teddy", [7.5741, -0.0545, -52.5429], [26.4451, 24.9685, -33.5944]);
     /// places/town.
     pub const TOWN: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/town", [80.9178, -0.1085, 45.6082], [156.41, 26.701, 83.1218]);
     /// places/tray.
     pub const TRAY: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/tray", [-28.1102, -0.42, -27.0266], [28.1102, 0.9108, 27.0266]);
+        ::thrum::ModelAsset::new("places/tray", [-28.1102, -0.42, -27.0266], [28.1102, 0.9146, 27.0266]);
     /// places/tub.
     pub const TUB: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/tub", [-256.6745, -37.4011, -316.9466], [268.7793, 131.512, 343.6745]);
