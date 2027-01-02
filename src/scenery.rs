@@ -12,7 +12,7 @@ const BOARD: u32 = 1;
 const LIP: u32 = 2;
 const CUT: u32 = 3;
 
-fn map(w: &Track) -> &'static Barriers {
+pub(super) fn map(w: &Track) -> &'static Barriers {
     static DATA: [OnceLock<Barriers>; 3] = [const { OnceLock::new() }; 3];
     let blob: &[u8] = [
         include_bytes!("bedroom.edges").as_slice(),
@@ -101,6 +101,7 @@ pub struct Contact {
     pub reversals: u32,
     pub resets: u32,
     pub recent: f32,
+    pub trouble: f32,
     pub side: f32,
     pub tangent: f32,
     pub normal: f32,
@@ -120,6 +121,16 @@ impl Driver {
             (c.recent - STEP).max(0.)
         };
         c.moved |= self.speed > 2. || self.rubbing;
+        // A slide or a quick scuff should leave the next route cue alone.
+        // Offer a way out after a sustained wrong heading or a stuck nose.
+        let stuck = self.speed < 1.7
+            && (c.recent > 0. || c.trouble > 0.)
+            && (self.yaw.abs() > 0.54 || c.recent > 0. || self.x.abs() > 5.45);
+        c.trouble = if (stuck || self.yaw.abs() > 1.86) && c.back == 0. {
+            (c.trouble + STEP).min(3.)
+        } else {
+            0.
+        };
         let select = c.moved && !c.braking && self.speed < 0.55;
         c.braking = brake >= 0.26;
         if gas < 0.05

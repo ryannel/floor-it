@@ -6,6 +6,9 @@ use crate::{suspension::Road, track::Track};
 use glam::{Vec2 as V, Vec3};
 use thrum::ride::{Footprint, PlanarMotion};
 
+#[path = "pencils.rs"]
+pub mod pencils;
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rub {
     pub count: u32,
@@ -242,6 +245,7 @@ impl Race {
             (i < n && self.players[i].finish.is_none())
                 .then(|| Form::of(&self.players[i], self.kit[i], w))
         });
+        self.pencils.interact(w, &mut forms[..n], &mut self.players);
         // A row of three in a squeeze needs the reaction from both sides.
         // Refresh poses after each push. Only the first pass has restitution.
         for pass in 0..if n > 2 { 4 } else { 1 } {

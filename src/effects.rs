@@ -592,6 +592,30 @@ fn hot_metal(g: &mut Canvas, marks: &crate::marks::Marks) {
     }
 }
 
+fn pencil_shadows(g: &mut Canvas, r: &Race) {
+    let dark = v(0.014, 0.006, 0.003);
+    for (p, [_, _, _, length]) in r.pencils.0.iter().zip(bodies::pencils::PENCILS) {
+        let base = v(p.centre.x, 0., p.centre.y);
+        if base.distance_squared(g.eye) > 49. * 49. {
+            continue;
+        }
+        let (s, c) = p.angle.sin_cos();
+        let axis = v(s, 0., c);
+        let across = v(c, 0., -s);
+        let along = axis * (0.5 * length + 1.08) + V::Y * (0.5 * (p.ground[2] - p.ground[0]));
+        let centre = base + V::Y * (p.height() - 0.722);
+        spot(
+            g,
+            centre + v(0.19, 0., 0.28),
+            across * 1.71,
+            along * 1.63,
+            dark,
+            0.56,
+        );
+        puff(g, centre, across * 0.851, along * 1.17, dark, 0.80, 15);
+    }
+}
+
 pub fn draw(
     g: &mut Canvas,
     r: &Race,
@@ -609,6 +633,9 @@ pub fn draw(
             kitten(g, r);
         }
         if w.id < 3 {
+            if w.id == 0 {
+                pencil_shadows(g, r);
+            }
             tread::tracks(g, traces, r.elapsed);
             hot_metal(g, traces);
         }

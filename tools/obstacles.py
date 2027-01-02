@@ -88,7 +88,8 @@ def make(w):
     tree = cKDTree(centre[:, ::2])
     offset = w.forks(s)
     # Extrude neither the lane nor the tape. Keep the actual ends of objects
-    # such as pencils and blocks. The bedroom includes the far skirting
+    # such as blocks or cases. Loose pencils have their own moving shapes.
+    # The bedroom includes the far skirting
     # boards too. There is real drivable floor all the way to those walls.
     raw = []
     for name in SCENES[w.k]:

@@ -429,6 +429,14 @@ pub mod r#course {
     pub const TRAINBELL: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/trainbell");
     /// course/whistle.
     pub const WHISTLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/whistle");
+    /// course/woodedge.
+    pub const WOODEDGE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/woodedge");
+    /// course/woodend.
+    pub const WOODEND: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/woodend");
+    /// course/woodroll.
+    pub const WOODROLL: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/woodroll");
+    /// course/woodtap.
+    pub const WOODTAP: ::thrum::SoundAsset = ::thrum::SoundAsset::new("course/woodtap");
 }
 /// Assets in flight.
 pub mod r#flight {
@@ -1007,6 +1015,45 @@ pub mod r#moving {
     /// moving/handwheel.
     pub const HANDWHEEL: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/handwheel", [-1.1247, -1.1247, -0.135], [1.1247, 1.1315, 0.149]);
+    /// moving/leada.
+    pub const LEADA: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leada", [-0.8138, -0.788, -8.073], [0.8138, 0.788, 7.233]);
+    /// moving/leadb.
+    pub const LEADB: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadb", [-0.8138, -0.788, -10.573], [0.8138, 0.788, 9.733]);
+    /// moving/leadc.
+    pub const LEADC: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadc", [-0.8138, -0.788, -6.073], [0.8138, 0.788, 5.233]);
+    /// moving/leadd.
+    pub const LEADD: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadd", [-0.8138, -0.788, -6.573], [0.8138, 0.788, 5.733]);
+    /// moving/leade.
+    pub const LEADE: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leade", [-0.8138, -0.788, -5.573], [0.8138, 0.788, 4.733]);
+    /// moving/leadf.
+    pub const LEADF: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadf", [-0.8138, -0.788, -6.073], [0.8138, 0.788, 5.233]);
+    /// moving/leadg.
+    pub const LEADG: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadg", [-0.8138, -0.788, -6.073], [0.8138, 0.788, 5.233]);
+    /// moving/leadh.
+    pub const LEADH: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadh", [-0.8138, -0.788, -7.073], [0.8138, 0.788, 6.233]);
+    /// moving/leadi.
+    pub const LEADI: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadi", [-0.8138, -0.788, -7.073], [0.8138, 0.788, 6.233]);
+    /// moving/leadj.
+    pub const LEADJ: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadj", [-0.8138, -0.788, -8.573], [0.8138, 0.788, 7.733]);
+    /// moving/leadk.
+    pub const LEADK: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadk", [-0.8138, -0.788, -8.073], [0.8138, 0.788, 7.233]);
+    /// moving/leadl.
+    pub const LEADL: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadl", [-0.8138, -0.788, -7.573], [0.8138, 0.788, 6.733]);
+    /// moving/leadm.
+    pub const LEADM: ::thrum::ModelAsset =
+        ::thrum::ModelAsset::new("moving/leadm", [-0.8138, -0.788, -7.4685], [0.8138, 0.788, 6.6285]);
     /// moving/letters.
     pub const LETTERS: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("moving/letters", [-2.475, 0.5005, -0.9375], [2.475, 2.4135, 0.9375]);
@@ -1126,7 +1173,7 @@ pub mod r#places {
         ::thrum::ModelAsset::new("places/marmalade", [74.3559, -1.216, -62.6289], [124.6153, 15.6484, -37.9589]);
     /// places/mixtape.
     pub const MIXTAPE: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/mixtape", [171.68, -0.0024, -29.4576], [239.9201, 35.3623, 91.3199]);
+        ::thrum::ModelAsset::new("places/mixtape", [171.68, 0.0, -29.4576], [239.9201, 35.3623, 91.3199]);
     /// places/moon.
     pub const MOON: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/moon", [42.47, -0.3466, -40.095], [151.1542, 21.04, 3.9757]);

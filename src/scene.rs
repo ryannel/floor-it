@@ -131,7 +131,7 @@ impl Sight {
         }
     }
 
-    fn amount(self, pose: Pose, half: V) -> f32 {
+    fn amount(self, pose: Pose, half: V, clearance: f32) -> f32 {
         if self.eye == self.to {
             return 1.;
         }
@@ -158,12 +158,18 @@ impl Sight {
             }
         }
         let d = gap((hi + lo) * 0.5).min(gap(t)).sqrt();
-        smooth((d - 0.155) / 1.31)
+        smooth((d - 0.155) / clearance)
     }
 }
-fn clear_lens(model: &mut thrum::ShownModel, pose: Pose, half: V, lines: &[Sight; 2]) {
+fn clear_lens(
+    model: &mut thrum::ShownModel,
+    pose: Pose,
+    half: V,
+    lines: &[Sight; 2],
+    clearance: f32,
+) {
     for (i, sight) in lines.iter().enumerate() {
-        let amount = sight.amount(pose, half);
+        let amount = sight.amount(pose, half, clearance);
         if amount < 1. {
             let ok = model.pane_coverage(i, amount);
             debug_assert!(ok);
@@ -227,6 +233,25 @@ pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown
                 Pose { at, q, size: 1. }.apply(&mut b, V::ONE);
             }
             _ if tray || r.stage == Phase::Bench => b.hide(),
+            870..883 if r.course == 0 => {
+                let stick = r.pencils.0[id - 870];
+                let size = crate::race::bodies::pencils::PENCILS[id - 870][3];
+                let p = Pose {
+                    at: v(stick.centre.x, stick.height(), stick.centre.y),
+                    q: Q::from_rotation_y(stick.angle)
+                        * Q::from_rotation_x(stick.pitch(size))
+                        * Q::from_rotation_z(stick.roll),
+                    size: 1.,
+                };
+                clear_lens(
+                    &mut b,
+                    p,
+                    v(0.734, 0.734, size * 0.5 + 1.66),
+                    &s.sight,
+                    0.52,
+                );
+                p.apply(&mut b, V::ONE);
+            }
             860..866 if r.course == 0 => {
                 let base = r.track().frame(0., 0.);
                 let e = r.letters.0[id - 860];
@@ -235,7 +260,7 @@ pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown
                     q: Q::from_rotation_y(base.yaw()) * e.q,
                     size: 1.,
                 };
-                clear_lens(&mut b, piece, V::splat(1.527), &s.sight);
+                clear_lens(&mut b, piece, V::splat(1.527), &s.sight, 1.31);
                 piece.apply(&mut b, V::ONE);
             }
             760..800 if r.course == 0 && !tray && r.stage != Phase::Bench => {
@@ -250,7 +275,7 @@ pub fn dress(s: Screen<Session>, items: Query<(Entity, &Item)>, mut shown: Shown
                     at: card.p(V::Y * 3.65),
                     ..card
                 };
-                clear_lens(&mut b, head, v(1.72, 1.82, 0.058), &s.sight);
+                clear_lens(&mut b, head, v(1.72, 1.82, 0.058), &s.sight, 1.31);
                 card.apply(&mut b, V::ONE);
             }
             700..=723 if r.course == 3 + (id - 700) / 12 => {

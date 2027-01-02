@@ -214,6 +214,10 @@ def continuous(bank):
 
 def touches(bank):
     for key, n, a, b, rate, phrase in [
+        ("woodtap", "pencil", 0.028, 0.816, 1.08, "Hex pencil flicked sideways"),
+        ("woodend", "pencil", 2.18, 3.389, 0.89, "Eraser-end knock"),
+        ("woodroll", "pencil", 4.81, 6.977, 1.18, "Pencil tumbling to a stop"),
+        ("woodedge", "pencil", 7.967, 9.37, 0.925, "Lacquered edges clacking"),
         ("away", "boards", 0.079, 0.368, 1.19, "Finger on the tray"),
         ("set", "boards", 2.246, 2.957, 1.196, "Toy set down"),
         ("pack", "boards", 4.46, 5.288, 1.329, "Box lid"),

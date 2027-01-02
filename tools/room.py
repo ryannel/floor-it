@@ -185,13 +185,8 @@ def fort(a):
         a.join(b,(x0,0.,-58.),rot_y(pi*.5))
     # The diorama occupies the space between the posts.
 def props(a,w):
-    # Side rails made of pencils and crayons
-    for i,(s,side,l) in enumerate([(6.,-1,11.),(23.,1,16.),(59.,1,7.),(146.,-1,8.),(204.,-1,6.),(302.,1,7.),(312.,-1,7.),(445.,1,9.),(631.,1,9.),(660.,-1,12.),(834.,-1,11.),(972.,1,10.)]):
-        # A pair of wide runouts at the launch. Leave two truck widths
-        # between the rail and a pencil even when a toy skates off the lip.
-        space=15.8 if i<2 else 11.6
-        q=w.frame(s,side*space)
-        part(a,pencil,w.point(s,side*space,.731),rot_y(pi)@q,.752,l,i+1)
+    from stationery import box
+    box(w)
     for i,(x,z) in enumerate([(-28.,-13.),(-66.,-37.),(45.,-104.),(118.,-110.),(100.,-47.),(111.,84.),(140.,88.),(2.,76.),(-20.,35.)]):
         stack(a,x,z,9.+sin(i)*5.,13.,18.,4+i%3,86+i)
     for i,(x,z) in enumerate([(21.,-4.),(19.,-13.),(26.,-8.),(13.,-46.),(16.,-46.),(11.,-50.),(8.,-64.),(16.,-61.),(32.,-102.),(41.,32.),(51.,29.),(60.,27.),(142.,-6.),(124.,-41.),(114.,-49.),(154.,-5.)]):

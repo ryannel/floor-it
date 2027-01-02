@@ -187,6 +187,50 @@
     "join_step": 0.495
   },
   {
+    "asset": "course/woodtap.wav",
+    "purpose": "Hex pencil flicked sideways",
+    "from": "pencil",
+    "loop": false,
+    "duration": 0.4076,
+    "peak_db": -1.07,
+    "k_db": -21.31,
+    "sha256": "7372d9a04b944e9f367263a69232a04dbd4cb54a1f840b3fe578585932e70134",
+    "onset_ms": 4.0
+  },
+  {
+    "asset": "course/woodend.wav",
+    "purpose": "Eraser-end knock",
+    "from": "pencil",
+    "loop": false,
+    "duration": 0.4765,
+    "peak_db": -1.07,
+    "k_db": -21.3,
+    "sha256": "96ed4935592437f92eb368d08e48d08350f0d048940c7bc6a33177ffdf961f60",
+    "onset_ms": 0.38
+  },
+  {
+    "asset": "course/woodroll.wav",
+    "purpose": "Pencil tumbling to a stop",
+    "from": "pencil",
+    "loop": false,
+    "duration": 1.00863,
+    "peak_db": -1.07,
+    "k_db": -22.53,
+    "sha256": "84c4a4b00b6ad23da07b54e846d64ceec7e62ba565963268e16f95be608de89c",
+    "onset_ms": 0.75
+  },
+  {
+    "asset": "course/woodedge.wav",
+    "purpose": "Lacquered edges clacking",
+    "from": "pencil",
+    "loop": false,
+    "duration": 0.35975,
+    "peak_db": -1.07,
+    "k_db": -20.96,
+    "sha256": "7478dd65f5a6a2637c8aa86ee86135561153fdd1abd0401447d07de9fd32287c",
+    "onset_ms": 0.46
+  },
+  {
     "asset": "course/away.wav",
     "purpose": "Finger on the tray",
     "from": "boards",

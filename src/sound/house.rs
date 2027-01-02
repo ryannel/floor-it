@@ -29,11 +29,63 @@ pub(super) fn stereo(r: &Race) -> (SoundAsset, f32) {
     (a, g * level)
 }
 
+// One sound per physical event. Close scrapes belong to the side that
+// heard the hit, even if both players are looking at the same pencil.
+fn pencils(audio: &mut Audio, r: &Race, prior: &Race) {
+    for (&e, &was) in r.pencils.0.iter().zip(&prior.pencils.0) {
+        let first = e.hits > was.hits;
+        let rolling = e.rolls >= 3 && was.rolls < 3;
+        if !(first || rolling) {
+            continue;
+        }
+        let mut hear = 0.;
+        let mut ear = 0.;
+        let mut amount = 0.;
+        for i in 0..r.humans() {
+            let p = &r.players[i];
+            let f = p.frame(r.track());
+            let dx = e.centre.x - f.at.x;
+            let dz = e.centre.y - f.at.z;
+            let near = 1. - smooth((dx.hypot(dz) - 3.) / 24.);
+            if near <= 0. {
+                continue;
+            }
+            let pan = (dx * f.right.x + dz * f.right.z).clamp(-8., 8.) * 0.093;
+            let weight = near * if i == e.hit_by { 1.5 } else { 1. };
+            ear += weight * (position(r, i) + pan);
+            amount += weight;
+            hear = f32::max(hear, near);
+        }
+        if amount <= 0. {
+            continue;
+        }
+        let (clip, level, rate) = if first {
+            (
+                if e.eraser {
+                    WOODEND
+                } else if e.energy > 0.66 {
+                    WOODEDGE
+                } else {
+                    WOODTAP
+                },
+                0.238 + 0.38 * e.energy,
+                0.84 + 0.186 * e.energy,
+            )
+        } else {
+            (WOODROLL, 0.131 + 0.26 * e.energy, 0.766 + 0.38 * e.energy)
+        };
+        one(audio, clip, ear / amount, hear * level, rate);
+    }
+}
+
 pub(super) fn shared(audio: &mut Audio, r: &Race, prior: &Race) {
     let entered = r.stage != prior.stage;
     let ui = |audio: &mut Audio, clip, g, p| {
         audio.play(clip).volume(g).pitch(p);
     };
+    if r.course == 0 && r.stage == Phase::Run && !entered && !r.flagged() {
+        pencils(audio, r, prior);
+    }
     if r.flagged() {
         if prior.flag_time == 0. {
             ui(audio, ROAR, 0.538, 1.);

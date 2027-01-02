@@ -1,0 +1,30 @@
+{
+  "pencil": {
+    "seconds": 10,
+    "caption": {
+      "description": "Pristine dry stereo close-up studio Foley recording, real wooden pencils knocked about on a polished hardwood bedroom floor. A collection of isolated crisp small collision sounds, with clean quiet space between takes. Bring out the warm woody hollow clatter of a thick hexagonal wooden drawing pencil, satisfying sharp wood ticks and small gritty ratcheting as the edges skip on smooth wood. No ambience, no music and no voices."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2.1,
+        "description": "A brisk wooden clack of one pencil knocked sideways, immediately bounces twice with light high ticks and settles. Short silence."
+      },
+      {
+        "start": 2.1,
+        "end": 4.6,
+        "description": "A second much louder knock on the blunt end of the pencil, short dry squeaky scrape of the rubber eraser skidding over varnished wood. Pause."
+      },
+      {
+        "start": 4.6,
+        "end": 7.8,
+        "description": "Fast rough rolling of one long hexagonal pencil, rattling in a rapid series of individual wood ticks on parquet, steadily slowing to a stop. A breath of silence."
+      },
+      {
+        "start": 7.8,
+        "end": 10,
+        "description": "Two wooden pencils collide with a pair of dry bright clacks and a short clatter. Silence."
+      }
+    ]
+  }
+}

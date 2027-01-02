@@ -1408,13 +1408,23 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
         Some("Finished!")
     } else if p.contact.back > 0. {
         Some("Reverse")
-    } else if w.id < 3 && (p.yaw.abs() > 1.86 || (p.speed < 1.7 && p.contact.recent > 0.)) {
+    } else if w.id < 3 && p.contact.trouble > 1.58 {
         Some(if pad {
             "LB  Reset"
         } else if i == 0 {
             "T  Reset"
         } else {
             "K  Reset"
+        })
+    } else if w.id < 3 && p.contact.trouble > 0.56 {
+        Some(if p.yaw.abs() > 1.86 {
+            "Turn back"
+        } else if pad {
+            "Steer + RT"
+        } else if i == 0 {
+            "Steer + W"
+        } else {
+            "Steer + Up"
         })
     } else if p.speed < 0.64 && r.elapsed > 0.87 && r.prev[i].gas < 0.08 && r.prev[i].brake < 0.1 {
         Some(if pad {

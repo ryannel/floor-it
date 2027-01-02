@@ -413,6 +413,7 @@ pub struct Race {
     pub paw_lap: i32,
     pub returning: bool,
     pub letters: letters::Letters,
+    pub pencils: bodies::pencils::Pencils,
     pub cards: [cards::Card; cards::FOLDS.len()],
     pub deflected: [f32; playthings::COUNT],
     pub bridge_clock: f32,
@@ -460,6 +461,7 @@ impl Default for Race {
             paw_lap: -1,
             returning: false,
             letters: Default::default(),
+            pencils: Default::default(),
             cards: [cards::Card::default(); cards::FOLDS.len()],
             deflected: [-9.; playthings::COUNT],
             bridge_clock: -1.,
@@ -681,6 +683,7 @@ impl Race {
         self.deflected.fill(-9.);
         self.cards.fill(cards::Card::default());
         self.letters = Default::default();
+        self.pencils = Default::default();
         self.bridge_clock = -1.;
         self.bridge_lap = -1;
         self.stage = Phase::Grid;

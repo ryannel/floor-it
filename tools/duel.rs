@@ -212,13 +212,14 @@ fn main() {
     // controls. "cruise" leaves the boost trigger alone for the entire race.
     let audio = mode.as_deref() == Some("audio");
     let cruise = mode.as_deref() == Some("cruise");
-    let pair_test = audio || cruise || mode.as_deref() == Some("press");
+    let pencil = mode.as_deref() == Some("pencil");
+    let pair_test = audio || cruise || pencil || mode.as_deref() == Some("press");
     let pair: [usize; 2] = std::array::from_fn(|i| {
         if pair_test {
             std::env::args()
                 .nth(4 + i)
                 .and_then(|v| v.parse().ok())
-                .unwrap_or(i)
+                .unwrap_or(if pencil { i + 4 } else { i })
         } else {
             i
         }
@@ -258,6 +259,16 @@ fn main() {
                     } else {
                         (375..381).contains(&f)
                     };
+                }
+            }
+            // Deliberately miss the turn at the space quilt. The second
+            // toy takes the wide line towards the green pencil, then the
+            // usual feedback driver tries to save it before the train.
+            if pencil && i == 1 && r.stage == Phase::Run {
+                let p = r.players[i];
+                if (599.0..623.0).contains(&p.d) {
+                    let thumb = drivers::aim_stick(&p, r.kit[i], r.track(), 15., 0.93);
+                    a.x = (thumb * 10.).round() * 0.1;
                 }
             }
             if cruise && matches!(r.stage, Phase::Grid | Phase::Run) {
@@ -318,6 +329,14 @@ fn main() {
             }
         }
         mic.frame(f, &r);
+        if pencil && (594.0..671.0).contains(&r.players[1].d) {
+            let item = r.pencils.0[8];
+            let p = r.players[1];
+            println!(
+                "pencil {f} at {:.1}, speed {:.2}, hit {}, roll {:.2}, angle {:.2}",
+                p.d, p.speed, item.hits, item.roll, item.angle
+            );
+        }
         if r.stage == Phase::Run {
             for i in 0..2 {
                 let p = r.players[i];

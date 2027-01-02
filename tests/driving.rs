@@ -695,3 +695,50 @@ fn each_look_stays_with_its_own_toy_in_a_slide_boost_and_recovery() {
         assert!(r.players[0].drift.caught >= 1 && r.players[1].launches >= 1);
     }
 }
+#[test]
+fn toy_can_shove_the_point_eraser_and_side_without_a_stop_or_reset() {
+    use glam::Vec2;
+    use std::f32::consts::FRAC_PI_2;
+    let base = solo(Kit::new(0), 47., 0., 24.);
+    for toy in 0..6 {
+        let k = Kit::new(toy);
+        for (pose, extra) in [(0., 7.), (2. * FRAC_PI_2, 7.), (FRAC_PI_2, 0.)] {
+            let mut r = base;
+            let w = r.track();
+            r.kit[0] = k;
+            r.players[0].repose(w, k);
+            let f = r.players[0].frame(w);
+            let at = f.at + f.forward * (extra + 4.) + f.right * 0.18;
+            let origin = Vec2::new(at.x, at.z);
+            let stick = &mut r.pencils.0[8];
+            stick.centre = origin;
+            stick.angle = f.yaw() + pose;
+            let mut min = 24.0_f32;
+            for _ in 0..48 {
+                let p = tick(&mut r, 0., 0., false);
+                min = min.min(p.speed);
+                // The axle cannot pass through the cabin. This catches
+                // correcting the pencil along the impulse on the car.
+                let e = r.pencils.0[8];
+                let axis = Vec2::new(e.angle.sin(), e.angle.cos());
+                let car = p.frame(w).at;
+                let local = Vec2::new(car.x, car.z) - e.centre;
+                let at = axis * local.dot(axis).clamp(-6.07, 6.07);
+                assert!(local.distance(at) > 1.1, "toy {toy}, angle {pose}: {e:?}");
+            }
+            let e = r.pencils.0[8];
+            assert!(e.hits >= 1, "missed toy {toy}, angle {pose}");
+            assert!(origin.distance(e.centre) > 1.45, "moved {:?}", e);
+            assert!(min > 18.8, "toy {toy}, angle {pose}, speed {min}");
+            assert_eq!(r.players[0].contact.resets, 0);
+            assert_eq!(r.players[0].contact.reversals, 0);
+            if pose == FRAC_PI_2 {
+                assert!(e.rolls >= 2, "{toy} {e:?}");
+            }
+            assert_eq!(r.pencils.0[2].hits, 0);
+            r.start(true);
+            assert_eq!(r.pencils.0[8].hits, 0);
+            assert_ne!(r.pencils.0[8].centre, origin);
+        }
+    }
+}

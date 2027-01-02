@@ -171,6 +171,17 @@ fn init(mut e: Entities) {
     {
         e.spawn((Transform3d::ORIGIN, Model::new(m), Item(860 + i as u32)));
     }
+    use crate::art::moving::{
+        LEADA, LEADB, LEADC, LEADD, LEADE, LEADF, LEADG, LEADH, LEADI, LEADJ, LEADK, LEADL, LEADM,
+    };
+    for (j, m) in [
+        LEADA, LEADB, LEADC, LEADD, LEADE, LEADF, LEADG, LEADH, LEADI, LEADJ, LEADK, LEADL, LEADM,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        e.spawn((Transform3d::ORIGIN, Model::new(m), Item(870 + j as u32)));
+    }
     use crate::art::moving::{FOLDLEFT, FOLDRIGHT};
     for (i, [_, _, _, turn, _]) in folds::FOLDS.into_iter().enumerate() {
         let card = if turn > 0. { FOLDRIGHT } else { FOLDLEFT };

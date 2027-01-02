@@ -597,7 +597,7 @@ def mixtape(a, w):
         [(179.0, 43.0), (193.0, 84.0), (206.0, 77.0), (228.0, 72.0)]
     ):
         floor_pose(a, disc, x, z, rot_x(-pi * 0.5) @ rot_y(i * 0.719))
-    # A pencil and forgotten plastic cases piled against the side of the bookcase.
+    # Plastic cases by the bookcase. The loose pencil comes from stationery.py.
     for i in range(4):
         part(
             a,
@@ -606,5 +606,4 @@ def mixtape(a, w):
             rot_x(-pi * 0.5) @ rot_y(-0.08 * i - 0.463),
             3 + i,
         )
-    part(a, pencil, (186.0, 0.84, 43.616), rot_y(-0.266), 0.81, 9.791, 3)
     part(a, flagline, (207.0, 0.0, 51.0), rot_y(0.581), 64.0, 0.0, 35.32, 6.24, 15)
