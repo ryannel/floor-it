@@ -3732,6 +3732,31 @@ index 1b7678ae..573e14cb 100644
                  ),
                  Flag::new("--all", "Tell of every play and every sound"),
                  FORMAT,
+diff --git a/crates/thrum-cli/src/listen/tests.rs b/crates/thrum-cli/src/listen/tests.rs
+index a97122b0..a98c3034 100644
+--- a/crates/thrum-cli/src/listen/tests.rs
++++ b/crates/thrum-cli/src/listen/tests.rs
+@@ -84,6 +84,7 @@ fn a_page_has_room_for_any_name_and_any_stretch() {
+     let fact = Fact {
+         kind: Kind::Loop,
+         name: format!("sounds/{}", "w".repeat(300)),
++        layer: None,
+         line: None,
+         on: None,
+         at: None,
+diff --git a/crates/thrum-cli/src/reach.rs b/crates/thrum-cli/src/reach.rs
+index cd79ecd8..5be4b314 100644
+--- a/crates/thrum-cli/src/reach.rs
++++ b/crates/thrum-cli/src/reach.rs
+@@ -469,7 +469,7 @@ pub(crate) fn brief() -> Value {
+ }
+ 
+ /// How a list of what is there is read.
+-const ASK: &str = "Give any words as `name`, such as split screen, for yes with what to use, or no with what there is instead.";
++const ASK: &str = "Pass `name` (e.g. split screen) to find support, usage or alternatives.";
+ 
+ fn missing() -> Vec<&'static str> {
+     let missing = wants().iter().filter(|want| !want.built());
 diff --git a/crates/thrum-cli/src/reach/tests.rs b/crates/thrum-cli/src/reach/tests.rs
 index f1687670..76c772b7 100644
 --- a/crates/thrum-cli/src/reach/tests.rs
@@ -12994,6 +13019,27 @@ index a6b6ce5e..84d9c530 100644
 +    assert_eq!(play_for(&mut game, 1).started, 2);
 +    assert_eq!(game.screen().unheard()[0].why, Unheard::OutOfRange);
 +    Ok(())
++}
+diff --git a/crates/thrum-hearing/src/level.rs b/crates/thrum-hearing/src/level.rs
+new file mode 100644
+index 00000000..f30dea97
+--- /dev/null
++++ b/crates/thrum-hearing/src/level.rs
+@@ -0,0 +1,15 @@
++//! The sampling rate and scale shared by the recorder, meters and reports.
++
++/// Frames a second, as every mix of Thrum has them.
++pub const RATE: u32 = 48_000;
++
++/// The level of silence in this crate's reports, in LUFS or decibels. The standard has none lower.
++pub const SILENCE: f32 = -70.0;
++
++/// Mean square to decibels, and no lower than [`SILENCE`] less 30.
++#[must_use]
++pub fn decibels(power: f64) -> f32 {
++    #[expect(clippy::cast_possible_truncation, reason = "a level in decibels")]
++    let level = (10.0 * power.max(1e-10).log10()) as f32;
++    level
 +}
 diff --git a/crates/thrum-hearing/src/lib.rs b/crates/thrum-hearing/src/lib.rs
 index 6948a51e..a4fed73d 100644
