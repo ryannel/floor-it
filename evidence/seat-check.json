@@ -2,15 +2,15 @@
   "driver": {
     "controlled": 2,
     "mean_rgb_difference": [
-      0.645257,
-      34.529135
+      0.007661,
+      42.193383
     ]
   },
   "behind": {
     "controlled": 1,
     "mean_rgb_difference": [
-      36.918258,
-      0.10391
+      55.861253,
+      0.015641
     ]
   }
 }

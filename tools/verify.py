@@ -209,6 +209,16 @@ def check_views():
     picture("cockpit-corner", 57, "tests/inside.json")
 
 
+def check_race():
+    # compile_tool places the executable at OUT / "duel". Give its replay
+    # a directory of its own so a fresh run and a repeated run both work.
+    race = OUT / "duel-run"
+    sp.run([compile_tool("duel", "tools/duel.rs"), race], check=True)
+    frames = json.loads((race / "plan.json").read_text())["frames"]
+    picture("results", frames, race / "pads.json", True)
+    print("Inspect", OUT / "results.png")
+
+
 if __name__ == "__main__":
     check_signature()
     sp.run([compile_tool("race-tests", "tests/racing.rs", "--test")], check=True)
@@ -259,8 +269,4 @@ if __name__ == "__main__":
     )
     print("Both pads acknowledged, unplug and reassignment traced. Screenshots in", OUT)
     if "--race" in sys.argv:
-        race = OUT / "duel"
-        sp.run([compile_tool("duel", "tools/duel.rs"), race], check=True)
-        frames = json.loads((race / "plan.json").read_text())["frames"]
-        picture("results", frames, race / "pads.json", True)
-        print("Inspect", OUT / "results.png")
+        check_race()
