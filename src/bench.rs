@@ -95,7 +95,7 @@ impl Bench {
             self.inside = !self.inside;
             self.glance = [0.; 2];
         }
-        if edge.lights || edge.solo {
+        if edge.lights || edge.north {
             self.lights = !self.lights;
         }
         if edge.rear {

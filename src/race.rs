@@ -81,7 +81,7 @@ pub const TALENT: [&str; 6] = [
     "Squeezes through gaps",
     "Rolls over trouble",
     "Fast on the straights",
-    "Holds speed through bends",
+    "Fast through bends",
 ];
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -97,7 +97,7 @@ pub struct Input {
     pub springs: bool,
     pub gear: bool,
     pub previous: bool,
-    pub solo: bool,
+    pub north: bool,
     pub pause: bool,
     pub lights: bool,
     pub inspect: bool,
@@ -123,7 +123,7 @@ impl Input {
                 *now = before;
             }
         }
-        self.solo |= old.solo;
+        self.north |= old.north;
         self.pause |= old.pause;
         if old.x.abs() > self.x.abs() {
             self.x = old.x;
@@ -150,7 +150,7 @@ impl Input {
             b: self.b && !old.b,
             setup: self.setup && !old.setup,
             springs: self.springs && !old.springs,
-            solo: self.solo && !old.solo,
+            north: self.north && !old.north,
             lights: self.lights && !old.lights,
             gear: self.gear && !old.gear,
             view: self.view && !old.view,
@@ -435,7 +435,7 @@ impl Default for Race {
             kit: std::array::from_fn(|i| Kit::new([0, 1, 3, 5].get(i).copied().unwrap_or(0))),
             saved_second: None,
             players: [Driver::default(); SLOTS],
-            cpu: false,
+            cpu: true,
             extras: true,
             field: STANDARD,
             pace: Pace::default(),
@@ -569,6 +569,15 @@ impl Race {
     pub fn cockpit(&self, view: usize) -> bool {
         self.seated(view) && (self.stage == Phase::Bench || self.course < 3)
     }
+    /// A pair for simulations which start on the grid. A live session always
+    /// opens the toy box with one player, regardless of attached devices.
+    #[allow(dead_code)] // Explicit starting grid for the race simulations in tools/.
+    pub fn two_players() -> Self {
+        Self {
+            cpu: false,
+            ..Self::default()
+        }
+    }
     pub fn humans(&self) -> usize {
         if self.cpu { 1 } else { 2 }
     }
@@ -601,7 +610,6 @@ impl Race {
         }
         self.onboard = [false; 2];
         self.stage = Phase::Box;
-        self.cpu = false;
         self.focus = 0.;
         for p in &mut self.players {
             p.say = 0.;
@@ -701,8 +709,26 @@ impl Race {
             self.clock += STEP;
             self.focus += STEP;
         }
-        let edge = [input[0].edge(self.prev[0]), input[1].edge(self.prev[1])];
+        let mut edge = [input[0].edge(self.prev[0]), input[1].edge(self.prev[1])];
         self.prev = input;
+        // A spare pad never moves somebody else's cursor, opens a garage,
+        // pauses play or acknowledges a finish. Only a deliberate tap can join.
+        if self.stage == Phase::Box
+            && !self.radio.open
+            && (edge[0].north
+                || self.cpu && edge[1].a
+                || !self.cpu && edge[1].b && !self.kit[1].ready)
+        {
+            self.cpu = !self.cpu;
+            for k in &mut self.kit[..2] {
+                k.ready = false;
+            }
+            self.focus = 0.;
+            return;
+        }
+        if self.cpu {
+            edge[1] = Input::default();
+        }
         if self.radio.open {
             self.radio.tick(edge);
             return;
@@ -743,15 +769,7 @@ impl Race {
                     self.focus = 0.;
                     return;
                 }
-                if edge[0].solo && !self.kit[1].ready {
-                    self.saved_second = Some(self.kit[1]);
-                    self.cpu = true;
-                    self.kit[0].ready = true;
-                    self.kit[1].ready = true;
-                    self.new_map();
-                    return;
-                }
-                for (i, key) in edge.into_iter().enumerate() {
+                for (i, key) in edge.into_iter().take(self.humans()).enumerate() {
                     decay(&mut self.players[i].say);
                     let p = &mut self.kit[i];
                     if key.b {
@@ -759,6 +777,9 @@ impl Race {
                         continue;
                     }
                     if p.ready {
+                        if key.a {
+                            p.ready = false;
+                        }
                         continue;
                     }
                     if key.x != 0. || key.y != 0. {
@@ -772,7 +793,10 @@ impl Race {
                         p.ready = true
                     }
                 }
-                if self.kit[0].ready && self.kit[1].ready {
+                if self.kit[..self.humans()].iter().all(|k| k.ready) {
+                    if self.cpu {
+                        self.saved_second = Some(self.kit[1]);
+                    }
                     self.new_map();
                 }
             }
@@ -847,7 +871,7 @@ impl Race {
                     if edge[i].view || edge[i].gear {
                         self.onboard[i] = !self.onboard[i];
                     }
-                    if edge[i].lights || edge[i].solo {
+                    if edge[i].lights || edge[i].north {
                         self.players[i].lights = !self.players[i].lights;
                     }
                 }

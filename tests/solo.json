@@ -3,12 +3,12 @@
   "rate": 30,
   "script": [
     {
-      "key": "Y",
+      "key": "Enter",
       "at": 0.23,
       "for": 0.1
     },
     {
-      "key": "F",
+      "key": "Enter",
       "at": 0.73,
       "for": 0.081
     },
@@ -18,7 +18,7 @@
       "for": 5.95
     },
     {
-      "key": "F",
+      "key": "Space",
       "at": 5.45,
       "for": 0.95
     }

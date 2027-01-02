@@ -11,6 +11,8 @@ mod buggy;
 #[path = "driving.rs"]
 mod drive_tests;
 mod horns;
+#[path = "../src/keyboard.rs"]
+mod keyboard;
 #[path = "listening.rs"]
 mod listening;
 #[path = "../src/marks.rs"]
@@ -33,7 +35,7 @@ fn go(w: usize, extras: bool) -> Race {
     let mut r = Race {
         course: w,
         extras,
-        ..Race::default()
+        ..Race::two_players()
     };
     r.start(true);
     for _ in 0..380 {
@@ -121,7 +123,7 @@ fn explicit_pedals_and_steering_finish_all_cars_and_tracks() {
 }
 #[test]
 fn two_people_pick_the_same_car_then_have_independent_glass_lights_and_wheels() {
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     let z = Input::default();
     r.tick([z, Input { x: -1., ..z }]);
     r.tick([z; 2]);
@@ -389,7 +391,7 @@ fn continuously_metered_boost_reserves_the_unused_part_and_resumes_on_hold() {
 fn hold_through_green_to_launch_and_lift_to_cancel() {
     let z = Input::default();
     let a = Input { a: true, ..z };
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     r.start(true);
     while !r.launch_window() {
         r.tick([z; 2]);
@@ -407,7 +409,7 @@ fn hold_through_green_to_launch_and_lift_to_cancel() {
 fn menu_confirm_is_consumed_and_partial_tanks_can_fire() {
     let z = Input::default();
     let a = Input { a: true, ..z };
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     r.start(true);
     for _ in 0..411 {
         r.tick([a; 2]);
@@ -435,7 +437,7 @@ fn recovery_prevents_a_single_impact_from_counting_twice() {
 #[test]
 fn the_rollers_drive_the_real_mechanisms_and_leave_the_other_choice_intact() {
     let z = Input::default();
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     let other = r.kit[1];
     once(&mut r, Input { inspect: true, ..z });
     assert_eq!(r.stage, Phase::Bench);
@@ -565,7 +567,7 @@ fn the_ruler_reopens_smoothly_for_a_late_starter_and_waits_for_a_stopped_car() {
 }
 #[test]
 fn all_five_cup_rounds_preserve_the_roster_and_score_once() {
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     let z = Input::default();
     let accept = Input { a: true, ..z };
     r.tick([accept; 2]);
@@ -831,7 +833,7 @@ fn each_player_can_choose_a_seat_without_moving_the_other_camera_or_car() {
 #[test]
 fn dimming_the_room_and_powering_the_lamps_are_independent() {
     let z = Input::default();
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     r.tick([z, Input { inspect: true, ..z }]);
     assert_eq!(r.bench.owner, 1);
     let dark = Input { rear: true, ..z };
@@ -1098,7 +1100,7 @@ fn the_cup_belongs_to_the_points_leader_and_tied_players_share_it() {
 #[test]
 fn the_same_car_races_identically_for_either_player() {
     let z = Input::default();
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     let button = Input { x: -1., ..z };
     // Menu and inspection controls cannot change the car's tuning.
     r.tick([
@@ -1142,11 +1144,13 @@ fn the_same_car_races_identically_for_either_player() {
 #[test]
 fn a_solo_guest_borrows_then_returns_player_twos_seat() {
     let z = Input::default();
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     r.tick([z, Input { x: 1., ..z }]);
     r.tick([z; 2]);
     let saved = r.kit[1];
-    once(&mut r, Input { solo: true, ..z });
+    once(&mut r, Input { north: true, ..z });
+    assert_eq!((r.stage, r.humans()), (Phase::Box, 1));
+    once(&mut r, Input { a: true, ..z });
     assert_eq!(r.stage, Phase::Map);
     once(&mut r, Input { a: true, ..z });
     assert_eq!(r.stage, Phase::Grid);
@@ -1155,7 +1159,9 @@ fn a_solo_guest_borrows_then_returns_player_twos_seat() {
     once(&mut r, Input { x: -1., ..z });
     once(&mut r, Input { a: true, ..z });
     assert_eq!(r.stage, Phase::Box);
-    assert!(!r.cpu);
+    assert_eq!(r.humans(), 1);
+    once(&mut r, Input { north: true, ..z });
+    assert_eq!(r.humans(), 2);
     assert_eq!(r.kit[1], saved);
 }
 #[test]

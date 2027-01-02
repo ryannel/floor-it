@@ -13,7 +13,7 @@ fn start(k: Kit) -> Race {
     let mut r = Race {
         course: 0,
         extras: false,
-        ..Default::default()
+        ..Race::two_players()
     };
     r.kit[0] = k;
     r.kit[1] = Kit::new(0);

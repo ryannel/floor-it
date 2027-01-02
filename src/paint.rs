@@ -8,7 +8,6 @@ pub const RED: C = V::new(1.28, 0.044, 0.009);
 pub const GOLD: C = V::new(1.5, 0.52, 0.012);
 pub const WHITE: C = V::new(1.35, 1.45, 1.6);
 pub const LIME: C = V::new(0.24, 1.18, 0.013);
-pub const TEAM: [C; 2] = [BLUE, RED];
 pub const DARK: C = V::new(0.024, 0.041, 0.078);
 pub fn noise(n: i32) -> f32 {
     let mut x = (n as u32).wrapping_mul(0x9e3779b9);
@@ -318,10 +317,6 @@ impl Canvas {
             }
             x += h * (l.width + 0.095);
         }
-    }
-    // The same type atlas works for road furniture in perspective.
-    pub fn center(&mut self, y: f32, h: f32, msg: &str, c: C) {
-        self.text(self.span * 0.5 - self.width(msg, h) / 2., y, h, msg, c, 0.);
     }
     pub fn right_text(&mut self, x: f32, y: f32, h: f32, msg: &str, c: C) {
         self.text(x - self.width(msg, h), y, h, msg, c, 0.);

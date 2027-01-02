@@ -29,6 +29,7 @@ class Run:
         self.time = 0
         self.add(0, 1)
         self.add(0, 2)
+        self.tap(1, 1, "NORTH", 1)
 
     def add(self, frame, pad, *buttons, **axes):
         self.events.append(

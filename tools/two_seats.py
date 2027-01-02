@@ -1,4 +1,4 @@
-"""Run one short start four ways through the shipping Mac input path.
+"""Run solo and shared starts through the shipping Mac input path.
 
 Record real frames instead of assuming a connection or a ready pulse means
 that someone could drive. Include an unplugged pad with a keyboard neighbour.
@@ -22,16 +22,18 @@ DRIVES = {
     # separate boost presses and a brake tap for each of the two cars.
     "right": ("D", "Right", "DPAD_RIGHT"),
     "left": ("A", "Left", "DPAD_LEFT"),
-    "ok": ("F", "Enter", "SOUTH"),
+    "add": ("Digit2", "Digit2", "NORTH"),
+    "ok": ("Space", "Enter", "SOUTH"),
     "drive": ("W", "Up", "RIGHT_TRIGGER"),
-    "burn": ("Space", "Enter", "SOUTH"),
-    "brake": ("Shift", "M", "LEFT_TRIGGER"),
-    "horn": ("Z", "X", "WEST"),
+    "burn": ("Space", "K", "SOUTH"),
+    "brake": ("Shift", "J", "LEFT_TRIGGER"),
+    "horn": ("F", "L", "WEST"),
     "pause": ("P", "P", "START"),
     "escape": ("Escape", "Escape", None),
 }
 GESTURES = [
     [
+        (1, 2, "add"),
         (3, 6, "right"),
         (9, 12, "left"),
         (17, 21, "ok"),
@@ -116,10 +118,38 @@ def inputs(name):
     return plan, sorted(steps, key=lambda s: s["frame"])
 
 
+SOLO_FRAMES = [1, 11, 26, 72, 113, 146, 193]
+# (Confirm the car and map, accelerate, boost). The final key is the
+# alternate boost binding, handy for the same right hand as Return.
+SOLO = {
+    "wasd": ("Enter", "W", "Space"),
+    "arrows": ("Enter", "Up", "Space"),
+    "alternate": ("Space", "Up", "Enter"),
+}
+
+
+def solo_inputs(name):
+    confirm, gas, boost = SOLO[name]
+    stop = SOLO_FRAMES[-1] + 1
+    return {
+        "rate": RATE,
+        "frames": stop,
+        "script": [
+            {"at": 0.19, "key": confirm, "for": 0.097},
+            {"at": 0.68, "key": confirm, "for": 0.097},
+            {"at": 1.11, "key": gas, "for": 5.51},
+            {"at": 3.25, "key": boost, "for": 1.18},
+            {"at": 5.5, "key": "F", "for": 0.097},
+        ],
+        "cues": {str(i): ["discard"] for i in range(stop) if i not in SOLO_FRAMES},
+    }, []
+
+
 def record(binary, root, name):
     here = root / name
     here.mkdir(exist_ok=True, parents=True)
-    plan, steps = inputs(name)
+    plan, steps = solo_inputs(name) if name in SOLO else inputs(name)
+    stills = SOLO_FRAMES if name in SOLO else STILLS
     (here / "plan.json").write_text(json.dumps(plan))
     (here / "pads.json").write_text(json.dumps({"steps": steps}))
     args = [
@@ -143,7 +173,7 @@ def record(binary, root, name):
         check=True,
     )
     pictures = {}
-    for i, frame in enumerate(STILLS):
+    for i, frame in enumerate(stills):
         file = here / "frames" / f"{i:04d}.png"
         with Image.open(file) as im:
             pictures[frame] = im.convert("RGB")
@@ -175,6 +205,34 @@ def difference(a, b):
     ]
 
 
+def solo_starts(binary, root):
+    report = {}
+    for name in SOLO:
+        shots, _, pcm = record(binary, root, name)
+        end = root / name / "frames" / f"{len(SOLO_FRAMES) - 1:04d}.png"
+        hud = on_track(end, solo=True)
+        try:
+            on_track(end)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"{name} unexpectedly started a split race")
+        if name == "wasd":
+            reference, sound = shots, pcm
+        same = all(
+            not ImageChops.difference(shot, reference[f]).getbbox()
+            for f, shot in shots.items()
+        )
+        moved = ImageChops.difference(shots[146], shots[193]).crop((234, 212, 726, 503))
+        movement = round(sum(ImageStat.Stat(moved).mean) / 3, 3)
+        report[name] = dict(
+            hud=hud, same_frames=same, same_audio=pcm == sound, movement=movement
+        )
+        print(name, report[name], flush=True)
+        assert movement > 3 and same and pcm == sound, report[name]
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=APP)
@@ -182,6 +240,7 @@ def main():
     args = parser.parse_args()
     os.environ["THRUM_OFFLINE"] = "1"
     os.environ.pop("FLOOR_PREVIEW", None)
+    os.environ.pop("FLOOR_AUTODRIVE", None)
     root = args.out.resolve()
     data = {
         name: record(args.binary.resolve(), root, name)
@@ -217,6 +276,7 @@ def main():
         print(f"{variant} vs pause", after)
         assert max(max(d) for d in after.values()) < 2, after
         report[variant]["vs_pause"] = after
+    report["solo"] = solo_starts(args.binary.resolve(), root)
     (root / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
 
 

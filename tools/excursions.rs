@@ -15,7 +15,7 @@ fn main() {
         .collect::<Vec<_>>();
     let mut r = Race {
         extras: false,
-        ..Default::default()
+        ..Race::two_players()
     };
     r.start(true);
     while r.stage != Phase::Run {

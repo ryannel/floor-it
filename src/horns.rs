@@ -48,7 +48,7 @@ impl Horns {
         }
         for i in 0..2 {
             let enabled = match stage {
-                Phase::Box => true,
+                Phase::Box => i < r.humans(),
                 Phase::Bench => r.bench.owner == i,
                 Phase::Grid | Phase::Run => i < r.humans(),
                 _ => false,

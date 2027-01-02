@@ -73,7 +73,7 @@ mod tests {
     fn splits_compare_the_same_ground_even_if_a_player_stops() {
         let mut r = Race {
             stage: Phase::Grid,
-            ..Default::default()
+            ..Race::two_players()
         };
         let mut split = Split::default();
         split.tick(&r);

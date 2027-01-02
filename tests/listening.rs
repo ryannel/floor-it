@@ -4,7 +4,7 @@ use powertrain::Voice;
 fn drive(toy: usize) -> Race {
     let mut r = Race {
         stage: Phase::Run,
-        ..Race::default()
+        ..Race::two_players()
     };
     r.kit[0] = Kit::new(toy);
     r.prev[0].gas = 1.;
@@ -379,7 +379,7 @@ fn the_count_has_headroom_even_with_a_key_held_from_the_start() {
     for n in 0..6 {
         let mut r = Race {
             extras: false,
-            ..Default::default()
+            ..Race::two_players()
         };
         let car = Kit::new(n);
         r.kit = [car; SLOTS];

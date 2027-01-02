@@ -80,7 +80,7 @@ fn main() {
                         let mut r = Race {
                             course,
                             extras: false,
-                            ..Race::default()
+                            ..Race::two_players()
                         };
                         r.kit[seat] = Kit::new(k);
                         r.kit[1 - seat] = Kit::new(other);

@@ -202,7 +202,7 @@ fn both_slots_can_launch_straight_and_land_before_the_first_corner() {
             for burst in [false, true] {
                 let mut r = Race {
                     extras: false,
-                    ..Default::default()
+                    ..Race::two_players()
                 };
                 r.kit[seat] = Kit::new(toy);
                 r.start(true);

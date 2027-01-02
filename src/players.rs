@@ -43,7 +43,6 @@ impl<I: Copy + Eq> Players<I> {
         r: &mut Race,
         devices: impl Fn() -> Devices,
         typed: [bool; 2],
-        solo: bool,
     ) -> bool {
         let phase = r.stage;
         for (i, pressed) in typed.into_iter().enumerate() {
@@ -71,9 +70,10 @@ impl<I: Copy + Eq> Players<I> {
             && devices().count() == 1
             && let Some(id) = devices().next()
         {
-            let wants = if solo || typed == [false, true] {
+            let wants = if r.cpu || typed == [false, true] {
                 Some(0)
-            } else if typed == [true, false] {
+            } else if typed == [true, false] || self.keys == [true, false] {
+                // The keyboard may have picked a car before inviting a friend.
                 Some(1)
             } else {
                 None
@@ -107,14 +107,43 @@ mod tests {
 
     const NONE: [bool; 2] = [false; 2];
     fn join(r: &mut Race, p: &mut Players<u8>, ids: &[u8], keys: [bool; 2]) -> bool {
-        p.arrange(r, || ids.iter().copied(), keys, false)
+        p.arrange(r, || ids.iter().copied(), keys)
     }
 
+    #[test]
+    fn inviting_a_friend_after_solo_browsing_gives_them_the_spare_pad() {
+        let mut r = Race::default();
+        let mut seats = Players::default();
+        join(&mut r, &mut seats, &[9], [true, false]);
+        assert_eq!(seats.seat(9), Some(0));
+        r.tick([
+            Input {
+                north: true,
+                ..Default::default()
+            },
+            Input::default(),
+        ]);
+        join(&mut r, &mut seats, &[9], NONE);
+        assert_eq!(seats.pad(1), Some(9));
+        assert_eq!(seats.labels(), [false, true]);
+        r.tick([Input::default(); 2]);
+        r.tick([
+            Input {
+                north: true,
+                ..Default::default()
+            },
+            Input::default(),
+        ]);
+        join(&mut r, &mut seats, &[9], NONE);
+        assert_eq!(seats.seat(9), Some(0));
+        seats.pad_used(0);
+        assert_eq!(seats.labels(), [true, false]);
+    }
     #[test]
     fn one_controller_can_race_either_keyboard_cluster_and_come_back_to_its_toy() {
         for seat in 0..2 {
             let keys = [seat == 1, seat == 0];
-            let mut r = Race::default();
+            let mut r = Race::two_players();
             let mut p = Players::default();
             join(&mut r, &mut p, &[], keys);
             join(&mut r, &mut p, &[8], NONE);
@@ -143,7 +172,7 @@ mod tests {
 
     #[test]
     fn a_new_pad_or_changing_the_device_order_cannot_swap_people() {
-        let mut r = Race::default();
+        let mut r = Race::two_players();
         let mut p = Players::default();
         join(&mut r, &mut p, &[1, 2], NONE);
         join(&mut r, &mut p, &[2, 3, 1], NONE);
@@ -164,7 +193,7 @@ mod tests {
 
     #[test]
     fn lose_only_an_active_drivers_controller() {
-        let mut r = Race::default();
+        let mut r = Race::two_players();
         let mut p = Players::default();
         join(&mut r, &mut p, &[7, 8], NONE);
         r.start(true);
@@ -185,7 +214,7 @@ mod tests {
 
     #[test]
     fn the_first_person_to_ready_keeps_their_car() {
-        let mut r = Race::default();
+        let mut r = Race::two_players();
         let mut p = Players::default();
         join(&mut r, &mut p, &[1], NONE);
         join(&mut r, &mut p, &[1], [true, false]);

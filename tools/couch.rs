@@ -82,7 +82,7 @@ fn race_one(heat: usize, mode: usize, pace: Pace, swap: bool) -> String {
     let mut r = Race {
         pace,
         heat: heat as u32,
-        ..Default::default()
+        ..Race::two_players()
     };
     let first = 2 * (heat % 3);
     for seat in 0..2 {

@@ -30,6 +30,8 @@ def drive(hz, tapper):
                 script.append({"frame": frame + length, "pad": seat, "buttons": []})
 
         push(0)
+        if pad == 1:
+            push(1, "NORTH")
         push(round((0.2 * pad) * hz), "SOUTH")
         if pad == 1:
             push(round(0.75 * hz), "SOUTH")

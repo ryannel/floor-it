@@ -15,7 +15,7 @@ fn main() {
     writeln!(out,"t,seat,d,x,angle,yaw,v,actual,delta,artificial,split,rail,contact,impact,air,power,front,brake,stick,gas,boost,rpm,gear").unwrap();
     let mut r = Race {
         extras: false,
-        ..Default::default()
+        ..Race::two_players()
     };
     r.start(true);
     while r.stage != Phase::Run {

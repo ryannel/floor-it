@@ -16,7 +16,7 @@ fn field(size: usize, heat: usize, pair: usize, pace: Pace) {
         pace,
         heat: heat as u32,
         field: size,
-        ..Default::default()
+        ..Race::two_players()
     };
     r.kit[0] = Kit::new(pair * 2);
     r.kit[1] = Kit::new(pair * 2 + 1);

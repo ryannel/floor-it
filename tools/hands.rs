@@ -13,7 +13,7 @@ use race::*;
 fn at(k: Kit, d: f32, x: f32, speed: f32) -> Race {
     let mut r = Race {
         extras: false,
-        ..Race::default()
+        ..Race::two_players()
     };
     r.kit[0] = k;
     r.start(true);

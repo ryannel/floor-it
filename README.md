@@ -1,6 +1,6 @@
 # Floor It!
 
-Two players, one Mac, six scuffed die-casts, fourteen visiting toys and a cat who thinks he's the referee.
+One or two players on one Mac, six scuffed die-casts, fourteen visiting toys and a cat who thinks he's the referee.
 
 ![A split-screen race in Pillow Fort](docs/racing.png)
 
@@ -10,13 +10,14 @@ This is a work in progress. For a first build, clone with Git LFS into a fresh `
 
 ## Your first race
 
-1. Open **Floor It.app**. Choose your toys with the sticks or D-pads. On one keyboard, use **WASD** for P1 and the **arrows** for P2. Both players can pick the same toy. With one controller, choose first with the keyboard cluster you want. The controller takes the other seat.
-2. Ready both cars with **A** on each controller or **F** and **Return** on the keyboard. For a solo race press **Y** instead. Confirm **Pillow Fort** to line up with eight cars. For just the two of you, tap **RB** (E or L) once before confirming. **X** (G or M) changes the other toys’ pace.
-3. Hold **RT**, **W** or **Up** to rev. Keep it down to accelerate. To launch under boost, release the button you used to pick the track, then hold **A**, **Space** or **Return** through green. You can also save the full tank for the first straight.
-4. Steer through bends with the left stick. Lift off RT to coast or squeeze LT to brake. To slide, turn and **tap LT**. Start with about half a stick of lock and adjust as the bend opens. Ease it towards the centre and the tyres grip again. Hold LT longer to brake. A clean line is quicker. A good slide earns boost when you catch it.
-5. **Hold boost as long as you like.** Lift your thumb to save the rest of the tank for later. You can start again after a short pause. An empty tank fills in about eight seconds. Release the button after you run dry. Drafting a toy helps you refill faster.
-6. Hold your line over the starting ramp, then ease left as the tyres touch down. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
-7. Press **X** to honk as you pull alongside someone. Each toy has its own sound. Try **LT** in the box first. Listen for a nearby rival answering back. Holding a horn plays it once.
+1. Open **Floor It.app**. You start solo. Move around the box with the left stick, D-pad, **WASD** or **arrow keys**. Try a horn with **LT** or **F**. Choose your toy with **A** or **Return**.
+2. To race together, press **2** or **Y** in the toy box before choosing a car. You can also press **A** on the second controller to join. Share the keyboard with **WASD** and **arrows**, or play with one controller and one set of keys. Both of you can pick the same toy. Ready up with **A** on each pad or **Space** and **Return**. Tap again to change a ready choice. Press **1** or **Y** in the box to go back to solo.
+3. Choose **Pillow Fort** for two laps with eight cars. For a head-to-head race, tap **RB** or **E** once to change the grid. **X** or **Tab** changes the other toys’ pace.
+4. Hold **RT**, **W** or **Up** to rev. Keep it down to accelerate. To launch under boost, release the button you used to pick the track, then hold **A**, **Space** or player two’s **K** through green. You can also save the full tank for the first straight.
+5. Steer through bends with the left stick. Lift off RT to coast or squeeze LT to brake. To slide, turn and **tap LT**. Start with about half a stick of lock and adjust as the bend opens. Ease it towards the centre and the tyres grip again. Hold LT longer to brake. A clean line is quicker. A good slide earns boost when you catch it.
+6. **Hold boost as long as you like.** Lift your thumb to save the rest of the tank for later. You can start again after a short pause. An empty tank fills in about eight seconds. Release the button after you run dry. Drafting a toy helps you refill faster.
+7. Hold your line over the starting ramp, then ease left as the tyres touch down. If you're behind, watch the dominoes near the end of the bedroom lap. The leader drops a ruler bridge on the right, opening a short path for the chasing toys.
+8. Press **X** to honk as you pull alongside someone. Each toy has its own sound. Try **LT** in the box first. Listen for a nearby rival answering back. Holding a horn plays it once.
 
 **You drive both pedals.** Letting the stick return to centre straightens the wheels. Keep steering around the bend and choose your line through the forks. The gearbox shifts for you. Watch the rev lights above your speed as the clutch takes up. The blue and red labels belong to you for the whole race. Look at the gap under your position to see which of you is ahead.
 
@@ -26,32 +27,29 @@ For a relaxed first lap together, try Easy and leave the other settings alone. T
 
 ## Controls
 
-| Action | Xbox | First keyboard player | Second keyboard player |
+In solo, either direction cluster works. **Return** or **Space** confirms. **Esc** goes back or pauses. With two people at the keyboard, the left player uses **Space** and **Shift**, and the right player rests their free hand on **J K L** for brake, boost and horn. Both can pause with **Esc** or **P**.
+
+| Action | Xbox | Left player | Right player |
 | --- | --- | --- | --- |
-| Choose, steer, fly up or down | Left stick or D-pad | W A S D | Arrow keys |
-| Ready, confirm | A | F | Return |
-| Hold boost | A | Space or F | Return |
-| Honk on the grid or in a race | X | Z | X |
-| Test the horn in the box | LT | Z | X |
-| Honk on the bench | Right stick up | Z | X |
-| Change rival pace on the map | X | G | M |
-| Compare springs on the rolling road | Click the left stick | Q | B |
-| Back in menus | B | R | N |
-| Cycle field size on the course screen | RB | E | L |
-| Recover a stranded car | LB | T | K |
-| Open rolling road from the box | RT | Space | U |
-| Open or close everything on the bench | RT | Space | U |
-| Select panel, then open or close | D-pad left/right, up/down | Left/right, up/down | A/D, W/S |
-| Switch camera in a race | RB or View | C | I |
-| Switch camera on the rolling road | LT or View | C | I |
-| Day or dusk on the bench | Click the right stick | V | O |
-| Look behind in a race | Hold right stick down or click it | Hold V | Hold O |
-| Start a slide at speed | Turn + tap LT | Turn + tap Shift | Turn + tap M |
-| Throttle, brake | RT, LT | W, S or Shift | Up, Down or M |
-| Gas and brake while flying | RT, LT | E, G | L, M |
-| Headlamps during a race or on the bench | Y | H | J |
-| Solo from the box | Player one's Y | Y | — |
-| Pause or resume, sound menu from the box | Menu | P | P |
+| Pick, steer, fly up or down | Stick or D-pad | WASD | Arrows |
+| Choose or change ready state | A | Space | Return or K |
+| Accelerate | RT | W | Up |
+| Brake or tap to slide | LT | S or Shift | Down or J |
+| Hold boost | A | Space | K or Return |
+| Honk in the box | LT | F | L |
+| Honk during the race | X | F | L |
+| Open garage | RT | B | I |
+| Recover | LB | R | U |
+| Toggle camera | RB or View | C | I |
+| Look back | Right stick down or click | V | O |
+| Headlamps | Y | H | Y |
+| Cycle grid size | RB | E | L |
+| Change rival pace | X | Tab | M |
+| Gas, brake and horn while flying | RT, LT, X | E, G, F | L, M, J |
+| Pause or open Sound in the box | Menu | P | P |
+| Go back | B | Esc | Esc |
+
+In the shared garage use **WASD** to look around, **Q** and **E** to swap cars, **Space** to spin the wheels and **G** to lift a corner. **Shift** compares the springs. Select a panel with **Left** and **Right**, then press **Up** or **Down** to open or close it. **B** moves them all. Try **C** for the driver’s seat, **V** for dusk, **H** for the lights and **F** for the horn.
 
 Pick a car and press **A**. Everyone races on the same rules. The only power you spend is boost. Your choice of car changes its acceleration, grip and handling. Testing firm springs on the rolling road has no effect on a race.
 
@@ -61,7 +59,7 @@ Each player can change their camera independently on the starting grid and durin
 
 ## Around the house
 
-The blue tape points the way. Cross it to make a pass, take a wider line or skip a ramp. Brush the rail at an angle and you can grind along it. If you get stuck against a solid toy, steer under power or stop, release both pedals, then hold the brake again to reverse. **LB**, **T** and **K** put a stranded car back on the road. Leaving the tape never rewinds the race.
+The blue tape points the way. Cross it to make a pass, take a wider line or skip a ramp. Brush the rail at an angle and you can grind along it. If you get stuck against a solid toy, steer under power or stop, release both pedals, then hold the brake again to reverse. **LB**, **R** and **U** put a stranded car back on the road. Leaving the tape never rewinds the race.
 
 A regular race lasts two laps. Look out for a different opening on the second lap.
 

@@ -19,7 +19,7 @@ fn run(heat: usize, pair: usize, bits: usize) -> String {
     let mut r = Race {
         pace: Pace::Club,
         heat: heat as u32,
-        ..Default::default()
+        ..Race::two_players()
     };
     for i in 0..2 {
         r.kit[i] = Kit::new(pair * 2 + (i ^ car));

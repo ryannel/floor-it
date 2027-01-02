@@ -3,7 +3,7 @@ use powertrain::horns::{self, Horns};
 
 #[test]
 fn both_horns_can_sound_at_once_even_for_two_copies_of_a_car() {
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     let mut h = Horns::default();
     for toy in 0..6 {
         r.clock += 1.;

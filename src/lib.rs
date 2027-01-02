@@ -54,77 +54,23 @@ fn screen(s: &mut Scene) {
     s.each_frame(scene::dress);
     s.each_frame(scene::fort_lamps);
 }
-#[derive(LocalActions)]
-struct KeysHere {
-    #[bind(Key::Z)]
-    first_horn: Button,
-    #[bind(Key::X)]
-    second_horn: Button,
-    #[bind(Key::W)]
-    w: Button,
-    #[bind(Key::A)]
-    a: Button,
-    #[bind(Key::S)]
-    s: Button,
-    #[bind(Key::D)]
-    d: Button,
-    #[bind(Key::F)]
-    go: Button,
-    #[bind(Key::Q)]
-    first_springs: Button,
-    #[bind(Key::B)]
-    second_springs: Button,
-    #[bind(Key::G)]
-    first_mode: Button,
-    #[bind(Key::R)]
-    cancel: Button,
-    #[bind(Key::Up)]
-    up: Button,
-    #[bind(Key::Down)]
-    down: Button,
-    #[bind(Key::Left)]
-    left: Button,
-    #[bind(Key::Right)]
-    right: Button,
-    #[bind(Key::Enter)]
-    enter: Button,
-    #[bind(Key::M)]
-    second: Button,
-    #[bind(Key::N)]
-    back: Button,
-    #[bind(Key::Escape)]
-    escape: Button,
-    #[bind(Key::P)]
-    pause: Button,
-    #[bind(Key::Shift)]
-    brake: Button,
-    #[bind(Key::T)]
-    left_previous: Button,
-    #[bind(Key::K)]
-    right_previous: Button,
-    #[bind(Key::Space)]
-    first_look: Button,
-    #[bind(Key::U)]
-    second_look: Button,
-    #[bind(Key::Y)]
-    practice: Button,
-    #[bind(Key::E)]
-    left_gear: Button,
-    #[bind(Key::L)]
-    right_gear: Button,
-    #[bind(Key::C)]
-    first_view: Button,
-    #[bind(Key::I)]
-    second_view: Button,
-    #[bind(Key::V)]
-    first_rear: Button,
-    #[bind(Key::O)]
-    second_rear: Button,
-    #[bind(Key::H)]
-    left_lamps: Button,
-    #[bind(Key::J)]
-    right_lamps: Button,
+mod keyboard;
+macro_rules! bindings {
+    ($($name:ident $key:ident),*) => {
+        #[derive(LocalActions)]
+        struct KeysHere {
+            $(#[bind(Key::$key)] $name: Button,)*
+        }
+        impl KeysHere {
+            fn snapshot(&self) -> keyboard::Keys {
+                keyboard::Keys {
+                    $($name:keyboard::Tap{held:self.$name.held,pressed:self.$name.pressed},)*
+                }
+            }
+        }
+    }
 }
+keyboard::layout!(bindings);
 #[derive(Default)]
 struct Session {
     race: Race,
@@ -151,117 +97,11 @@ fn sample(
     seats: LocalSeats,
     k: MyInput<KeysHere>,
 ) -> ([Input; 2], [bool; 2]) {
-    let held = |b: Button| b.held || b.pressed;
-    let axis = |b: Button| if held(b) { 1. } else { 0. };
-    // Stick and arrows control altitude. A dive must not also brake.
-    let flying = session.race.course == 3
-        && matches!(session.race.stage, Phase::Grid | Phase::Run | Phase::Pause);
-    let racing = matches!(session.race.stage, Phase::Grid | Phase::Run);
-    // In a menu a held accelerator must not become another "up" when a
-    // fresh down press ends. Only count the key that was just pushed.
-    let direction = |b: Button| {
-        if racing || session.race.stage == Phase::Bench {
-            axis(b)
-        } else {
-            f32::from(b.pressed)
-        }
-    };
-    // Honking has no effect on a car's handling.
-    let mut horns = [held(k.first_horn), held(k.second_horn)];
-    let mut input = [
-        Input {
-            panel: [
-                (axis(k.right) - axis(k.left)) as i8,
-                (axis(k.up) - axis(k.down)) as i8,
-            ],
-            view: held(k.first_view),
-            rear: held(k.first_rear),
-            inspect: !racing && held(k.first_look),
-            gear: !flying && held(k.left_gear),
-            lights: held(k.left_lamps),
-            x: direction(k.d) - direction(k.a),
-            digital: held(k.d) || held(k.a),
-            y: direction(k.w) - direction(k.s),
-            a: held(k.go) || racing && held(k.first_look),
-            b: held(k.cancel),
-            setup: held(k.first_mode),
-            springs: held(k.first_springs),
-            pause: held(k.pause),
-            solo: held(k.practice),
-            previous: held(k.left_previous),
-            gas: if flying { axis(k.left_gear) } else { axis(k.w) },
-            brake: if flying {
-                axis(k.first_mode)
-            } else {
-                axis(k.s).max(if racing { axis(k.brake) } else { 0. })
-            },
-        },
-        Input {
-            panel: [(axis(k.d) - axis(k.a)) as i8, (axis(k.w) - axis(k.s)) as i8],
-            view: held(k.second_view),
-            rear: held(k.second_rear),
-            inspect: held(k.second_look),
-            gear: !flying && held(k.right_gear),
-            lights: held(k.right_lamps),
-            x: direction(k.right) - direction(k.left),
-            digital: held(k.right) || held(k.left),
-            y: direction(k.up) - direction(k.down),
-            a: held(k.enter),
-            b: held(k.back),
-            setup: held(k.second),
-            springs: held(k.second_springs),
-            previous: held(k.right_previous),
-            gas: if flying {
-                axis(k.right_gear)
-            } else {
-                axis(k.up)
-            },
-            brake: if flying {
-                axis(k.second)
-            } else {
-                axis(k.down).max(if racing { axis(k.second) } else { 0. })
-            },
-            ..Default::default()
-        },
-    ];
-    let typed = std::array::from_fn::<_, 2, _>(|i| {
-        let a = input[i];
-        if session.race.stage == Phase::Bench && session.race.bench.owner != i {
-            return false;
-        }
-        a.x != 0.
-            || a.y != 0.
-            || a.gas > 0.
-            || a.brake > 0.
-            || a.a
-            || a.b
-            || a.lights
-            || a.inspect
-            || a.setup
-            || a.solo
-            || a.view
-            || a.gear
-            || a.previous
-            || a.springs
-            || a.rear
-            || horns[i]
-            || session.race.stage == Phase::Bench && a.panel != [0, 0]
-    });
-    // These are shared, so neither should change a keyboard/pad pair.
-    // Escape means Pause here but Back in the resulting menu. Dispatch
-    // it once, even if it stays held over that transition.
-    if k.escape.pressed {
-        if racing && !session.race.radio.open {
-            input[0].pause = true;
-        } else {
-            input[0].b = true;
-        }
-    }
+    let (mut input, mut horns, typed) = k.snapshot().read(&session.race);
     let paused = session.players.arrange(
         &mut session.race,
         || seats.pads().map(|(id, _)| id),
         typed,
-        input[0].solo,
     );
     for (id, p) in seats.pads() {
         let Some(i) = session.players.seat(id) else {
@@ -328,7 +168,7 @@ fn sample(
                 _ => false,
             };
         a.springs |= button(Pad::LEFT_STICK_CLICK);
-        a.solo |= button(Pad::NORTH);
+        a.north |= button(Pad::NORTH);
         a.previous |= button(Pad::LEFT_SHOULDER);
         a.gear |= button(Pad::RIGHT_SHOULDER);
         a.lights |= !bench && session.race.course < 3 && button(Pad::DPAD_UP);

@@ -26,7 +26,7 @@ fn main() {
         match r.stage {
             Phase::Box => {
                 keys[0].a = f == 3;
-                keys[1].a = f == 5;
+                keys[1].a = f == 1 || f == 5;
             }
             Phase::Map => {
                 if f == 9 {

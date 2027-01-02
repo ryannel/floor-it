@@ -44,6 +44,12 @@ Take this drawing seriously. Look at the scribble left outside the cat, the numb
 
 Imagine how a child could build each part of the course with what was in reach. A ruler spans two piles of books. A pencil stops a car rolling off the rug. Friends and family are taped to a shoebox to watch. Make the room feel different simply by putting our eyes down at wheel height.
 
+## The box lid is the menu
+
+The game begins on the floor. Someone tried to draw every toy in the box, cut out the drawings and kept each beside its car. If two people pick the same one, two arrows fit over its roof. A friend can join without disturbing the row of cars. A cassette has a handwritten song title. At the finish a wrinkled sheet of school paper keeps score.
+
+Let the marker wander inside a name. Keep key names, times and small instructions sharp and steady. An excited kid might put a check beside a favourite toy or stick down a loose corner with too much tape. Give those marks a purpose, let the floor show through and leave the cars room to shine.
+
 ## What has to be clear
 
 A player still needs to see their car, their rival and the next decision in a fraction of a second. **A child can draw the arrow. A first-time driver must understand it.**

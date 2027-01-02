@@ -27,7 +27,7 @@ fn main() {
                     let mut r = Race {
                         course,
                         extras: true,
-                        ..Race::default()
+                        ..Race::two_players()
                     };
                     r.kit[0] = Kit::new(t);
                     r.kit[1] = Kit::new(v);

@@ -32,7 +32,7 @@ pub fn append(input: &mut [Input; 2], prev: &mut [String; 2], steps: &mut String
             (a.a, "SOUTH"),
             (a.b, "EAST"),
             (a.setup, "WEST"),
-            (a.solo, "NORTH"),
+            (a.north, "NORTH"),
             (a.gear, "RIGHT_SHOULDER"),
             (a.rear, "RIGHT_STICK_CLICK"),
         ] {

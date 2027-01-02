@@ -24,7 +24,7 @@ fn main() {
                     let mut r = Race {
                         course,
                         extras: false,
-                        ..Default::default()
+                        ..Race::two_players()
                     };
                     r.kit[seat] = Kit::new(k);
                     r.kit[1 - seat] = Kit::new(second);

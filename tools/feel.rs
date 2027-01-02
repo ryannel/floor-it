@@ -14,7 +14,7 @@ fn go(course: usize) -> Race {
     let mut r = Race {
         course,
         extras: false,
-        ..Race::default()
+        ..Race::two_players()
     };
     r.kit[0] = Kit::new(0);
     r.kit[1] = Kit::new(0);
@@ -113,7 +113,7 @@ fn laps() {
             let mut r = Race {
                 course,
                 extras: false,
-                ..Race::default()
+                ..Race::two_players()
             };
             r.kit[0] = Kit::new(0);
             r.kit[1] = Kit::new(0);

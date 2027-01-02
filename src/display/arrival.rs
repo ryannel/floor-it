@@ -173,9 +173,18 @@ pub(super) fn solo(g: &mut Canvas, r: &Race, cx: f32, space: f32) {
     let lap2 = flag::ms(t).saturating_sub(lap1);
     let w = (space - 66.).min(624.);
     let l = cx - w * 0.5;
-    tag(g, l, 804., w, 139., PAPER);
-    tag(g, l + 7., 811., w - 14., 55., TRIM[0]);
-    mid(g, cx, 824., 28., r.kit[0].name(), LIGHT);
+    let at = g.data.len();
+    notebook::slip(g, l, 804., w, 139., PAPER * 1.146);
+    stationery::tape(g, l + 68., 811., 125., -0.13);
+    notebook::centred(
+        g,
+        cx,
+        831.,
+        29.,
+        w - 143.,
+        r.kit[0].name(),
+        notebook::BLUE_PEN,
+    );
     if r.result_rank(0) == 1 {
         stationery::cut(g, stationery::MEDAL, l + w - 47., 801., 118., 0.19);
     }
@@ -190,10 +199,11 @@ pub(super) fn solo(g: &mut Canvas, r: &Race, cx: f32, space: f32) {
             w * 0.5 - 42.,
             &t,
             if a == lap1.min(lap2) {
-                SEA * 0.49
+                notebook::GREEN_PEN
             } else {
                 NAVY
             },
         );
     }
+    notebook::tilt(g, at, cx, 844., 0.014);
 }

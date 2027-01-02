@@ -129,7 +129,7 @@ fn corner(r0: &Race, toy: usize, case: &str, stations: [f32; 4], depth: f32, loo
 fn main() {
     let mut base = Race {
         extras: false,
-        ..Default::default()
+        ..Race::two_players()
     };
     base.start(true);
     while base.stage != Phase::Run {

@@ -35,7 +35,7 @@ fn main() {
                     cup,
                     heat: seed as u32,
                     extras: mode != 4 && mode != 5,
-                    ..Default::default()
+                    ..Race::two_players()
                 };
                 r.kit[0] = Kit::new(2 * (seed % 3));
                 r.kit[1] = Kit::new(2 * (seed % 3) + 1);

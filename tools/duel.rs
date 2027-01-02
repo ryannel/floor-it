@@ -30,7 +30,7 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
             a.a = i == 0 && f >= 108;
         }
         Phase::Grid => {
-            a.solo = i == 1 && r.countdown < 1.38 && r.countdown > 1.18;
+            a.north = i == 1 && r.countdown < 1.38 && r.countdown > 1.18;
             if r.countdown < 0.95 - 0.28 * i as f32 {
                 a.gas = 1.;
             } else if (1.45..1.74).contains(&r.countdown) && i == 0 {
@@ -144,7 +144,7 @@ fn performance(r: &Race, i: usize, f: i32, course: usize) -> Input {
                     && p.dx.abs() < 6.
                     && w.bend(p.d + 11.).abs() < 0.043)
                 || (p.can_boost() && exit && (p.fuel > 0.91 || p.tow > 0.2 || q.d > p.d + 3.));
-            a.solo = i == 0 && r.elapsed > 5. && r.elapsed < 5.12;
+            a.north = i == 0 && r.elapsed > 5. && r.elapsed < 5.12;
         }
         _ => {}
     }
@@ -293,16 +293,14 @@ fn main() {
             if late && i == 1 && r.stage == Phase::Run && r.elapsed < 18. {
                 a = Input::default();
             }
-            if solo {
-                if i == 1 {
-                    a = Input::default();
-                } else if r.stage == Phase::Box {
-                    a.solo = a.a;
-                    a.a = false;
-                }
+            if solo && i == 1 {
+                a = Input::default();
             }
             if ride {
                 tour(&r, i, f, course, &mut a);
+            }
+            if !solo && i == 1 && (2..4).contains(&f) {
+                a.a = true;
             }
             a
         });

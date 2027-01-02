@@ -31,10 +31,16 @@ impl Tray {
             }
             return;
         }
-        let here = std::array::from_fn(|i| (r.kit[i].toy, r.kit[i].ready));
+        let here = std::array::from_fn(|i| {
+            if i < r.humans() {
+                (r.kit[i].toy, r.kit[i].ready)
+            } else {
+                (self.wheels.len(), false)
+            }
+        });
         if let Some(was) = self.last {
             for (i, &(toy, ready)) in here.iter().enumerate() {
-                if was[i] != (toy, ready) {
+                if toy < self.wheels.len() && was[i] != (toy, ready) {
                     self.press(toy, i, if ready { 1. } else { 0.73 });
                 }
             }

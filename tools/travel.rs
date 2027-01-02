@@ -81,7 +81,7 @@ fn main() {
                 record(k, 1, t, s);
             }
         }
-        let mut r = Race::default();
+        let mut r = Race::two_players();
         r.kit[0] = race::Kit::new(k % 6);
         if cfg!(guests) {
             r.field = race::SLOTS;

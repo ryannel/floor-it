@@ -5,6 +5,7 @@ use glam::{Vec3 as V, vec3 as v};
 use std::f32::consts::TAU;
 mod arrival;
 mod dash;
+mod notebook;
 mod pit;
 mod scorecard;
 mod stationery;
@@ -160,71 +161,6 @@ fn checkers(g: &mut Canvas, x: f32, y: f32, w: f32, count: usize, c: C) {
         }
     }
 }
-fn logo(g: &mut Canvas, x: f32, y: f32, sz: f32) {
-    let h = sz * 0.711;
-    let w = g.width("FLOOR", h) + g.width("IT!", h) + h * 0.263;
-    g.alpha = 0.636;
-    g.stripe(
-        x - 5.,
-        y + sz * 0.337,
-        w * 0.932,
-        sz * 0.911,
-        sz * 0.26,
-        INK,
-    );
-    g.alpha = 1.;
-    g.stripe(
-        x - 5.,
-        y + sz * 0.198,
-        w * 0.926,
-        sz * 0.919,
-        sz * 0.248,
-        TANGERINE,
-    );
-    g.stripe(
-        x - 6.,
-        y + sz * 0.128,
-        w * 0.931,
-        sz * 0.899,
-        sz * 0.234,
-        NAVY,
-    );
-    for j in 0..3 {
-        g.stripe(
-            x - 27. + j as f32 * 8.,
-            y + 0.27 * sz + j as f32 * sz * 0.206,
-            sz * 0.656,
-            sz * 0.107,
-            sz * 0.048,
-            [PAPER, BUTTER, TANGERINE][j],
-        );
-    }
-    let separation = x + g.width("FLOOR", h) + 0.353 * h;
-    for (dx, label, color) in [(x + 0.114 * h, "FLOOR", LIGHT), (separation, "IT!", BUTTER)] {
-        for j in 0..14 {
-            let a = j as f32 * TAU / 14.;
-            g.text(
-                dx + 0.095 * h * a.cos(),
-                y + 0.104 * h + 0.106 * h * a.sin(),
-                h,
-                label,
-                INK,
-                0.242,
-            );
-        }
-        for j in 0..4 {
-            g.text(
-                dx + if j % 2 == 0 { -0.017 } else { 0.017 } * h,
-                y + if j > 1 { 0.018 } else { -0.018 } * h,
-                h,
-                label,
-                color,
-                0.242,
-            );
-        }
-    }
-    checkers(g, x + w * 0.683, y + sz * 0.872, sz * 0.119, 12, PAPER);
-}
 fn coach(g: &mut Canvas, i: usize, pad: bool, course: usize) {
     let flying = course == 3;
     let on_left = i == 0;
@@ -234,19 +170,19 @@ fn coach(g: &mut Canvas, i: usize, pad: bool, course: usize) {
     } else if flying && on_left {
         "WASD fly    Hold Space to boost    G brake"
     } else if flying {
-        "Arrows fly    Hold Enter to boost    M brake"
+        "Arrows fly    Hold K to boost    M brake"
     } else if course < 3 && pad {
         "Turn + tap LT to drift    Hold A to boost    X horn"
     } else if course < 3 && on_left {
         "A/D steer   Shift drift   Hold Space to boost"
     } else if course < 3 {
-        "Arrows steer   M drift   Hold Enter to boost"
+        "Arrows steer   J drift   Hold K to boost"
     } else if pad {
         "Stick steer    RT gas    LT brake    Hold A to boost"
     } else if on_left {
-        "WASD drive    Hold Space to boost    P pause"
+        "WASD drive    Hold Space to boost    Esc pause"
     } else {
-        "Arrows drive    Hold Enter to boost    P pause"
+        "Arrows drive    Hold K to boost    Esc pause"
     };
     let c = if on_left { SKY } else { SIGNAL[1] };
     let sz = ((g.span - 102.) / g.width(txt, 1.)).min(21.3);
@@ -290,69 +226,74 @@ fn pin(g: &mut Canvas, at: V, i: usize, ready: bool, offset: f32) {
     }
 }
 fn inspection(g: &mut Canvas, r: &Race, pad: bool) {
+    use notebook as note;
+    use stationery as page;
     let b = r.bench;
     let i = b.owner;
     let k = r.kit[i].toy;
     let width = g.span;
     let controls = if pad {
         ["Stick", "LB / RB", "A", "X", "Y", "LT", "RS", "B"]
-    } else if i == 0 {
-        ["WASD", "T / E", "F", "G", "H", "C", "V", "R"]
     } else {
-        ["Arrows", "K / L", "Enter", "M", "J", "I", "O", "N"]
+        ["WASD", "Q / E", "Space", "G", "H", "C", "V", "Esc"]
     };
-    let badge = if i == 0 {
-        "P1   TEST BENCH"
-    } else {
-        "P2   TEST BENCH"
-    };
-    tag(g, 34., 32., g.width(badge, 20.) + 40., 44., TRIM[i]);
-    word(g, 54., 43., 20., badge, LIGHT);
-    let title = TOYS[k];
-    let h = 54_f32.min((width - 345.) / g.width(title, 1.));
-    sticker(g, g.width(title, h) * 0.5 + 48., 91., h, title, LIGHT);
-    let back = format!("{}   Back", controls[7]);
-    let backw = g.width(&back, 24.) + 59.;
-    tag(g, width - backw - 36., 31., backw, 56., NAVY);
-    word(g, width - backw - 7., 45., 24., &back, PAPER);
-    let key = if pad {
-        "LS"
-    } else if i == 0 {
-        "Q"
-    } else {
-        "B"
-    };
+    let ink = note::PENS[i];
+    let start = g.data.len();
+    let w = (note::measure(TOYS[k], 32.) + 147.).clamp(394., (width * 0.473).clamp(394., 583.));
+    note::slip(g, 32., 36., w, 134., PAPER * 1.1);
+    page::cut(g, note::CAR + k as f32, 78., 93., 139., -0.108);
+    page::tape(g, 100., 42., 99., 0.152);
+    note::title(g, 146., 60., 31., w - 137., TOYS[k], ink);
     let rig = if b.firm {
         "Firm springs"
     } else {
         "Stock springs"
     };
-    let label_w = g.width(rig, 21.) + 91.;
-    tag(g, 37., 166., label_w, 46., NAVY);
-    stamp(g, 70., 189., 31., key, SKY);
-    word(g, 107., 178., 21., rig, PAPER);
+    note::hints(
+        g,
+        146.,
+        130.,
+        w - 136.,
+        1.,
+        &[(if pad { "LS" } else { "Shift" }, rig)],
+    );
+    note::tilt(g, start, 33. + w * 0.5, 121., -0.024);
+
+    let back = if pad { 173. } else { 205. };
+    let start = g.data.len();
+    note::slip(g, width - back - 41., 40., back, 69., PAPER * 1.11);
+    note::hints(
+        g,
+        width - back - 16.,
+        75.,
+        back - 42.,
+        1.099,
+        &[(controls[7], "Back")],
+    );
+    page::tape(g, width - 52., 49., 81., 0.54);
+    note::tilt(g, start, width - 145., 77., 0.036);
     if b.bump > 0. && !b.inside {
         let d = crate::suspension::TOYS[k];
         // The middle tick is standing height, not half travel. A hanging
         // tyre turns orange so the opposite corner is easy to spot.
-        tag(g, 37., 222., label_w, 147., NAVY);
+        note::slip(g, 42., 177., 263., 159., PAPER);
         for j in 0..4 {
-            let y = 245. + j as f32 * 33.;
-            let x = 99.;
-            let w = label_w - 81.;
+            let y = 207. + j as f32 * 33.;
+            let x = 108.;
+            let w = 175.;
             let rest = d.drop / (d.up + d.drop);
             let stroke = (d.drop + b.springs.travel[j]) / (d.up + d.drop);
             let colour = if b.springs.contacts & (1 << j) == 0 {
                 TANGERINE
             } else if j == b.lifted {
-                BUTTER
+                note::RED_PEN
             } else {
-                SKY
+                note::BLUE_PEN
             };
-            word(g, 50., y - 9., 18., ["FL", "FR", "RL", "RR"][j], PAPER);
-            g.rect(x, y - 4., w, 8., INK * 2.7);
+            word(g, 60., y - 9., 18., ["FL", "FR", "RL", "RR"][j], NAVY);
+            g.rect(x, y - 4., w, 8., PAPER * 0.608);
             g.rect(x, y - 4., w * stroke.max(0.01), 8., colour);
-            g.rect(x + w * rest - 1., y - 10., 2., 20., PAPER);
+            g.rect(x + w * rest - 1., y - 10., 2., 20., NAVY);
             g.rect(x + w * stroke - 3., y - 8., 6., 16., colour);
         }
     }
@@ -368,102 +309,72 @@ fn inspection(g: &mut Canvas, r: &Race, pad: bool) {
         ""
     };
     if !label.is_empty() {
-        let sz = g.width(label, 21.) + 56.;
-        tag(g, width - sz - 36., 104., sz, 48., TRIM[i]);
-        word(g, width - sz - 8., 116., 21., label, LIGHT);
+        let sz = note::measure(label, 21.) + 53.;
+        note::slip(
+            g,
+            width - sz - 45.,
+            133.,
+            sz,
+            56.,
+            V::new(1.98, 1.58, 0.455),
+        );
+        note::centred(g, width - sz * 0.5 - 45., 151., 21., sz - 28., label, NAVY);
     }
-    let all = if pad {
-        "RT"
-    } else if i == 0 {
-        "Space"
-    } else {
-        "U"
-    };
-    let pick = if pad {
-        "D-pad L/R"
-    } else if i == 0 {
-        "Left/Right"
-    } else {
-        "A/D"
-    };
-    let latch = if pad {
-        "Up/Down"
-    } else if i == 0 {
-        "Up/Down"
-    } else {
-        "W/S"
-    };
+    let center = width * 0.5;
+    let all = if pad { "RT" } else { "B" };
+    let pick = if pad { "D-pad L/R" } else { "Left/Right" };
     let joint = crate::suspension::TOYS[k].joints[b.selected];
-    let detail = if Bench::panel_count(k) > 1 {
-        format!(
-            "{all}  {} all     /     {pick}   {}     /     {latch}  Open / close",
-            if b.all(k) { "Close" } else { "Open" },
-            joint.name
-        )
+    let many = Bench::panel_count(k) > 1;
+    let action = if b.all(k) { "Close" } else { "Open" };
+    let what = if many {
+        "all".to_owned()
     } else {
-        format!(
-            "{all}  {} {}",
-            if b.all(k) { "Close" } else { "Open" },
-            joint.name.to_lowercase()
-        )
+        joint.name.to_lowercase()
     };
-    let font = 22_f32.min((width - 124.) / g.width(&detail, 1.));
-    let detailw = g.width(&detail, font);
-    tag(
-        g,
-        (width - detailw) * 0.5 - 26.,
-        831.,
-        detailw + 52.,
-        49.,
-        NAVY,
-    );
-    word(g, (width - detailw) * 0.5, 843., font, &detail, BUTTER);
-    let items = [
-        "Look",
-        "Car",
-        "Gas",
-        "Lift wheel",
-        "Lights",
-        if b.inside { "Outside" } else { "Inside" },
-        if b.evening { "Day" } else { "Dusk" },
+    let command = format!("{action} {what}");
+    let row = [
+        (all, command.as_str()),
+        (pick, joint.name),
+        ("Up/Down", "Open / close"),
     ];
-    let sizes = std::array::from_fn::<_, 7, _>(|j| {
-        g.width(controls[j], 23.) + g.width(items[j], 22.) + 85.
-    });
-    let full = sizes.iter().sum::<f32>();
-    let sc = ((width - 56.) / full).min(1.13);
-    let mut x = (width - sc * full) * 0.5;
-    for j in 0..items.len() {
-        let kk = g.width(controls[j], 23.) + 22.;
-        tag(g, x, 949. - 52. * sc, sc * (sizes[j] - 11.), 52. * sc, NAVY);
-        paper(
-            g,
-            x + 10. * sc,
-            949. - 44. * sc,
-            kk * sc,
-            36. * sc,
-            7.,
-            PAPER,
-            PAPER * 0.86,
-        );
-        word(
-            g,
-            x + 21. * sc,
-            949. - 38. * sc,
-            23. * sc,
-            controls[j],
-            NAVY,
-        );
-        word(
-            g,
-            x + (kk + 25.) * sc,
-            949. - 37. * sc,
-            22. * sc,
-            items[j],
-            PAPER,
-        );
-        x += sizes[j] * sc;
+    let first = g.data.len();
+    let w = (width - 82.).min(1465.);
+    let left = center - w * 0.5;
+    let narrow = w < 1164.;
+    let mid_y = if narrow { 811. } else { 863. };
+    note::slip(g, left, mid_y - 40., w, 979. - mid_y + 40., PAPER * 1.107);
+    let area = if many { w.min(998.) - 86. } else { 280. };
+    note::hints(
+        g,
+        center - area * 0.5,
+        mid_y,
+        area,
+        1.07,
+        &row[..if many { 3 } else { 1 }],
+    );
+    let row = [
+        (controls[0], "Look"),
+        (controls[1], "Car"),
+        (controls[2], "Gas"),
+        (controls[3], "Lift wheel"),
+        (controls[4], "Lights"),
+        (controls[5], if b.inside { "Outside" } else { "Inside" }),
+        (controls[6], if b.evening { "Day" } else { "Dusk" }),
+    ];
+    let a = g.alpha;
+    g.alpha = 0.36;
+    g.rect(left + 27., mid_y + 34., w - 54., 1.64, SEA);
+    g.alpha = a;
+    if narrow {
+        note::hints(g, left + 41., mid_y + 69., w - 82., 1., &row[..4]);
+        let line = w.min(755.) - 82.;
+        note::hints(g, center - line * 0.5, mid_y + 128., line, 1., &row[4..]);
+    } else {
+        note::hints(g, left + 40., mid_y + 72., w - 80., 1.052, &row);
     }
+    page::tape(g, left + 35., mid_y - 28., 107., -0.54);
+    page::tape(g, left + w - 35., mid_y - 28., 107., 0.54);
+    note::tilt(g, first, center, 902., 0.007);
 }
 
 // Use the very same paper tags as the toy box. Never mark a decoy,
@@ -518,16 +429,7 @@ pub fn view(
     split: Option<f32>,
 ) {
     if r.radio.open {
-        tape_deck(
-            g,
-            r,
-            i,
-            if r.stage == Phase::Box {
-                pads.contains(&true)
-            } else {
-                pads[i]
-            },
-        );
+        tape_deck(g, r, i, pads[i]);
         return;
     }
     if r.stage == Phase::Bench {
@@ -555,7 +457,7 @@ pub fn view(
             arrival::paper_bits(g, r.hold + flag::DURATION - flag::FREEZE);
         }
         finish_photo(g, r, cars);
-        scorecard::show(g, r, pads[..r.humans()].contains(&true));
+        scorecard::show(g, r, 0, pads[0], true);
         return;
     }
     chase(g, r, cars, i);
@@ -620,71 +522,77 @@ pub(crate) fn route_edge(span: f32) -> f32 {
     (span * 0.331).clamp(456., 632.) + (span * 0.041).max(23.)
 }
 fn paper_map(g: &mut Canvas, r: &Race, pads: [bool; 2]) {
+    use notebook as note;
+    use stationery as page;
     let pad = pads[0];
-    let cx = g.span * 0.5;
     let x = (g.span * 0.041).max(23.);
     let w = route_edge(g.span) - x;
     let y = 73.;
-    stationery::page(g, x, y, w, 831.);
-    stationery::tape(g, x + w * 0.21, y - 1., 138., -0.048);
-    stationery::cut(g, stationery::FLAG, x + w - 62., y + 53., 108., 0.154);
-    let title = "Pick a route";
-    let size = 41_f32.min((w - 164.) / g.width(title, 1.));
-    heavy(g, x + 30., y + 57. - size * 0.5, size, title, NAVY);
-    stationery::ruled(g, x + 1., y + 111., w - 2., 504., 84.);
+    let start = g.data.len();
+    page::page(g, x, y, w, 831.);
+    page::tape(g, x + w * 0.21, y - 1., 138., -0.048);
+    page::cut(g, page::FLAG, x + w - 62., y + 53., 108., 0.154);
+    note::title(
+        g,
+        x + 32.,
+        y + 37.,
+        39.,
+        w - 153.,
+        "Pick a route",
+        note::BLUE_PEN,
+    );
+    page::ruled(g, x + 1., y + 111., w - 2., 504., 84.);
     for j in 0..6 {
         let top = y + 115. + j as f32 * 84.;
         let active = j == r.map;
         if active {
-            stationery::mark(
+            page::mark(g, x + 7., top - 2., w - 14., 80., BUTTER * 1.22);
+        }
+        let pen = if active { note::BLUE_PEN } else { NAVY };
+        if j == 5 {
+            page::cut(g, page::CUP, x + 50., top + 38., 58., -0.112);
+        } else {
+            note::centred(
                 g,
-                x + 7.,
-                top - 1.,
-                w - 14.,
-                78.,
-                V::new(0.005, 0.221, 0.764),
+                x + 50.,
+                top + 24.,
+                27.,
+                43.,
+                ["1", "2", "3", "4", "5"][j],
+                note::RED_PEN,
             );
         }
-        stamp(
+        fit(
             g,
-            x + 49.,
-            top + 38.,
-            43.,
-            if j == 5 {
-                "*"
-            } else {
-                ["1", "2", "3", "4", "5"][j]
-            },
-            if active { BUTTER } else { PAPER },
+            x + 85.,
+            top + 8.,
+            if active { 28. } else { 25. },
+            w - 182.,
+            MAPS[j],
+            pen,
         );
-        let color = if active { LIGHT } else { NAVY };
-        if active {
-            let size = 30f32.min((w - 179.) / g.width(MAPS[j], 1.));
-            heavy(g, x + 85., top + 20. - size * 0.5, size, MAPS[j], color);
-        } else {
-            fit(g, x + 85., top + 12., 25., w - 182., MAPS[j], color);
-        }
         let length = if j == 5 { "5 races" } else { "2 laps" };
         let row = if active {
             format!("{}   /   {length}", ROUTES[j])
         } else {
             ROUTES[j].into()
         };
-        word(
+        fit(
             g,
             x + 85.,
             top + 48.,
-            if active { 19.1 } else { 16.8 },
+            if active { 19.1 } else { 17.4 },
+            w - 175.,
             &row,
-            if active { LIGHT } else { DARK },
+            DARK,
         );
         if j == 5 {
             checkers(g, x + w - 87., top + 27., 13., 4, NAVY)
         } else {
-            track_ink(g, &TRACKS[j], r, [x + w - 61., top + 38.], 52., false)
+            track_ink(g, &TRACKS[j], r, [x + w - 61., top + 38.], 52., false);
         }
     }
-    fit(g, x + 25., y + 634., 21., w - 51., HINTS[r.map], NAVY);
+    fit(g, x + 27., y + 633., 21., w - 50., HINTS[r.map], NAVY);
     let rivals = match (r.active(), r.cpu) {
         (SLOTS, _) => "All 20 cars",
         (12, _) => "12 cars",
@@ -693,150 +601,92 @@ fn paper_map(g: &mut Canvas, r: &Race, pads: [bool; 2]) {
         (_, true) => "One rival",
         (_, false) => "Just the two of you",
     };
-    let cell = |g: &mut Canvas, left: f32, len: f32, cap: &str, bg: C, field: &str, label: &str| {
-        paper(g, left, y + 673., len, 72., 8., PAPER * 0.84, PAPER * 0.77);
-        stamp(g, left + 34., y + 709., 39., cap, bg);
-        word(g, left + 71., y + 681., 16.8, field, DARK);
-        fit(g, left + 71., y + 709., 23.5, len - 81., label, NAVY);
+    let cell = |g: &mut Canvas, left: f32, len: f32, cap: &str, field: &str, label: &str| {
+        let sz = note::key(g, left, y + 708., 45., cap, note::BLUE_PEN);
+        let t = left + sz + 12.;
+        word(g, t, y + 678., 17.9, field, note::BLUE_PEN);
+        fit(g, t, y + 706., 23., len - sz - 19., label, NAVY);
     };
-    let card = if r.extras { w * 0.5 - 18. } else { w - 26. };
+    let card = if r.extras { w * 0.5 - 22. } else { w - 53. };
     cell(
         g,
-        x + 13.,
+        x + 25.,
         card,
         if pad { "RB" } else { "E" },
-        NAVY,
         "Grid",
         rivals,
     );
     if r.extras {
         cell(
             g,
-            x + w * 0.5 + 5.,
+            x + w * 0.5 + 4.,
             card,
-            if pad { "X" } else { "G" },
-            SEA,
+            if pad { "X" } else { "Tab" },
             "Pace",
             r.pace.label(),
         );
     }
-    tag(g, x + 13., y + 759., w - 26., 52., NAVY);
-    stamp(
-        g,
-        x + 49.,
-        y + 781.,
-        38.,
-        if pad { "B" } else { "R" },
-        BERRY,
-    );
-    word(g, x + 83., y + 769., 20., "Back", LIGHT);
-    stamp(
-        g,
-        x + w - 188.,
-        y + 781.,
-        38.,
-        if pad { "A" } else { "F" },
-        LIME,
-    );
-    word(g, x + w - 157., y + 769., 21., "Let's go!", PAPER);
-    let mx = (x + w + cx * 2.) * 0.5;
-    pit::ready(g, r, pads, mx);
+    let [pick, back] = input_keys(0, pad, r.cpu);
+    let kw = note::key(g, x + 25., y + 782., 44., back, NAVY);
+    word(g, x + 36. + kw, y + 771., 22., "Back", NAVY);
+    let cw = (w - 202.).min(280.);
+    note::choice(g, x + w - cw - 26., y + 783., cw, 55., pick, "Race!", NAVY);
+    note::tilt(g, start, x + w * 0.5, y + 411., -0.015);
+    pit::ready(g, r, pads, (x + w + g.span) * 0.5);
 }
-fn input_keys(i: usize, pad: bool) -> [&'static str; 2] {
+fn input_keys(i: usize, pad: bool, solo: bool) -> [&'static str; 2] {
     if pad {
         ["A", "B"]
-    } else if i == 0 {
-        ["F", "R"]
+    } else if i == 0 && !solo {
+        ["Space", "Esc"]
     } else {
-        ["Enter", "N"]
+        ["Return", "Esc"]
     }
 }
 // A little cassette, made of the same cut paper as the route selector.
 fn tape_deck(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
+    use notebook as note;
+    use stationery as page;
     let cx = g.span * 0.5;
-    let u = g.span.min(710.) / 710.;
+    let u = ((g.span - 52.) / 642.).min(1.);
     let x = |s: f32| cx + s * u;
     let y = |s: f32| 500. + s * u;
     let music = r.radio;
-    let j = r.song();
-    let ink = [SEA, BERRY, BLUE, LIME, SEA, BERRY][j];
-    g.alpha = 0.613;
+    g.alpha = 0.51;
     g.rect(0., 0., g.span, 1000., INK);
     g.alpha = 1.;
-    tag(g, x(-309.), y(-392.), 618. * u, 792. * u, NAVY);
-    paper(
+    let at = g.data.len();
+    page::page(g, x(-303.), y(-257.), 606. * u, 697. * u);
+    page::ruled(g, x(-301.), y(-55.), 602. * u, 385. * u, 77. * u);
+    page::tape(g, x(253.), y(-245.), 157. * u, 0.391);
+    let room = if r.song() == 0 {
+        "Toy box"
+    } else {
+        MAPS[r.song() - 1]
+    };
+    note::title(
         g,
-        x(-276.),
-        y(-355.),
-        552. * u,
-        221. * u,
-        16. * u,
-        PAPER,
-        PAPER * 0.88,
+        x(-249.),
+        y(-116.),
+        33. * u,
+        203. * u,
+        "Sound",
+        note::BLUE_PEN,
     );
-    // Tape label, five colours of crepe paper and a pair of white spools.
-    for (a, c) in [ink, GOLD, BERRY].into_iter().enumerate() {
-        g.rect(x(-276.), y(-256. + a as f32 * 18.), 552. * u, 18. * u, c);
-    }
-    let track = radio::SONGS[j];
-    let h = 36_f32.min(411. / g.width(track, 1.));
-    sticker(g, cx, y(-330.), h * u, track, BUTTER);
-    paper(g, x(-155.), y(-267.), 310. * u, 77. * u, 34. * u, INK, NAVY);
-    for side in [-1., 1.] {
-        let rx = x(side * 108.);
-        let ry = y(-228.);
-        g.disc(rx, ry, 30. * u, PAPER, PAPER, false);
-        g.disc(rx, ry, 14. * u, INK, INK, false);
-        for k in 0..6 {
-            let a = music.tape + k as f32 * TAU / 6.;
-            g.disc(
-                rx + a.cos() * 19. * u,
-                ry + a.sin() * 19. * u,
-                5. * u,
-                INK,
-                INK,
-                false,
-            );
-        }
-    }
-    g.rect(x(-56.), y(-239.), 112. * u, 21. * u, DARK);
-    for k in -3..=3 {
-        g.rect(
-            x(15. * k as f32 - 1.),
-            y(-231.),
-            2. * u,
-            (if k == 0 { 13. } else { 7. }) * u,
-            PAPER,
-        );
-    }
-    for sx in [-252., 252.] {
-        for sy in [-331., -159.] {
-            g.disc(x(sx), y(sy), 7. * u, NAVY, NAVY, false);
-            g.rect(x(sx - 4.), y(sy - 1.), 8. * u, 2. * u, PAPER);
-        }
-    }
-    let label = if j == 0 { "TOY BOX" } else { MAPS[j - 1] };
-    mid(
-        g,
-        cx,
-        y(-175.),
-        21. * u,
-        &format!("0{}     /     {}", j + 1, label),
-        NAVY,
-    );
+    let s = (254. / g.width(room, 1.)).min(23.);
+    g.right_text(x(253.), y(-109.), s * u, room, NAVY);
     for row in 0..5 {
+        let cy = -16. + row as f32 * 77.;
         let active = music.row == row;
-        let yc = -66. + row as f32 * 79.;
-        let c = if active { NAVY } else { PAPER };
         if active {
-            tag(g, x(-276.), y(yc - 33.), 552. * u, 65. * u, BUTTER);
+            page::mark(g, x(-276.), y(cy - 33.), 557. * u, 67. * u, BUTTER * 1.128);
         }
         let name = ["Play", "Music", "Effects", "Master", "Done"][row];
         if row == 4 {
-            mid(g, cx, y(yc - 14.), 27. * u, name, c);
+            mid(g, cx, y(cy - 13.), 26. * u, name, NAVY);
             continue;
         }
-        word(g, x(-251.), y(yc - 13.), 25. * u, name, c);
+        word(g, x(-251.), y(cy - 12.5), 25. * u, name, NAVY);
         if row == 0 {
             let mode = if music.record == 0 {
                 "By room".to_string()
@@ -845,28 +695,26 @@ fn tape_deck(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             };
             mid(
                 g,
-                x(76.),
-                y(yc - 13.),
-                25. * u,
-                &format!("<    {mode}    >"),
-                c,
+                x(88.),
+                y(cy - 12.),
+                24. * u,
+                &format!("<   {mode}   >"),
+                note::BLUE_PEN,
             );
         } else {
             let v = music.level[row - 1];
             for n in 0..10 {
-                let col = if n < v {
-                    if active { NAVY } else { SKY }
-                } else if active {
-                    BUTTER * 0.402
-                } else {
-                    INK
-                };
-                g.rect(
-                    x(-103. + n as f32 * 26.),
-                    y(yc - 12.),
-                    20. * u,
-                    24. * u,
-                    col,
+                let col = if n < v { note::BLUE_PEN } else { PAPER * 0.514 };
+                let tx = x(-103. + n as f32 * 26.);
+                let h = 30. + (n % 3) as f32 * 2.;
+                let first = g.data.len();
+                page::mark(g, tx, y(cy - h * 0.5), 18. * u, h * u, col);
+                note::tilt(
+                    g,
+                    first,
+                    tx + 9. * u,
+                    y(cy),
+                    0.139 + 0.05 * noise(n as i32 * 9),
                 );
             }
             let value = if v == 0 {
@@ -874,28 +722,31 @@ fn tape_deck(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             } else {
                 format!("{}%", v * 10)
             };
-            g.right_text(x(253.), y(yc - 12.), 23. * u, &value, c);
+            g.right_text(x(253.), y(cy - 11.), 22. * u, &value, NAVY);
         }
     }
-    let keys = input_keys(i, pad);
+    let keys = input_keys(i, pad, r.cpu);
     let select = match music.row {
         0 => "Next",
         4 => "Done",
         _ if music.level[music.row - 1] == 0 => "Unmute",
         _ => "Mute",
     };
-    let hint = format!(
-        "Left / Right   Change       {}   {}       {}   Back",
-        keys[0], select, keys[1]
-    );
-    mid(
+    note::hints(
         g,
-        cx,
-        y(323.),
-        u * 20.8_f32.min(544. / g.width(&hint, 1.)),
-        &hint,
-        LIGHT,
+        x(-263.),
+        y(381.),
+        534. * u,
+        u,
+        &[
+            (if pad { "Stick" } else { "Arrows" }, "Change"),
+            (keys[0], select),
+            (keys[1], "Back"),
+        ],
     );
+    note::tilt(g, at, cx, 500., 0.015);
+    note::cassette(g, r, cx, y(-456.), 475. * u);
+    page::tape(g, x(-183.), y(-422.), 127. * u, -0.409);
 }
 fn clock(t: f32) -> String {
     let n = flag::ms(t);
@@ -914,30 +765,36 @@ pub fn finish_width(span: f32, grid: usize) -> f32 {
 fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
     let space = g.span - finish_width(g.span, r.active()) - 47.;
     let cx = space * 0.5;
-    let gap = r.margin();
-    let (title, col) = arrival::heading(r);
-    let fs = ((space - 85.) / g.width(title, 1.)).min(73.);
-    sticker(g, cx, 52., fs, title, col);
-    if let Some(gap) = gap
-        && gap >= 0.0005
-    {
-        let msg = if gap < 0.25 {
-            format!("Photo finish   /   {gap:.3} s")
-        } else {
-            format!("By {gap:.3} s")
-        };
-        let m = g.width(&msg, 27.) + 125.;
-        tag(g, cx - m / 2., 146., m, 58., NAVY);
-        mid(g, cx, 161., 27., &msg, BUTTER);
-        for side in [-1., 1.] {
-            checkers(g, cx + side * (m / 2. - 31.) - 14., 165., 10., 3, PAPER);
-        }
+    use notebook as note;
+    let title = arrival::heading(r).0;
+    let head = g.data.len();
+    let seat = r.duel_winner().unwrap_or(0);
+    let fs = ((space - 117.) / note::measure(title, 1.)).min(55.);
+    let w = note::measure(title, fs) + 71.;
+    note::slip(g, cx - w * 0.5, 39., w, 109., PAPER * 1.12);
+    note::centred(g, cx, 94. - fs * 0.5, fs, w - 51., title, note::PENS[seat]);
+    stationery::tape(g, cx - w * 0.5 + 17., 58., 101., -0.607);
+    note::tilt(g, head, cx, 91., -0.027);
+    let margin = if r.cpu {
+        r.players[0].finish.map(clock)
+    } else {
+        r.margin().filter(|s| *s >= 0.0005).map(|s| {
+            if s < 0.25 {
+                format!("Photo finish   /   {s:.3} s")
+            } else {
+                format!("By {s:.3} s")
+            }
+        })
+    };
+    if let Some(text) = margin {
+        let at = g.data.len();
+        let h = 26_f32.min((space - 119.) / g.width(&text, 1.));
+        let m = g.width(&text, h) + 73.;
+        note::slip(g, cx - m * 0.5, 141., m, 58., V::new(1.94, 1.58, 0.473));
+        mid(g, cx, 169. - h * 0.5, h, &text, NAVY);
+        note::tilt(g, at, cx, 176., 0.022);
     }
-    if r.humans() == 1 {
-        if let Some(time) = r.players[0].finish {
-            tag(g, cx - 124., 146., 248., 58., NAVY);
-            mid(g, cx, 160., 29., &clock(time), BUTTER);
-        }
+    if r.cpu {
         arrival::solo(g, r, cx, space);
         return;
     }
@@ -960,51 +817,51 @@ fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
         } else {
             0.
         };
-        pin(g, top, i, false, offset);
+        stationery::cut(
+            g,
+            note::PIN + i as f32,
+            x + offset,
+            y - 32.,
+            74.,
+            if i == 0 { -0.057 } else { 0.081 },
+        );
         previous = Some([x, y]);
     }
-    // A matched pair of toy-box labels carry the running couch score.
-    let width = ((space - 87.) * 0.5).clamp(212., 436.);
+    // The pair of slips below the finish photo keeps the couch score.
+    let width = ((space - 65.) * 0.5).clamp(196., 456.);
     for i in [0, 1] {
-        let x = cx + if i == 0 { -width - 8. } else { 8. };
-        let y = 830.;
+        let x = cx + if i == 0 { -width - 9. } else { 9. };
+        let y = 823.;
+        let first = g.data.len();
         let p = r.players[i];
-        tag(g, x, y, width, 125., PAPER);
-        stationery::stock(
-            g,
-            x + 6.,
-            y + 5.,
-            width - 12.,
-            115.,
-            PAPER * 1.12,
-            PAPER * 0.91,
-        );
-        if r.result_rank(i) == 1 {
-            stationery::cut(g, stationery::MEDAL, x + width - 44., y - 46., 109., 0.144);
-        }
-        paper(
-            g,
-            x + 4.,
-            y + 4.,
-            width - 8.,
-            58.,
-            7.,
-            TRIM[i] * 1.18,
-            TRIM[i] * 0.79,
-        );
-        let name = format!("P{}   {}", i + 1, r.kit[i].name());
+        note::slip(g, x, y, width, 129., PAPER * 1.113);
         let rank = FLAGS[r.result_rank(i).saturating_sub(1).min(SLOTS - 1)];
-        let available = width - 55. - g.width(rank, 24.);
-        fit(g, x + 18., y + 18., 27., available, &name, LIGHT);
-        g.right_text(
-            x + width - 17.,
-            y + 20.,
-            24.,
-            rank,
-            if r.result_rank(i) == 1 { BUTTER } else { LIGHT },
-        );
+        let fs = 22f32.min(width * 0.078);
+        let pen = note::PENS[i];
+        if width > 311. {
+            note::title(
+                g,
+                x + 21.,
+                y + 23.,
+                28.,
+                width - g.width(rank, fs) - 52.,
+                r.kit[i].name(),
+                pen,
+            );
+            g.right_text(x + width - 18., y + 26., fs, rank, pen);
+        } else {
+            note::title(g, x + 20., y + 23., 24., width - 41., r.kit[i].name(), pen);
+        }
+        let a = g.alpha;
+        g.alpha *= 0.32;
+        g.rect(x + 10., y + 64., width - 21., 1.93, SEA);
+        g.alpha = a;
+        if r.result_rank(i) == 1 {
+            stationery::cut(g, stationery::MEDAL, x + width - 34., y - 28., 103., 0.144);
+        }
+        stationery::tape(g, x + 13., y + 6., 78., -0.524);
         let wins = format!("{} win{}", r.wins[i], if r.wins[i] == 1 { "" } else { "s" });
-        fit(g, x + 17., y + 82., 22., width * 0.32, &wins, NAVY);
+        fit(g, x + 18., y + 83., 21.3, width * 0.32, &wins, NAVY);
         let stats = if let Some(t) = p.finish.filter(|_| p.last_lap > 0.) {
             let lap = flag::ms(p.last_lap);
             let best = lap.min(flag::ms(t).saturating_sub(lap));
@@ -1012,205 +869,24 @@ fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
         } else {
             p.finish.map(clock).unwrap_or_default()
         };
-        let fs = ((width * 0.54) / g.width(&stats, 1.)).min(18.9);
-        g.right_text(x + width - 16., y + 93. - fs * 0.5, fs, &stats, NAVY);
+        if !stats.is_empty() {
+            let fs = ((width * 0.54) / g.width(&stats, 1.)).min(20.);
+            g.right_text(x + width - 16., y + 93. - fs * 0.5, fs, &stats, NAVY);
+        }
+        note::tilt(
+            g,
+            first,
+            x + width * 0.5,
+            y + 64.,
+            if i == 0 { -0.021 } else { 0.018 },
+        );
     }
 }
 fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
-    let cx = g.span * 0.5;
-    let w = (g.span * 0.885).min(711.);
-    let x = cx - w * 0.5;
-    g.alpha = 0.627;
+    g.alpha = 0.46;
     g.rect(0., 0., g.span, 1000., INK);
     g.alpha = 1.;
-    let player = r.players[i];
-    let duel = r.humans() == 2 && !r.cup && r.players[..2].iter().all(|p| p.finish.is_some());
-    let title = if duel {
-        match r.duel_winner() {
-            Some(j) if j == i => {
-                if i == 0 {
-                    "You beat P2!"
-                } else {
-                    "You beat P1!"
-                }
-            }
-            Some(0) => "P1 wins!",
-            Some(_) => "P2 wins!",
-            None => "Dead heat!",
-        }
-    } else {
-        r.result_title(i)
-    };
-    let full = r.active() > 4;
-    let won = if duel {
-        r.duel_winner() == Some(i)
-    } else {
-        r.headline_rank(i) == 1
-    };
-    sticker(g, cx, 83., 57., title, if won { BUTTER } else { SIGNAL[i] });
-    tag(
-        g,
-        x,
-        if full { 161. } else { 188. },
-        w,
-        if full { 811. } else { 666. },
-        NAVY,
-    );
-    let label = if duel {
-        format!("P1   {}    /    {}   P2", r.wins[0], r.wins[1])
-    } else if r.cup_final() {
-        "House Cup  /  Final standings".to_string()
-    } else if r.cup {
-        format!("Cup standings  /  {} of 5", r.course + 1)
-    } else {
-        r.track().name.to_owned()
-    };
-    mid(g, cx, if full { 181. } else { 215. }, 30., &label, LIGHT);
-    if r.humans() == 2
-        && let (Some(a), Some(b)) = (r.players[0].finish, r.players[1].finish)
-    {
-        let gap = r.margin().unwrap_or_default();
-        let msg = if gap < 0.0005 {
-            "Dead heat!".to_string()
-        } else {
-            format!(
-                "{} by {:.3} s{}",
-                if a < b { "P1" } else { "P2" },
-                gap,
-                if r.cup { " this room" } else { "" }
-            )
-        };
-        mid(g, cx, if full { 880. } else { 756. }, 22., &msg, BUTTER);
-    }
-    let order = r.results_order();
-    for (rank, j) in order[..r.active()].iter().copied().enumerate() {
-        if r.active() > STANDARD {
-            let per_column = r.active().div_ceil(2);
-            let wide = w * 0.5;
-            let x = x + (rank / per_column) as f32 * wide;
-            let step = (438. / per_column as f32).min(61.);
-            let y = 229. + (rank % per_column) as f32 * step;
-            let h = step - 4.;
-            let p = r.players[j];
-            let tint = if j < r.humans() { TRIM[j] } else { DARK };
-            paper(g, x + 9., y, wide - 18., h, 6., tint, tint * 0.827);
-            stamp(
-                g,
-                x + 32.,
-                y + h * 0.5,
-                31.,
-                &r.result_rank(j).to_string(),
-                if rank == 0 { BUTTER } else { PAPER },
-            );
-            let time = p.finish.map(clock).unwrap_or_else(|| "--".to_string());
-            let name = if j < r.humans() {
-                format!("P{}  {}", j + 1, r.kit[j].name())
-            } else {
-                r.kit[j].name().to_owned()
-            };
-            let y = y + h * 0.5 - 10.;
-            let f = (wide * 0.049).clamp(14.1, 18.);
-            let remaining = wide - 88. - g.width(&time, f);
-            fit(g, x + 54., y, 19.5, remaining, &name, LIGHT);
-            g.right_text(x + wide - 17., y + (20. - f) / 2., f, &time, PAPER);
-            continue;
-        }
-        let y = if full {
-            229. + (rank as f32) * 54.
-        } else {
-            270. + (rank as f32) * 67.
-        };
-        let p = r.players[j];
-        let paint = if j < r.humans() { TRIM[j] } else { DARK };
-        paper(
-            g,
-            x + 13.,
-            y,
-            w - 26.,
-            if full { 49. } else { 59. },
-            8.,
-            paint,
-            paint * 0.824,
-        );
-        stamp(
-            g,
-            x + 48.,
-            y + if full { 24.5 } else { 29. },
-            if full { 36. } else { 39. },
-            &r.result_rank(j).to_string(),
-            if r.result_rank(j) == 1 { BUTTER } else { PAPER },
-        );
-        let y = if full { y - 5. } else { y };
-        let time = p.finish.map(clock).unwrap_or_else(|| "--".to_string());
-        fit(
-            g,
-            x + 88.,
-            y + 18.,
-            21.2,
-            w - if r.cup { 296. } else { 267. },
-            &format!(
-                "{}   {}",
-                if j < r.humans() { PLAYERS[j] } else { "Toy" },
-                r.kit[j].name()
-            ),
-            LIGHT,
-        );
-        let right = if r.cup {
-            g.right_text(
-                x + w - 158.,
-                y + 18.,
-                21.3,
-                &format!("+{}", r.room_points(j)),
-                BUTTER,
-            );
-            format!(
-                "{} {}",
-                r.total[j],
-                if r.total[j] == 1 { "pt" } else { "pts" }
-            )
-        } else {
-            time
-        };
-        g.right_text(x + w - 30., y + 18., 22., &right, PAPER)
-    }
-    let choice = if r.more() {
-        "Next room"
-    } else if r.cup {
-        "Race the cup again"
-    } else {
-        "Rematch"
-    };
-    for (a, text) in [choice, "Pick a route", "Toy box"]
-        .iter()
-        .copied()
-        .enumerate()
-    {
-        let y = if full {
-            697. + a as f32 * 61.
-        } else {
-            571. + a as f32 * 68.
-        };
-        let here = r.result_choice == a;
-        if here {
-            tag(g, cx - w * 0.442, y - 17., w * 0.884, 58., BUTTER)
-        }
-        mid(g, cx, y, 25., text, if here { NAVY } else { PAPER });
-    }
-    mid(
-        g,
-        cx,
-        if full { 925. } else { 798. },
-        18.7,
-        &format!(
-            "{}   Select       {} boost{}      {} drift{}",
-            input_keys(i, pad)[0],
-            player.bursts,
-            if player.bursts == 1 { "" } else { "s" },
-            player.drift.caught,
-            if player.drift.caught == 1 { "" } else { "s" }
-        ),
-        LIGHT,
-    )
+    scorecard::show(g, r, i, pad, false);
 }
 fn power_bar(g: &mut Canvas, meter: f32, boost: C, start: f32, y: f32, width: f32, height: f32) {
     let gap = (width * 0.016).clamp(1.7, 4.);
@@ -1398,39 +1074,25 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
     pilot(g, r, i);
     use crate::race::Guide;
     let guide = r.guide(i);
+    let keys = pit::controls(i, pad, w.id == 3, r.cpu);
     let cue: String;
     let below = if p.finish.is_some() {
         Some("Finished!")
     } else if p.contact.back > 0. {
         Some("Reverse")
     } else if w.id < 3 && p.contact.trouble > 1.58 {
-        Some(if pad {
-            "LB  Reset"
-        } else if i == 0 {
-            "T  Reset"
-        } else {
-            "K  Reset"
-        })
+        cue = format!("{}  Recover", keys.recover);
+        Some(cue.as_str())
     } else if w.id < 3 && p.contact.trouble > 0.56 {
-        Some(if p.yaw.abs() > 1.86 {
-            "Turn back"
-        } else if pad {
-            "Steer + RT"
-        } else if i == 0 {
-            "Steer + W"
+        if p.yaw.abs() > 1.86 {
+            Some("Turn back")
         } else {
-            "Steer + Up"
-        })
+            cue = format!("Steer + {}", keys.gas);
+            Some(cue.as_str())
+        }
     } else if p.speed < 0.64 && r.elapsed > 0.87 && r.prev[i].gas < 0.08 && r.prev[i].brake < 0.1 {
-        Some(if pad {
-            "Hold RT"
-        } else if w.id == 3 {
-            if i == 0 { "Hold E" } else { "Hold L" }
-        } else if i == 0 {
-            "Hold W"
-        } else {
-            "Hold Up"
-        })
+        cue = format!("Hold {}", keys.gas);
+        Some(cue.as_str())
     } else if let Some(notice) = guide {
         cue = match notice {
             Guide::Snooze if r.looking_back(i) => "Alarm ahead".into(),

@@ -28,7 +28,7 @@ pub fn drive(
                 let mut r = Race {
                     course: room,
                     extras: false,
-                    ..Race::default()
+                    ..Race::two_players()
                 };
                 r.kit[0] = driver(i);
                 r.kit[1] = driver(i + 1);

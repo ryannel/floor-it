@@ -39,7 +39,7 @@ fn main() {
                     a.a = if i == 0 {
                         (9..12).contains(&f)
                     } else {
-                        (16..19).contains(&f)
+                        (2..4).contains(&f) || (16..19).contains(&f)
                     }
                 }
                 Phase::Map => a.a = i == 0 && (28..31).contains(&f),

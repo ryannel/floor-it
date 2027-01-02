@@ -1281,6 +1281,8 @@ pub fn camera(
 pub fn preview(r: &mut Race, v: &str) -> bool {
     let mut params = v.split(',');
     let mode = params.next().unwrap_or("");
+    // Every scripted two-seat scene opts in, just as a second driver does.
+    r.cpu = matches!(mode, "" | "box" | "tapes" | "bench" | "toy" | "drive" | "album");
     let mut num = |base: f32| params.next().and_then(|p| p.parse().ok()).unwrap_or(base);
     if mode == "bench" || mode == "toy" {
         r.stage = Phase::Bench;
@@ -1409,9 +1411,6 @@ pub fn preview(r: &mut Race, v: &str) -> bool {
     r.kit[0] = Kit::new(num(0.) as usize % 6);
     r.kit[1] = Kit::new(num(1.) as usize % 6);
     r.start(true);
-    if mode == "album" || mode == "drive" {
-        r.cpu = true;
-    }
     if mode == "map" {
         r.stage = Phase::Map;
         return false;

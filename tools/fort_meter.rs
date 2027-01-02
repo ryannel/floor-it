@@ -136,7 +136,7 @@ fn run(task: usize, count: usize, trace: bool, calibrate: bool) -> String {
             .ok()
             .and_then(|v| v.parse().ok())
             .unwrap_or(STANDARD),
-        ..Race::default()
+        ..Race::two_players()
     };
     r.kit[n % 2] = Kit::new(car);
     r.kit[1 - n % 2] = Kit::new(if style == 5 { car } else { opp });

@@ -106,7 +106,7 @@ fn main() {
     let base = Race {
         course: 0,
         extras: false,
-        ..Default::default()
+        ..Race::two_players()
     };
     println!(
         "leader,chaser,gap,plan,delay,closest,end,worst,reachable,outside,tow,boost,contacts,contacts2,d0,d1"

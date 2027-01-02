@@ -2,11 +2,18 @@
   "steps": [
     {
       "frame": 0,
-      "pad": 1
+      "pad": 1,
+      "buttons": [
+        "NORTH"
+      ]
     },
     {
       "frame": 0,
       "pad": 2
+    },
+    {
+      "frame": 1,
+      "pad": 1
     },
     {
       "frame": 2,

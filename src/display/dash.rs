@@ -117,13 +117,7 @@ fn tach(g: &mut Canvas, r: &Race, i: usize, k: f32, compact: bool) {
 fn charge(g: &mut Canvas, r: &Race, i: usize, pad: bool, s: f32, compact: bool) {
     let p = &r.players[i];
     let launch = r.stage == Phase::Grid;
-    let button = if pad {
-        "A"
-    } else if i == 0 {
-        "Space"
-    } else {
-        "Enter"
-    };
+    let button = pit::controls(i, pad, r.course == 3, r.cpu).boost;
     let pressing = r.prev[i].a;
     let locked = p.boost_lock && pressing;
     let lit = launch && pressing && !locked;
@@ -233,15 +227,7 @@ pub(super) fn grid(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     if r.course >= 3 {
         coach(g, i, pad, r.course);
     }
-    let key = if pad {
-        "RT"
-    } else if r.course == 3 {
-        if i == 0 { "E" } else { "L" }
-    } else if i == 0 {
-        "W"
-    } else {
-        "Up"
-    };
+    let key = pit::controls(i, pad, r.course == 3, r.cpu).gas;
     let pressed = r.prev[i].gas > 0.127;
     if !pressed {
         let prompt = if r.course == 3 {
@@ -252,10 +238,11 @@ pub(super) fn grid(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             "Hold to rev"
         };
         let sz = 26.;
-        let w = g.width(prompt, sz) + 113.;
+        let key_span = key_width(g, key, 45.);
+        let w = g.width(prompt, sz) + key_span + 68.;
         let x = cx - w * 0.5;
         tag(g, x, 413., w, 61., TRIM[i]);
-        stamp(g, x + 47., 443., 45., key, PAPER);
-        word(g, x + 91., 430., sz, prompt, LIGHT);
+        stamp(g, x + 24.5 + key_span * 0.5, 443., 45., key, PAPER);
+        word(g, x + key_span + 46., 430., sz, prompt, LIGHT);
     }
 }

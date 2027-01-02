@@ -129,7 +129,7 @@ fn the_side_of_a_supporting_book_stops_a_car_on_the_floor_only() {
 
 #[test]
 fn each_trigger_loads_its_own_engine_before_the_clutch_connects() {
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     r.start(true);
     let at = r.players.map(|p| p.d);
     let idle = Input::default();
@@ -261,7 +261,7 @@ use track::{RAIL, REWIND, SNOOZE};
 #[test]
 fn the_box_has_six_choices_and_rematches_deal_new_toys() {
     use std::collections::BTreeSet;
-    let mut r = Race::default();
+    let mut r = Race::two_players();
     let mut pick = BTreeSet::new();
     for y in [0., -1.] {
         if y != 0. {
