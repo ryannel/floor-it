@@ -13,6 +13,7 @@ from scipy.spatial import cKDTree
 import trimesh
 from thrum_pipeline.asset.fabrication.contour import section_xz
 from kerbs import pieces, SHORTCUT
+from roadway import ROAD, PIER
 from paths import WAYS, HOME, Y
 
 SCENES = [
@@ -69,15 +70,17 @@ def solids(name, band):
     for node in scene.graph.nodes_geometry:
         tf, key = scene.graph[node]
         obj = scene.geometry[key]
-        if obj.visual.material.name in SOFT:
+        material = obj.visual.material.name
+        if material in SOFT or material.startswith(ROAD):
             continue
+        start = 9 if material.startswith(PIER) else 4
         pos = trimesh.transform_points(obj.vertices, tf)
         bot, top = pos[:, 1].min(), pos[:, 1].max()
         for level, h in enumerate(band):
             if bot <= h < top:
                 cut, ids = section_xz(pos, obj.faces, h)
                 if len(ids):
-                    yield record(4 + level, cut)
+                    yield record(start + level, cut)
 
 
 def make(w):
@@ -100,7 +103,7 @@ def make(w):
         mid = data["points"].mean(axis=1)
         dist, idx = tree.query(mid)
         x = dist - offset[idx]
-        keep = x > 7.23
+        keep = (x > 7.23) | (data['tag'] >= 9)
         if w.k != 0:
             keep &= x < 27.0
         raw.append(data[keep])

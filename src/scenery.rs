@@ -42,6 +42,7 @@ struct Body {
     y: f32,
     road: f32,
     cut: bool,
+    on_plank: bool,
     margin: [f32; 3],
 }
 impl Body {
@@ -60,6 +61,7 @@ impl Body {
             y: at.y + p.height,
             road: p.height - w.ramp(w.wrap(p.d), p.x),
             cut: p.shortcut,
+            on_plank: w.id == 0 && p.x < 0. && w.inside(w.wrap(p.d)) && !w.beside_plank(p.d, p.x),
             margin: k.footprint(),
         }
     }
@@ -76,8 +78,12 @@ impl Body {
             BOARD => self.road < 0.63 && !self.cut,
             LIP => self.road < 0.53 && !self.cut,
             CUT => self.cut,
-            4..=8 => {
-                let h = [0.354, 0.88, 1.52, 2.7, 4.4][(tag - 4) as usize];
+            // A book under the ruler is a wall only for a car on the
+            // floor. At the crest the book's horizontal cross section can
+            // be higher than the descending end of the ruler.
+            9..=13 if self.on_plank => false,
+            4..=13 => {
+                let h = [0.354, 0.88, 1.52, 2.7, 4.4][((tag - 4) % 5) as usize];
                 h >= self.y - 0.08 && h <= self.y + 1.50
             }
             _ => false,

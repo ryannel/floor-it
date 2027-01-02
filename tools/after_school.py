@@ -147,7 +147,8 @@ def loft_walk(a, w):
 
 
 def diorama(a, w):
-    loft_walk(a, w)
+    with surface.roadway_parts(a):
+        loft_walk(a, w)
     tube(a, w)
     # Blackout paper on three edges of the bed with a crayon launchpad.
     # +X along the old straight points toward the far end of this run.
@@ -576,7 +577,7 @@ def bake_scene(a, w):
         ("station", "Wind it up", station),
         ("town", "Block town", town),
     ]:
-        layer = Course(title)
+        layer = Course(title, layers=True)
         fn(layer, w)
         save(layer, "places", name)
         layers.append(layer)

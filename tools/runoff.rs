@@ -8,6 +8,86 @@ mod suspension;
 #[path = "../src/track.rs"]
 mod track;
 use race::*;
+// Approach both ends as well as the crown. A tilt in the support geometry
+// must never turn a book, a piece of tape or a rail post into a stop on top.
+fn decks(r: Race) {
+    let w = r.track();
+    println!("car,board,side,start,x,pace,min,loss,end,progress,wall,tag,grind,resets");
+    for toy in 0..SLOTS {
+        let k = if toy < 6 {
+            Kit::new(toy)
+        } else {
+            Kit::guest(toy - 6)
+        };
+        let [radius, ..] = k.footprint();
+        for (board, [a, b, edge]) in [
+            [w.fork, w.merge, 7.79],
+            [track::MOON[0], track::MOON[1], 7.60],
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            for side in [-1., 1.] {
+                let x = if side < 0. {
+                    -edge + 0.18 + radius
+                } else {
+                    -0.33 - radius
+                };
+                for start in [a + 2.8, (a + b) * 0.5 - 15., b - 31.] {
+                    for speed in [16_f32, 23., 30.] {
+                        let mut game = r;
+                        game.kit[0] = k;
+                        let mut p = Driver {
+                            d: start,
+                            x,
+                            route: -1,
+                            speed,
+                            clean: 2.,
+                            fuel: 1.,
+                            ..Default::default()
+                        };
+                        p.repose(w, k);
+                        game.players[0] = p;
+                        game.players[1].finish = Some(0.);
+                        let mut low = speed;
+                        let mut loss = 0_f32;
+                        let mut grind = 0;
+                        let mut tag = 0;
+                        for _ in 0..270 {
+                            let old = p;
+                            game.tick([
+                                Input {
+                                    gas: 1.,
+                                    x: side * 0.49,
+                                    ..Default::default()
+                                },
+                                Input::default(),
+                            ]);
+                            p = game.players[0];
+                            if p.contact.count > old.contact.count {
+                                tag = p.contact.tag;
+                            }
+                            low = low.min(p.speed);
+                            loss = loss.max(old.speed - p.speed);
+                            grind += usize::from(p.contact.grind > 0.);
+                            if p.d > start + 30. || p.d > b - 0.18 {
+                                break;
+                            }
+                        }
+                        println!(
+                            "{toy},{board},{side},{start:.2},{x:.2},{speed:.1},{low:.2},{loss:.2},{:.2},{:.2},{},{tag},{grind},{}",
+                            p.speed,
+                            p.d - start,
+                            p.contact.count,
+                            p.contact.resets
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn main() {
     let mut r = Race {
         extras: false,
@@ -16,6 +96,10 @@ fn main() {
     r.start(true);
     while r.stage != Phase::Run {
         r.tick([Input::default(); 2]);
+    }
+    if std::env::args().nth(1).as_deref() == Some("--decks") {
+        decks(r);
+        return;
     }
     let w = r.track();
     println!(

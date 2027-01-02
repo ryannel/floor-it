@@ -224,3 +224,13 @@ A drooped suspension can no longer see the floor on a large jump. A separate dow
 An opt-in roughness on the split cameras scatters reflected lights on the floor. The Metal test in [the build guide](../BUILD.md) checks that the actual bulb stays sharp. Across four 480-frame playback runs with the effect enabled at 1600 × 900 and 2240 × 1260 there were no dropped draws. Median GPU time ranged from 6.5 to 8.7 ms. The slow tail varied a lot with concurrent compilation. This measures rendering submissions, not live presentation on a particular display.
 
 When the player is very close, the gap now reads “lengths” to avoid a call of “four cars ahead” when in second place.
+
+### Steering by sight
+
+Used Thrum's offscreen `screen` tool in the real Mac game with one keyboard, Club, Button and seven visitors. Made the decisions from the rendered chase view. A hold in this tool ends with a released frame, including between two consecutive requests. Reproduced that detail in the 120 Hz rehearsal. This is stepped input with time to look at the image.
+
+Entered the fort high on the ruler, rubbing the left side in traffic. At 282.76 the old car shed 26 m/s in one step. The raw scenery sections included the cross section of the sloping roadway and its book stack. They were able to collide laterally against a car on the upper surface even though the entire support belonged below its wheels.
+
+Taught the course assembly to identify visual road hardware and separate the books from the rest of the scenery, even in a batch sharing the same finish. The floor-side car still hits the books. Reran the original keystrokes, including the multiple brief releases. The speedometer at tick 1053 read 100 km/h, previously 11. The position changed from 8th to 7th.
+
+[Both decks](../../evidence/driving/19/decks.csv) covers 20 toys × 2 bridges × 2 rails × 3 start points × 3 speeds with constant pressure into the rail. All 720 made contact. The old cook produced 60 runs below 5 m/s and 118 one-step losses above 5 m/s. The new cook had zero of either. The 576 separate end-cap approaches were unchanged. The wide-exit test now found 97 slow recoveries versus 96, including actual floor-level encounters with the book stack. Neither version forced a reset.

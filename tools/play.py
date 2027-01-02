@@ -379,7 +379,8 @@ def bridge(a, w, side):
         p = w.point(d, x)
         h = p[1] - 0.371
         if h > 0.0:
-            part(a, stack, (p[0], 0.0, p[2]), b, 0.0, 0.0, h, 8.94, 9.43, 4, int(d))
+            with surface.roadway_parts(a, surface.PIER):
+                part(a, stack, (p[0], 0.0, p[2]), b, 0.0, 0.0, h, 8.94, 9.43, 4, int(d))
     for d in [w.start + 0.88, w.end - 0.88]:
         b = w.frame(d, x)
         with lays(a, Coating.TAPE):

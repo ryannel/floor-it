@@ -42,6 +42,91 @@ fn the_road_beside_both_rulers_carries_weight_and_takes_drive() {
     }
 }
 
+// The end of the wooden ruler used to hide a second wall across the
+// left lane. A horizontal slice of the books was above the sloping deck.
+#[test]
+fn the_side_of_a_supporting_book_stops_a_car_on_the_floor_only() {
+    let base = go(0, false);
+    let w = base.track();
+    for toy in 0..race::SLOTS {
+        let k = if toy < 6 {
+            Kit::new(toy)
+        } else {
+            Kit::guest(toy - 6)
+        };
+        let mut r = base;
+        let x = -7.79 + k.footprint()[0] + 0.18;
+        r.kit[0] = k;
+        let mut p = Driver {
+            d: w.merge - 31.,
+            x,
+            route: -1,
+            speed: 30.,
+            ..Default::default()
+        };
+        p.repose(w, k);
+        r.players[0] = p;
+        let mut ground = false;
+        for _ in 0..180 {
+            r.tick([
+                Input {
+                    gas: 1.,
+                    x: -0.49,
+                    ..Default::default()
+                },
+                Input::default(),
+            ]);
+            let a = r.players[0];
+            ground |= a.contact.grind > 0.;
+            assert_eq!(a.contact.count, 0, "{} wedged at {}", k.name(), a.d);
+            assert!(
+                a.speed > 16. && a.contact.resets == 0,
+                "{} stalled at {}",
+                k.name(),
+                a.d
+            );
+            if a.d > w.merge - 0.18 {
+                break;
+            }
+        }
+        assert!(ground && r.players[0].d > w.merge - 0.18, "{}", k.name());
+    }
+
+    let mut r = base;
+    let k = Kit::new(0);
+    r.kit[0] = k;
+    let mut p = Driver {
+        d: 172.,
+        x: -5.4,
+        speed: 23.,
+        yaw: 0.35,
+        dx: -23. * 0.35_f32.sin(),
+        clean: 2.,
+        fuel: 1.,
+        ..Default::default()
+    };
+    p.repose(w, k);
+    r.players[0] = p;
+    for tick in 0..430 {
+        let x = if (120..240).contains(&tick) { 0.73 } else { 0. };
+        r.tick([
+            Input {
+                gas: 1.,
+                x,
+                ..Default::default()
+            },
+            Input::default(),
+        ]);
+        let p = r.players[0];
+        if (9..=13).contains(&p.contact.tag) {
+            assert!(p.frame(w).at.y < 0.24);
+            assert!(w.beside_plank(p.d, p.x));
+            return;
+        }
+    }
+    panic!("drove through the book stack on the floor");
+}
+
 #[test]
 fn each_trigger_loads_its_own_engine_before_the_clutch_connects() {
     let mut r = Race::default();

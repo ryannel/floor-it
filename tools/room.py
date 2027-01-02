@@ -196,7 +196,7 @@ def props(a,w):
     part(a,flagline,(89.,0.,58.),rot_y(pi*.5),96.,0.,36.,9.2,21)
 def bedroom():
     w=WAYS[0]
-    a=Course('Pillow Fort')
+    a=Course('Pillow Fort', layers=True)
     with lays(a,Coating.OAK):
         parquet(a,92.,-19.,349.,268.,0)
     surface.runner(a,w)
@@ -218,7 +218,8 @@ def bedroom():
     from pile import dress
     dress(a, w)
     props(a,w)
-    street(a,w)
+    with surface.roadway_parts(a):
+        street(a,w)
     import finish_line
     finish_line.blocks()
     part(a,finish_line.gate,w.point(0.),w.frame(0.))

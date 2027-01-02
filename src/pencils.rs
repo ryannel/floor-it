@@ -94,7 +94,9 @@ impl Pencil {
             let from = -end + 2. * end * i as f32 / count as f32;
             let a = self.centre + from * axis;
             let b = self.centre + offset + from * turned;
-            if let Some(h) = field.sweep(a.to_array(), b.to_array(), 0.717, |tag| tag <= 5) {
+            if let Some(h) = field.sweep(a.to_array(), b.to_array(), 0.717, |tag| {
+                tag <= 5 || (9..=10).contains(&tag)
+            }) {
                 let n = V::from_array(h.normal);
                 let d = h.depth + (1. - h.time) * (b - a).dot(n);
                 if d > depth {

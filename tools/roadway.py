@@ -1,6 +1,7 @@
 """Visible driving surfaces. Each tyre and its effects read these very triangles."""
 
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
+from dataclasses import replace
 from enum import IntEnum
 from math import ceil
 
@@ -42,9 +43,35 @@ class Coating(IntEnum):
     FLEECE = 13
 
 
+# Collision ownership must survive batching. A cross section of a sloping
+# plank is a line across the road. It is never a forward-facing wall.
+# Keep the visual finish and its textures, with one GLB batch for each
+# role that the cook in obstacles.py can recognise after a fresh export.
+ROAD = "Track / "
+PIER = "Support / "
+
+
+@contextmanager
+def roadway_parts(a, role=ROAD):
+    if not isinstance(a, Course) or not a.layers:
+        yield
+        return
+    first = {m: len(chunks) for m, chunks in a.parts.items()}
+    yield
+    for m, chunks in list(a.parts.items()):
+        index = first.get(m, 0)
+        if index == len(chunks) or m.name.startswith((ROAD, PIER)):
+            continue
+        a.parts[replace(m, name=role + m.name)].extend(chunks[index:])
+        del chunks[index:]
+        if not chunks:
+            del a.parts[m]
+
+
 class Course(Assembly):
-    def __init__(self, title):
+    def __init__(self, title, *, layers=False):
         super().__init__(title)
+        self.layers = layers
         self.support = SupportMesh()
 
     def bake(self, slug, *more):
