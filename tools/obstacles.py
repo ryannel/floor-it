@@ -4,7 +4,6 @@ Routes or decals never supply a solid. Moving game objects have their own
 tests. The generated lips, including the moving ruler, carry a layer tag.
 """
 
-from pathlib import Path
 import sys
 import hashlib
 
@@ -14,7 +13,7 @@ import trimesh
 from thrum_pipeline.asset.fabrication.contour import section_xz
 from kerbs import pieces, SHORTCUT
 from roadway import ROAD, PIER
-from paths import WAYS, HOME, Y
+from paths import WAYS, HOME
 
 SCENES = [
     [
@@ -39,6 +38,8 @@ SOFT = {
     "AV cable",
     "Saturday knits",
     "Fleece piping",
+    "French seam",
+    "Double welt",
     "Wool loops",
     "Fleece",
     "Star quilt",
@@ -77,11 +78,20 @@ def solids(name, band):
         material = obj.visual.material.name
         # The trees are seen only through the upstairs windows. Keep their
         # branches out of the obstacle map even below the floor.
-        if name == "bedroom" and material in {"pnwbark","dogwood"}:
+        if name == "bedroom" and material in {"pnwbark", "dogwood"}:
             continue
-        if material in SOFT or material.startswith('Fibres /') or material.startswith(ROAD):
+        if (
+            material in SOFT
+            or material.startswith("Fibres /")
+            or material.startswith(ROAD)
+        ):
             continue
-        start = 9 if material.startswith(PIER) else 4
+        if material.startswith("Padded /"):
+            start = 14
+        elif material.startswith(PIER):
+            start = 9
+        else:
+            start = 4
         pos = trimesh.transform_points(obj.vertices, tf)
         bot, top = pos[:, 1].min(), pos[:, 1].max()
         for level, h in enumerate(band):
@@ -111,7 +121,7 @@ def make(w):
         mid = data["points"].mean(axis=1)
         dist, idx = tree.query(mid)
         x = dist - offset[idx]
-        keep = (x > 7.23) | (data['tag'] >= 9)
+        keep = (x > 7.23) | ((data["tag"] >= 9) & (data["tag"] < 14))
         if w.k != 0:
             keep &= x < 27.0
         raw.append(data[keep])

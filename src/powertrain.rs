@@ -360,7 +360,7 @@ impl Voice {
             0.
         };
         follow(&mut self.panel, slip, 0.026, 0.047);
-        if moving && p.rubbing && speed > 1.9 {
+        if moving && p.rubbing && !p.contact.padded() && speed > 1.9 {
             if self.scrape_time == 0. && p.wall > 0.31 {
                 self.strikes += 1;
                 self.force = (s + 0.21).min(1.);

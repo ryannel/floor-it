@@ -82,7 +82,7 @@ impl Body {
             // floor. At the crest the book's horizontal cross section can
             // be higher than the descending end of the ruler.
             9..=13 if self.on_plank => false,
-            4..=13 => {
+            4..=18 => {
                 let h = [0.354, 0.88, 1.52, 2.7, 4.4][((tag - 4) % 5) as usize];
                 h >= self.y - 0.08 && h <= self.y + 1.50
             }
@@ -111,6 +111,13 @@ pub struct Contact {
     pub side: f32,
     pub tangent: f32,
     pub normal: f32,
+}
+
+impl Contact {
+    // Five real cuts through the padded objects in tools/obstacles.py.
+    pub fn padded(self) -> bool {
+        (14..=18).contains(&self.tag)
+    }
 }
 
 impl Driver {
@@ -347,8 +354,21 @@ impl Driver {
         let tangent = b * u - a * v;
         let speed = self.speed;
         let along_surface = (tangent.abs() / speed.max(0.01)).min(1.);
-        let square = 1. - smooth((along_surface - 0.032) / 0.31);
-        let restitution = (if rubber { 0.17 } else { 0.028 }) * square;
+        let padded = (14..=18).contains(&hit.tag);
+        // The soft edge crumples around the leading corner. With no
+        // motion along the seam there is no preferred direction to turn.
+        let square = if padded {
+            1. - smooth((along_surface - 0.02) / 0.127)
+        } else {
+            1. - smooth((along_surface - 0.032) / 0.31)
+        };
+        let restitution = (if padded {
+            0.
+        } else if rubber {
+            0.17
+        } else {
+            0.028
+        }) * square;
         let incoming = velocity.deflect(normal, restitution, if rubber { 0.018 } else { 0.042 });
         self.rubbing = true;
         if incoming <= 0.001 {
@@ -359,7 +379,14 @@ impl Driver {
         // some normal energy can be redirected. A square hit still costs a
         // stop. A rub along the side may never add energy or flip direction.
         let glance = (1. - square) * smooth((speed - 1.) / 5.);
-        let retain = speed * (1. - (if rubber { 0.242 } else { 0.44 }) * incidence * incidence);
+        let loss = if padded {
+            0.298
+        } else if rubber {
+            0.242
+        } else {
+            0.44
+        };
+        let retain = speed * (1. - loss * incidence * incidence);
         let mut out = velocity.components();
         let redirect = (retain - velocity.speed).max(0.) * glance;
         out[0] -= v * tangent.signum() * redirect;
@@ -379,9 +406,18 @@ impl Driver {
                     .clamp(-2.87, 2.87)
                     * transfer;
             }
-            self.grinding(hit.tag, across, incoming);
+            if !padded {
+                self.grinding(hit.tag, across, incoming);
+            }
         }
         let c = &mut self.contact;
+        if padded {
+            c.tag = hit.tag;
+            c.flare = 0.;
+            c.grind = 0.;
+            c.wall_side = across.signum();
+            self.clean = 0.;
+        }
         if self.wall <= 0. && incoming > 3.1 && (glance < 0.52 || incidence > 0.82) {
             c.tag = hit.tag;
             c.speed = incoming;

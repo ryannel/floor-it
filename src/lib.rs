@@ -444,7 +444,12 @@ fn show(
             {
                 seats.pulse(id, 0.44, 0.128);
             } else if p.contact.count > b.contact.count {
-                seats.pulse(id, 0.114 + 0.449 * (p.contact.speed / 17.).min(1.), 0.084);
+                let press = (p.contact.speed / 17.).min(1.);
+                if p.contact.padded() {
+                    seats.pulse(id, 0.064 + 0.204 * press, 0.139);
+                } else {
+                    seats.pulse(id, 0.114 + 0.449 * press, 0.084);
+                }
             } else if p.contact.strikes > b.contact.strikes
                 || (p.contact.grind > 0.085
                     && p.speed > 5.

@@ -246,6 +246,15 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
                 .cooldown_for(i as u64, seconds(0.081))
                 .limit(5);
         };
+        if p.contact.count > prev.contact.count && p.contact.padded() {
+            let press = (p.contact.speed / 24.).min(1.);
+            knock(
+                audio,
+                c::SOFT_TAP,
+                0.18 + 0.234 * press,
+                0.91 - 0.24 * press,
+            );
+        }
         if p.contact.strikes > prev.contact.strikes && p.contact.tag <= 3 {
             knock(
                 audio,
