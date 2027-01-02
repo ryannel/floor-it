@@ -3,6 +3,30 @@
 import numpy as np
 
 
+def acrylic(side):
+    """Tile 16. The pale specks in the scan are light-scattering dust.
+    Keep the peaks of a few hairline scratches through the first mip.
+    The input image stays with the other original material scans."""
+    from pathlib import Path
+    from PIL import Image
+
+    with Image.open(Path("art/surfaces/acrylic.png")) as photo:
+        mask = np.array(photo.convert("L"), np.float32)
+    # Integrate each footprint. The scan is mostly clear, with just enough
+    # diffuse response to suggest a second face inside the resin.
+    row, col = (np.arange(size) * side // size for size in mask.shape)
+    index = (row[:, None] * side + col).ravel()
+    total = np.bincount(index, weights=mask.ravel()) / np.bincount(index)
+    peak = np.zeros(side * side, np.float32)
+    np.maximum.at(peak, index, mask.ravel())
+    scratches = np.clip((peak - 10.0) * 0.00285, 0, 0.612)
+    veil = np.clip(0.0056 + (total - 2.0) * 0.0068, 0, 0.144)
+    layer = np.empty((side * side, 4), np.uint8)
+    layer[:, :3] = [157, 143, 122]
+    layer[:, 3] = np.round(np.minimum(0.98, veil + scratches) * 255)
+    return layer.tobytes()
+
+
 def media(side=256):
     rng = np.random.default_rng(535)
     y, x = np.indices((side, side), dtype=np.float32) / side
@@ -73,7 +97,7 @@ def media(side=256):
     ax, ay = np.abs(2 * x - 1), np.abs(2 * y - 1)
     distance = np.hypot(np.maximum(0, ax - 0.38), np.maximum(0, ay - 0.39))
     core = layer(np.clip(1 - (distance / 0.60) ** 2, 0, 1) ** 2)
-    return radial + drop + foam + plume + jet + flecks + wake + core
+    return radial + drop + foam + plume + jet + flecks + wake + core + acrylic(side)
 
 
 if __name__ == "__main__":

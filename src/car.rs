@@ -319,7 +319,7 @@ impl Car {
     fn glass(
         self,
         draw: &mut Draw3d,
-        scratch: &mut Vec<[f32; 6]>,
+        scratch: &mut Vec<[f32; 8]>,
         room: usize,
         coverage: f32,
         bench: Option<&Bench>,
@@ -333,9 +333,12 @@ impl Car {
             for row in bytes[begin..end].chunks_exact(24) {
                 let number =
                     |i: usize| f32::from_le_bytes(row[4 * i..4 * i + 4].try_into().unwrap());
-                let p = b.p(v(number(0), number(1), number(2)));
+                let local = v(number(0), number(1), number(2));
+                let p = b.p(local);
                 let n = b.q * v(number(3), number(4), number(5));
-                scratch.push([p.x, p.y, p.z, n.x, n.y, n.z]);
+                let u = local.x * 0.541 + local.z * 0.467;
+                let v = local.y * 0.618 + local.z * 0.178 - local.x * 0.085;
+                scratch.push([p.x, p.y, p.z, n.x, n.y, n.z, u, v]);
             }
         };
         if let Some(state) = bench {
@@ -357,15 +360,24 @@ impl Car {
         if scratch.is_empty() {
             return;
         }
-        let ok = draw.pane_glass(
-            if self.guest && self.toy == 7 {
-                [0.423, 0.008, 0.575, 0.455 * coverage]
-            } else {
-                [0.061, 0.048, 0.042, 0.28 * coverage]
-            },
-            0.899 * coverage,
-            scratch,
-        );
+        let tint = if self.guest && self.toy == 7 {
+            [0.423, 0.008, 0.575, 0.455 * coverage]
+        } else if room == 0 {
+            [0.128, 0.115, 0.092, 0.181 * coverage]
+        } else {
+            [0.061, 0.048, 0.042, 0.28 * coverage]
+        };
+        let ok = if room == 0 {
+            // Map the clear shell in casting space. On the bench a window
+            // keeps its UVs while its hinge swings the whole panel.
+            draw.pane_glass_mapped(tint, 0.983 * coverage, 16, scratch)
+        } else {
+            let plain: Vec<_> = scratch
+                .iter()
+                .map(|v| [v[0], v[1], v[2], v[3], v[4], v[5]])
+                .collect();
+            draw.pane_glass(tint, 0.899 * coverage, &plain)
+        };
         debug_assert!(ok);
     }
 }

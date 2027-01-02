@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ["fonttools", "numpy", "shapely>=2.1"]
+# dependencies = ["fonttools", "numpy", "shapely>=2.1", "Pillow"]
 # ///
 """Pack Thrum Studio's procedural surfaces and anti-aliased cockpit lettering."""
 
