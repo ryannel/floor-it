@@ -51,7 +51,7 @@ impl Observer {
         });
         self.previous = face;
         self.moving = true;
-        let (at, q) = p.chassis(w, r.clock);
+        let (at, q) = p.visible_chassis(w, r.clock);
         let [b, l, h] = k.footprint();
         let mut edges = [1_f32, 1., 0., 0.];
         for x in [-b, b] {

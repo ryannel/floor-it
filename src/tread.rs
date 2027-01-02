@@ -1,5 +1,5 @@
 //! Shadows, trails and thrown material share actual suspension contact points.
-use super::{UV, blob, line, spot};
+use super::{UV, blob, line, puff, spot};
 use crate::{
     car::Car,
     marks::{self, Marks, Strip},
@@ -12,7 +12,7 @@ use glam::{Vec3 as V, vec3 as v};
 // The suspension probes reach only as far as the tyres can droop. During
 // a jump, project a separate soft footprint onto the floor underneath.
 // Passing the takeoff edge moves the footprint to the lower deck.
-fn landing(g: &mut Canvas, w: &Track, c: Car, dark: V, loose: bool) -> f32 {
+fn landing(g: &mut Canvas, w: &Track, k: Kit, c: Car, dark: V, loose: bool) -> f32 {
     let origin = c.root.at;
     let Some(ground) = crate::race::road::mesh(w) else {
         return 0.;
@@ -33,32 +33,47 @@ fn landing(g: &mut Canvas, w: &Track, c: Car, dark: V, loose: bool) -> f32 {
     let height = (origin - at).dot(up).max(0.);
     let side = (c.root.q * V::Z).cross(up).normalize_or(-V::X);
     let along = side.cross(up);
-    let car = c.spec();
-    let spread = 0.19 * height;
-    let width = 1.44 * car.x + car.h + 0.43 + spread;
-    let length = 2.14 + spread;
+    let [half, front, rear] = k.footprint();
+    let centre = at + along * (0.5 * (front - rear));
+    let spread = 0.16 * height.min(4.);
     let weight = if loose {
         1.
     } else {
         smooth((height - 0.13) / 0.83)
     };
-    let fade = weight / (1. + 0.217 * height);
+    // Preserve the silhouette of the pan, even at the top of the arc.
+    // The penumbra grows on the receiving surface as the car pulls away.
+    let fade = weight / (1. + 0.21 * height);
+    let half_len = 0.5 * (front + rear);
     spot(
         g,
-        at,
-        side * width * 1.52,
-        along * length * 1.39,
+        centre,
+        side * (half * 2.45 + spread),
+        along * (half_len * 2.12 + spread),
         dark,
-        fade * 0.733,
+        fade * 0.68,
     );
-    spot(
+    puff(
         g,
-        at + up * 0.002,
-        side * width,
-        along * length,
+        centre + up * 0.002,
+        side * (half * 1.51 + spread),
+        along * (half_len * 1.47 + spread),
         dark,
-        fade * 0.752,
+        fade * 0.83,
+        15,
     );
+    let tire = c.spec();
+    for i in 0..4 {
+        let (x, z) = tire.location(i);
+        spot(
+            g,
+            at - side * x - along * z + up * 0.004,
+            side * (tire.h * 2.57 + spread),
+            along * (tire.radius(i) * 1.6 + spread),
+            dark,
+            fade * fade * 0.72,
+        );
+    }
     weight
 }
 
@@ -72,7 +87,7 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
         .count();
     let mut contact = 1.;
     if w.id == 0 && !p.climbing && (!p.grounded() || known == 0) {
-        contact -= landing(g, w, c, dark, known == 0);
+        contact -= landing(g, w, k, c, dark, known == 0);
         if known == 0 || contact < 0.001 {
             return;
         }
@@ -102,7 +117,7 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
         let axis = c.root.q * V::X;
         let size = k.footprint();
         let pan = 1. - 0.34 * smooth((tire.radius(1) - 0.44) / 0.42);
-        for (extent, opacity, layer) in [(1.37, 0.64, 8), (0.85, 0.89 * pan * fade, 15)] {
+        for (extent, opacity, layer) in [(1.37, 0.64, 8), (0.94, 0.95 * pan * fade, 15)] {
             let pts = [0, 1, 3, 2].map(|i| {
                 let a = corners[i];
                 let along = a.up.cross(axis).normalize_or(-V::Z);
@@ -162,10 +177,10 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
         spot(
             g,
             f.at + f.up * 0.002,
-            x * 1.82,
-            z * (0.74 + load * 0.20),
+            x * 2.08,
+            z * (0.87 + load * 0.23),
             dark,
-            fade * (0.51 + 0.34 * load),
+            fade * (0.63 + 0.27 * load),
         );
     }
 }

@@ -957,3 +957,131 @@ fn a_real_strip_of_the_last_half_second_survives_until_the_rematch() {
     assert!(film.angle(&r).is_none());
     assert_eq!(r.flag_time, 0.);
 }
+
+#[path = "../src/sunlight.rs"]
+mod sunlight;
+
+#[test]
+fn the_dust_and_both_cars_sample_the_windows_baked_into_the_room() {
+    use glam::Vec3;
+    use sunlight::{CELLS, FIELD, HIGH, LOW, visibility};
+    let [nx, ny, nz] = CELLS.map(|n| n as usize);
+    let low = Vec3::from_array(LOW);
+    let step = (Vec3::from_array(HIGH) - low) / Vec3::from_array(CELLS.map(|n| n as f32));
+    let mut darkest = 1.0_f32;
+    let mut brightest = 0.0_f32;
+    // Each group of four planes in the packed texture belongs to one Z.
+    // The alpha of moment zero is the fraction of unblocked rays.
+    for z in 0..nz {
+        for y in [0, 1, ny / 3, ny - 1] {
+            for x in 0..nx {
+                let index = 4 * (nx * (4 * ny * z + y) + x) + 3;
+                let centre = Vec3::new(x as f32, y as f32, z as f32) + 0.5;
+                let actual = visibility(low + centre * step);
+                assert!((actual - FIELD[index] as f32 / 255.).abs() < 0.0001);
+                darkest = darkest.min(actual);
+                brightest = brightest.max(actual);
+            }
+        }
+    }
+    assert!(darkest < 0.05 && brightest > 0.95);
+    for outer in [low - 12., Vec3::from_array(HIGH) + 12.] {
+        assert_eq!(
+            visibility(outer),
+            visibility(outer.clamp(low, Vec3::from_array(HIGH)))
+        );
+    }
+}
+#[test]
+fn the_first_jump_reads_in_both_panes_and_the_wheels_own_the_landing() {
+    use glam::Vec3;
+    for (toy, seat) in (0..6).flat_map(|toy| [(toy, 0), (toy, 1)]) {
+        let k = Kit::new(toy);
+        let mut r = go(0, false);
+        let w = r.track();
+        r.kit[seat] = k;
+        r.players[seat] = Driver {
+            d: 12.,
+            speed: 24.,
+            ..Default::default()
+        };
+        r.players[seat].repose(w, k);
+        let mut commands = [Input::default(); 2];
+        commands[seat].gas = 1.;
+        let mut airborne = 0;
+        let mut free = 0;
+        let mut landed = false;
+        let mut prev = None;
+        let mut max_turn = 0_f32;
+        let mut max_depth = 0_f32;
+        let mut lift = 0_f32;
+        let mut pitch = 0_f32;
+        for _ in 0..270 {
+            r.tick(commands);
+            let p = r.players[seat];
+            let (at, q) = p.visible_chassis(w, r.clock);
+            let (origin, solver) = p.chassis(w, r.clock);
+            assert_eq!(at, origin);
+            let lens = r.bedroom_view(seat, 0.795, 0.);
+            let forward = (lens.target - lens.eye).normalize();
+            let up = forward.cross(Vec3::Y).normalize().cross(forward);
+            let project = |point: Vec3| {
+                let ray = point - lens.eye;
+                let half = (0.5 * lens.field.to_radians()).tan();
+                0.5 - 0.5 * ray.dot(up) / (ray.dot(forward) * half)
+            };
+            if let Some(last) = prev {
+                max_turn = max_turn.max(forward.angle_between(last).to_degrees() / STEP);
+            }
+            prev = Some(forward);
+            if p.grounded() || p.springs.contacts != 0 {
+                assert_eq!(q, solver, "{} had a visual offset on the road", k.name());
+                landed |= free > 5;
+                continue;
+            }
+            if landed {
+                break;
+            }
+            airborne += 1;
+            pitch = pitch.max(q.angle_between(solver).abs());
+            let hit = road::mesh(w)
+                .unwrap()
+                .contact(
+                    (origin + Vec3::Y * 0.067).to_array(),
+                    Vec3::Y.to_array(),
+                    Vec3::NEG_Z.to_array(),
+                    0.044,
+                    0.019,
+                    -14.0..=0.11,
+                    |_| true,
+                )
+                .unwrap();
+            let ground = Vec3::from_array(hit.point);
+            let clear = origin.y - ground.y;
+            lift = lift.max(clear);
+            if clear > 0.42 {
+                free += 1;
+                let y = project(ground);
+                max_depth = max_depth.max(y);
+                assert!(project(at) < y && project(at + q * Vec3::Y * k.roof(0)) > 0.15);
+            }
+        }
+        let name = k.name();
+        assert!(
+            landed && airborne >= 48 && free >= 40,
+            "{name} launch failed in seat {seat}"
+        );
+        assert!(
+            lift > 1.5 && pitch > 0.08 && pitch < 0.205,
+            "{name} never left the boards convincingly"
+        );
+        assert!(
+            max_depth < 0.925,
+            "{name} lost its shadow below the frame at {max_depth}"
+        );
+        assert!(
+            max_turn < 45.,
+            "{name} whipped the lens at {max_turn} degrees per second"
+        );
+    }
+}

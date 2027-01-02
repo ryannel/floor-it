@@ -15,7 +15,7 @@ use thrum::prelude::*;
 pub const BOX_AT: V = v(-28.218, 0.133, -0.644);
 
 pub fn racing_car(w: &Track, k: Kit, p: Driver, t: f32) -> Car {
-    let (at, q) = p.chassis(w, t);
+    let (at, q) = p.visible_chassis(w, t);
     Car {
         guest: k.guest,
         accessory_angle: p.motion.angle,
@@ -467,7 +467,7 @@ pub fn fort_lamps(
 
 // Four lights per car plus a boost light and two fill lights per human.
 pub const EFFECT_LIGHTS: u32 = crate::race::SLOTS as u32 * 4 + 2 * 3;
-// The box sits in the same patch of afternoon light as the rest of the
+// The box sits in the same patch of morning light as the rest of the
 // bedroom. Let the bounce off its walls open up the dark side of every toy.
 // Keep each source within the renderer's per-channel intensity range so the
 // warm card and cooler window stay different colours.
@@ -638,29 +638,49 @@ pub fn illuminate(d: &mut Draw3d, r: &Race, cars: &[Car]) {
         );
         spare -= 1;
     }
-    // Allocate each pair together so the last free slot cannot bias a seat.
-    for (p, colour) in [
-        (v(1.91, 3.37, 3.2), 0xffdaae),
-        (v(-2.482, 3.239, -1.62), 0xffe6bd),
-    ] {
-        if spare < players.len() {
-            break;
-        }
-        for c in players {
-            let dark = if r.course == 0 {
-                band(c.root.at.x, 45., 139., 17.) * band(c.root.at.z, -38., 0., 5.)
-            } else {
-                0.
-            };
-            let colour = if dark > 0.6 { 0x90caff } else { colour };
-            d.light(
-                Light3d::point(Color::hex(colour), 11)
-                    .lumens((1_245_000. * (1. - 0.34 * dark)) as i32),
-                c.root.p(p).to_array(),
-            );
-        }
-        spare -= players.len();
+    // Each player gets the same two returns, even on a full grid.
+    // Keep the window in the room as the car slides. The second light picks
+    // out the paint above the rear wheels, where the boards throw light back.
+    if spare < 2 * players.len() {
+        return;
     }
+    for (i, c) in players.iter().enumerate() {
+        let at = c.root.at;
+        if r.course == 0 {
+            let sun = crate::sunlight::visibility(at + V::Y * 1.1);
+            let night = planetarium(r.track(), r.players[i].d);
+            let window = Color::srgb(0.82 - 0.41 * night, 0.913 - 0.086 * night, 1.);
+            let bounce = Color::srgb(
+                1. - night * 0.16,
+                0.841 + night * 0.046,
+                0.626 + night * 0.374,
+            );
+            let edge = 1_177_000. - 535_000. * sun;
+            let fill = 1_021_000. - 780_000. * sun + 165_000. * night;
+            d.light(
+                Light3d::point(window, 9).lumens(edge as i32),
+                (at + v(-2.51, 2.85, -1.32)).to_array(),
+            );
+            d.light(
+                Light3d::point(bounce, 7).lumens(fill as i32),
+                c.root.p(v(1.235, 2.33, 2.59)).to_array(),
+            );
+        } else {
+            for (p, colour) in [
+                (v(1.91, 3.37, 3.2), 0xffdaae),
+                (v(-2.482, 3.239, -1.62), 0xffe6bd),
+            ] {
+                d.light(
+                    Light3d::point(Color::hex(colour), 11).lumens(1_245_000),
+                    c.root.p(p).to_array(),
+                );
+            }
+        }
+    }
+}
+
+fn planetarium(w: &Track, distance: f32) -> f32 {
+    band(w.wrap(distance), MOON[0] - 6., MOON[1] + 35., 19.8)
 }
 // The film gate is inside each toy. Keep both windows, seats and the actual
 // steering wheel in the draw. There is no pasted dashboard on this camera.
@@ -706,7 +726,9 @@ fn drivers_eye(
         let lean = [0.09, 0.046, 0.087, 0.032, 0.015, 0.073][k];
         origin.y += [0.013, 0., 0.046, -0.01, 0., 0.02][k] + rise * crest;
         origin.z -= [0.016, 0.025, 0.02, 0.123, 0.011, 0.023][k] + lean * crest;
-        inclination += [0.014, 0.015, 0.027, 0.058, 0.032, 0.021][k] - 0.068 * crest;
+        // Subtle head inertia from real brake dive, squat, and heave stays inside glazing.
+        let head_pitch = (car.springs.pitch * 0.18).clamp(-0.025, 0.025);
+        inclination += [0.014, 0.015, 0.027, 0.058, 0.032, 0.021][k] - 0.068 * crest + head_pitch;
         angle += 2. * crest;
     }
     if room >= 3 {
@@ -1218,7 +1240,7 @@ pub fn camera(
     } else if bench {
         ([1.14, 0.99, 0.838], 1.15, 0.33)
     } else if bedroom {
-        ([1.141, 1.014, 0.896], 1.064, 0.111)
+        ([1.11, 1.014, 0.93], 1.135, 0.158)
     } else if w.id == 4 {
         ([1.046, 1.0, 0.951], 1.097, 0.233)
     } else if w.id == 2 {
@@ -1227,13 +1249,31 @@ pub fn camera(
         ([1.13, 0.978, 0.831], 1.153, 0.327)
     };
     let night = if !tray && w.id == 0 {
-        band(w.wrap(p.d), MOON[0] - 6., MOON[1] + 35., 19.8)
+        planetarium(w, p.d)
     } else {
         0.
     };
     let white = std::array::from_fn(|j| white[j] + night * [-0.212, 0.02, 0.318][j]);
-    let ev = ev + night * 0.044;
+    // Stop down toward the window. Use a broad angle and the distance
+    // to the sill so that a passing chair leg cannot pump the exposure.
+    // The two seats meter their own views, including the rear camera.
+    let window = if bedroom && !tray {
+        let facing = g.forward.dot(v(-0.91, 0., -0.415));
+        let near = smooth((158. - eye.x) / 118.);
+        smooth((facing - 0.4) / 0.57) * near * (1. - night)
+    } else {
+        0.
+    };
+    let ev = ev + night * 0.297 - window * 0.531;
     g.fog = g.fog.lerp(v(0.113, 0.158, 0.331), night);
+    // Spend the shadow map on the road ahead during play. The bedroom's
+    // daylight field and reflection grid already cover the whole room.
+    let photo = crate::photo();
+    let shadow_reach = if bedroom {
+        if photo { reach.max(174.) } else { 64. }
+    } else {
+        reach
+    };
     let mut camera = thrum::Pane3d::looking_at(eye.to_array(), target.to_array())
         .up(g.up.to_array())
         .fov(angle)
@@ -1258,21 +1298,21 @@ pub fn camera(
         )
         // The boards top out 3 mm below the tyre contact datum. The
         // bevels fade into each seam, leaving the raised tape uncoated.
-        .polished_floor(-0.003, 0.008, 0.35, if bedroom { 0.895 } else { 0. })
-        .floor_grain(17, [8.14, 14.233], if bedroom { 0.522 } else { 0. })
-        .integrate_sun(bedroom)
+        .polished_floor(-0.003, 0.008, 0.447, if bedroom { 0.775 } else { 0. })
+        .floor_grain(17, [8.14, 14.233], if bedroom { 0.424 } else { 0. })
+        .integrate_sun(photo && bedroom)
         .daylight(
             if bedroom { 1. } else { 0. },
-            if bedroom { 0.511 } else { 0. },
+            if bedroom { 0.641 } else { 0. },
         )
-        .smooth_edges(if bedroom { 0.536 } else { 0.416 })
-        .shadows(if bedroom { reach.max(174.) } else { reach })
-        .sun_cascades(if tray || bedroom { 2 } else { 1 })
+        .smooth_edges(if bedroom { 0.82 } else { 0.416 })
+        .shadows(shadow_reach)
+        .sun_cascades(if photo && (tray || bedroom) { 2 } else { 1 })
         .exposure(
             ev + if tray {
                 0.156
             } else if bedroom {
-                0.472
+                0.607
             } else {
                 0.129
             } - twilight(r) * 0.96,
@@ -1283,7 +1323,7 @@ pub fn camera(
         } else if tray {
             0.612
         } else if bedroom {
-            0.561
+            0.969
         } else {
             0.774
         })
@@ -1300,7 +1340,7 @@ pub fn camera(
                 if w.id == 0 && r.stage == Phase::Map {
                     0.0084
                 } else if w.id == 0 {
-                    0.00358
+                    0.00289
                 } else {
                     0.0071
                 }
@@ -1311,7 +1351,7 @@ pub fn camera(
             if tray {
                 0.0
             } else if bedroom {
-                0.000115
+                0.000159
             } else {
                 0.00052
             },
@@ -1355,7 +1395,10 @@ pub fn preview(r: &mut Race, v: &str) -> bool {
     let mut params = v.split(',');
     let mode = params.next().unwrap_or("");
     // Every scripted two-seat scene opts in, just as a second driver does.
-    r.cpu = matches!(mode, "" | "box" | "tapes" | "bench" | "toy" | "drive" | "album");
+    r.cpu = matches!(
+        mode,
+        "" | "box" | "tapes" | "bench" | "toy" | "drive" | "album"
+    );
     let mut num = |base: f32| params.next().and_then(|p| p.parse().ok()).unwrap_or(base);
     if mode == "bench" || mode == "toy" {
         r.stage = Phase::Bench;

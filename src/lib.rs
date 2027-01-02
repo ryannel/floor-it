@@ -15,20 +15,29 @@ use thrum::prelude::*;
 mod art;
 mod car;
 mod rules;
+mod sunlight;
 mod suspension;
 use car::Car;
+
+// Choose once so both cameras and the slots reserved for them always agree.
+// For stills, FLOOR_QUALITY=photo enables live mirrors and four samples per pixel.
+fn photo() -> bool {
+    static PHOTO: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *PHOTO.get_or_init(|| std::env::var("FLOOR_QUALITY").as_deref() == Ok("photo"))
+}
+
 pub fn game() -> Game {
     Game::new("Floor It!")
         .max_entities(1024)
         .scene_panes(2)
-        .pane_supersampling(true)
-        .pane_floor_reflections(true)
+        .pane_supersampling(photo())
+        .pane_floor_reflections(photo())
         // Baked together from the assembled bedroom by tools/daylight.py.
         .pane_daylight(
-            [-79., 0., -151.],
-            [264., 145., 112.],
-            [192, 82, 148],
-            include_bytes!("daylight.rgba"),
+            sunlight::LOW,
+            sunlight::HIGH,
+            sunlight::CELLS,
+            sunlight::FIELD,
         )
         .pane_floor_shade(0.82, [1856, 1424], include_bytes!("ground.bin"))
         .pane_reflections(17.4, [19, 3, 15], 96, include_bytes!("specular.bin"))
@@ -85,6 +94,7 @@ struct Session {
     marks: marks::Marks,
     init: bool,
     preview: bool,
+    auto_drive: bool,
     pending: Option<[Input; 2]>,
     cars: [Car; crate::race::SLOTS],
     coverage: [[f32; crate::race::SLOTS]; 2],
@@ -98,11 +108,10 @@ fn sample(
     k: MyInput<KeysHere>,
 ) -> ([Input; 2], [bool; 2]) {
     let (mut input, mut horns, typed) = k.snapshot().read(&session.race);
-    let paused = session.players.arrange(
-        &mut session.race,
-        || seats.pads().map(|(id, _)| id),
-        typed,
-    );
+    let paused =
+        session
+            .players
+            .arrange(&mut session.race, || seats.pads().map(|(id, _)| id), typed);
     for (id, p) in seats.pads() {
         let Some(i) = session.players.seat(id) else {
             continue;
@@ -202,6 +211,7 @@ fn show(
     }
     if !s.init {
         s.init = true;
+        s.auto_drive = std::env::var("FLOOR_AUTODRIVE").as_deref() == Ok("1");
         if cfg!(debug_assertions)
             && let Ok(value) = std::env::var("FLOOR_PREVIEW")
         {
@@ -223,7 +233,15 @@ fn show(
             s.pending = Some(input);
         }
         while s.remainder >= race::STEP {
-            s.race.tick(input);
+            // Recorded sticks go out of sync when the display drops a frame.
+            // For a timing drive, let each driver read the road on every physics
+            // step. Seats, cars, contacts, effects and cameras all run as usual.
+            let controls = if s.auto_drive && s.race.stage == Phase::Run {
+                std::array::from_fn(|i| s.race.bot(i))
+            } else {
+                input
+            };
+            s.race.tick(controls);
             s.film.record(&s.race);
             s.tray.tick(&s.race);
             s.split.tick(&s.race);
@@ -238,6 +256,17 @@ fn show(
         s.remainder = 0.;
     }
     let r = &s.race;
+    if s.auto_drive && (r.elapsed / 5.).floor() > (before.elapsed / 5.).floor() {
+        let lap = r.track().length;
+        eprintln!(
+            "floor-drive {:.2} {} {} {:.3} {:.3}",
+            r.elapsed,
+            r.course,
+            r.active(),
+            r.players[0].d / lap,
+            r.players[1].d / lap
+        );
+    }
     let [music, effects, master] = r.radio.level;
     if music != levels[0] {
         mix.music = music as f32 * 0.1;

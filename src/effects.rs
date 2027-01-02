@@ -193,7 +193,7 @@ fn wake(g: &mut Canvas, r: &Race, i: usize, c: Car) {
     }
 }
 fn dusty(g: &mut Canvas, r: &Race) {
-    // Loose fibres float in shafts of afternoon light. Keeping the positions
+    // Loose fibres float in shafts of morning light. Keeping the positions
     // anchored in space makes nearby motes streak as the camera passes them.
     if r.course == 4 && r.stage != Phase::Box {
         return;
@@ -228,7 +228,11 @@ fn dusty(g: &mut Canvas, r: &Race) {
                     continue;
                 }
                 let glint = (t * 2.83).sin() * 0.39 + 0.59;
-                let bright = (0.69 + 0.38 * (x * 0.5 + z * 0.44).cos()) * glint;
+                let bright = if r.course == 0 && !tray && r.stage != Phase::Bench {
+                    glint * (0.052 + 1.17 * crate::sunlight::visibility(point))
+                } else {
+                    (0.69 + 0.38 * (x * 0.5 + z * 0.44).cos()) * glint
+                };
                 let radius = (0.011 + noise(k + 4).powi(3) * 0.033) * if tray { 0.452 } else { 1. };
                 blob(
                     g,

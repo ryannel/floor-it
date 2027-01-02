@@ -14,9 +14,11 @@ pub struct Boom {
     roll: f32,
     drift: f32,
     heave: f32,
+    jump: f32,
     ramp: f32,
     surge: f32,
     sway: f32,
+    accel_pitch: f32,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct View {
@@ -35,6 +37,12 @@ fn response(rate: f32) -> f32 {
     1. - (-STEP * rate).exp()
 }
 
+// Keep the shadow in the picture as the wheels lift off. Let the first
+// two metres open up a gap, then track the higher arcs over the books.
+fn follow_height(height: f32) -> f32 {
+    height * 0.71 - 0.42 * smooth(height / 2.15)
+}
+
 impl Boom {
     pub fn advance(&mut self, w: &Track, before: &Driver, p: &Driver) {
         let now = p.frame(w);
@@ -47,15 +55,16 @@ impl Boom {
         let chase = wrap_angle(nose + slip * rolling * 0.86);
         if !before.follow.ready {
             self.bearing = chase;
-            self.heave = now.at.y + p.height * 0.71;
+            self.heave = now.at.y + follow_height(p.height);
         }
         let error = wrap_angle(chase - self.bearing);
         let request = (error * 11.7).clamp(-2., 2.);
-        let change = (request - self.angular_speed) * response(23.);
+        let inv_lag = 1. / super::handling::dynamics().scale.camera_mass_lag.max(0.5);
+        let change = (request - self.angular_speed) * response(23. * inv_lag);
         self.angular_speed += change.clamp(-14.6 * STEP, 14.6 * STEP);
         self.bearing = wrap_angle(self.bearing + self.angular_speed * STEP);
-        self.pan += ((-self.angular_speed).clamp(-1.26, 1.26) - self.pan) * response(10.3);
-        self.drift += (slip.clamp(-0.54, 0.54) * rolling - self.drift) * response(11.);
+        self.pan += ((-self.angular_speed).clamp(-1.26, 1.26) - self.pan) * response(10.3 * inv_lag);
+        self.drift += (slip.clamp(-0.54, 0.54) * rolling - self.drift) * response(11. * inv_lag);
         // Lead into a real turn, but cap the *combined* rate. Adding
         // a pan to a pivot without a shared limit whips the camera
         // across the room after someone nudges a rear quarter.
@@ -68,8 +77,12 @@ impl Boom {
         // The chassis and the wheels take the high frequencies. Let
         // the camera feel the road beneath it and let the car rise in
         // the frame in flight. Settle the lens over several ticks.
-        let floor = now.at.y + p.height * 0.71;
-        self.heave += (floor - self.heave) * response(if p.grounded() { 20. } else { 13. });
+        let floor = now.at.y + follow_height(p.height);
+        // Start on the incline, before the launch. Give the chassis room
+        // to travel through the shot and ease the arm back in on touchdown.
+        self.jump += (smooth(p.height / 1.68) - self.jump)
+            * response(if p.grounded() && p.height < 0.1 { 5.2 } else { 10.2 });
+        self.heave += (floor - self.heave) * response(if p.grounded() { 20. * inv_lag } else { 13. });
         self.heave = self.heave.clamp(floor - 0.44, floor + 0.35);
         let across = forward(self.bearing).cross(V::Y);
         self.sway =
@@ -77,7 +90,7 @@ impl Boom {
         let side = p.tyres.side_force / 35.;
         self.roll += ((-0.013 * side - 0.013 * self.pan - 0.013 * self.drift).clamp(-0.033, 0.033)
             - self.roll)
-            * response(7.7);
+            * response(7.7 * inv_lag);
         // Keep a book lip below the line of sight during descent.
         let reach = w
             .jumps
@@ -95,9 +108,33 @@ impl Boom {
         let lever = if p.burn { 1.0 } else { 0.0 };
         self.surge += ((lever - self.surge) * response(if p.burn { 10.7 } else { 6.5 }))
             .clamp(-4.3 * STEP, 5.1 * STEP);
+        // Subtle longitudinal G-force + upshift torque-bite framing cue.
+        let shift_kick = if p.power.shaft.shift > 0. {
+            -0.25 * p.power.shaft.shift
+        } else {
+            0.
+        };
+        let target_pitch = ((p.tyres.forward_force / crate::suspension::GRAVITY) + shift_kick)
+            .clamp(-0.65, 0.55);
+        self.accel_pitch += ((target_pitch - self.accel_pitch) * response(9.5 * inv_lag))
+            .clamp(-2.8 * STEP, 2.8 * STEP);
     }
 }
 impl Driver {
+    /// The suspension frame damps pitch to find the next patch of road.
+    /// Show the actual takeoff and dive while all four tyres are free.
+    /// Blend back to that frame before the wheel probes can bear weight.
+    pub fn visible_chassis(&self, w: &Track, t: f32) -> (V, glam::Quat) {
+        let (at, q) = self.chassis(w, t);
+        if w.id != 0 || self.grounded() || self.springs.contacts != 0 {
+            return (at, q);
+        }
+        let clear = self.height - w.ramp(w.wrap(self.d), self.x);
+        let arc = smooth((clear - 0.24) / 0.98);
+        let pitch = (self.angle * 0.70 + self.vy * 0.0065).clamp(-0.19, 0.16);
+        (at, q * glam::Quat::from_rotation_x(arc * pitch))
+    }
+
     pub fn camera_frame(&self, w: &Track) -> Frame3 {
         let base = self.frame(w);
         if w.id != 0 {
@@ -165,7 +202,7 @@ impl Race {
         let road = if cam.ready {
             rig.heave
         } else {
-            f.at.y + 0.71 * p.height
+            f.at.y + follow_height(p.height)
         };
         let rear = forward(f.yaw() + outside * 0.414 * countdown - rig.look * 0.24);
         let side = rear.cross(V::Y);
@@ -179,10 +216,14 @@ impl Race {
             + 0.27 * pull
             + 0.29 * push
             + 0.22 * slip
+            + 0.16 * rig.accel_pitch
+            + 0.86 * rig.jump
             + 1.12 * countdown
             + big * 0.45;
         let lift = 2.49 + 0.68 * speed - 0.14 * pull
+            - 0.06 * rig.accel_pitch
             + 0.10 * slip
+            + 0.20 * rig.jump
             + 1.85 * countdown
             + clearance
             + 0.53 * ramp
