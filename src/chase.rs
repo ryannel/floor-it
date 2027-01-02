@@ -8,16 +8,12 @@ use glam::{Vec3 as V, vec3};
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Boom {
     bearing: f32,
-    angular_speed: f32,
-    pan: f32,
-    look: f32,
-    roll: f32,
+    heading: f32,
     drift: f32,
     heave: f32,
     jump: f32,
     ramp: f32,
     surge: f32,
-    sway: f32,
     accel_pitch: f32,
 }
 #[derive(Clone, Copy, Debug)]
@@ -46,34 +42,31 @@ fn follow_height(height: f32) -> f32 {
 impl Boom {
     pub fn advance(&mut self, w: &Track, before: &Driver, p: &Driver) {
         let now = p.frame(w);
-        let old = before.frame(w);
         let nose = wrap_angle(now.yaw() + p.yaw);
         // Follow momentum at speed. At parking speeds and in reverse
         // keep the bonnet facing away from the player, even on a pivot.
         let slip = p.slip_angle();
-        let rolling = smooth((p.speed - 3.) / 8.) * (1. - smooth((slip.abs() - 0.94) / 0.67));
-        let chase = wrap_angle(nose + slip * rolling * 0.86);
+        let rolling = smooth((p.speed - 9.) / 9.) * (1. - smooth((slip.abs() - 0.94) / 0.67));
+        // In ordinary corners share the turn between the bonnet and
+        // travel. In a long slide stay within two degrees of travel so
+        // catching the back tyres cannot snap the view across the road.
+        let track = 1. - 0.46 / (1. + (slip / 0.066).powi(2)).sqrt();
+        let chase = wrap_angle(nose + slip * rolling * track);
+        let inv_lag = 1. / super::handling::dynamics().scale.camera_mass_lag.max(0.5);
         if !before.follow.ready {
+            self.heading = chase;
             self.bearing = chase;
             self.heave = now.at.y + follow_height(p.height);
         }
-        let error = wrap_angle(chase - self.bearing);
-        let request = (error * 11.7).clamp(-2., 2.);
-        let inv_lag = 1. / super::handling::dynamics().scale.camera_mass_lag.max(0.5);
-        let change = (request - self.angular_speed) * response(23. * inv_lag);
-        self.angular_speed += change.clamp(-14.6 * STEP, 14.6 * STEP);
-        self.bearing = wrap_angle(self.bearing + self.angular_speed * STEP);
-        self.pan += ((-self.angular_speed).clamp(-1.26, 1.26) - self.pan) * response(10.3 * inv_lag);
+        // Both stages close a fraction of the remaining angle along the
+        // short arc. Neither carries angular momentum past its target.
+        // Follow travel through a slide without anticipating stick release.
+        let rate = 1.82 * STEP;
+        let turn = wrap_angle(chase - self.heading) * response(55. * inv_lag);
+        self.heading = wrap_angle(self.heading + turn.clamp(-rate, rate));
+        let pan = wrap_angle(self.heading - self.bearing) * response(68. * inv_lag);
+        self.bearing = wrap_angle(self.bearing + pan.clamp(-rate, rate));
         self.drift += (slip.clamp(-0.54, 0.54) * rolling - self.drift) * response(11. * inv_lag);
-        // Lead into a real turn, but cap the *combined* rate. Adding
-        // a pan to a pivot without a shared limit whips the camera
-        // across the room after someone nudges a rear quarter.
-        let aim = (0.163 * self.pan + 0.061 * self.drift).atan();
-        let delta = (aim - self.look).clamp(
-            (self.angular_speed - 2.09) * STEP,
-            (self.angular_speed + 2.09) * STEP,
-        );
-        self.look += delta;
         // The chassis and the wheels take the high frequencies. Let
         // the camera feel the road beneath it and let the car rise in
         // the frame in flight. Settle the lens over several ticks.
@@ -81,16 +74,14 @@ impl Boom {
         // Start on the incline, before the launch. Give the chassis room
         // to travel through the shot and ease the arm back in on touchdown.
         self.jump += (smooth(p.height / 1.68) - self.jump)
-            * response(if p.grounded() && p.height < 0.1 { 5.2 } else { 10.2 });
-        self.heave += (floor - self.heave) * response(if p.grounded() { 20. * inv_lag } else { 13. });
+            * response(if p.grounded() && p.height < 0.1 {
+                5.2
+            } else {
+                10.2
+            });
+        self.heave +=
+            (floor - self.heave) * response(if p.grounded() { 20. * inv_lag } else { 13. });
         self.heave = self.heave.clamp(floor - 0.44, floor + 0.35);
-        let across = forward(self.bearing).cross(V::Y);
-        self.sway =
-            ((self.sway + (old.at - now.at).dot(across)) * (-15.8 * STEP).exp()).clamp(-0.48, 0.48);
-        let side = p.tyres.side_force / 35.;
-        self.roll += ((-0.013 * side - 0.013 * self.pan - 0.013 * self.drift).clamp(-0.033, 0.033)
-            - self.roll)
-            * response(7.7 * inv_lag);
         // Keep a book lip below the line of sight during descent.
         let reach = w
             .jumps
@@ -114,8 +105,8 @@ impl Boom {
         } else {
             0.
         };
-        let target_pitch = ((p.tyres.forward_force / crate::suspension::GRAVITY) + shift_kick)
-            .clamp(-0.65, 0.55);
+        let target_pitch =
+            ((p.tyres.forward_force / crate::suspension::GRAVITY) + shift_kick).clamp(-0.65, 0.55);
         self.accel_pitch += ((target_pitch - self.accel_pitch) * response(9.5 * inv_lag))
             .clamp(-2.8 * STEP, 2.8 * STEP);
     }
@@ -198,14 +189,12 @@ impl Race {
             0.
         };
         let outside = if seat == 0 { -1. } else { 1. };
-        let pan = rig.pan;
         let road = if cam.ready {
             rig.heave
         } else {
             f.at.y + follow_height(p.height)
         };
-        let rear = forward(f.yaw() + outside * 0.414 * countdown - rig.look * 0.24);
-        let side = rear.cross(V::Y);
+        let rear = forward(f.yaw() + outside * 0.414 * countdown);
         let at = f.at.with_y(road);
         let ramp = rig.ramp;
         let framed = self.kit[seat].roof(0);
@@ -220,17 +209,15 @@ impl Race {
             + 0.86 * rig.jump
             + 1.12 * countdown
             + big * 0.45;
-        let lift = 2.49 + 0.68 * speed - 0.14 * pull
-            - 0.06 * rig.accel_pitch
+        let lift = 2.49 + 0.68 * speed - 0.14 * pull - 0.06 * rig.accel_pitch
             + 0.10 * slip
             + 0.20 * rig.jump
             + 1.85 * countdown
             + clearance
             + 0.53 * ramp
             + 0.32 * big;
-        let sway = (rig.sway * 0.74 - pan * 0.12).clamp(-0.43, 0.43);
         let bounce = (p.land * 0.082 + p.rub.intensity * 0.031) * (self.clock * 56.1).cos();
-        let eye = at - rear * arm + V::Y * (lift + bounce) + side * sway;
+        let eye = at - rear * arm + V::Y * (lift + bounce);
         let field = 53.0
             + 10.3 * speed
             + 2.35 * pull
@@ -244,14 +231,14 @@ impl Race {
         let axle = 0.54 + allowance * 0.157;
         let down =
             (lift - axle).atan2(arm) - ((row * 2. - 1.) * (field.to_radians() * 0.5).tan()).atan();
-        let across = (rig.look * 0.76).tan();
-        let ahead = (rear + side * across).normalize();
-        let target = eye + ahead * (arm + 3.) - V::Y * (down.tan() * (arm + 3.));
+        // Keep the horizon level and the driver centred. The body and
+        // wheels show the load transfer without a second orbit on release.
+        let target = eye + rear * (arm + 3.) - V::Y * (down.tan() * (arm + 3.));
         View {
             eye,
             target,
             field,
-            roll: rig.roll,
+            roll: 0.,
             focus: arm.hypot(lift - axle) + 0.4,
         }
     }

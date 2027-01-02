@@ -742,3 +742,73 @@ fn toy_can_shove_the_point_eraser_and_side_without_a_stop_or_reset() {
         }
     }
 }
+
+#[test]
+fn releasing_a_turn_keeps_the_room_quiet_and_the_toy_centred() {
+    // At 120 Hz, try a nudge, a held bend, a sharp tap and a keyboard
+    // press on the clear floor before the TV. Measure world heading so
+    // the bend under the car can't disguise a second swing of the lens.
+    for toy in 0..6 {
+        let k = Kit::new(toy);
+        for side in [-1_f32, 1.] {
+            for (lock, hold, digital) in [
+                (0.35, 27, false),
+                (0.60, 35, false),
+                (1., 12, false),
+                (1., 18, true),
+            ] {
+                let mut r = solo(k, 360., 0., 22.);
+                let w = r.track();
+                let mut last = None;
+                let mut back = 0.;
+                let mut settled = 0.;
+                let mut end = 0.;
+                for n in -18..hold + 108 {
+                    let x = if (0..hold).contains(&n) {
+                        side * lock
+                    } else {
+                        0.
+                    };
+                    r.tick([
+                        Input {
+                            x,
+                            digital,
+                            gas: 1.,
+                            ..Default::default()
+                        },
+                        Input {
+                            brake: 1.,
+                            ..Default::default()
+                        },
+                    ]);
+                    let p = r.players[0];
+                    let v = r.bedroom_view(0, 0.795, 0.);
+                    let axis = (v.target - v.eye).normalize();
+                    let yaw = (-axis.x).atan2(-axis.z);
+                    let centre = p.frame(w).at - v.eye;
+                    assert!(!p.rubbing && p.stun == 0.);
+                    assert!(axis.cross(glam::Vec3::Y).dot(centre).abs() < 0.001);
+                    assert!(v.roll.abs() < 0.001);
+                    if let Some(previous) = last {
+                        let shift: f32 = side * (yaw - previous);
+                        let shift = shift.sin().atan2(shift.cos()).to_degrees();
+                        if n >= hold {
+                            back += shift.max(0.);
+                        }
+                    }
+                    if n == hold + 18 {
+                        settled = yaw;
+                    }
+                    last = Some(yaw);
+                    end = yaw;
+                }
+                let drift = (end - settled).sin().abs().to_degrees();
+                assert!(
+                    back < 0.35 && drift < 0.5,
+                    "{} {side} {lock} {hold} return {back}º residual {drift}º",
+                    k.name()
+                );
+            }
+        }
+    }
+}
