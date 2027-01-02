@@ -2,6 +2,7 @@
 Run with the craft environment. Reads original local takes only. No API calls.
 """
 
+import induction
 from soundkit import (
     Library,
     cut,
@@ -9,8 +10,8 @@ from soundkit import (
     fade,
     mix,
     np,
-    transient,
     time,
+    transient,
     unbend,
     unit,
 )
@@ -162,7 +163,7 @@ def pull(i, j, firing):
 
 
 def loaded(i, j):
-    clip, idle, pulses, regions = TAKES[i]
+    _, idle, pulses, _ = TAKES[i]
     firing = idle * pulses / 60 * RATIO**j
     take = unit(pull(i, j, firing))
     # A second perspective picks up the lower orders separately. Two
@@ -189,7 +190,8 @@ def loaded(i, j):
     close = np.tanh(0.98 * bass + 0.47 * throat + 0.18) - 0.15
     bloom = unit(0.34 * bass + 0.56 * close)
     bright = (0.44 + 0.19 * j) * cutthrough * grit + (0.062 + 0.034 * j) * air
-    return mass * bloom + 0.67 * throat + bright + 0.38 * take
+    engine = mass * bloom + 0.67 * throat + bright + 0.38 * take
+    return induction.body(i, j, engine, idle * RATIO**j)
 
 
 def launch(bank):
@@ -262,6 +264,8 @@ def engines(bank):
                 loop=True,
                 target=-18.15,
             )
+        inlet, source = induction.open_throttle(i)
+        emit("inlet", inlet, "airbox under load", source, loop=True, target=-18.48)
         emit(
             "start",
             fade(cut(name, *start[i]), 0.002, 0.175),

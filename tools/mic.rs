@@ -14,7 +14,7 @@ pub struct Mic {
 
 impl Default for Mic {
     fn default() -> Self {
-        Self{voices: Default::default(), log: "frame,seat,time,toy,d,kmh,gear,shaft,drive,load,gas,wheel,pull,shift,rpm,spin,corner,brake,roll,air,flame,scrape,flight,cloth,bumps,rival,pan,limit\n".into()}
+        Self{voices: Default::default(), log: "frame,seat,time,toy,d,kmh,gear,shaft,drive,load,gas,wheel,pull,shift,rpm,spin,corner,brake,roll,air,flame,scrape,flight,cloth,bumps,rival,pan,limit,inlet,wall,grind,rail,panel,taps,clamp,closing,lip,catches\n".into()}
     }
 }
 impl Mic {
@@ -68,6 +68,16 @@ impl Mic {
                 v.traffic.level,
                 v.traffic.pan,
                 k.motor().engine.redline,
+                v.inlet,
+                p.rubbing as u8 as f32,
+                p.contact.grind,
+                p.contact.tag as f32,
+                p.rub.sliding,
+                p.rub.count as f32,
+                p.rub.intensity,
+                p.contact.speed,
+                p.wall,
+                v.catches as f32,
             ] {
                 write!(self.log, ",{a:.3}").unwrap();
             }

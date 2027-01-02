@@ -4,44 +4,55 @@
     "purpose": "Button \u2022 idle \u2022 loaded engine",
     "from": "works",
     "loop": true,
-    "duration": 3.21387,
-    "peak_db": -2.55,
+    "duration": 3.24754,
+    "peak_db": -2.27,
     "k_db": -18.15,
-    "sha256": "a42c1c72c871214cac9941625bb469f0fffa9f391ede39dc2153de1e87a8106f",
-    "join_step": 0.003
+    "sha256": "3d454876cfc634af5e303d4b7ec4dea97136dc35e82de270a51261a8743165b3",
+    "join_step": 0.016
   },
   {
     "asset": "motors/button_low.wav",
     "purpose": "Button \u2022 low \u2022 loaded engine",
     "from": "works",
     "loop": true,
-    "duration": 3.0436,
-    "peak_db": -3.87,
+    "duration": 3.0934,
+    "peak_db": -5.55,
     "k_db": -18.15,
-    "sha256": "d6fc74abf8532f4933797981bdd2b962372fcbf76344e743a52b36526f667ffc",
-    "join_step": 0.024
+    "sha256": "a2183b9b8146a619f05686329db1018300c6c842760a1fc983a3d81080c27e31",
+    "join_step": 0.064
   },
   {
     "asset": "motors/button_mid.wav",
     "purpose": "Button \u2022 mid \u2022 loaded engine",
     "from": "works",
     "loop": true,
-    "duration": 2.50331,
-    "peak_db": -7.0,
+    "duration": 2.4859,
+    "peak_db": -5.88,
     "k_db": -18.15,
-    "sha256": "4c187c099a547a0e184e70a6e365b943e16396328ea31451315c7ee0f7300692",
-    "join_step": 0.119
+    "sha256": "aaaf688d2468ad08c1c3b1558077d19587c6ced7a2b7a2a161b76ee32f54a1b0",
+    "join_step": 0.174
   },
   {
     "asset": "motors/button_high.wav",
     "purpose": "Button \u2022 high \u2022 loaded engine",
     "from": "works",
     "loop": true,
-    "duration": 2.78221,
-    "peak_db": -8.19,
+    "duration": 2.8821,
+    "peak_db": -6.39,
     "k_db": -18.15,
-    "sha256": "48797f41e18e70f4cc7ccf0716f14cf678c8e7e742e6038662ded38792e89e1e",
-    "join_step": 0.047
+    "sha256": "f954c5680081ae0704b9d482aaa84a4bb1040a955199ae3caf7355c3a19ce592",
+    "join_step": 0.128
+  },
+  {
+    "asset": "motors/button_inlet.wav",
+    "purpose": "Button \u2022 airbox under load",
+    "from": "intake",
+    "loop": true,
+    "duration": 2.53475,
+    "peak_db": -8.95,
+    "k_db": -18.48,
+    "sha256": "ca302576a241187563cabb5258807416b648b3faaf2eb0600965378cba18e8d9",
+    "join_step": 0.053
   },
   {
     "asset": "motors/button_start.wav",
@@ -93,54 +104,65 @@
     "from": "works + instant",
     "loop": false,
     "duration": 1.4,
-    "peak_db": -3.27,
-    "k_db": -17.99,
-    "sha256": "35a248115c05ad2f20d5b1aa49bf008eaa84d9f4d9aa523b76183d665882b0ac",
-    "onset_ms": 1.21
+    "peak_db": -3.3,
+    "k_db": -18.97,
+    "sha256": "bb6e4af2238bb409e3b17176592792922d7d2c5dd10b44b4e5c3021c601b3ccb",
+    "onset_ms": 0.88
   },
   {
     "asset": "motors/parcel_idle.wav",
     "purpose": "Special Delivery \u2022 idle \u2022 loaded engine",
     "from": "panel",
     "loop": true,
-    "duration": 3.59758,
-    "peak_db": -4.23,
+    "duration": 3.51535,
+    "peak_db": -3.7,
     "k_db": -18.15,
-    "sha256": "fcad87b9b6318bed1e722d93b2bf1f6d5747518bb5918751962744a4e636fa58",
-    "join_step": 0.056
+    "sha256": "819b5ff8e088b9f639e039cb5084ddf07b15b2e917f96f77abf0124486e2a300",
+    "join_step": 0.014
   },
   {
     "asset": "motors/parcel_low.wav",
     "purpose": "Special Delivery \u2022 low \u2022 loaded engine",
     "from": "panel",
     "loop": true,
-    "duration": 3.09525,
-    "peak_db": -6.58,
+    "duration": 3.18858,
+    "peak_db": -5.78,
     "k_db": -18.15,
-    "sha256": "7a886dbcd6322589fe5c18b8ca6b504644bb46f6f4de64841c4454565211e8b0",
-    "join_step": 0.061
+    "sha256": "b1a9404ced316c029c68cb9b49db9a16c2bffb356b4d5ecea3a5138c7a72fc9a",
+    "join_step": 0.235
   },
   {
     "asset": "motors/parcel_mid.wav",
     "purpose": "Special Delivery \u2022 mid \u2022 loaded engine",
     "from": "panel",
     "loop": true,
-    "duration": 1.57925,
-    "peak_db": -7.33,
+    "duration": 1.67052,
+    "peak_db": -5.81,
     "k_db": -18.15,
-    "sha256": "156d0d018208d1061408b8278fbc2dd3e21c0e11a37c851eb5ed61df86791b86",
-    "join_step": 0.06
+    "sha256": "a1cc32c8c0b81fce2afff7938b0c1fe31b4663328356e77077381a28da373ddc",
+    "join_step": 0.11
   },
   {
     "asset": "motors/parcel_high.wav",
     "purpose": "Special Delivery \u2022 high \u2022 loaded engine",
     "from": "panel",
     "loop": true,
-    "duration": 2.0536,
-    "peak_db": -6.54,
+    "duration": 2.13948,
+    "peak_db": -6.36,
     "k_db": -18.15,
-    "sha256": "998c4da4d9c6688bdc8e2a4017dd67abed3f89a2e41a99ea496c3bc257aba1bd",
-    "join_step": 0.217
+    "sha256": "fc5b06e68adc3214b3d4620041052d9355507a56102b1959c6afbb0d6c2233e0",
+    "join_step": 0.121
+  },
+  {
+    "asset": "motors/parcel_inlet.wav",
+    "purpose": "Special Delivery \u2022 airbox under load",
+    "from": "ignition",
+    "loop": true,
+    "duration": 3.43435,
+    "peak_db": -9.86,
+    "k_db": -18.48,
+    "sha256": "5cdbd622a96a089f4436f37faf09d443b0501702a7663355fefa1a56eab59da0",
+    "join_step": 0.112
   },
   {
     "asset": "motors/parcel_start.wav",
@@ -192,54 +214,65 @@
     "from": "panel + instant",
     "loop": false,
     "duration": 1.4,
-    "peak_db": -3.11,
-    "k_db": -17.96,
-    "sha256": "8799d59c542e467bf68f090fef4d09800cfb8bb1bbf9cacbc873449a918a17b0",
-    "onset_ms": 0.94
+    "peak_db": -2.01,
+    "k_db": -18.02,
+    "sha256": "6b197e0fbf2b12374d7eafafc5145431a5414b5062a931662b008ff2b37922be",
+    "onset_ms": 0.88
   },
   {
     "asset": "motors/comet_idle.wav",
     "purpose": "Red Racer \u2022 idle \u2022 loaded engine",
     "from": "spyder",
     "loop": true,
-    "duration": 4.19271,
-    "peak_db": -5.74,
+    "duration": 4.19302,
+    "peak_db": -5.07,
     "k_db": -18.15,
-    "sha256": "4e2c65fb50192bee8a8d673f94d034061a3582fd0d9b16dc6e304ff4c597235a",
-    "join_step": 0.004
+    "sha256": "d6eb33fefd768280c6b504aeffa338482c37dca780a4cf676a018cc2b83cbfca",
+    "join_step": 0.06
   },
   {
     "asset": "motors/comet_low.wav",
     "purpose": "Red Racer \u2022 low \u2022 loaded engine",
     "from": "spyder",
     "loop": true,
-    "duration": 3.54748,
-    "peak_db": -7.89,
+    "duration": 3.44429,
+    "peak_db": -4.93,
     "k_db": -18.15,
-    "sha256": "d8da2a35d2f68160cb72d6da123cfd357c00c27eec6127e6fe3e3528c92eeecb",
-    "join_step": 0.143
+    "sha256": "8ef6f795940e9d88ab1a9c5d5b35766ce55f5e62894590b87d039cf983fad4ed",
+    "join_step": 0.191
   },
   {
     "asset": "motors/comet_mid.wav",
     "purpose": "Red Racer \u2022 mid \u2022 loaded engine",
     "from": "spyder",
     "loop": true,
-    "duration": 2.56212,
-    "peak_db": -9.71,
+    "duration": 2.64165,
+    "peak_db": -7.04,
     "k_db": -18.15,
-    "sha256": "04a56c607f5f1f02b3d9cacded0d6ccaf4f1232ab39b90c7608379d572c7ae3c",
-    "join_step": 0.063
+    "sha256": "6f74322490b89ec8fb7e5c9e2b54988debe7505f217436a86f63a6f67cfb3f33",
+    "join_step": 0.005
   },
   {
     "asset": "motors/comet_high.wav",
     "purpose": "Red Racer \u2022 high \u2022 loaded engine",
     "from": "spyder",
     "loop": true,
-    "duration": 2.99302,
-    "peak_db": -9.21,
+    "duration": 2.88735,
+    "peak_db": -6.64,
     "k_db": -18.15,
-    "sha256": "16d966aef620feceb9a0715042319763a11a2cf7b73d66685137ca4ef5e8b76a",
-    "join_step": 0.193
+    "sha256": "e199327ad413ae03b897860799ab7fb2a54153d3c5a48199996f269d7abb1167",
+    "join_step": 0.11
+  },
+  {
+    "asset": "motors/comet_inlet.wav",
+    "purpose": "Red Racer \u2022 airbox under load",
+    "from": "headers",
+    "loop": true,
+    "duration": 3.14848,
+    "peak_db": -7.95,
+    "k_db": -18.48,
+    "sha256": "b3d5a4f9965137638d522e3db4c0b603cf226eb02d50d6f8dc6cd54f7d042d28",
+    "join_step": 0.008
   },
   {
     "asset": "motors/comet_start.wav",
@@ -291,54 +324,65 @@
     "from": "spyder + instant",
     "loop": false,
     "duration": 1.4,
-    "peak_db": -4.46,
-    "k_db": -18.38,
-    "sha256": "9a79eba5863666b8f78ce1fee4777e99e2b09ca6706a8b8c11a36d67916a25e9",
-    "onset_ms": 1.1
+    "peak_db": -3.05,
+    "k_db": -18.87,
+    "sha256": "365a1fb91b7a8c8f0175b4763d3cea43c4cc111500e50cbb3a3a146a1d07f78c",
+    "onset_ms": 1.15
   },
   {
     "asset": "motors/grape_idle.wav",
     "purpose": "Grape Stomper \u2022 idle \u2022 loaded engine",
     "from": "baja",
     "loop": true,
-    "duration": 3.77537,
-    "peak_db": -4.14,
+    "duration": 3.79498,
+    "peak_db": -4.08,
     "k_db": -18.15,
-    "sha256": "d7dd0bb3c7ef9629725309c20a5002d5a99cef7e2e50e9faef52f12dadfb4156",
-    "join_step": 0.043
+    "sha256": "bee2566e0cd067a63ea6ed105c8579e2fccc2d097c9cd4c2bc0826374199c214",
+    "join_step": 0.134
   },
   {
     "asset": "motors/grape_low.wav",
     "purpose": "Grape Stomper \u2022 low \u2022 loaded engine",
     "from": "baja",
     "loop": true,
-    "duration": 1.87794,
-    "peak_db": -1.92,
+    "duration": 1.93017,
+    "peak_db": -2.76,
     "k_db": -18.15,
-    "sha256": "9aefdbaca088d18d756f2cf34126e1221d690c17940b9d992fe7593d7511e40a",
-    "join_step": 0.294
+    "sha256": "4f47d9eede1b2f021b617b32b8413c7e9d3d49824017baee1c88a3c3ddfb93b5",
+    "join_step": 0.047
   },
   {
     "asset": "motors/grape_mid.wav",
     "purpose": "Grape Stomper \u2022 mid \u2022 loaded engine",
     "from": "baja",
     "loop": true,
-    "duration": 0.98613,
-    "peak_db": -6.46,
+    "duration": 0.96858,
+    "peak_db": -6.29,
     "k_db": -18.15,
-    "sha256": "df8b026e04de15f5e01ad861875ac439c6d9a368c6d8447d6539a92dc985ec53",
-    "join_step": 0.195
+    "sha256": "842380bf30de6f36bf147689a98004bba8468ff012207356f860a697754150b2",
+    "join_step": 0.017
   },
   {
     "asset": "motors/grape_high.wav",
     "purpose": "Grape Stomper \u2022 high \u2022 loaded engine",
     "from": "baja",
     "loop": true,
-    "duration": 4.21398,
-    "peak_db": -6.55,
+    "duration": 4.15569,
+    "peak_db": -4.7,
     "k_db": -18.15,
-    "sha256": "4e4c9ac6047024a5b1e8cf825e65fcd6e957d30c4877320c0bc1fd9302e05a91",
-    "join_step": 0.008
+    "sha256": "03cc7c63f970a8f4fa8214f5d18eb832a18130ec801283fd0fdb4b2cf43073db",
+    "join_step": 0.006
+  },
+  {
+    "asset": "motors/grape_inlet.wav",
+    "purpose": "Grape Stomper \u2022 airbox under load",
+    "from": "intake",
+    "loop": true,
+    "duration": 3.74685,
+    "peak_db": -6.95,
+    "k_db": -18.48,
+    "sha256": "c40ea25dc36817b344a45f47854f8592ed1b56d0a42d407b00e62bd7b2f7425e",
+    "join_step": 0.042
   },
   {
     "asset": "motors/grape_start.wav",
@@ -390,53 +434,64 @@
     "from": "baja + instant",
     "loop": false,
     "duration": 1.4,
-    "peak_db": -1.8,
-    "k_db": -18.25,
-    "sha256": "25e20e065f62e66d7bb68ff0dfc84b2727c9319f4e29bb9062c2031fc0d914f6",
-    "onset_ms": 1.12
+    "peak_db": -2.1,
+    "k_db": -17.83,
+    "sha256": "2ca3ffd14787242dbc6e2fc360b1334e4b0de571afde18c2252790825eaa66fa",
+    "onset_ms": 1.42
   },
   {
     "asset": "motors/tango_idle.wav",
     "purpose": "Tangerine \u2022 idle \u2022 loaded engine",
     "from": "wedge",
     "loop": true,
-    "duration": 2.17871,
-    "peak_db": -6.01,
+    "duration": 2.12637,
+    "peak_db": -5.24,
     "k_db": -18.15,
-    "sha256": "4be66128332c5f866a2a272ce6aab1850422842cafdb5c0508f4aca666bc60fe",
-    "join_step": 0.008
+    "sha256": "539cc7a3980b39dad7ffb1615045ddda845d7c5dc15276996e68639949901c17",
+    "join_step": 0.018
   },
   {
     "asset": "motors/tango_low.wav",
     "purpose": "Tangerine \u2022 low \u2022 loaded engine",
     "from": "wedge",
     "loop": true,
-    "duration": 3.05242,
-    "peak_db": -6.93,
+    "duration": 3.04277,
+    "peak_db": -5.39,
     "k_db": -18.15,
-    "sha256": "97361c2386d354af29539678191c18fbfa5eb137b7f2a58fe4d07b0dde033e88",
-    "join_step": 0.309
+    "sha256": "63c88a7e611e73703f4fa0d161f65e4bf54fb49b814bcd4a04c1a15ece019e49",
+    "join_step": 0.091
   },
   {
     "asset": "motors/tango_mid.wav",
     "purpose": "Tangerine \u2022 mid \u2022 loaded engine",
     "from": "wedge",
     "loop": true,
-    "duration": 2.95292,
-    "peak_db": -8.22,
+    "duration": 3.07708,
+    "peak_db": -4.57,
     "k_db": -18.15,
-    "sha256": "fa1616600283713318b7a8c7cb09cd530f94154a768b586d896acfec34b9ea2c",
-    "join_step": 0.2
+    "sha256": "de6c5700998b1d61259461e716d80b6744d90130cdb057c57869a931e59089dc",
+    "join_step": 0.01
   },
   {
     "asset": "motors/tango_high.wav",
     "purpose": "Tangerine \u2022 high \u2022 loaded engine",
     "from": "wedge",
     "loop": true,
-    "duration": 2.32525,
-    "peak_db": -8.06,
+    "duration": 2.28835,
+    "peak_db": -6.45,
     "k_db": -18.15,
-    "sha256": "5f52b1dcbfb0f05c661225d8fea2acf161f6080f971ca8f95593a2137a64780f",
+    "sha256": "b079148c948962b38e2062febb1bd5fbe748bdefec5be57cc78ce9ba75924c99",
+    "join_step": 0.093
+  },
+  {
+    "asset": "motors/tango_inlet.wav",
+    "purpose": "Tangerine \u2022 airbox under load",
+    "from": "headers",
+    "loop": true,
+    "duration": 2.80073,
+    "peak_db": -7.89,
+    "k_db": -18.48,
+    "sha256": "b1badee5ddc057c8e78f6f1b79ec5154f9eab83f281585841a2dc4cbfcf529c6",
     "join_step": 0.03
   },
   {
@@ -489,54 +544,65 @@
     "from": "wedge + instant",
     "loop": false,
     "duration": 1.4,
-    "peak_db": -4.16,
-    "k_db": -17.98,
-    "sha256": "a7f5b18b9252cd24a0eacee5ea0269cb605bedf0ae2aa1959ec08e58697bd4a2",
-    "onset_ms": 0.75
+    "peak_db": -2.71,
+    "k_db": -20.35,
+    "sha256": "567c742b9b8da6c18639a7ed7882556f87f1ef161a5f4c44a399b69e61838527",
+    "onset_ms": 0.79
   },
   {
     "asset": "motors/frank_idle.wav",
     "purpose": "Top Dog \u2022 idle \u2022 loaded engine",
     "from": "coupe",
     "loop": true,
-    "duration": 3.761,
-    "peak_db": -4.3,
+    "duration": 3.74765,
+    "peak_db": -2.95,
     "k_db": -18.15,
-    "sha256": "25fc09553de6690b1ed126de5f4521ed801e9573ddffdbdb9ae33ab0f4864458",
-    "join_step": 0.012
+    "sha256": "adfb85f3f452bf033b2c8b30b759f10538b837afa8759a8b16f502e4c5315415",
+    "join_step": 0.066
   },
   {
     "asset": "motors/frank_low.wav",
     "purpose": "Top Dog \u2022 low \u2022 loaded engine",
     "from": "coupe",
     "loop": true,
-    "duration": 3.28783,
-    "peak_db": -3.0,
+    "duration": 3.37408,
+    "peak_db": -3.4,
     "k_db": -18.15,
-    "sha256": "13f4f4544a5e1d2e5688256e926c30dc0c345ebab772c648755f536244f8ea8f",
-    "join_step": 0.172
+    "sha256": "fcdcd9fae35e746ecdff3efdf7c09b119f4a2cdc11f1c83177e055b59728b960",
+    "join_step": 0.049
   },
   {
     "asset": "motors/frank_mid.wav",
     "purpose": "Top Dog \u2022 mid \u2022 loaded engine",
     "from": "coupe",
     "loop": true,
-    "duration": 1.80725,
-    "peak_db": -5.64,
+    "duration": 1.77204,
+    "peak_db": -5.22,
     "k_db": -18.15,
-    "sha256": "78604b2747a66270bd0ba597ae8cac76ecdd7c12a1758422ae14d1c28d21d86b",
-    "join_step": 0.095
+    "sha256": "148a8d420165bd52c7ce707cc76f2f05151010606f9c95d043a4827b992b19b5",
+    "join_step": 0.017
   },
   {
     "asset": "motors/frank_high.wav",
     "purpose": "Top Dog \u2022 high \u2022 loaded engine",
     "from": "coupe",
     "loop": true,
-    "duration": 4.62304,
-    "peak_db": -6.59,
+    "duration": 4.53408,
+    "peak_db": -5.74,
     "k_db": -18.15,
-    "sha256": "bb60646684b4230b3ec041c978b77609015130a86fc8c4848000a572beebe380",
-    "join_step": 0.247
+    "sha256": "10bbc42e7631a511f382f16be566a8ee0af1bb0175fec5aac98df8c8c604b87e",
+    "join_step": 0.124
+  },
+  {
+    "asset": "motors/frank_inlet.wav",
+    "purpose": "Top Dog \u2022 airbox under load",
+    "from": "intake",
+    "loop": true,
+    "duration": 3.24394,
+    "peak_db": -8.22,
+    "k_db": -18.48,
+    "sha256": "d458d3bb8fa8959283d8abebfe00ae4b7cf3b6ed23149c10627a942a94f933e4",
+    "join_step": 0.008
   },
   {
     "asset": "motors/frank_start.wav",
@@ -588,10 +654,10 @@
     "from": "coupe + instant",
     "loop": false,
     "duration": 1.4,
-    "peak_db": -2.89,
-    "k_db": -18.53,
-    "sha256": "58614b9a66a6b55eb92380ab460c4380c7110a148cc9fbe1694337c994d4a9cb",
-    "onset_ms": 1.23
+    "peak_db": -2.2,
+    "k_db": -18.23,
+    "sha256": "61f0764a2b6e0f271ebc91af3ab54d10371ebc86bb2657342efcc5a916ba8fc1",
+    "onset_ms": 1.4
   },
   {
     "asset": "motors/clutch.wav",

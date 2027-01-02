@@ -4,7 +4,7 @@ Imagine a real motor inside a toy small enough to lose under the sofa. Listen fo
 
 ## Six vehicles
 
-Each row names separately controllable sounds. The tests in the last column make it possible to review the voices one at a time. Unusual combinations are deliberate. In particular Top Dog trades a firing order for a clockwork train.
+Each row names separately controllable sounds. The tests in the last column make it possible to review the voices one at a time. Unusual combinations are deliberate. The castings have their own little mechanisms. The racing engines give each of them a second voice.
 
 ### 01 • Button
 
@@ -95,6 +95,18 @@ The six dry pulls in `art/audio/raw` and the transmission, wind and contact take
 | Grape Stomper | 877 | 5,820 | 4 |
 | Tangerine | 1,325 | 8,240 | 4 |
 | Top Dog | 1,150 | 6,890 | 3 |
+
+### Two drivers and the same toy
+
+Each model gets a different imaginary racing engine. The player hears a big turbo six in a van that houses a four. The wedge's six becomes an eight. Top Dog still winds its gears on the rollers but the exhaust sounds like a flat six on the line.
+
+For every band, `tools/induction.py` overlays the dry pull with a four-stroke exhaust cycle. The firing rate comes from the shaft RPM above. Individual cylinders have different levels and delays at the collector. Reflected pressure pulses, the length of the pipe and a little variation between cycles stop a held note from turning into one pure whistle. Red Racer uses the six outlets on the visible bank.
+
+The independent `inlet` layer follows drive torque. Hold speed, lift, and listen for the air box to go quiet while the exhaust is still turning. It opens for boost, closes during a gear change and softens over the ramp crest. The motor, tyre and impact sounds use the same 120 Hz clock as the suspension. Hitting pause freezes the envelopes too.
+
+Two drivers share the room. When both sit on the same side of a bend, the left driver still hears their own engine to the left of the TV. A second listener test, `python3 tools/stems.py --twins`, records each of the six mirror matches with independent solos for the two seats. It checks the energy on the near and far speaker, room for peaks and the difference when the TV plays in mono. The recordings and controls are under `target/listening/twins/`.
+
+A slide against a wall or ramp rail plays `scrape`, following speed against the ground. A door against another moving door plays a quieter, muffled `panel`, following relative slip at contact. Neither starts another impact with every tick. On the first bend the rhythm section and guitar come up as the starting pack fades.
 
 The start has three perspectives. The driver hears the motor under their own foot, the other seat hears its engine across the room, and up to seven rivals share a stereo starting grid. Clutch engagement hands that grid over to the closest pursuer at each ear. The launch limiter leaves a higher band of revs for the first acceleration. Listen for an audible rise with a key held, a chuff on release and the return of the tyres after every jump.
 

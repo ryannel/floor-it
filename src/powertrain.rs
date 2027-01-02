@@ -34,11 +34,13 @@ pub struct Voice {
     pub load: f32,
     pub rpm: f32,
     pub drive: f32,
+    pub inlet: f32,
     pub roll: f32,
     pub corner: f32,
     pub braking: f32,
     pub spin: f32,
     pub scrape: f32,
+    pub panel: f32,
     pub wind: f32,
     pub flight: f32,
     pub boost: f32,
@@ -270,6 +272,23 @@ impl Voice {
                 1. + (p.power.pull * 0.022).clamp(0., 0.33)
             };
         }
+        // A raised front going over a ramp still has crank speed but
+        // does not load the intake like tyres pulling hard on the floor.
+        let torque = if grid || bench {
+            0.45 * self.load
+        } else if physical {
+            (0.157 + p.power.pull * 0.049).clamp(0., 1.)
+        } else {
+            0.314 * self.load
+        };
+        let bite = (1. - 0.89 * dip) * (1. - 0.66 * self.flight);
+        let full = if boosted { 0.192 } else { 0. };
+        let flow = if car {
+            (0.08 + 0.345 * torque + full) * self.load.powi(2) * bite
+        } else {
+            0.
+        };
+        follow(&mut self.inlet, flow, 0.038, 0.054);
         let can_roll = contact && !grid && car && !bench;
         self.road.tick(&p, can_roll);
         if !bench {
@@ -331,7 +350,17 @@ impl Voice {
             0.132,
         );
         follow(&mut self.mesh, if bench { s } else { 0. }, 0.04, 0.061);
-        if !bench && !grid && (p.rubbing || p.rub.sliding > 0.13) && speed > 1.9 {
+        // Two doors travelling at almost the same speed may touch for
+        // a whole corner. Their relative slip makes the rubbing sound.
+        // Only a fixed barrier sees the full speed of the car.
+        let moving = !bench && !grid;
+        let slip = if moving {
+            p.rub.sliding * (0.32 + 0.68 * p.rub.sliding)
+        } else {
+            0.
+        };
+        follow(&mut self.panel, slip, 0.026, 0.047);
+        if moving && p.rubbing && speed > 1.9 {
             if self.scrape_time == 0. && p.wall > 0.31 {
                 self.strikes += 1;
                 self.force = (s + 0.21).min(1.);
@@ -357,7 +386,6 @@ impl Voice {
         } else {
             (self.pressure - STEP / 0.738).max(0.)
         };
-        let moving = !bench && !grid;
         follow(
             &mut self.flight,
             if moving && (!contact || r.course == 3) {

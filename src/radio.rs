@@ -106,7 +106,7 @@ impl Race {
             return None;
         }
         let (rhythm, tune, fade) = if self.radio.open {
-            (0.879, 0.879, 0.287)
+            (0.998, 0.998, 0.287)
         } else {
             match self.stage {
                 Phase::Pause => (0.406, 0.181, 0.377),
@@ -131,6 +131,14 @@ impl Race {
                         (0.586, 0.292, 0.143)
                     } else if self.elapsed < 0.312 {
                         (0.754, 0.605, 0.071)
+                    } else if index == 1 && self.course == 0 {
+                        // The first downbeat belongs to the clutch. By the
+                        // second bar the guitar should cut through both cars.
+                        if final_lap {
+                            (0.991, if ride { 0.845 } else { 0.963 }, 0.367)
+                        } else {
+                            (0.97, if ride { 0.793 } else { 0.867 }, 0.406)
+                        }
                     } else if final_lap {
                         (0.746, if ride { 0.588 } else { 0.722 }, 0.376)
                     } else {

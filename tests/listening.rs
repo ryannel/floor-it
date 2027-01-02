@@ -55,6 +55,61 @@ fn six_rpm_banks_cover_idle_to_the_limiter_without_gaps_in_tuning() {
 }
 
 #[test]
+fn the_same_engine_at_the_same_rpm_breathes_harder_under_load() {
+    for toy in 0..6 {
+        let mut r = drive(toy);
+        let mut v = Voice::default();
+        r.players[0].speed = 22.;
+        r.players[0].power.shaft.rpm = r.kit[0].motor().engine.idle * 4.8;
+        r.players[0].power.shaft.throttle = 1.;
+        r.players[0].power.pull = 0.;
+        listen(&r, &mut v, 90);
+        let light = v.inlet;
+        let rpm = v.turns();
+        r.players[0].power.pull = 14.;
+        listen(&r, &mut v, 60);
+        let full = v.inlet;
+        assert!(light > 0. && light * 2. < full && (rpm - v.turns()).abs() < 0.001);
+        r.players[0].burn = true;
+        listen(&r, &mut v, 48);
+        assert!(v.inlet > full + 0.15);
+        r.players[0].burn = false;
+        r.players[0].power.shaft.shift = 1.;
+        listen(&r, &mut v, 14);
+        assert!(v.inlet < full * 0.31);
+        r.players[0].power.shaft.shift = 0.;
+        r.players[0].height = 2.;
+        listen(&r, &mut v, 68);
+        assert!(v.flight > 0.99 && v.inlet < full * 0.39);
+        r.players[0].height = 0.;
+        r.players[0].power.shaft.throttle = 0.;
+        r.prev[0].gas = 0.;
+        listen(&r, &mut v, 60);
+        assert!(v.inlet < 0.003);
+        r.stage = Phase::Results;
+        listen(&r, &mut v, 1);
+        assert_eq!(v.inlet, 0.);
+    }
+}
+
+#[test]
+fn rubbing_doors_follows_the_difference_in_speed_without_starting_a_rail_grind() {
+    let mut r = drive(0);
+    let mut v = Voice::default();
+    r.players[0].speed = 29.;
+    r.players[0].rub.sliding = 0.17;
+    listen(&r, &mut v, 367);
+    assert!(v.scrape == 0. && v.strikes == 0 && v.panel > 0.02 && v.panel < 0.1);
+    r.players[0].rub.sliding = 0.96;
+    listen(&r, &mut v, 10);
+    assert!(v.panel > 0.8 && v.scrape == 0.);
+    r.players[0].rub.sliding = 0.;
+    r.players[0].rubbing = true;
+    listen(&r, &mut v, 38);
+    assert!(v.panel < 0.002 && v.scrape > 0.99);
+}
+
+#[test]
 fn scraping_continues_after_one_bump_and_stops_after_separating() {
     let mut r = drive(1);
     let mut v = Voice::default();

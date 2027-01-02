@@ -866,6 +866,8 @@ pub mod r#motors {
     pub const BUTTON_HIGH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_high");
     /// motors/button_idle.
     pub const BUTTON_IDLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_idle");
+    /// motors/button_inlet.
+    pub const BUTTON_INLET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_inlet");
     /// motors/button_lift.
     pub const BUTTON_LIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/button_lift");
     /// motors/button_low.
@@ -886,6 +888,8 @@ pub mod r#motors {
     pub const COMET_HIGH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_high");
     /// motors/comet_idle.
     pub const COMET_IDLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_idle");
+    /// motors/comet_inlet.
+    pub const COMET_INLET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_inlet");
     /// motors/comet_lift.
     pub const COMET_LIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/comet_lift");
     /// motors/comet_low.
@@ -904,6 +908,8 @@ pub mod r#motors {
     pub const FRANK_HIGH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_high");
     /// motors/frank_idle.
     pub const FRANK_IDLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_idle");
+    /// motors/frank_inlet.
+    pub const FRANK_INLET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_inlet");
     /// motors/frank_lift.
     pub const FRANK_LIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/frank_lift");
     /// motors/frank_low.
@@ -922,6 +928,8 @@ pub mod r#motors {
     pub const GRAPE_HIGH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_high");
     /// motors/grape_idle.
     pub const GRAPE_IDLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_idle");
+    /// motors/grape_inlet.
+    pub const GRAPE_INLET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_inlet");
     /// motors/grape_lift.
     pub const GRAPE_LIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/grape_lift");
     /// motors/grape_low.
@@ -940,6 +948,8 @@ pub mod r#motors {
     pub const PARCEL_HIGH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_high");
     /// motors/parcel_idle.
     pub const PARCEL_IDLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_idle");
+    /// motors/parcel_inlet.
+    pub const PARCEL_INLET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_inlet");
     /// motors/parcel_lift.
     pub const PARCEL_LIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/parcel_lift");
     /// motors/parcel_low.
@@ -964,6 +974,8 @@ pub mod r#motors {
     pub const TANGO_HIGH: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_high");
     /// motors/tango_idle.
     pub const TANGO_IDLE: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_idle");
+    /// motors/tango_inlet.
+    pub const TANGO_INLET: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_inlet");
     /// motors/tango_lift.
     pub const TANGO_LIFT: ::thrum::SoundAsset = ::thrum::SoundAsset::new("motors/tango_lift");
     /// motors/tango_low.

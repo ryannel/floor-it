@@ -16,9 +16,9 @@ fn position(r: &Race, seat: usize) -> f32 {
     if r.cpu || r.stage == Phase::Bench {
         0.
     } else if seat == 0 {
-        -1.12
+        -1.59
     } else {
-        1.12
+        1.59
     }
 }
 fn one(audio: &mut Audio, clip: SoundAsset, x: f32, gain: f32, pitch: f32) {
@@ -202,7 +202,7 @@ pub fn cues(audio: &mut Audio, r: &Race, prior: &Race, voices: &[Voice; 2], last
                 send(audio, car.start, if v.bench { 0.283 } else { 0.424 }, 1.);
             }
             if v.shifts > b.shifts {
-                send(audio, car.shift, 0.253, 0.99 + 0.013 * v.gear as f32);
+                send(audio, car.shift, 0.298, 0.99 + 0.013 * v.gear as f32);
             }
             if v.blips > b.blips {
                 send(audio, car.blip, 0.176, 1.03);
@@ -409,7 +409,7 @@ fn layer(r: &Race, v: &Voice, i: usize, index: usize) -> (SoundAsset, f32, f32) 
             0.215 * v.scrape,
             0.77 + 0.35 * speed,
         ),
-        8 => (car.scrape, 0.386 * v.scrape, 0.74 + 0.452 * speed),
+        8 => (car.scrape, 0.322 * v.scrape, 0.74 + 0.452 * speed),
         9 => (car.burn, 0.208 * v.boost, 0.901 + 0.186 * speed),
         10 => (
             f::AERO,
@@ -475,10 +475,20 @@ fn driver(audio: &mut Audio, r: &Race, v: &Voice, i: usize) {
     let at = |name, pan| {
         SoundLayer::new(name)
             .source(i as u64)
-            .at([x + pan, 0., -2.])
+            .at([x + pan, 0., if x == 0. { -2. } else { -1.65 }])
             .radius(15.)
     };
     let gain = if x == 0. { 1. } else { 0.79 };
+    // Two sets of revs and rattles share the same speakers after the start.
+    let duet = if r.course == 0
+        && !r.cpu
+        && r.stage == Phase::Run
+        && r.players[..2].iter().all(|p| p.finish.is_none())
+    {
+        crate::track::smooth((r.elapsed - 0.51) / 1.55)
+    } else {
+        0.
+    };
     let mut cloth = if !v.bench && r.course == 0 && r.players[i].route > 0 {
         0.128
     } else {
@@ -498,9 +508,23 @@ fn driver(audio: &mut Audio, r: &Race, v: &Voice, i: usize) {
         let drive = at("drive", 0.)
             .muffled(0.118 * v.cabin + cloth)
             .pitch(v.breath(i))
-            .volume(gain * 0.815 * engine);
+            .volume(gain * (0.759 - duet * 0.109) * engine);
         let bank = std::array::from_fn::<_, 4, _>(|j| (crate::powertrain::ANCHORS[j], car.rev[j]));
         audio.pitched_blend(drive, v.turns(), &bank);
+        if v.inlet > 0.0001 {
+            let inlet = at("inlet", 0.)
+                .pitch((0.507 + 0.131 * v.turns()) * v.breath(i))
+                .muffled(0.135 * v.cabin + cloth)
+                .volume(gain * v.inlet);
+            audio.layer(inlet, car.inlet);
+        }
+        if v.panel > 0.0001 {
+            let sound = at("panel", r.players[i].rub.side * 0.42)
+                .muffled(0.39 + 0.125 * v.cabin)
+                .pitch(0.69 + 0.233 * v.panel)
+                .volume(0.239 * gain * v.panel);
+            audio.layer(sound, car.scrape);
+        }
     }
     const NAMES: [&str; 18] = [
         "propeller",
@@ -544,7 +568,15 @@ fn driver(audio: &mut Audio, r: &Race, v: &Voice, i: usize) {
         let source = at(NAMES[j], pan)
             .pitch(rate)
             .muffled(cabinet * v.cabin + cloth)
-            .volume(level * gain);
+            .volume(
+                level
+                    * gain
+                    * if matches!(j, 4 | 10 | 12) {
+                        1. - 0.211 * duet
+                    } else {
+                        1.
+                    },
+            );
         audio.layer(source, clip);
     }
 }

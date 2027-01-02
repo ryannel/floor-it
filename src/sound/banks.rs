@@ -3,6 +3,7 @@ use crate::art::{contact::*, motors::*};
 use thrum::prelude::*;
 pub(super) struct Bank {
     pub rev: [SoundAsset; 4],
+    pub inlet: SoundAsset,
     pub start: SoundAsset,
     pub blip: SoundAsset,
     pub lift: SoundAsset,
@@ -24,6 +25,7 @@ pub(super) struct Bank {
 }
 pub(super) const CARS: [Bank; 6] = [
     Bank {
+        inlet: BUTTON_INLET,
         rev: [BUTTON_IDLE, BUTTON_LOW, BUTTON_MID, BUTTON_HIGH],
         start: BUTTON_START,
         blip: BUTTON_BLIP,
@@ -45,6 +47,7 @@ pub(super) const CARS: [Bank; 6] = [
         spit: BUTTON_SPIT,
     },
     Bank {
+        inlet: PARCEL_INLET,
         rev: [PARCEL_IDLE, PARCEL_LOW, PARCEL_MID, PARCEL_HIGH],
         start: PARCEL_START,
         blip: PARCEL_BLIP,
@@ -66,6 +69,7 @@ pub(super) const CARS: [Bank; 6] = [
         spit: PARCEL_SPIT,
     },
     Bank {
+        inlet: COMET_INLET,
         rev: [COMET_IDLE, COMET_LOW, COMET_MID, COMET_HIGH],
         start: COMET_START,
         blip: COMET_BLIP,
@@ -87,6 +91,7 @@ pub(super) const CARS: [Bank; 6] = [
         spit: COMET_SPIT,
     },
     Bank {
+        inlet: GRAPE_INLET,
         rev: [GRAPE_IDLE, GRAPE_LOW, GRAPE_MID, GRAPE_HIGH],
         start: GRAPE_START,
         blip: GRAPE_BLIP,
@@ -108,6 +113,7 @@ pub(super) const CARS: [Bank; 6] = [
         spit: GRAPE_SPIT,
     },
     Bank {
+        inlet: TANGO_INLET,
         rev: [TANGO_IDLE, TANGO_LOW, TANGO_MID, TANGO_HIGH],
         start: TANGO_START,
         blip: TANGO_BLIP,
@@ -129,6 +135,7 @@ pub(super) const CARS: [Bank; 6] = [
         spit: TANGO_SPIT,
     },
     Bank {
+        inlet: FRANK_INLET,
         rev: [FRANK_IDLE, FRANK_LOW, FRANK_MID, FRANK_HIGH],
         start: FRANK_START,
         blip: FRANK_BLIP,
