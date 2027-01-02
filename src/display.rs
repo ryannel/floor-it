@@ -258,7 +258,7 @@ fn pin(g: &mut Canvas, at: V, i: usize, ready: bool, offset: f32) {
         return;
     }
     let x = g.span * 0.5 * (1. + a[0] / a[3]) + offset;
-    let y = (500. - a[1] * 500. / a[3]).max(28.);
+    let y = (500. - a[1] * 500. / a[3]).max(74.);
     let pos = v(x, y, 0.);
     let mut triangle = |sz: f32, dy: f32, c: C| {
         let p = pos + V::Y * dy;

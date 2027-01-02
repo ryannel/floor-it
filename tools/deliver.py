@@ -8,7 +8,6 @@ from dataclasses import replace
 import castings
 from io import BytesIO
 import json
-import hashlib
 import sys
 import subprocess
 
@@ -36,6 +35,8 @@ def map_size(m):
     width = 640 if m.name.startswith("Enamel") else 256
     if m.name in {"Soft rubber", "Rubber tyre", "Ivory coating", "Polished nickel"}:
         width = 512
+    if m.name == "Crayon prizes":
+        width = 1254
     if m.name in ["Kraft fibres", "Chestnut oak", "Blue rug"]:
         width = 768
     return replace(
@@ -239,7 +240,7 @@ def export():
 def tray():
     import cardstock
 
-    p = cardstock.tray(False)
+    p = cardstock.tray(bedroom=True)
     save(pack(p), "places", "tray")
 
 

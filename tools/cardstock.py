@@ -295,7 +295,15 @@ def crayon(a):
         )
 
 
-def dressing(a, *, props=True):
+def dressing(a, *, props=True, bedroom=False):
+    if bedroom:
+        from prizes import scrap
+
+        part(a, crayon, (4.442, 0.057, 5.506), rot_y(1.919) * 1.087)
+        scrap(a, 0, np.array([2.928, -0.134, 5.612]), 1.393, 0.051)
+        scrap(a, 1, np.array([1.711, -0.134, 5.461]), 0.855, -0.295)
+        return
+
     # Dark, elongated wood grain and a few thin wear grooves between boards.
     b = rot_y(-0.899)
     for i in range(-4, 5):
@@ -316,24 +324,58 @@ def dressing(a, *, props=True):
         star(a, (xx, -0.102, zz), r * 0.718, 1.03 + j * 0.53, sw("Crayon", col, 0.738))
 
 
-def plush(a, dense=True):
+def plush(a, dense=True, *, bedroom=False):
     # A corner of the star rug, just touching the back-left edge.
     center = np.array([-11.061, -0.103, -14.777])
     radius = 10.996
-    k = 49518 if dense else 8458
+    k = (30890 if bedroom else 49518) if dense else 8458
     rng = np.random.default_rng(66)
-    runs = rng.uniform(-0.128, 1.633, k)
-    v = radius - np.abs(rng.normal(0, 1.936, k))
+    runs = rng.uniform(0.028, 1.16, k) if bedroom else rng.uniform(-0.128, 1.633, k)
+    v = radius - np.abs(rng.normal(0, 2.393 if bedroom else 1.936, k))
+    if bedroom:
+        v -= 0.081
     pos = center + X * (v * np.sin(runs))[:, None] + Z * (v * np.cos(runs))[:, None]
-    pos = pos[(pos[:, 0] > -9.57) & (pos[:, 2] > -9.71)]
+    pos = pos[(pos[:, 0] > (-10.72 if bedroom else -9.57)) & (pos[:, 2] > -9.71)]
     # Backing with a real rolled overlock stitch and uneven cut loops.
-    cyl(a, indigo_wool, center + Y * 0.172, radius, 0.366, Y, 148)
+    cyl(a, indigo_wool, center + Y * 0.172, radius, 0.41 if bedroom else 0.366, Y, 148)
     edge = [
         center + X * radius * sin(t) + Z * radius * cos(t) + Y * 0.111
         for t in np.linspace(0.035, 1.583, 142)
     ]
     line(a, indigo_wool, edge, 0.123, 7)
-    r = pos[:, [0, 2]] - np.array([-5.448, -6.126])
+    if bedroom:
+        # The overcast edge bends continuously over the binding. Enclose
+        # the two strands at the bottom and below the crown of the pile.
+        turn = np.linspace(0.029, 1.18, 321)
+        normal = np.outer(np.sin(turn), X) + np.outer(np.cos(turn), Z)
+        along = np.cross(Y, normal)
+        roots = center + (radius - 0.034) * normal + Y * 0.193
+        ink = sw("Overcast thread", 0x193B67, 0.94)
+        loops(
+            a,
+            ink,
+            roots,
+            0.203 * normal + Y * 0.021,
+            Y * 0.184 + 0.016 * along,
+            0.023,
+            steps=9,
+            sides=6,
+        )
+        nap(
+            a,
+            ink,
+            roots + 0.138 * normal,
+            normal,
+            -Y + 0.127 * along,
+            0.157,
+            0.049,
+            lift=0.58,
+            curl=0.23,
+            steps=4,
+            seed=3157,
+        )
+
+    r = pos[:, [0, 2]] - np.array([-5.944, -6.287] if bedroom else [-5.448, -6.126])
     cream_star = np.hypot(*r.T) < 1.019 + 0.335 * np.cos(
         np.arctan2(r[:, 0], r[:, 1]) * 5.0 + 0.79
     )
@@ -352,6 +394,44 @@ def plush(a, dense=True):
                 )[color],
                 0.925,
             )
+            if bedroom:
+                # Clusters have rubbed over in the same direction. Short
+                # fuzzy ends lie over the tops of the rounded yarn.
+                n = len(p)
+                flow = 0.81 * np.sin(1.43 * p[:, 0] + p[:, 2] * 1.78) + 0.48 * np.cos(
+                    2.4 * p[:, 2] - 1.74 * p[:, 0]
+                )
+                heading = flow + rng.uniform(-1.17, 1.17, n)
+                across = np.outer(np.cos(heading), X) + np.outer(np.sin(heading), Z)
+                inward = unit(np.cross(across, Y))
+                lay = (0.17 + 0.091 * np.sin(heading))[:, None] * inward
+                tall = 0.221 + 0.029 * flow + rng.uniform(-0.033, 0.073, n)
+                loops(
+                    a,
+                    m,
+                    p + Y * 0.321,
+                    (Y + lay) * tall[:, None],
+                    across * np.sqrt(tall * rng.uniform(0.041, 0.055, n))[:, None],
+                    rng.uniform(0.024, 0.038, n),
+                    steps=7,
+                    sides=6,
+                )
+                for side in (-1, 1):
+                    nap(
+                        a,
+                        m,
+                        p + Y * 0.35 + side * 0.044 * across,
+                        Y,
+                        inward * (1 + 0.3 * side)
+                        + rng.uniform(-1.1, 1.1, n)[:, None] * across,
+                        tall * 1.323,
+                        rng.uniform(0.024, 0.057, n),
+                        lift=rng.uniform(0.67, 1.12, n),
+                        curl=0.21,
+                        steps=4,
+                        seed=757 + color + side * 9,
+                    )
+                continue
             heights = 0.396 + rng.uniform(-0.071, 0.143, (len(p), 1))
             # Match the rolled loops next to the first turn. Orient the
             # shorter cut threads to the same direction of brushing.
@@ -384,9 +464,9 @@ def plush(a, dense=True):
             )
 
 
-def tray(dense=False):
+def tray(dense=False, *, bedroom=False):
     a = Assembly("Hand folded tray")
-    box(a, dense)
-    dressing(a)
-    plush(a, dense)
+    box(a, dense or bedroom)
+    dressing(a, bedroom=bedroom)
+    plush(a, dense or bedroom, bedroom=bedroom)
     return a

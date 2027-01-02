@@ -5,7 +5,7 @@ use super::*;
 
 fn instruction(g: &mut Canvas, x: f32, y: f32, z: f32, key: &str, label: &str) {
     let h = 35. * z;
-    let wide = key_width(g,key,h);
+    let wide = key_width(g, key, h);
     stamp(g, x + wide * 0.5, y, h, key, NAVY);
     word(g, x + wide + 11. * z, y - 10.2 * z, 20.4 * z, label, NAVY);
 }
@@ -101,8 +101,8 @@ fn ticket(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
 
 pub(super) fn show(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
     let w = g.span;
-    let logo_size = (w * 0.053).clamp(64., 97.);
-    logo(g, 54., 28., logo_size);
+    let logo_size = (w * 0.0413).clamp(41., 86.);
+    logo(g, 43., 27., logo_size);
     let y = 55.;
     let mut end = w - 31.;
     if !r.kit[1].ready {

@@ -1206,7 +1206,7 @@ pub mod r#places {
         ::thrum::ModelAsset::new("places/town", [80.9178, -0.1085, 45.6082], [156.41, 26.701, 83.1218]);
     /// places/tray.
     pub const TRAY: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/tray", [-28.1102, -0.42, -27.0266], [28.1102, 0.9146, 27.0266]);
+        ::thrum::ModelAsset::new("places/tray", [-22.057, -0.1528, -25.773], [6.2624, 0.9295, 6.3255]);
     /// places/tub.
     pub const TUB: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/tub", [-256.6745, -37.4011, -316.9466], [268.7793, 131.512, 343.6745]);

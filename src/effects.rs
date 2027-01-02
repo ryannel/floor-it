@@ -190,7 +190,11 @@ fn dusty(g: &mut Canvas, r: &Race) {
     let dir = g.forward;
     let cell = if tray { 8. } else { 13.6 };
     let seed = (g.eye + dir * cell * 1.352) / cell;
-    let centre = if tray { V::ZERO } else { seed.floor() };
+    let centre = if tray {
+        (crate::scene::BOX_AT / cell).floor()
+    } else {
+        seed.floor()
+    };
     for i in -1..=1 {
         for j in -1..=1 {
             let a = centre.x as i32 + i;

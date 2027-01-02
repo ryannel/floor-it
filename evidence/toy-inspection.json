@@ -41,7 +41,7 @@
     },
     "packing": {
       "display_poses": 3,
-      "steer_poses": 18,
+      "steer_poses": 26,
       "intersections": 0
     },
     "clearance": {
@@ -94,7 +94,7 @@
     },
     "packing": {
       "display_poses": 3,
-      "steer_poses": 18,
+      "steer_poses": 26,
       "intersections": 0
     },
     "clearance": {
@@ -147,7 +147,7 @@
     },
     "packing": {
       "display_poses": 3,
-      "steer_poses": 18,
+      "steer_poses": 26,
       "intersections": 0
     },
     "clearance": {
@@ -200,7 +200,7 @@
     },
     "packing": {
       "display_poses": 3,
-      "steer_poses": 18,
+      "steer_poses": 26,
       "intersections": 0
     },
     "clearance": {
@@ -253,7 +253,7 @@
     },
     "packing": {
       "display_poses": 3,
-      "steer_poses": 18,
+      "steer_poses": 26,
       "intersections": 0
     },
     "clearance": {
@@ -407,7 +407,7 @@
     },
     "packing": {
       "display_poses": 3,
-      "steer_poses": 18,
+      "steer_poses": 26,
       "intersections": 0
     },
     "clearance": {
