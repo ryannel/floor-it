@@ -214,3 +214,13 @@ There was another culprit. From 10.70 seconds through much of the first corner t
 * On the same 711-frame run, running gear went from −26.2 to −28.2 dB K-weighted, music from −23.7 to −21.4. The full stereo print peaked at −2.69 dBFS. The six separate buses sum to the live mix with a −93.70 dBFS RMS residual.
 * On the six same-toy starts, both drivers' motors had a 6.53 dB advantage on their own speaker, up from 4.19. Mono fold-down cost 0.46 to 0.48 dB and the highest sample peak was −1.82 dBFS. The quietest and loudest pair were 0.4 dB apart on average from 3.65 to 22.32 seconds. These are digital prints. A couch test at normal TV volume still matters.
 * Repeat with `tools/stems.py` and `tools/stems.py --twins`. Hear one engine with `--thrum-listen-only 'layer[0]:drive'`, the air box with `layer[0]:inlet`, and contact with `layer[0]:panel` or `layer[0]:scrape`. Two new checks cover loading a motor at fixed RPM and holding doors together for a bend.
+
+### Air, impact and the following car
+
+At the back of the pack the first boost read as two bright dots. Moved the pressure trail, light and glowing particles onto the casting's exhausts. The rocket bell on Special Delivery is higher and cooler than the tailpipe. Top Dog blows to the sides. After the first review too much of the van disappeared, so the rocket core is narrower and the second flame shorter. I checked the first rush from both seats in the three starter pairs.
+
+A drooped suspension can no longer see the floor on a large jump. A separate downward query now puts a widening shadow on the floor, fading into the four actual contact patches on descent. Watches of the same approach on frames 247–265 at 30 Hz caught the old shadow moving with the car, then getting too dark just before contact in the first attempt at a fix. No tyre force reads this query.
+
+An opt-in roughness on the split cameras scatters reflected lights on the floor. The Metal test in [the build guide](../BUILD.md) checks that the actual bulb stays sharp. Across four 480-frame playback runs with the effect enabled at 1600 × 900 and 2240 × 1260 there were no dropped draws. Median GPU time ranged from 6.5 to 8.7 ms. The slow tail varied a lot with concurrent compilation. This measures rendering submissions, not live presentation on a particular display.
+
+When the player is very close, the gap now reads “lengths” to avoid a call of “four cars ahead” when in second place.

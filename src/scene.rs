@@ -524,9 +524,40 @@ pub fn illuminate(d: &mut Draw3d, r: &Race, cars: &[Car]) {
         if spare == 0 {
             break;
         }
+        // Let the moving casting carry the light with the outlets. Top Dog
+        // has nothing in the middle and the post van fires over the roof.
+        let (tint, energy, source) = if r.course >= 3 {
+            (0xff7416, 579_000, c.root.p(v(0., 0.58, 2.172)))
+        } else if !c.guest && c.toy == 5 && spare >= 2 {
+            for port in c.spec().exhaust {
+                let glow = v(port[0].signum() * 0.52, 0.086, 0.79);
+                d.light(
+                    Light3d::point(Color::hex(0xff8a26), 5).lumens(81_000),
+                    c.body().p(V::from(*port) + glow).to_array(),
+                );
+            }
+            spare -= 2;
+            continue;
+        } else {
+            let outlets = c.spec().exhaust;
+            let bell = !c.guest && c.toy == 1;
+            let center = if bell {
+                V::from(outlets[1])
+            } else {
+                outlets.iter().copied().map(V::from).sum::<V>() / outlets.len() as f32
+            };
+            let tint = if bell {
+                0xaba8ff
+            } else if !c.guest && c.toy == 4 {
+                0xffc180
+            } else {
+                0xff7416
+            };
+            (tint, 174_000, c.body().p(center + v(0., 0.139, 0.891)))
+        };
         d.light(
-            Light3d::point(Color::hex(0xff7416), 6).lumens(579_000),
-            c.root.p(v(0., 0.58, 2.172)).to_array(),
+            Light3d::point(Color::hex(tint), 6).lumens(energy),
+            source.to_array(),
         );
         spare -= 1;
     }
@@ -1121,6 +1152,7 @@ pub fn camera(
                 if w.id == 0 { 0.142 } else { 0.044 }
             },
         )
+        .reflection_roughness(if w.id == 0 && !tray { 0.47 } else { 0. })
         .smooth_edges(0.885)
         .shadows(reach)
         .sun_cascades(if tray { 2 } else { 1 })

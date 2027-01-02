@@ -1370,7 +1370,7 @@ fn race_hud(g: &mut Canvas, r: &Race, i: usize, pad: bool, split: Option<f32>) {
             format!(
                 "{other}  {} {} {}",
                 lengths,
-                if lengths == 1 { "car" } else { "cars" },
+                if lengths == 1 { "length" } else { "lengths" },
                 if gap > 0. { "ahead" } else { "back" }
             )
         };

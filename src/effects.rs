@@ -77,6 +77,8 @@ fn box_shadow(g: &mut Canvas, c: Car) {
         );
     }
 }
+#[path = "exhaust.rs"]
+mod exhaust;
 fn flame(g: &mut Canvas, source: V, dir: V, seed: i32, t: f32, r: f32) {
     let blink = noise(seed + (t * 69.) as i32 * 337);
     let length = r * (7.21 + blink * 2.22);
@@ -750,49 +752,20 @@ pub fn draw(
         if !driving && !bench {
             continue;
         }
-        if c.boost {
-            let flare = if bench {
-                1.
-            } else {
-                1.89 + 0.61 * (1. - smooth(p.boost_age / 0.37))
-            };
-            if w.id < 3 || bench {
-                for (j, &port) in spec.exhaust.iter().enumerate() {
-                    let point = b.p(V::from(port)
-                        + V::Z
-                            * if !c.guest && c.toy == 1 && j == 1 {
-                                0.118
-                            } else {
-                                0.
-                            });
-                    flame(
-                        g,
-                        point,
-                        b.q * if !c.guest && c.toy == 5 {
-                            v(port[0].signum() * 0.71, 0.076, 1.).normalize()
-                        } else {
-                            V::Z
-                        },
-                        (i * 17 + j) as i32,
-                        t,
-                        flare
-                            * if !c.guest && c.toy == 1 && j == 1 {
-                                0.091
-                            } else {
-                                0.119
-                            },
-                    );
-                }
-            } else {
-                flame(
-                    g,
-                    b.p(v(0., 0.511, 1.591)),
-                    b.q * V::Z,
-                    i as i32,
-                    t,
-                    0.202 * flare,
-                );
+        if w.id < 3 || bench {
+            if c.boost || (!bench && p.surge > 0.39) {
+                exhaust::burn(g, c, &p, i, t, bench);
             }
+        } else if c.boost {
+            let flare = 1.89 + 0.61 * (1. - smooth(p.boost_age / 0.37));
+            flame(
+                g,
+                b.p(v(0., 0.511, 1.591)),
+                b.q * V::Z,
+                i as i32,
+                t,
+                0.202 * flare,
+            );
         }
         if bench {
             continue;

@@ -9,6 +9,59 @@ use crate::{
 };
 use glam::{Vec3 as V, vec3 as v};
 
+// The suspension probes reach only as far as the tyres can droop. During
+// a jump, project a separate soft footprint onto the floor underneath.
+// Passing the takeoff edge moves the footprint to the lower deck.
+fn landing(g: &mut Canvas, w: &Track, c: Car, dark: V, loose: bool) -> f32 {
+    let origin = c.root.at;
+    let Some(ground) = crate::race::road::mesh(w) else {
+        return 0.;
+    };
+    let Some(hit) = ground.contact(
+        (origin + V::Y * 0.067).to_array(),
+        V::Y.to_array(),
+        V::NEG_Z.to_array(),
+        0.044,
+        0.019,
+        -14.0..=0.11,
+        |_| true,
+    ) else {
+        return 0.;
+    };
+    let up = V::from(hit.normal);
+    let at = V::from(hit.point) + up * 0.024;
+    let height = (origin - at).dot(up).max(0.);
+    let side = (c.root.q * V::Z).cross(up).normalize_or(-V::X);
+    let along = side.cross(up);
+    let car = c.spec();
+    let spread = 0.19 * height;
+    let width = 1.44 * car.x + car.h + 0.43 + spread;
+    let length = 2.14 + spread;
+    let weight = if loose {
+        1.
+    } else {
+        smooth((height - 0.13) / 0.83)
+    };
+    let fade = weight / (1. + 0.217 * height);
+    spot(
+        g,
+        at,
+        side * width * 1.52,
+        along * length * 1.39,
+        dark,
+        fade * 0.733,
+    );
+    spot(
+        g,
+        at + up * 0.002,
+        side * width,
+        along * length,
+        dark,
+        fade * 0.752,
+    );
+    weight
+}
+
 pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
     let tire = c.spec();
     let dark = v(0.013, 0.005, 0.002);
@@ -17,6 +70,13 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
         .iter()
         .filter(|f| f.material != Surface::Air)
         .count();
+    let mut contact = 1.;
+    if w.id == 0 && !p.climbing && (!p.grounded() || known == 0) {
+        contact -= landing(g, w, c, dark, known == 0);
+        if known == 0 || contact < 0.001 {
+            return;
+        }
+    }
     // In a high jump the short sweep deliberately misses the floor. Keep
     // a diffuse landing cue on the lower route, never attached to the car.
     if known == 0 {
@@ -54,7 +114,7 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
                 let dz = (size[1 + i / 2] * 1.53 - z.abs()).max(0.42);
                 a.at + extent * (across * side * dx + along * sign * dz)
             });
-            g.alpha = opacity * fade;
+            g.alpha = contact * opacity * fade;
             g.tile(pts, UV, layer, 1., [dark; 4]);
         }
         g.alpha = 1.;
@@ -78,7 +138,7 @@ pub fn shadow(g: &mut Canvas, w: &Track, k: Kit, p: &Driver, c: Car) {
                 across,
                 along * 1.41,
                 dark,
-                0.82 / (1. + a.gap + b.gap),
+                contact * 0.82 / (1. + a.gap + b.gap),
             );
         }
     }
