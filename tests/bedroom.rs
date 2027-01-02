@@ -616,6 +616,8 @@ fn snooze_is_shared_and_rewind_is_per_car_per_lap() {
             r.morning.press(w, driver, &mut one, at + 0.01, 6., false);
             assert_eq!(one.fuel, fuel + 0.13);
             assert_eq!(one.trip.rewinds, (lap + 1) as u8);
+            assert_eq!(r.morning.rewind_age(key(lap), 6.125), Some(0.125));
+            assert_eq!(r.morning.rewind_age(key(lap), 6.5), None);
         }
     }
 }
@@ -635,6 +637,7 @@ fn race_time_freezes_for_both_screens_and_restart_returns_the_train_to_the_stati
     r.start(false);
     assert!(!r.train.warning() && r.train.lap < 0 && !r.morning.asleep());
     assert!(r.players.iter().all(|p| p.trip.rewinds == 0));
+    assert!(r.morning.rewind_age(1., 0.).is_none());
 }
 #[test]
 fn a_ruler_edge_returns_the_displacement_to_the_free_side_even_with_a_wide_buggy() {

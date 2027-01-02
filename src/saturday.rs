@@ -8,10 +8,17 @@ pub struct Morning {
     /// Time of the actual press. Both cameras and the sound desk see it.
     pub snoozed: Option<f32>,
     pub by: Option<usize>,
+    // Real press times on the left and right cassette keys.
+    rewind: [Option<f32>; 2],
 }
 impl Morning {
     pub fn asleep(&self) -> bool {
         self.snoozed.is_some()
+    }
+
+    pub fn rewind_age(&self, side: f32, now: f32) -> Option<f32> {
+        let age = now - self.rewind[usize::from(side > 0.)]?;
+        (0.0..0.368).contains(&age).then_some(age)
     }
 
     pub fn press(
@@ -46,6 +53,7 @@ impl Morning {
         // The active key changes from side A to side B. Crossing is edge
         // triggered so a parked or spinning car can't farm a second refund.
         if s >= REWIND && before < REWIND + lap as f32 * w.length && (p.x - key(lap)).abs() < 2.43 {
+            self.rewind[usize::from(key(lap) > 0.)] = Some(clock);
             p.trip.rewinds += 1;
             p.charge(0.13);
             p.message("Boost charge!");

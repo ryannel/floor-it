@@ -12,8 +12,10 @@ fn bar(g: &mut Canvas, a: V, b: V, normal: V, width: f32, col: C) {
     g.quad(a - x, a + x, b + x, b - x, col)
 }
 fn clock(g: &mut Canvas, r: &Race) {
-    let centre = v(-56.5, 6.368, -110.9);
-    let z = Q::from_rotation_y(0.353) * V::Z;
+    // Centre of the display in tools/sill.py, in shelf coordinates.
+    let scale = 0.773;
+    let centre = v(-48.79, 17.45 + 6.396 * scale, -117.92);
+    let z = Q::from_rotation_y(0.178) * V::Z;
     let x = V::Y.cross(z);
     if (g.eye - centre).dot(z) <= 0. || (g.eye - centre).length_squared() > 210. * 210. {
         return;
@@ -25,7 +27,7 @@ fn clock(g: &mut Canvas, r: &Race) {
         0.802
     };
     let red = v(3.91, 0.115, 0.024) * lit;
-    let point = |u: f32, h: f32| centre + x * u + V::Y * h + z * 0.055;
+    let point = |u: f32, h: f32| centre + (x * u + V::Y * h + z * 0.055) * scale;
     let value = if r.morning.asleep() {
         [7, 0, 9]
     } else if r.second_side() {
@@ -58,18 +60,25 @@ fn clock(g: &mut Canvas, r: &Race) {
                 point(dx + u - du, h - dv),
                 point(dx + u + du, h + dv),
                 z,
-                0.218,
+                0.218 * scale,
                 col,
             )
         }
     }
     for k in [-1., 1.] {
         let at = point(-3.39, 1.11 * k);
-        spot(g, at, x * 0.537, V::Y * 0.516, red * 1.72, 0.91);
+        spot(
+            g,
+            at,
+            x * (0.537 * scale),
+            V::Y * (0.516 * scale),
+            red * 1.72,
+            0.91,
+        );
     }
     g.glow(
         centre + z * 0.22,
-        10.,
+        10. * scale,
         red,
         if awake { 0.114 } else { 0.051 },
     );
@@ -157,10 +166,26 @@ pub(super) fn draw(g: &mut Canvas, r: &Race, view: usize) {
             );
         }
         g.glow(f.p(mid, 8.41, 1.634), 3.82, tint, 0.25);
-        let fraction = (r.players[view].trip.rewinds > 0) as u8 as f32;
-        let delta = w.delta(REWIND, d);
-        if fraction > 0. && (0.0..18.0).contains(&delta) {
-            g.glow(f.p(lane, 1., 0.45), 4.61, tint, 0.63 * (1. - delta / 18.));
+        // Light runs up the two rims of the key, then leaves a short
+        // reflection on the boards. Both seats can see another car press it.
+        if let Some(age) = r.morning.rewind_age(lane, r.elapsed) {
+            let progress = (age / 0.368).min(1.);
+            let fade = (1. - progress).powi(2);
+            for side in [-1., 1.] {
+                let x = lane + side * 2.448;
+                let tip = 1.913 - progress * 4.614;
+                let start = f.p(x, 0.071, (tip + 1.313).min(2.07));
+                let end = f.p(x, 0.071, tip);
+                bar(g, start, end, V::Y, 0.187, tint * (0.73 + fade * 2.84));
+                spot(
+                    g,
+                    end,
+                    f.right * 0.842,
+                    f.forward * 1.514,
+                    tint,
+                    fade * 0.548,
+                );
+            }
         }
     }
     if (-8.0..70.).contains(&w.delta(d, w.paw)) {

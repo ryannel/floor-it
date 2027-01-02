@@ -41,7 +41,7 @@ pub fn print(p: &Driver, k: Kit, w: &Track, i: usize) -> Print {
 
 #[derive(Clone, Copy, Debug, Default)]
 struct Tyre {
-    last: Option<Print>,
+    last: Option<(Print, Surface)>,
     time: f32,
     wet: f32,
     muck: f32,
@@ -153,8 +153,10 @@ impl Marks {
                     continue;
                 }
                 let b = print(p, k, r.track(), j);
-                let Some(a) = wheel.last else {
-                    wheel.last = Some(b);
+                // Match both ends of a stroke. Brushed cotton is a change
+                // in the lay of the runner, while milk and mud travel with us.
+                let Some((a, _)) = wheel.last.filter(|(_, dye)| *dye == tint) else {
+                    wheel.last = Some((b, tint));
                     wheel.time = now;
                     continue;
                 };
@@ -163,7 +165,7 @@ impl Marks {
                 if length < 0.215 || now - wheel.time < 0.016 {
                     continue;
                 }
-                wheel.last = Some(b);
+                wheel.last = Some((b, tint));
                 wheel.time = now;
                 // Never stretch a mark across a reset, a launch or a step edge.
                 if length > 1.24 || delta.dot(a.up).abs() > 0.21 || a.up.dot(b.up) < 0.80 {
@@ -206,6 +208,42 @@ mod tests {
         race::{Input, Kit},
         track::TRACKS,
     };
+
+    #[test]
+    fn a_tyre_combs_the_runner_without_painting_the_boards() {
+        let mut r = Race {
+            extras: false,
+            ..Race::default()
+        };
+        r.start(true);
+        r.stage = Phase::Run;
+        let mut marks = Marks::default();
+        for n in 0..40 {
+            let p = &mut r.players[0];
+            p.d = 43. + n as f32 * 0.18;
+            p.speed = 21.;
+            p.repose(&TRACKS[0], r.kit[0]);
+            for contact in &mut p.ground {
+                contact.material = if (10..26).contains(&n) {
+                    Surface::Cloth
+                } else {
+                    Surface::Oak
+                };
+            }
+            for w in &mut p.tyres.wheel {
+                w.slide = 0.75;
+            }
+            r.elapsed += STEP;
+            let shared = marks.trail.len();
+            marks.tick(&r);
+            if n == 10 || n == 26 {
+                assert_eq!(marks.trail.len(), shared, "wrote across the seam");
+            }
+        }
+        for dye in [Surface::Oak, Surface::Cloth] {
+            assert!(marks.trail.iter().any(|q| q.tint == dye));
+        }
+    }
 
     #[test]
     fn milk_stays_where_each_wheel_touched_and_never_draws_in_air() {

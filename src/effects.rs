@@ -269,17 +269,15 @@ fn kitten(g: &mut Canvas, r: &Race) {
         colour,
         0.764 - raised * 0.683,
     );
-    // Warm halos at the real positions of the string lights.
-    for x in [43., 64., 85., 106.] {
-        for j in 0..=10 {
-            let t = j as f32 / 10.;
-            let at = v(x, 12.779 - 12.48 * t * (1. - t), -42. - 29. * t);
-            let d = at.distance(g.eye);
-            if d < 44. {
-                let glow = smooth((44. - d) / 18.);
-                blob(g, at, 1.441, v(1.47, 0.466, 0.084), 0.371 * glow);
-                blob(g, at, 2.447, v(1.18, 0.266, 0.024), 0.108 * glow);
-            }
+    // The positions and tints are taken from the individual lamps in the mesh.
+    const BULBS: &[[f32; 4]] = include!("bulbs.rs");
+    for &[x, y, z, warmth] in BULBS {
+        let at = v(x, y, z);
+        let d = at.distance(g.eye);
+        if d < 56. && g.forward.dot(at - g.eye) > 0. {
+            let beam = smooth((56. - d) / 28.) * warmth;
+            blob(g, at, 1.391, v(1.47, 0.633 * warmth, 0.133), 0.461 * beam);
+            blob(g, at, 2.67, v(1.166, 0.281, 0.023), 0.127 * beam);
         }
     }
 }
