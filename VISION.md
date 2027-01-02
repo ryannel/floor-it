@@ -4,9 +4,11 @@
 
 ![The visual target. Button turns beside a blue star rug. The yellow van is just ahead and a tiny red racer is airborne over a cardboard ramp. Morning sun reaches across the boards.](concepts/bedroom/01-bedroom.png)
 
-**This is our minimum target for the light, materials and craft of the models.** The picture is concept art. Its framing would make a poor driving camera. Judge the game from the view that lets each player drive best, in motion, in both halves of the screen.
+**This picture sets the minimum standard for how the whole game should look.** Keep the camera that lets you drive. Take from the picture the conviction that everything in sight belongs to the same little world.
 
-Follow the sunlight. You can trace the beams from the window through the dust to the warm patch on the boards. The teddy has a soft halo of loose hairs and little curls you could part with a thumb. The carpet breaks into individual tufts around the pencil. On Button, a hundred trips through a doorway have worn through the turquoise paint at the arches, while the middle of the roof still shines. Those are the details to match or beat.
+You can almost tell what the room smells like. The sun has been on the floor for an hour. There's a cool, secret space under the bed. The toys have been loved half to death. Even the quiet bits between the things you notice first feel like places you could reach into.
+
+That feeling should survive a turn in any direction. It belongs in the box when you choose a car, in the plain stretch of floor where you catch your breath, down the wrong side of the furniture and in the photograph at the finish. The artist's job is to make the whole memory convincing. Sometimes that takes extraordinary detail. Sometimes it takes the courage to leave a patch of sunlight alone.
 
 ## What we remember
 
@@ -57,16 +59,17 @@ A player still needs to see their car, their rival and the next decision in a fr
 
 Keep lap, place, boost and essential controls readable at sofa distance. Use shape, contrast, timing and sound together. If a cue needs a paragraph, look again at the approach to it. Save the small jokes for the second lap.
 
-## How to photograph the room
+## One room, one morning
 
 ![One seat balancing on a ruler and one coming face to face with the cat](concepts/bedroom/03-split-screen.png)
 
-* **Give the driver a clear view.** See over the car to the landing, read the weight on the outside tyres and keep sight of the exit through a slide. A pencil can sweep past the lens while the next corner stays in view. Test each half of the screen in its own right.
-* **Light it like a memory.** A bright window, honey-coloured reflected light on wood, cooler shadow under the bed and little pools of light from the bulbs in the den. Keep a little colour in the brightest paint and detail in the deepest cloth. Dust catches the sun where a shaft of light crosses the room.
-* **Give things weight.** Look for the dark seam beneath a loaded tyre, the thin shadow under a loose sheet, the soft pool under the bed and the broken reflection of a tail lamp across two floorboards. Make it possible to tell where every object touches another.
-* **Make texture tell us how big we are.** The rug has individual loops at its edge. The cardboard has flutes. A long glint travels down a worn enamel wing. Each surface should respond differently when the camera moves.
-* **Choose what is sharp.** Hold the car, the next choice and the rival in focus. Let distance, soft highlights and movement simplify the rest. Dreaminess comes from the light and the way we remember the room. Protect the player's ability to drive.
-* **Spend the rendering budget on the race.** The test is a full grid, two live cameras, a slide and an overtake in the same moment. Check frame pacing, moving shadows, crawling edges, tyre contact and the view through the glass. A still can set the ambition. The moving game has to deliver it.
+Start with what the light is doing to the room. A window on one side of the room should be felt on the other. The boards pick up its colour and throw it onto the underside of a passing car. When the car goes into the den you lose that reflection, and a string of bulbs that was barely visible in daylight comes into its own. You can feel where you've been and where you're going.
+
+Give everything a scale you can feel with your hands. Think about how it was made, where it bends, what it touches and what years of play have done to it. Watch how the light travels over it as you move. The difference between a heavy, expensive little casting and a drawing that cost a child five minutes should be obvious even in silhouette. Both deserve the same care.
+
+Let the room breathe. Pick what draws the eye on each approach. Give the player time to see it, race past it and discover something else on the way out. Look for an unexpected little relationship between things. It's funny that the biggest spectator in the house is too soft to stand up. It's even better if somebody has propped him up so he can see.
+
+Keep the car, the other driver and the way ahead legible through all of that. See over the car to the landing. See the exit through a slide. Give the person on the other half of the screen just as beautiful a view, even when they're facing the other way.
 
 ## What the drive should feel like
 
@@ -74,10 +77,8 @@ It takes a moment to build speed. That makes keeping it precious. Let the player
 
 Both people do the driving. The bedroom gives a trailing player a way back into the race that they can see, choose and pull off themselves. The first lap is discovery. On the second, someone says “I know a way.” Get to the rematch while they're still arguing about the finish.
 
-## Before we call a scene finished
+## How we judge it
 
-1. Hide the interface. Does this look like a bedroom a child has just been playing in? Can we see what the child did to it?
-2. Pause beside the car. Can we tell what is metal, what is soft, where the light came from and what is holding everything up?
-3. Play the approach at full speed in split screen. Can a new driver read the choice and still see the other person make theirs?
-4. Take the bend badly. Is there still something fun to do with the car?
-5. Look again beside the first picture on this page. What did we lose on the way into the engine? Fix that in the game, then drive it again.
+Drive a whole race together. Leave the sound on. Go wide, look back and give the other player a head start. Where did the illusion first break? It might be beautiful scenery that suddenly goes flat as you pass it. It might be a jolt in the camera, an engine that sounds the wrong size or a turn you couldn't see because everything was shouting for attention.
+
+Stop there. Look back at the picture at the top of the page and find what the game is missing. Fix the cause wherever it occurs, then drive the race again from both seats. The measure of success is how it feels to spend time here, especially on the second lap.
