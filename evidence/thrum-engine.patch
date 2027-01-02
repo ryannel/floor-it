@@ -283,7 +283,7 @@ index 49eb3e86..16fc429f 100644
  
  Every picture is exposed for its light, as an eye adapts. Noon and dusk both read well, and dusk still
 diff --git a/book/llms-full.txt b/book/llms-full.txt
-index 39542a7c..4204b543 100644
+index 39542a7c..8a55ea5f 100644
 --- a/book/llms-full.txt
 +++ b/book/llms-full.txt
 @@ -1514,6 +1514,7 @@ The sources a binding can name:
@@ -512,7 +512,7 @@ index 39542a7c..4204b543 100644
  - **A game with `.multiplayer(..)` needs no line of its own** when an action takes a pad and no camera
    turns with a player's look: as many can sit here as its match has seats. `.local_players(..)` says
    otherwise. While a machine is in a match with others it has one seat.
-@@ -14965,6 +15123,173 @@ fn a_friend_joins_and_runs_the_other_way() -> Result {
+@@ -14965,6 +15123,216 @@ fn a_friend_joins_and_runs_the_other_way() -> Result {
  The keys of `game.screen()` are the keyboard's, whoever sits at it. An agent plays a second pad with
  `"with_pad": 2` in [the `screen` tool](agent.md#play-as-a-player-does).
  
@@ -557,7 +557,7 @@ index 39542a7c..4204b543 100644
 +cutout models. Each shares the atmosphere and final processing of the scene. The interface and other
 +whole-frame effects run once. Use `Pane3d::exposure` to brighten one eye by a number of stops, `mist` for
 +haze, `surfaces` for contact shading and wet reflections, `water` for a rippled plane and `zoom_blur` for
-+a sense of speed. Reflections can show only what is in the picture and the sky. The water has no physics.
++a sense of speed. By default, reflections use the picture and the sky. The water has no physics.
 +
 +For varnished wood, try `surfaces(0.7, 0.18).reflection_roughness(0.45)`. The first
 +call sets contact shading and the amount of reflected light on horizontal surfaces.
@@ -609,6 +609,49 @@ index 39542a7c..4204b543 100644
 +Draw the interface once across both pictures. For translucent projected effects in a pane, reserve a
 +`view_stream` as below, match the pane's projection and pass its rectangle to `Draw3d::view_layer`.
 +The triangles test against that eye's depth without obscuring later layers. Draw them from far to near.
++
++### Let both cameras see the same room
++
++Sunlight through a window reaches the boards, then lights the underside of a passing car.
++You can bake that second step and the light in the air once for both cameras. The cars
++still cast moving shadows, receive nearby lamps and turn in the reflected light.
++
++Build a snapshot of the fixed walls, floor and furniture. Leave out the cars, moving
++doors, glass and tiny details. Match the sun direction used in play. In the engine
++checkout, the `thrum-lightbake` example `sky_volume` accepts this snapshot as JSON.
++Run it with the scene and output paths. Each output cell contains 13 little-endian
++32-bit floats. X varies fastest, then Y, then Z. The first three are the mean RGB,
++followed by three RGB slopes in X,Y,Z order, then sun visibility. To limit noise,
++filter neighbouring coefficients before packing. Keep the visibility channel sharp.
++
++Give `Game::pane_daylight` the two corners in world space, cell counts and RGBA8
++bytes. Within each Z slice stack four XY planes. Pack mean RGB times 127.5 into
++the first one and put visibility times 255 in alpha. For each slope, add 128 to
++100 times the value, round and clamp each channel to a byte. Set spare alpha to
++zero. A 64 × 32 × 64 grid takes 2 MiB. Keep bounds a few cells outside the
++structure and allow room for the entire camera path.
++
++Two optional bakes use the same scene. Give the example a third filename holding
++either a `FloorVisibility` or `ReflectionGrid` description. The former shades creases
++where props meet the floor. Pass the single-channel bytes to `pane_floor_shade`.
++The latter samples and filters the room from a grid of points. Pass all four
++packed roughness levels to `pane_reflections`. The two grids share the footprint of
++the daylight volume. A reflection grid can stop just above the highest moving object.
++
++Choose the contribution separately for each eye. For example, set
++`camera.daylight(1.0, 0.4).integrate_sun(true)` inside the room. The first number
++weights the local indirect light, reflections and distant sun visibility. The
++second sets the amount of visible sunlight scattered through the air. Integrated
++shadows use more samples to keep nearby contact edges sharp and distant shadows
++soft. Leave the weights at zero in unrelated scenes. If the sun or room changes,
++use a new bake or fade out the stationary lighting. A mirror sees an approximation
++of the static room wherever the reflected ray misses the current picture.
++
++A textured glass sheet can share a tile from `view_stream`. Use
++`Draw3d::pane_glass_mapped` with the same tint and reflection, a tile number and
++eight numbers per vertex. Append U,V after the position and normal. The tile alpha
++sets coverage of the dirt or printing. Its RGB catches light. The clean regions
++still show the seat inside the car and reflect the scene outside.
 +
 +## Split the screen for procedural graphics
 +
@@ -686,7 +729,7 @@ index 39542a7c..4204b543 100644
  Next: [Invite friends to a match](invites.md)
  
  # Invite friends to a match
-@@ -15297,12 +15622,50 @@ fn sparks(mut audio: Audio<'_>) {
+@@ -15297,12 +15665,50 @@ fn sparks(mut audio: Audio<'_>) {
  }
  ```
  
@@ -738,7 +781,7 @@ index 39542a7c..4204b543 100644
  
  ```rust
  use thrum::prelude::*;
-@@ -15378,11 +15741,25 @@ fn noises(
+@@ -15378,11 +15784,25 @@ fn noises(
  
  In a 3D scene `at` takes a `Vec3`, three numbers for a place only this screen knows, or a
  `Spot3d::on(gun, MUZZLE)` for a point of a model, and a `Sound` on an entity follows its `Transform3d`.
@@ -765,7 +808,7 @@ index 39542a7c..4204b543 100644
  - Every layer of the level muffles. `.walls(ROCK)` names the ones that do, so glass and hedges let sound through.
    A shut [door](doors.md) takes 0.7 of what sounds behind it, and less as it opens.
  - `.muffled(0.7)`, on a play or a `Shown<Sound>`, takes the place of what the level says; 0 is clear. Use it for a
-@@ -15537,6 +15914,11 @@ name of its own, such as `heard-2.wav`, so read the name it prints.
+@@ -15537,6 +15957,11 @@ name of its own, such as `heard-2.wav`, so read the name it prints.
  what each of these takes of it however well it comes through. How it comes through is still told as the whole mix has it.
  A track's name is all its layers, and `"music/night: calm"` is one. The echo of the place isn't in it.
  
@@ -777,7 +820,7 @@ index 39542a7c..4204b543 100644
  ```text
  sounds/step by itself, as loud as it is in the game.
  ...
-@@ -16332,6 +16714,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
+@@ -16332,6 +16757,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
  | Know what hit what and how hard | `Events<Contact3d>` in a rule after the step | [Rigid bodies](bodies.md#read-a-contact) |
  | Know that something came into a zone | A `.sensor()` collider on a fixed body, or `space.touching(zone)` | [Rigid bodies](bodies.md#bodies-in-3d) |
  | Make a car and drive it | `Car` beside a `Body3d`, and `car.drive(gas, brake, steer)` | [Drive a car](cars.md) |
@@ -785,7 +828,7 @@ index 39542a7c..4204b543 100644
  | Follow a car with the camera | `Camera3d::chasing_my_character()` | [Drive a car](cars.md#show-it) |
  | Zoom with the wheel, a trackpad or two fingers | A `Zoom` field in the action map | [Read the player's controls](input.md#zoom-with-a-wheel-a-trackpad-or-two-fingers) |
  | Read how far a trigger is pulled | A `Pull` field in the action map | [Read the player's controls](input.md) |
-@@ -16385,6 +16768,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
+@@ -16385,6 +16811,7 @@ Short answers by task. Each names what to use and the chapter that teaches it.
  | Have shaded corners, bounced light, reflections and a gentle glow in 3D | Nothing: `Look::standard()` is what every 3D game has | [Light a 3D scene](light3d.md#the-look) |
  | Turn part of a 3D game's look off or up | `Game::look` with a `Look` | [Light a 3D scene](light3d.md) |
  | Play a sound when something happens | `PlaySound` from a frame function | [Give a game sound](sound.md) |
@@ -793,7 +836,7 @@ index 39542a7c..4204b543 100644
  | Hear what a player hears, and find out what clips or drowns | `thrum listen`, or `TestGame::listen` in a test | [Give a game sound](sound.md#listen-to-the-game) |
  | Have a sound before there is a recording | A stand-in, which is a small file that ends in .standin.ron, and `Audio::play` | [Give a game sound](sound.md#start-before-you-have-recordings) |
  | Give a cave or a valley its echo | `scene.acoustics(Acoustics::cave())` | [Give a game sound](sound.md) |
-@@ -16448,6 +16832,7 @@ shows its section first.
+@@ -16448,6 +16875,7 @@ shows its section first.
  | continuous collision detection, CCD, tunnelling, tunneling, fast moving object | `Body3d`: a fast one is swept along its way by itself. In 2D nothing stops two small ones | [Rigid bodies](bodies.md#fast-bodies-in-3d) |
  | hinge, joint, constraint, ball joint, slider joint, fixed joint, distance joint, spring joint, motor, loose door, saloon door, chain, crane, drawbridge | `Hinge3d`, `Ball3d`, `Slide3d`, `Weld3d`, `Tether3d` | [Doors, chains and cranes](joints.md) |
  | door, doors, swinging door, sliding door, double door, open a door, locked door, door lock, trapdoor, gate, smart link, off-mesh link, nav link, door blueprint, nav modifier | `Door3d`, and `doors3d::step` beside `walkers3d::step` | [A door](doors.md) |
@@ -801,7 +844,7 @@ index 39542a7c..4204b543 100644
  | car, vehicle, drivable car, VehicleBody3D, wheel collider, suspension, throttle, drift, drive, driving, driving game, racing game, racing, race car, kart, truck, traffic, handbrake | `Car`, `Pull` | [Drive a car](cars.md) |
  | tag, tags, find by tag, group of entities, filter entities | `Query` with `With<T>` | [Write your first rule](rules.md#read-entities-with-queries) |
  | game object, gameobject, node, actor, instantiate, spawn, spawning, spawner, spawn point, enemy wave, wave spawner, wave of enemies, create an object, clone | An entity from a `Prefab`, spawned with `Spawn` | [Make things from prefabs](prefabs.md#declare-a-prefab-and-spawn-it) |
-@@ -16470,6 +16855,8 @@ shows its section first.
+@@ -16470,6 +16898,8 @@ shows its section first.
  | reconnect, disconnect, rejoin, dropped player | `Away`, `PlayerAway`, `PlayerBack` | [Play the same game alone or together](multiplayer.md) |
  | peer to peer, P2P, listen server | `thrum run --host`: one player's machine is the host | [Play the same game alone or together](multiplayer.md) |
  | local player, my character, own player, own character, which player am I | `Me::character`, `Me::player` | [Make a 3D game feel good](feel.md#kick-the-camera) |
@@ -810,7 +853,7 @@ index 39542a7c..4204b543 100644
  | couch co-op, local multiplayer, drop-in, second controller, same screen, shared screen, two players on one keyboard, hot seat | `LocalPlayers`, `LocalSeats` | [Play together at one screen](together.md) |
  | UI scale, text size, bigger text | `Theme::scale`, and the player's own `Accessibility` | [Make menus and pages](menus.md#give-the-game-its-options-menu) |
  | button, buttons, UI button, menu button, clickable button, menu navigation with a pad, focus | `Ui::button` | [Make menus and pages](menus.md#make-a-menu-of-your-own) |
-@@ -16559,6 +16946,8 @@ shows its section first.
+@@ -16559,6 +16989,8 @@ shows its section first.
  | camera zoom, zoom, zoom in, field of view, FOV | `Camera2d::zoom`, `Camera3d::fov` | [Make a 3D scene](scenes3d.md#cameras) |
  | 2D camera, camera, camera bounds, camera limits, dead zone, look ahead, camera smoothing, confine the camera | `Camera2d::inside_level`, `Camera2d::dead_zone`, `Camera2d::look_ahead`, `Camera2d::damping` | [Levels and character moves in 2D](levels.md#keep-the-camera-inside-the-level) |
  | screen flash, damage flash, fade to black, screen fade, fade out | `Lens::flash`, and `Lens::exposure` for darker and darker. Both in 3D | [Make a 3D game feel good](feel.md#look-through-a-lens) |
@@ -819,7 +862,7 @@ index 39542a7c..4204b543 100644
  | screen shake, camera shake, shake | `Camera3d::shake`, `Camera2d::shake` | [Make a 3D game feel good](feel.md#kick-the-camera) |
  | hit stop, hit pause, freeze frame | `HitStop` | [Make a 3D game feel good](feel.md#stop-for-a-blow) |
  | vignette, film grain, chromatic aberration, lens distortion | `Lens` | [Make a 3D game feel good](feel.md#look-through-a-lens) |
-@@ -16650,18 +17039,17 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
+@@ -16650,18 +17082,17 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
  
  | Not built | What there is instead | Chapter |
  |---|---|---|
@@ -842,7 +885,7 @@ index 39542a7c..4204b543 100644
  | fog volume, local fog | `Weather::misty()` and `Weather::foggy()` add layered ground fog, volumetric Sun shafts, and lamp cones across the scene | [Weather, lakes and rivers](outdoors.md#choose-the-weather) |
  | path tracing, ray traced shadow, raytraced shadows, area light, rectangular light, IES profile, IES, light cookie, gobo, light function | Shadow maps for the Sun, the Moon and lamps, all on in `Look::standard()` | [Light a 3D scene](light3d.md#the-look) |
  | HDRI, environment map, skybox texture, skybox image, custom skybox, cubemap | `Sky` is worked out from the Sun, the haze and the weather | [Light a 3D scene](light3d.md#the-sky) |
-@@ -16669,7 +17057,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
+@@ -16669,7 +17100,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
  | occlusion culling, occluder, occlusion portal, hidden object removal | What is out of the picture is skipped. What stands behind a wall is drawn | [Show models from files](models.md) |
  | automatic LOD, level of detail, mesh simplification, Nanite, virtual geometry, impostors, LOD, LODs, detail levels, imposter, mesh shader | Every model is drawn whole at any distance, and what is out of the picture is skipped. Bring models light enough | [Show models from files](models.md) |
  | multiple scenes, several scenes at once, additive scene, open world, world streaming, level streaming, world partition, floating origin, texture streaming, streaming textures | One scene at a time, up to a terrain of 1,024 cells a side. Models are loaded ahead for the scenes that come next | [Hills with soils](worlds.md) |
@@ -851,7 +894,7 @@ index 39542a7c..4204b543 100644
  | planet, round world, spherical planet, planet gravity, walk on walls | Gravity has one direction for a whole scene, and what stands is upright | [Rigid bodies](bodies.md) |
  | voxel, marching cubes, digging terrain, terrain deformation, caves in terrain, deformable terrain, destructible terrain, deform the terrain, block world, Minecraft, footprints in snow, tracks in the ground | A terrain is one height at each point and stands still. Add and remove level pieces while it runs with `LevelMut3d` | [Levels and character moves in 3D](levels3d.md) |
  | vegetation painting, foliage brush, SpeedTree | `level.plant` scatters trees and bushes of your own models by a rule, and grass stands on a `Soil` | [Plant a wood](worlds.md#plant-a-wood) |
-@@ -16727,7 +17115,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
+@@ -16727,7 +17158,7 @@ function: a [rule](multiplayer.md#what-rules-may-not-use) reads no network, file
  | photo mode, screenshot by the player, replay camera, kill cam | `thrum shot frame.png` takes pictures and films for the maker | [Run on the Mac, in Chrome and on the simulator](run.md) |
  | change detection, on change, Changed filter, reactive | A rule compares with a value it kept, or an `Event` says so where the change is made | [Write your first rule](rules.md#tell-later-rules-what-happened) |
  | async, await, async function, background task, background thread, async loading, loading screen | Models and sounds load by themselves. A rule waits with a `Timer` | [Numbers, time and space](numbers.md#wait-with-timer-and-cooldown) |
@@ -860,7 +903,7 @@ index 39542a7c..4204b543 100644
  | MP3, FLAC, AAC, MIDI | `.wav` and `.ogg` | [Give a game sound](sound.md#add-sounds-and-music) |
  | microphone, voice input, speech recognition, webcam | Nothing | [Read the player's controls](input.md) |
  | gyro, tilt, motion controls, accelerometer, swipe, gesture, stylus, phone haptics, haptics on a phone, double tap, long press, double click, key chord, number keys, digit keys, punctuation keys, gyroscope | Taps, drags, sticks and buttons on a touch screen, and a pad's rumble | [Read the player's controls](input.md#add-touch-controls) |
-@@ -17847,6 +18235,77 @@ Play sounds from a frame function. A rule cannot take it: nothing heard changes
+@@ -17847,6 +18278,77 @@ Play sounds from a frame function. A rule cannot take it: nothing heard changes
  fn click(mut audio: thrum::Audio) { audio.play(thrum::SoundAsset::new("sounds/click")); }
  ```
  
@@ -938,7 +981,7 @@ index 39542a7c..4204b543 100644
  ### `Audio::play`
  
  ```rust
-@@ -20834,6 +21293,21 @@ fn dust(cars: Query<&Car>, mut dust: Emit<Dust>) {
+@@ -20834,6 +21336,21 @@ fn dust(cars: Query<&Car>, mut dust: Emit<Dust>) {
  }
  ```
  
@@ -960,7 +1003,7 @@ index 39542a7c..4204b543 100644
  ## `thrum::Cell`
  
  ```rust
-@@ -23076,6 +23550,55 @@ fn sight(mut draw: Draw3d, gun: Entity, hit: Vec3) {
+@@ -23076,6 +23593,83 @@ fn sight(mut draw: Draw3d, gun: Entity, hit: Vec3) {
  }
  ```
  
@@ -1013,10 +1056,38 @@ index 39542a7c..4204b543 100644
 +}
 +```
 +
++### `Draw3d::pane_glass_mapped`
++
++```rust
++pub fn pane_glass_mapped(&mut self, tint: [f32; 4], reflection: f32, tile: u8, vertices: &[[f32; 8]]) -> bool
++```
++
++Draw thin glazing with a coat of dust, print or frosting.
++
++Position and normal are followed by two repeating, object-locked UV
++coordinates. The [view stream](crate::Game::view_stream) tile holds
++linear diffuse RGB and coverage in alpha. The clear fraction sees
++both sides of the sheet. Tilt and local lighting affect the result.
++The base tint is stored at 8 bits per colour. As with
++[pane_glass](Self::pane_glass), submit groups from far to near.
++Returns false for an invalid tile, UV or glass mesh.
++
++```rust
++fn screen(mut d: thrum::Draw3d) {
++    let eye=thrum::Pane3d::looking_at([0.,1.,3.],[0.,1.,0.]);
++    if d.pane([0.,0.,1.,1.],eye) {
++        d.pane_glass_mapped([0.1,0.2,0.2,0.24], 0.9, 0, &[
++            [-1.,0.,0., 0.,0.,1., 0.,0.], [1.,0.,0., 0.,0.,1., 1.,0.],
++            [0.,2.,0., 0.,0.,1., 0.5,1.],
++        ]);
++    }
++}
++```
++
  ### `Draw3d::trail`
  
  ```rust
-@@ -23095,6 +23618,56 @@ fn trails(rockets: Query<Entity, With<Rocket>>, mut draw: Draw3d) {
+@@ -23095,6 +23689,56 @@ fn trails(rockets: Query<Entity, With<Rocket>>, mut draw: Draw3d) {
  }
  ```
  
@@ -1073,7 +1144,7 @@ index 39542a7c..4204b543 100644
  ### `Draw3d::burst`
  
  ```rust
-@@ -23142,8 +23715,8 @@ pub fn light(&mut self, light: Light3d, at: impl Into<Spot3d>) -> LightDraw3d<'_
+@@ -23142,8 +23786,8 @@ pub fn light(&mut self, light: Light3d, at: impl Into<Spot3d>) -> LightDraw3d<'_
  ```
  
  Draw a light that is no entity, for this picture: a muzzle flash, a spark. It stays on its
@@ -1084,7 +1155,7 @@ index 39542a7c..4204b543 100644
  
  ```rust
  use thrum::prelude::*;
-@@ -25279,6 +25852,35 @@ Register a component absent from all rule signatures.
+@@ -25279,6 +25923,89 @@ Register a component absent from all rule signatures.
  let _builder = builder.component::<Rock>();
  ```
  
@@ -1117,10 +1188,64 @@ index 39542a7c..4204b543 100644
 +let _game = thrum::Game::new("Duet").scene_panes(2);
 +```
 +
++### `Game::pane_daylight`
++
++```rust
++pub fn pane_daylight(self, low: [f32; 3], high: [f32; 3], cells: [u32; 3], data: &'static [u8]) -> Self
++```
++
++Share a static, directional sky field among the scene panes.
++Bounds are the outer cell faces in world space. The 3D RGBA8
++texture has four consecutive XY planes per Z slice, X fastest.
++Mean RGB is byte / 127.5, with sun visibility in alpha. The next
++three planes hold signed X, Y, Z slopes as (byte - 128) / 100.
++Reserve up to 64 MiB. Select the weight on [`crate::Pane3d::daylight`].
++
++```rust
++let _game = thrum::Game::new("Studio").scene_panes(2)
++    .pane_daylight([-5.,0.,-5.],[5.,5.,5.],[1,1,1],&[128;16]);
++```
++
++### `Game::pane_floor_shade`
++
++```rust
++pub fn pane_floor_shade(self, height: f32, extent: [u32; 2], data: &'static [u8]) -> Self
++```
++
++Resolve short-range occlusion near the base of a [daylit volume](Self::pane_daylight).
++Provide one byte of sky visibility per cell, in rows from low to high Z,
++with X varying fastest. 255 is open. The field only attenuates indirect
++light, fading out at `height` scene units above the floor.
++
++```rust
++let _game=thrum::Game::new("Studio").scene_panes(2)
++   .pane_daylight([-5.,0.,-5.],[5.,5.,5.],[1,1,1],&[128;16])
++   .pane_floor_shade(0.35,[2,2],&[255,255,255,192]);
++```
++
++### `Game::pane_reflections`
++
++```rust
++pub fn pane_reflections(self, height: f32, cells: [u32; 3], side: u32, data: &'static [u8]) -> Self
++```
++
++Light moving glossy surfaces and glass with local reflections.
++
++Supply the four prefiltered octahedral levels produced by
++`thrum_lightbake::bake_reflections`. The tiles share the XZ footprint
++of [pane_daylight](Self::pane_daylight) and occupy its lower
++`height` units. Tile edge can be 32, 64, 96 or 128 texels.
++Both views share one upload, even when only one uses daylight.
++```rust
++let _game = thrum::Game::new("Studio").scene_panes(2)
++    .pane_daylight([0.;3],[8.;3],[1;3],&[128;16])
++    .pane_reflections(4.,[1;3],32,&[0;5440]);
++```
++
  ### `Game::max_entities`
  
  ```rust
-@@ -29201,6 +29803,49 @@ fn couch(mut ui: Ui, mut seats: LocalSeats) {
+@@ -29201,6 +29928,49 @@ fn couch(mut ui: Ui, mut seats: LocalSeats) {
  
  Implements `Clone`, `Copy`, `TrivialClone`.
  
@@ -1170,7 +1295,7 @@ index 39542a7c..4204b543 100644
  ### `LocalSeats::iter`
  
  ```rust
-@@ -29417,13 +30062,29 @@ let _through = thrum::Look::standard().lamp_shadows(false);
+@@ -29417,13 +30187,29 @@ let _through = thrum::Look::standard().lamp_shadows(false);
  pub const fn lamps(self, most: u32) -> Self
  ```
  
@@ -1201,7 +1326,7 @@ index 39542a7c..4204b543 100644
  ### `Look::water`
  
  ```rust
-@@ -32023,6 +32684,35 @@ Register a component absent from all rule signatures.
+@@ -32023,6 +32809,89 @@ Register a component absent from all rule signatures.
  let _builder = builder.component::<Rock>();
  ```
  
@@ -1234,10 +1359,64 @@ index 39542a7c..4204b543 100644
 +let _game = thrum::Game::new("Duet").scene_panes(2);
 +```
 +
++### `NewGame::pane_daylight`
++
++```rust
++pub fn pane_daylight(self, low: [f32; 3], high: [f32; 3], cells: [u32; 3], data: &'static [u8]) -> Self
++```
++
++Share a static, directional sky field among the scene panes.
++Bounds are the outer cell faces in world space. The 3D RGBA8
++texture has four consecutive XY planes per Z slice, X fastest.
++Mean RGB is byte / 127.5, with sun visibility in alpha. The next
++three planes hold signed X, Y, Z slopes as (byte - 128) / 100.
++Reserve up to 64 MiB. Select the weight on [`crate::Pane3d::daylight`].
++
++```rust
++let _game = thrum::Game::new("Studio").scene_panes(2)
++    .pane_daylight([-5.,0.,-5.],[5.,5.,5.],[1,1,1],&[128;16]);
++```
++
++### `NewGame::pane_floor_shade`
++
++```rust
++pub fn pane_floor_shade(self, height: f32, extent: [u32; 2], data: &'static [u8]) -> Self
++```
++
++Resolve short-range occlusion near the base of a [daylit volume](Self::pane_daylight).
++Provide one byte of sky visibility per cell, in rows from low to high Z,
++with X varying fastest. 255 is open. The field only attenuates indirect
++light, fading out at `height` scene units above the floor.
++
++```rust
++let _game=thrum::Game::new("Studio").scene_panes(2)
++   .pane_daylight([-5.,0.,-5.],[5.,5.,5.],[1,1,1],&[128;16])
++   .pane_floor_shade(0.35,[2,2],&[255,255,255,192]);
++```
++
++### `NewGame::pane_reflections`
++
++```rust
++pub fn pane_reflections(self, height: f32, cells: [u32; 3], side: u32, data: &'static [u8]) -> Self
++```
++
++Light moving glossy surfaces and glass with local reflections.
++
++Supply the four prefiltered octahedral levels produced by
++`thrum_lightbake::bake_reflections`. The tiles share the XZ footprint
++of [pane_daylight](Self::pane_daylight) and occupy its lower
++`height` units. Tile edge can be 32, 64, 96 or 128 texels.
++Both views share one upload, even when only one uses daylight.
++```rust
++let _game = thrum::Game::new("Studio").scene_panes(2)
++    .pane_daylight([0.;3],[8.;3],[1;3],&[128;16])
++    .pane_reflections(4.,[1;3],32,&[0;5440]);
++```
++
  ### `NewGame::max_entities`
  
  ```rust
-@@ -33164,6 +33854,28 @@ The pad's DPAD_RIGHT control.
+@@ -33164,6 +34033,28 @@ The pad's DPAD_RIGHT control.
  let control = thrum::Pad::DPAD_RIGHT;
  ```
  
@@ -1266,7 +1445,7 @@ index 39542a7c..4204b543 100644
  ### `Pad::LEFT_STICK`
  
  ```rust
-@@ -33317,6 +34029,308 @@ Whether this is the right half of the keyboard and not a pad.
+@@ -33317,6 +34208,335 @@ Whether this is the right half of the keyboard and not a pad.
  fn asks(pad: thrum::PadId) -> &'static str { if pad.is_keys() { "Enter" } else { "A" } }
  ```
  
@@ -1409,6 +1588,20 @@ index 39542a7c..4204b543 100644
 +let eye = thrum::Pane3d::looking_at([0., 2., 5.], [0., 1., 0.]).sun_cascades(1);
 +```
 +
++### `Pane3d::integrate_sun`
++
++```rust
++pub const fn integrate_sun(self, enabled: bool) -> Self
++```
++
++Integrate the shadow of each Sun blocker across its own penumbra.
++Use for detailed near views, such as a vehicle in dappled light.
++This uses more map samples and defaults to off.
++
++```rust
++let eye = thrum::Pane3d::looking_at([0., 2., 5.], [0., 1., 0.]).integrate_sun(true);
++```
++
 +### `Pane3d::mist`
 +
 +```rust
@@ -1452,6 +1645,19 @@ index 39542a7c..4204b543 100644
 +```rust
 +let eye = thrum::Pane3d::looking_at([0., 2., 5.], [0., 1., 0.])
 +    .surfaces(0.6, 0.24).reflection_roughness(0.35);
++```
++
++### `Pane3d::daylight`
++
++```rust
++pub const fn daylight(self, weight: f32, shafts: f32) -> Self
++```
++
++Fade in the shared irradiance volume and sunlight in the air. Both
++weights are 0 to 1. Leave both at zero for unrelated scenes.
++
++```rust
++let _eye=thrum::Pane3d::looking_at([0.,2.,6.],[0.,1.,0.]).daylight(0.9,0.2);
 +```
 +
 +### `Pane3d::exposure`
@@ -1575,7 +1781,7 @@ index 39542a7c..4204b543 100644
  ## `thrum::Panel`
  
  ```rust
-@@ -34579,6 +35593,39 @@ A pitch chosen on this screen between two values, so repeated hits differ.
+@@ -34579,6 +35799,39 @@ A pitch chosen on this screen between two values, so repeated hits differ.
  fn varied(mut audio: thrum::Audio) { audio.play(thrum::SoundAsset::new("sounds/hit")).pitch_between(0.9, 1.1); }
  ```
  
@@ -1615,7 +1821,7 @@ index 39542a7c..4204b543 100644
  ### `PlaySound::limit`
  
  ```rust
-@@ -39278,6 +40325,29 @@ fn greet(clerks: Query<Entity, With<Clerk>>, mut shown: Shown<Model>) {
+@@ -39278,6 +40531,29 @@ fn greet(clerks: Query<Entity, With<Clerk>>, mut shown: Shown<Model>) {
  }
  ```
  
@@ -1645,7 +1851,7 @@ index 39542a7c..4204b543 100644
  ### `ShownModel::hide`
  
  ```rust
-@@ -39304,6 +40374,39 @@ One entity's sound as this screen hears it in this picture.
+@@ -39304,6 +40580,39 @@ One entity's sound as this screen hears it in this picture.
  fn off(mut shown: thrum::Shown<thrum::Sound>, entity: thrum::Entity) { shown.of(entity).off(); }
  ```
  
@@ -1685,7 +1891,7 @@ index 39542a7c..4204b543 100644
  ### `ShownSound::volume`
  
  ```rust
-@@ -39788,6 +40891,22 @@ falls into it is lost to sight, and what stands over it lays its shadow on it.
+@@ -39788,6 +41097,22 @@ falls into it is lost to sight, and what stands over it lays its shadow on it.
  fn summit(scene: &mut thrum::Scene) { scene.sky(thrum::Sky::dusk().over_clouds(-40.0)); }
  ```
  
@@ -1708,7 +1914,7 @@ index 39542a7c..4204b543 100644
  ## `thrum::Slide3d`
  
  ```rust
-@@ -40855,6 +41974,159 @@ Name a product of this kind in the asset catalog.
+@@ -40855,6 +42180,159 @@ Name a product of this kind in the asset catalog.
  const ITEM: thrum::SoundAsset = thrum::SoundAsset::new("hero/idle");
  ```
  
@@ -1868,7 +2074,7 @@ index 39542a7c..4204b543 100644
  ## `thrum::SoundSpot`
  
  ```rust
-@@ -44714,6 +45986,20 @@ let mut game = Game::new("Room").scene(|_: &mut Scene| {}).test().unwrap();
+@@ -44714,6 +46192,20 @@ let mut game = Game::new("Room").scene(|_: &mut Scene| {}).test().unwrap();
  assert!(game.screen().sounding().is_empty());
  ```
  
@@ -1889,7 +2095,7 @@ index 39542a7c..4204b543 100644
  ### `TestScreen::music`
  
  ```rust
-@@ -47801,6 +49087,7 @@ pub enum Unheard {
+@@ -47801,6 +49293,7 @@ pub enum Unheard {
      OutOfRange,
      NoDevice,
      Nowhere,
@@ -1897,7 +2103,7 @@ index 39542a7c..4204b543 100644
  }
  ```
  
-@@ -50032,6 +51319,25 @@ const GRAVITY: Num = num(-30.0);
+@@ -50032,6 +51525,25 @@ const GRAVITY: Num = num(-30.0);
  assert_eq!(GRAVITY, Num::from(-30));
  ```
  
@@ -1923,7 +2129,7 @@ index 39542a7c..4204b543 100644
  ## `thrum::physics3d::step`
  
  ```rust
-@@ -50103,6 +51409,871 @@ let bird = game.spawn(BIRD.at(2, 3)).unwrap();
+@@ -50103,6 +51615,871 @@ let bird = game.spawn(BIRD.at(2, 3)).unwrap();
  assert!(game.alive(bird));
  ```
  
@@ -2966,7 +3172,7 @@ index f9c050c4..86475ed7 100644
  sounds/step by itself, as loud as it is in the game.
  ...
 diff --git a/book/together.md b/book/together.md
-index 62033031..39ff9e12 100644
+index 62033031..08c7486a 100644
 --- a/book/together.md
 +++ b/book/together.md
 @@ -47,8 +47,8 @@ Notice:
@@ -2980,7 +3186,7 @@ index 62033031..39ff9e12 100644
  - **A game with `.multiplayer(..)` needs no line of its own** when an action takes a pad and no camera
    turns with a player's look: as many can sit here as its match has seats. `.local_players(..)` says
    otherwise. While a machine is in a match with others it has one seat.
-@@ -235,4 +235,171 @@ fn a_friend_joins_and_runs_the_other_way() -> Result {
+@@ -235,4 +235,214 @@ fn a_friend_joins_and_runs_the_other_way() -> Result {
  The keys of `game.screen()` are the keyboard's, whoever sits at it. An agent plays a second pad with
  `"with_pad": 2` in [the `screen` tool](agent.md#play-as-a-player-does).
  
@@ -3025,7 +3231,7 @@ index 62033031..39ff9e12 100644
 +cutout models. Each shares the atmosphere and final processing of the scene. The interface and other
 +whole-frame effects run once. Use `Pane3d::exposure` to brighten one eye by a number of stops, `mist` for
 +haze, `surfaces` for contact shading and wet reflections, `water` for a rippled plane and `zoom_blur` for
-+a sense of speed. Reflections can show only what is in the picture and the sky. The water has no physics.
++a sense of speed. By default, reflections use the picture and the sky. The water has no physics.
 +
 +For varnished wood, try `surfaces(0.7, 0.18).reflection_roughness(0.45)`. The first
 +call sets contact shading and the amount of reflected light on horizontal surfaces.
@@ -3077,6 +3283,49 @@ index 62033031..39ff9e12 100644
 +Draw the interface once across both pictures. For translucent projected effects in a pane, reserve a
 +`view_stream` as below, match the pane's projection and pass its rectangle to `Draw3d::view_layer`.
 +The triangles test against that eye's depth without obscuring later layers. Draw them from far to near.
++
++### Let both cameras see the same room
++
++Sunlight through a window reaches the boards, then lights the underside of a passing car.
++You can bake that second step and the light in the air once for both cameras. The cars
++still cast moving shadows, receive nearby lamps and turn in the reflected light.
++
++Build a snapshot of the fixed walls, floor and furniture. Leave out the cars, moving
++doors, glass and tiny details. Match the sun direction used in play. In the engine
++checkout, the `thrum-lightbake` example `sky_volume` accepts this snapshot as JSON.
++Run it with the scene and output paths. Each output cell contains 13 little-endian
++32-bit floats. X varies fastest, then Y, then Z. The first three are the mean RGB,
++followed by three RGB slopes in X,Y,Z order, then sun visibility. To limit noise,
++filter neighbouring coefficients before packing. Keep the visibility channel sharp.
++
++Give `Game::pane_daylight` the two corners in world space, cell counts and RGBA8
++bytes. Within each Z slice stack four XY planes. Pack mean RGB times 127.5 into
++the first one and put visibility times 255 in alpha. For each slope, add 128 to
++100 times the value, round and clamp each channel to a byte. Set spare alpha to
++zero. A 64 × 32 × 64 grid takes 2 MiB. Keep bounds a few cells outside the
++structure and allow room for the entire camera path.
++
++Two optional bakes use the same scene. Give the example a third filename holding
++either a `FloorVisibility` or `ReflectionGrid` description. The former shades creases
++where props meet the floor. Pass the single-channel bytes to `pane_floor_shade`.
++The latter samples and filters the room from a grid of points. Pass all four
++packed roughness levels to `pane_reflections`. The two grids share the footprint of
++the daylight volume. A reflection grid can stop just above the highest moving object.
++
++Choose the contribution separately for each eye. For example, set
++`camera.daylight(1.0, 0.4).integrate_sun(true)` inside the room. The first number
++weights the local indirect light, reflections and distant sun visibility. The
++second sets the amount of visible sunlight scattered through the air. Integrated
++shadows use more samples to keep nearby contact edges sharp and distant shadows
++soft. Leave the weights at zero in unrelated scenes. If the sun or room changes,
++use a new bake or fade out the stationary lighting. A mirror sees an approximation
++of the static room wherever the reflected ray misses the current picture.
++
++A textured glass sheet can share a tile from `view_stream`. Use
++`Draw3d::pane_glass_mapped` with the same tint and reflection, a tile number and
++eight numbers per vertex. Append U,V after the position and normal. The tile alpha
++sets coverage of the dirt or printing. Its RGB catches light. The clean regions
++still show the seat inside the car and reflect the scene outside.
 +
 +## Split the screen for procedural graphics
 +
@@ -3990,7 +4239,7 @@ index bace655d..7886f5ac 100644
              "RIGHT_STICK",
              "DPAD",
 diff --git a/crates/thrum-game/src/frame/draw3d.rs b/crates/thrum-game/src/frame/draw3d.rs
-index 9f244c8a..962bd7ce 100644
+index 9f244c8a..f059d7c1 100644
 --- a/crates/thrum-game/src/frame/draw3d.rs
 +++ b/crates/thrum-game/src/frame/draw3d.rs
 @@ -32,6 +32,8 @@ use super::{
@@ -4002,12 +4251,38 @@ index 9f244c8a..962bd7ce 100644
  pub(crate) mod roof;
  mod trail;
  
-@@ -70,7 +72,131 @@ fn drawings(looks: &RefCell<Looks>) -> RefMut<'_, Drawings> {
+@@ -70,7 +72,219 @@ fn drawings(looks: &RefCell<Looks>) -> RefMut<'_, Drawings> {
      })
  }
  
++#[derive(Clone, Copy, PartialEq)]
++pub(crate) struct PaneLight {
++    pub(crate) low: [f32; 3],
++    pub(crate) high: [f32; 3],
++    pub(crate) cells: [u32; 3],
++    pub(crate) data: &'static [u8],
++}
++
++#[derive(Clone, Copy, PartialEq)]
++pub(crate) struct PaneFloor {
++    pub(crate) height: f32,
++    pub(crate) extent: [u32; 2],
++    pub(crate) data: &'static [u8],
++}
++
++#[derive(Clone, Copy, PartialEq)]
++pub(crate) struct PaneRadiance {
++    pub(crate) height: f32,
++    pub(crate) cells: [u32; 3],
++    pub(crate) side: u32,
++    pub(crate) data: &'static [u8],
++}
++
 +#[derive(Clone, Copy, Default, PartialEq)]
 +pub(crate) struct ViewConfig {
++    pub(crate) reflections: Option<PaneRadiance>,
++    pub(crate) floor: Option<PaneFloor>,
++    pub(crate) light: Option<PaneLight>,
 +    pub(crate) panes: u8,
 +    pub(crate) vertices: u32,
 +    pub(crate) side: u32,
@@ -4015,7 +4290,69 @@ index 9f244c8a..962bd7ce 100644
 +}
 +
 +impl ViewConfig {
++    pub(crate) fn layer_count(self) -> u8 {
++        if self.side == 0 {
++            0
++        } else {
++            u8::try_from(self.tiles.len() / (4 * self.side as usize * self.side as usize))
++                .expect("at most 64 layers after validation")
++        }
++    }
 +    pub(crate) fn validate(self) -> crate::Result {
++        if let Some(light) = self.light
++            && (self.panes == 0
++                || light
++                    .low
++                    .into_iter()
++                    .zip(light.high)
++                    .any(|(a, b)| !a.is_finite() || !(1.0e-5..=1.0e7).contains(&(b - a)))
++                || light.cells.into_iter().any(|c| !(1..=512).contains(&c))
++                || light.data.len() > 64 * 1024 * 1024
++                || light.data.len()
++                    != light
++                        .cells
++                        .into_iter()
++                        .map(|n| n as usize)
++                        .product::<usize>()
++                        * 16)
++        {
++            return Err(crate::Error::invalid(
++                "pane lighting",
++                "reserve camera panes and a complete irradiance volume within 64 MiB",
++            ));
++        }
++        if let Some(grid) = self.reflections {
++            let height = self.light.map_or(0., |s| s.high[1] - s.low[1]);
++            if !(1.0e-5..=height).contains(&grid.height)
++                || !matches!(grid.side, 32 | 64 | 96 | 128)
++                || grid.cells.iter().any(|&v| !(1..=256).contains(&v))
++                || grid.data.len() > 128 * 1024 * 1024
++                || u64::from(grid.cells.into_iter().product::<u32>())
++                    * u64::from(grid.side * grid.side / 64 * 85 * 4)
++                    != grid.data.len() as u64
++            {
++                return Err(crate::Error::invalid(
++                    "pane reflections",
++                    "supply four complete reflection levels within the daylight volume",
++                ));
++            }
++        }
++        if let Some(floor) = self.floor
++            && (self.light.is_none()
++                || !(1.0e-5..=1.0e7).contains(&floor.height)
++                || floor.extent.into_iter().any(|c| !(1..=4096).contains(&c))
++                || floor.data.len()
++                    != floor
++                        .extent
++                        .into_iter()
++                        .map(|n| n as usize)
++                        .product::<usize>())
++        {
++            return Err(crate::Error::invalid(
++                "pane floor shade",
++                "supply one visibility sample per cell and a daylight volume",
++            ));
++        }
 +        if self.panes > 2 {
 +            return Err(crate::Error::invalid(
 +                "scene panes",
@@ -4134,7 +4471,7 @@ index 9f244c8a..962bd7ce 100644
      /// Throw the particles of an effect once. They go ahead from a spot on an entity and up from a
      /// plain place, unless [`BurstDraw3d::toward`] says another way.
      ///
-@@ -140,8 +266,8 @@ impl Draw3d<'_> {
+@@ -140,8 +354,8 @@ impl Draw3d<'_> {
      }
  
      /// Draw a light that is no entity, for this picture: a muzzle flash, a spark. It stays on its
@@ -4145,7 +4482,7 @@ index 9f244c8a..962bd7ce 100644
      ///
      /// ```
      /// use thrum::prelude::*;
-@@ -456,6 +582,7 @@ pub struct DrawnBurst3d {
+@@ -456,6 +670,7 @@ pub struct DrawnBurst3d {
  /// All that this screen's frame functions drew in 3D.
  #[derive(Default)]
  pub(crate) struct Drawings {
@@ -4153,7 +4490,7 @@ index 9f244c8a..962bd7ce 100644
      bursts: Vec<(Burst3d, Caller)>,
      emits: Vec<Emit3d>,
      lights: Vec<DrawnLight3d>,
-@@ -469,13 +596,12 @@ pub(crate) struct Drawings {
+@@ -469,13 +684,12 @@ pub(crate) struct Drawings {
      pub(crate) shown_decals: Vec<ShownDecal>,
      /// The picture's drawn lights, the strongest first.
      pub(crate) shown_lights: Vec<LightLook3d>,
@@ -4169,7 +4506,7 @@ index 9f244c8a..962bd7ce 100644
  /// What a picture settles its drawings with, once its view and poses are final.
  pub(crate) struct Settling<'a> {
      pub(crate) now: f64,
-@@ -484,6 +610,7 @@ pub(crate) struct Settling<'a> {
+@@ -484,6 +698,7 @@ pub(crate) struct Settling<'a> {
      pub(crate) showing: Showing<'a>,
      pub(crate) events: Option<&'a EventRing>,
      pub(crate) most_particles: usize,
@@ -4177,7 +4514,7 @@ index 9f244c8a..962bd7ce 100644
      pub(crate) amount: f32,
      pub(crate) effects: &'a BTreeMap<u128, EffectSpec>,
      /// What the picture shows, for a host that draws no more than that.
-@@ -513,6 +640,9 @@ impl Settling<'_> {
+@@ -513,6 +728,9 @@ impl Settling<'_> {
  impl Drawings {
      /// Start a picture: what was asked for the last one alone is forgotten.
      pub(crate) fn begin(&mut self) {
@@ -4187,7 +4524,7 @@ index 9f244c8a..962bd7ce 100644
          self.bursts.clear();
          self.emits.clear();
      }
-@@ -660,7 +790,8 @@ impl Drawings {
+@@ -660,7 +878,8 @@ impl Drawings {
          let matters = |light: &LightLook3d| light.matters(picture.eye);
          self.shown_lights
              .sort_by(|a, b| matters(b).total_cmp(&matters(a)));
@@ -4199,10 +4536,10 @@ index 9f244c8a..962bd7ce 100644
  
 diff --git a/crates/thrum-game/src/frame/draw3d/pane.rs b/crates/thrum-game/src/frame/draw3d/pane.rs
 new file mode 100644
-index 00000000..94f01b0a
+index 00000000..e90bf657
 --- /dev/null
 +++ b/crates/thrum-game/src/frame/draw3d/pane.rs
-@@ -0,0 +1,456 @@
+@@ -0,0 +1,557 @@
 +//! Camera panes borrow the opaque world once for each eye. They have no simulation or player of their own.
 +use super::{Draw3d, Point, drawings};
 +
@@ -4228,6 +4565,7 @@ index 00000000..94f01b0a
 +    pub(crate) far: f32,
 +    pub(crate) reach: f32,
 +    pub(crate) cascades: u8,
++    pub(crate) integrate_sun: bool,
 +    pub(crate) veil: [f32; 4],
 +    pub(crate) finish: [f32; 4],
 +    pub(crate) water: [f32; 4],
@@ -4237,6 +4575,7 @@ index 00000000..94f01b0a
 +    pub(crate) highlight_rolloff: f32,
 +    pub(crate) spatial_aa: f32,
 +    pub(crate) reflection_roughness: f32,
++    pub(crate) daylight: [f32; 2],
 +}
 +
 +impl Pane3d {
@@ -4256,6 +4595,7 @@ index 00000000..94f01b0a
 +            far: 4000.,
 +            reach: 160.,
 +            cascades: 2,
++            integrate_sun: false,
 +            veil: [0.; 4],
 +            finish: [0.; 4],
 +            water: [0.; 4],
@@ -4265,6 +4605,7 @@ index 00000000..94f01b0a
 +            highlight_rolloff: 0.,
 +            spatial_aa: 0.,
 +            reflection_roughness: 0.,
++            daylight: [0.; 2],
 +        }
 +    }
 +
@@ -4326,6 +4667,19 @@ index 00000000..94f01b0a
 +        self
 +    }
 +
++    /// Integrate the shadow of each Sun blocker across its own penumbra.
++    /// Use for detailed near views, such as a vehicle in dappled light.
++    /// This uses more map samples and defaults to off.
++    ///
++    /// ```
++    /// let eye = thrum::Pane3d::looking_at([0., 2., 5.], [0., 1., 0.]).integrate_sun(true);
++    /// ```
++    #[must_use]
++    pub const fn integrate_sun(mut self, enabled: bool) -> Self {
++        self.integrate_sun = enabled;
++        self
++    }
++
 +    /// Add local mist to the atmosphere. The first three numbers are the
 +    /// linear sky-light tint, the last is extinction per metre.
 +    ///
@@ -4366,6 +4720,18 @@ index 00000000..94f01b0a
 +    #[must_use]
 +    pub const fn reflection_roughness(mut self, amount: f32) -> Self {
 +        self.reflection_roughness = amount;
++        self
++    }
++
++    /// Fade in the shared irradiance volume and sunlight in the air. Both
++    /// weights are 0 to 1. Leave both at zero for unrelated scenes.
++    ///
++    /// ```
++    /// let _eye=thrum::Pane3d::looking_at([0.,2.,6.],[0.,1.,0.]).daylight(0.9,0.2);
++    /// ```
++    #[must_use]
++    pub const fn daylight(mut self, weight: f32, shafts: f32) -> Self {
++        self.daylight = [weight, shafts];
 +        self
 +    }
 +
@@ -4501,6 +4867,7 @@ index 00000000..94f01b0a
 +            && (0.0..=1.0).contains(&self.highlight_rolloff)
 +            && (0.0..=1.0).contains(&self.spatial_aa)
 +            && (0.0..=1.0).contains(&self.reflection_roughness)
++            && self.daylight.into_iter().all(|v| (0.0..=1.0).contains(&v))
 +            && self.colour[..3].iter().all(|v| (0.0..=4.0).contains(v))
 +            && (0.0..=2.0).contains(&self.colour[3])
 +            && self.water.iter().all(|v| v.is_finite())
@@ -4571,6 +4938,50 @@ index 00000000..94f01b0a
 +    /// }
 +    /// ```
 +    pub fn pane_glass(&mut self, tint: [f32; 4], reflection: f32, vertices: &[[f32; 6]]) -> bool {
++        self.glass_mesh(tint, reflection, None, vertices)
++    }
++
++    /// Draw thin glazing with a coat of dust, print or frosting.
++    ///
++    /// Position and normal are followed by two repeating, object-locked UV
++    /// coordinates. The [view stream](crate::Game::view_stream) tile holds
++    /// linear diffuse RGB and coverage in alpha. The clear fraction sees
++    /// both sides of the sheet. Tilt and local lighting affect the result.
++    /// The base tint is stored at 8 bits per colour. As with
++    /// [pane_glass](Self::pane_glass), submit groups from far to near.
++    /// Returns false for an invalid tile, UV or glass mesh.
++    ///
++    /// ```
++    /// fn screen(mut d: thrum::Draw3d) {
++    ///     let eye=thrum::Pane3d::looking_at([0.,1.,3.],[0.,1.,0.]);
++    ///     if d.pane([0.,0.,1.,1.],eye) {
++    ///         d.pane_glass_mapped([0.1,0.2,0.2,0.24], 0.9, 0, &[
++    ///             [-1.,0.,0., 0.,0.,1., 0.,0.], [1.,0.,0., 0.,0.,1., 1.,0.],
++    ///             [0.,2.,0., 0.,0.,1., 0.5,1.],
++    ///         ]);
++    ///     }
++    /// }
++    /// ```
++    pub fn pane_glass_mapped(
++        &mut self,
++        tint: [f32; 4],
++        reflection: f32,
++        tile: u8,
++        vertices: &[[f32; 8]],
++    ) -> bool {
++        if tile >= self.looks.borrow().view_tiles {
++            return false;
++        }
++        self.glass_mesh(tint, reflection, Some(tile), vertices)
++    }
++
++    fn glass_mesh<const N: usize>(
++        &mut self,
++        tint: [f32; 4],
++        reflection: f32,
++        tile: Option<u8>,
++        vertices: &[[f32; N]],
++    ) -> bool {
 +        let limit = self.looks.borrow().view_limit as usize;
 +        let mut frame = drawings(self.looks);
 +        let stream = &mut frame.views;
@@ -4582,9 +4993,13 @@ index 00000000..94f01b0a
 +        let (Ok(first), Ok(last)) = (u32::try_from(start), u32::try_from(end)) else {
 +            return false;
 +        };
-+        let valid = |&[x, y, z, nx, ny, nz]: &[f32; 6]| {
++        let valid = |v: &[f32; N]| {
++            let [x, y, z, nx, ny, nz] = [v[0], v[1], v[2], v[3], v[4], v[5]];
 +            let square = Point::new(nx, ny, nz).length_squared();
-+            Point::new(x, y, z).is_finite() && square.is_finite() && square > 0.000_001
++            Point::new(x, y, z).is_finite()
++                && square.is_finite()
++                && square > 0.000_001
++                && v[6..].iter().all(|n| n.is_finite())
 +        };
 +        if end > limit
 +            || vertices.is_empty()
@@ -4598,12 +5013,33 @@ index 00000000..94f01b0a
 +            return false;
 +        }
 +        let [red, green, blue, alpha] = tint;
-+        stream
-+            .vertices
-+            .extend(vertices.iter().map(|&[x, y, z, nx, ny, nz]| {
-+                let [u, v, w] = Point::new(nx, ny, nz).normalize().to_array();
-+                [x, y, z, 1., u, v, w, reflection, red, green, blue, alpha]
-+            }));
++        stream.vertices.extend(vertices.iter().map(|v| {
++            let [x, y, z, nx, ny, nz] = [v[0], v[1], v[2], v[3], v[4], v[5]];
++            let [a, b, c] = Point::new(nx, ny, nz).normalize().to_array();
++            if let Some(layer) = tile {
++                // The view stream has a fixed 48-byte stride. A layer
++                // tag >=2 is outside plain glass's alpha range. Store
++                // the repeating UVs at full precision in the freed slots.
++                let rgb = |v: f32| (v * 255.).round();
++                let packed = rgb(red) + 256. * rgb(green) + 65536. * rgb(blue);
++                [
++                    x,
++                    y,
++                    z,
++                    v[6],
++                    a,
++                    b,
++                    c,
++                    v[7],
++                    packed,
++                    alpha,
++                    reflection,
++                    2. + f32::from(layer),
++                ]
++            } else {
++                [x, y, z, 1., a, b, c, reflection, red, green, blue, alpha]
++            }
++        }));
 +        let forward = (Point::from(pane.camera.target) - Point::from(pane.camera.eye)).normalize();
 +        let depth = |t: &[[f32; 12]; 3]| {
 +            let pos = |v: &[f32; 12]| Point::new(v[0], v[1], v[2]);
@@ -4640,6 +5076,8 @@ index 00000000..94f01b0a
 +            assert!(!eye.vignette(v).valid());
 +            assert!(!eye.highlight_rolloff(v).valid());
 +            assert!(!eye.smooth_edges(v).valid());
++            assert!(!eye.daylight(v, 0.).valid());
++            assert!(!eye.daylight(0., v).valid());
 +            assert!(!eye.reflection_roughness(v).valid());
 +            assert!(!eye.colour_balance([1., v, 1.], 1.).valid());
 +            assert!(!eye.colour_balance([1.; 3], v).valid());
@@ -4660,14 +5098,15 @@ index 00000000..94f01b0a
 +    }
 +}
 diff --git a/crates/thrum-game/src/frame/look.rs b/crates/thrum-game/src/frame/look.rs
-index 2d379f50..2e042477 100644
+index 2d379f50..cd861890 100644
 --- a/crates/thrum-game/src/frame/look.rs
 +++ b/crates/thrum-game/src/frame/look.rs
-@@ -776,6 +776,9 @@ impl Dressings {
+@@ -776,6 +776,10 @@ impl Dressings {
  
  #[derive(Default)]
  pub(crate) struct Looks {
 +    pub(crate) view_limit: u32,
++    pub(crate) view_tiles: u8,
 +    pub(crate) pane_limit: u8,
 +    pub(crate) picture_size: Option<[f32; 2]>,
      pub(crate) dressing: Dressings,
@@ -5088,7 +5527,7 @@ index 8154839f..b70ee2db 100644
          let rising: Vec<f32> = (-30..=90).map(|height| lux(height as f32)).collect();
          assert!(rising.windows(2).all(|pair| pair[0] <= pair[1] * 1.001));
 diff --git a/crates/thrum-game/src/game.rs b/crates/thrum-game/src/game.rs
-index 18687f1c..88d6c407 100644
+index 18687f1c..99459444 100644
 --- a/crates/thrum-game/src/game.rs
 +++ b/crates/thrum-game/src/game.rs
 @@ -151,6 +151,7 @@ struct Description {
@@ -5131,7 +5570,7 @@ index 18687f1c..88d6c407 100644
              theme,
              effects,
              idle: idle::Idle::default(),
-@@ -1293,6 +1298,31 @@ macro_rules! settings {
+@@ -1293,6 +1298,80 @@ macro_rules! settings {
                  self
              }
  
@@ -5160,10 +5599,59 @@ index 18687f1c..88d6c407 100644
 +                self
 +            }
 +
++            /// Share a static, directional sky field among the scene panes.
++            /// Bounds are the outer cell faces in world space. The 3D RGBA8
++            /// texture has four consecutive XY planes per Z slice, X fastest.
++            /// Mean RGB is byte / 127.5, with sun visibility in alpha. The next
++            /// three planes hold signed X, Y, Z slopes as (byte - 128) / 100.
++            /// Reserve up to 64 MiB. Select the weight on [`crate::Pane3d::daylight`].
++            ///
++            /// ```
++            /// let _game = thrum::Game::new("Studio").scene_panes(2)
++            ///     .pane_daylight([-5.,0.,-5.],[5.,5.,5.],[1,1,1],&[128;16]);
++            /// ```
++            pub fn pane_daylight(mut self,low:[f32;3], high:[f32;3], cells:[u32;3], data:&'static [u8])->Self{
++                self.$description.stream.light=Some(crate::frame::draw3d::PaneLight{low, high,cells,data});
++                self
++            }
++
++            /// Resolve short-range occlusion near the base of a [daylit volume](Self::pane_daylight).
++            /// Provide one byte of sky visibility per cell, in rows from low to high Z,
++            /// with X varying fastest. 255 is open. The field only attenuates indirect
++            /// light, fading out at `height` scene units above the floor.
++            ///
++            /// ```
++            /// let _game=thrum::Game::new("Studio").scene_panes(2)
++            ///    .pane_daylight([-5.,0.,-5.],[5.,5.,5.],[1,1,1],&[128;16])
++            ///    .pane_floor_shade(0.35,[2,2],&[255,255,255,192]);
++            /// ```
++            pub fn pane_floor_shade(mut self,height:f32,extent:[u32;2],data:&'static [u8])->Self{
++                self.$description.stream.floor=Some(crate::frame::draw3d::PaneFloor{height,extent,data});
++                self
++            }
++
++
++            /// Light moving glossy surfaces and glass with local reflections.
++            ///
++            /// Supply the four prefiltered octahedral levels produced by
++            /// `thrum_lightbake::bake_reflections`. The tiles share the XZ footprint
++            /// of [pane_daylight](Self::pane_daylight) and occupy its lower
++            /// `height` units. Tile edge can be 32, 64, 96 or 128 texels.
++            /// Both views share one upload, even when only one uses daylight.
++            /// ```
++            /// let _game = thrum::Game::new("Studio").scene_panes(2)
++            ///     .pane_daylight([0.;3],[8.;3],[1;3],&[128;16])
++            ///     .pane_reflections(4.,[1;3],32,&[0;5440]);
++            /// ```
++            pub fn pane_reflections(mut self,height:f32,cells:[u32;3],side:u32,data:&'static[u8])->Self{
++                self.$description.stream.reflections=Some(crate::frame::draw3d::PaneRadiance{height,cells,side,data});
++                self
++            }
++
              #[doc = example!("Set the maximum number of live entities.", concat!("# let builder = ", $builder, ";"), "let _builder = builder.max_entities(64);")]
              pub fn max_entities(mut self, capacity: u32) -> Self {
                  self.$description.capacity = capacity;
-@@ -1536,6 +1566,7 @@ pub struct TestGame {
+@@ -1536,6 +1615,7 @@ pub struct TestGame {
      views: Vec<screen::SceneView>,
      /// How a 3D game's pictures are drawn. A 2D game's are not.
      look: crate::Look,
@@ -5314,7 +5802,7 @@ index aea618b4..a3decda5 100644
          let mut order = std::mem::take(&mut kept.order);
          order.clear();
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs
-index 5c11d973..76abdc73 100644
+index 5c11d973..26bcd116 100644
 --- a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu.rs
 @@ -17,11 +17,14 @@ use thrum_render::{
@@ -5356,22 +5844,18 @@ index 5c11d973..76abdc73 100644
              shared,
              capacity: capacity.max(1),
              quality: QualitySettings::new(vec![QualityKnob {
-@@ -200,7 +210,14 @@ impl Drawer {
+@@ -200,7 +210,10 @@ impl Drawer {
                  "a scene's max_particles is more than this device can draw",
              ));
          }
 +        let views = (self.vertices.vertices > 0).then(|| views::Views::new(surface, self.vertices));
          let mut gpu = Gpu {
-+            panes: panes::Panes::prepare(
-+                surface,
-+                self.vertices.panes,
-+                views.as_ref().map(|v| v.buffer.clone()),
-+            )?,
++            panes: panes::Panes::prepare(surface, self.vertices.panes, views.as_ref())?,
 +            views,
              queue: surface.queue.clone(),
              device_generation: surface.generation,
              draw_quads: pipeline(
-@@ -383,7 +400,11 @@ impl SceneContribution for Drawer {
+@@ -383,7 +396,11 @@ impl SceneContribution for Drawer {
      fn effect_graph(&self) -> EffectGraph {
          EffectGraph {
              late_sun_visibility: true,
@@ -5384,12 +5868,12 @@ index 5c11d973..76abdc73 100644
              ..EffectGraph::default()
          }
      }
-@@ -411,8 +432,33 @@ impl SceneContribution for Drawer {
+@@ -411,8 +428,33 @@ impl SceneContribution for Drawer {
          Ok(())
      }
  
 +    fn secondary_view_slots(&self) -> Vec<thrum_render::contribution::SecondaryViewSlot> {
-+        panes::slots(self.vertices.panes)
++        panes::slots(self.vertices)
 +    }
 +
 +    #[cfg(not(target_arch = "wasm32"))]
@@ -5418,7 +5902,7 @@ index 5c11d973..76abdc73 100644
          self.quads.clone_from(&picture.batches);
          self.marks.clone_from(&picture.mark_batches);
          self.sources.clone_from(&picture.sources);
-@@ -423,11 +469,31 @@ impl SceneContribution for Drawer {
+@@ -423,11 +465,31 @@ impl SceneContribution for Drawer {
          }
      }
  
@@ -5452,7 +5936,7 @@ index 5c11d973..76abdc73 100644
          let Some(gpu) = &self.gpu else { return };
          gpu.draw(pass, &gpu.draw_marks, 14, &self.marks);
          gpu.draw(pass, &gpu.draw_quads, 4, &self.quads);
-@@ -508,7 +574,13 @@ impl SceneContribution for Drawer {
+@@ -508,7 +570,13 @@ impl SceneContribution for Drawer {
          });
          vec![MemoryHeld {
              owner: "particles".into(),
@@ -5469,10 +5953,10 @@ index 5c11d973..76abdc73 100644
      }
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.rs
 new file mode 100644
-index 00000000..fb62ce09
+index 00000000..77462dd2
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.rs
-@@ -0,0 +1,346 @@
+@@ -0,0 +1,446 @@
 +//! Draw shared opaque scenery from independent local cameras, then restore the
 +//! original viewport for projected effects and the interface.
 +use super::{FrameError, RenderPipeline, SceneSurface, binding};
@@ -5487,8 +5971,24 @@ index 00000000..fb62ce09
 +type Surface = [[f32; 4]; 6];
 +const SURFACE_BYTES: u64 = size_of::<Surface>() as u64;
 +
-+pub(super) fn slots(count: u8) -> Vec<SecondaryViewSlot> {
-+    vec![SecondaryViewSlot::new(1.0).expect("one screen"); usize::from(count)]
++pub(super) fn slots(views: crate::frame::draw3d::ViewConfig) -> Vec<SecondaryViewSlot> {
++    let mut slot = SecondaryViewSlot::new(1.0).expect("one screen");
++    if let Some(s) = views.light {
++        let mut field = thrum_render::contribution::SkyField::new(s.low, s.high, s.cells, s.data)
++            .expect("validated sky field");
++        if let Some(floor) = views.floor {
++            field = field
++                .with_floor_shade(floor.height, floor.extent, floor.data)
++                .expect("validated floor visibility");
++        }
++        if let Some(atlas) = views.reflections {
++            field = field
++                .with_reflections(atlas.height, atlas.cells, atlas.side, atlas.data)
++                .expect("validated reflection grid");
++        }
++        slot = slot.with_sky_field(field);
++    }
++    vec![slot; usize::from(views.panes)]
 +}
 +
 +pub(super) struct Panes {
@@ -5514,6 +6014,7 @@ index 00000000..fb62ce09
 +    device: wgpu::Device,
 +    layout: wgpu::BindGroupLayout,
 +    linear: wgpu::Sampler,
++    tiles: Option<(wgpu::TextureView, wgpu::Sampler)>,
 +    count: u8,
 +}
 +
@@ -5531,31 +6032,59 @@ index 00000000..fb62ce09
 +                    usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
 +                    mapped_at_creation: false,
 +                });
++                let mut entries = vec![
++                    wgpu::BindGroupEntry {
++                        binding: 0,
++                        resource: slot.record().as_entire_binding(),
++                    },
++                    wgpu::BindGroupEntry {
++                        binding: 1,
++                        resource: wgpu::BindingResource::TextureView(slot.colour()),
++                    },
++                    wgpu::BindGroupEntry {
++                        binding: 2,
++                        resource: wgpu::BindingResource::TextureView(slot.depth()),
++                    },
++                    wgpu::BindGroupEntry {
++                        binding: 3,
++                        resource: params.as_entire_binding(),
++                    },
++                    wgpu::BindGroupEntry {
++                        binding: 4,
++                        resource: wgpu::BindingResource::Sampler(&self.linear),
++                    },
++                ];
++                if let Some((field, bounds)) = slot.sky_field() {
++                    entries.push(wgpu::BindGroupEntry {
++                        binding: 5,
++                        resource: wgpu::BindingResource::TextureView(field),
++                    });
++                    entries.push(wgpu::BindGroupEntry {
++                        binding: 6,
++                        resource: bounds.as_entire_binding(),
++                    });
++                    let grid = slot
++                        .reflection_grid()
++                        .expect("daylight has a reflection texture");
++                    entries.push(wgpu::BindGroupEntry {
++                        binding: 7,
++                        resource: wgpu::BindingResource::TextureView(grid),
++                    });
++                }
++                if let Some((view, sampler)) = &self.tiles {
++                    entries.push(wgpu::BindGroupEntry {
++                        binding: 8,
++                        resource: wgpu::BindingResource::TextureView(view),
++                    });
++                    entries.push(wgpu::BindGroupEntry {
++                        binding: 9,
++                        resource: wgpu::BindingResource::Sampler(sampler),
++                    });
++                }
 +                let group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
 +                    label: Some(LABEL),
 +                    layout: &self.layout,
-+                    entries: &[
-+                        wgpu::BindGroupEntry {
-+                            binding: 0,
-+                            resource: slot.record().as_entire_binding(),
-+                        },
-+                        wgpu::BindGroupEntry {
-+                            binding: 1,
-+                            resource: wgpu::BindingResource::TextureView(slot.colour()),
-+                        },
-+                        wgpu::BindGroupEntry {
-+                            binding: 2,
-+                            resource: wgpu::BindingResource::TextureView(slot.depth()),
-+                        },
-+                        wgpu::BindGroupEntry {
-+                            binding: 3,
-+                            resource: params.as_entire_binding(),
-+                        },
-+                        wgpu::BindGroupEntry {
-+                            binding: 4,
-+                            resource: wgpu::BindingResource::Sampler(&self.linear),
-+                        },
-+                    ],
++                    entries: &entries,
 +                });
 +                Eye {
 +                    slot: slot.clone(),
@@ -5573,7 +6102,7 @@ index 00000000..fb62ce09
 +    pub(super) fn prepare(
 +        surface: &SceneSurface<'_>,
 +        count: u8,
-+        stream: Option<wgpu::Buffer>,
++        stream: Option<&super::views::Views>,
 +    ) -> Result<Option<Self>, FrameError> {
 +        if count == 0 {
 +            return Ok(None);
@@ -5583,32 +6112,79 @@ index 00000000..fb62ce09
 +            .ok_or(FrameError::InvalidState("camera panes need a sky"))?;
 +        let device = surface.device;
 +        let stage = wgpu::ShaderStages::FRAGMENT;
++        let mut entries = vec![
++            binding::uniform(0, stage | wgpu::ShaderStages::VERTEX, 0),
++            binding::texture(
++                1,
++                stage,
++                wgpu::TextureSampleType::Float { filterable: true },
++                wgpu::TextureViewDimension::D2,
++            ),
++            binding::texture(
++                2,
++                stage,
++                wgpu::TextureSampleType::Depth,
++                wgpu::TextureViewDimension::D2,
++            ),
++            binding::uniform(3, stage, SURFACE_BYTES),
++            binding::sampler(4, stage, wgpu::SamplerBindingType::Filtering),
++        ];
++        if stream.is_some() {
++            entries.push(binding::texture(
++                8,
++                stage,
++                wgpu::TextureSampleType::Float { filterable: true },
++                wgpu::TextureViewDimension::D2Array,
++            ));
++            entries.push(binding::sampler(
++                9,
++                stage,
++                wgpu::SamplerBindingType::Filtering,
++            ));
++        }
++        let day = surface
++            .secondary_views
++            .first()
++            .is_some_and(|s| s.sky_field().is_some());
++        if day {
++            entries.push(binding::texture(
++                5,
++                stage,
++                wgpu::TextureSampleType::Float { filterable: true },
++                wgpu::TextureViewDimension::D3,
++            ));
++            entries.push(binding::uniform(6, stage, 64));
++            entries.push(binding::texture(
++                7,
++                stage,
++                wgpu::TextureSampleType::Float { filterable: true },
++                wgpu::TextureViewDimension::D2Array,
++            ));
++        }
 +        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
 +            label: Some(LABEL),
-+            entries: &[
-+                binding::uniform(0, stage | wgpu::ShaderStages::VERTEX, 0),
-+                binding::texture(
-+                    1,
-+                    stage,
-+                    wgpu::TextureSampleType::Float { filterable: true },
-+                    wgpu::TextureViewDimension::D2,
-+                ),
-+                binding::texture(
-+                    2,
-+                    stage,
-+                    wgpu::TextureSampleType::Depth,
-+                    wgpu::TextureViewDimension::D2,
-+                ),
-+                binding::uniform(3, stage, SURFACE_BYTES),
-+                binding::sampler(4, stage, wgpu::SamplerBindingType::Filtering),
-+            ],
++            entries: &entries,
 +        });
-+        let source = format!(
++        let mut source = format!(
 +            "{}\n{}\n{}",
 +            environment.shader_source_in(1),
 +            SecondaryView::record_wgsl(),
 +            include_str!("panes.wgsl")
 +        );
++        source.push('\n');
++        if day {
++            source.push_str(include_str!("panes/daylight.wgsl"));
++            source.push_str(thrum_render::contribution::SkyField::reflection_wgsl());
++        } else {
++            source.push_str(include_str!("panes/open_air.wgsl"));
++        }
++        if stream.is_some() {
++            source.push_str(include_str!("panes/glass_layer.wgsl"));
++        } else {
++            source.push_str(
++                "\nfn glass_coating(uv:vec2<f32>,layer:i32)->vec4<f32>{return vec4(0.);}\n",
++            );
++        }
 +        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
 +            label: Some(LABEL),
 +            source: wgpu::ShaderSource::Wgsl(source.into()),
@@ -5684,9 +6260,10 @@ index 00000000..fb62ce09
 +                    attributes: &wgpu::vertex_attr_array![0=>Float32x4,1=>Float32x4,2=>Float32x4],
 +                })],
 +            );
-+            (shader, buffer)
++            (shader, buffer.buffer.clone())
 +        });
 +        let bindings = Bindings {
++            tiles: stream.map(|v| (v.tiles.clone(), v.sampler.clone())),
 +            device: (**device).clone(),
 +            layout: layout.into_raw(),
 +            linear: device.create_sampler(&wgpu::SamplerDescriptor {
@@ -5760,6 +6337,8 @@ index 00000000..fb62ce09
 +            };
 +            let request = SecondaryViewRequest::new(&view, [nx, ny], None, ViewAir::Camera)
 +                .and_then(|r| r.with_shadows(u32::from(camera.cascades), camera.reach))
++                .and_then(|r| r.with_sky_weight(camera.daylight[0]))
++                .map(|r| r.with_integrated_sun(camera.integrate_sun))
 +                .and_then(|r| eye.slot.request(&r.in_local_world().with_channel(channel)));
 +            if request.is_ok() {
 +                eye.rect = Some([l, t, nx, ny]);
@@ -5775,7 +6354,12 @@ index 00000000..fb62ce09
 +                    camera.water,
 +                    lens,
 +                    camera.colour,
-+                    [camera.spatial_aa, camera.reflection_roughness, 0., 0.],
++                    [
++                        camera.spatial_aa,
++                        camera.reflection_roughness,
++                        camera.daylight[0],
++                        camera.daylight[1],
++                    ],
 +                ];
 +                self.queue
 +                    .write_buffer(&eye.params, 0, bytemuck::bytes_of(&params));
@@ -5821,10 +6405,10 @@ index 00000000..fb62ce09
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.wgsl b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.wgsl
 new file mode 100644
-index 00000000..e2a05a9a
+index 00000000..105ca7a5
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes.wgsl
-@@ -0,0 +1,456 @@
+@@ -0,0 +1,477 @@
 +// Coverage is premultiplied and zero where no opaque surface was drawn.
 +@group(2) @binding(0) var<uniform> pane: SecondaryViewRecord;
 +@group(2) @binding(1) var pane_colour: texture_2d<f32>;
@@ -6237,6 +6821,7 @@ index 00000000..e2a05a9a
 +    let fog = 1.-exp(-dist*surface.veil.w);
 +    rgb = mix(rgb,haze*surface.veil.rgb*covered,fog);
 +    if covered<1. { rgb += (1.-covered)*open_sky(ray); }
++    rgb += shaft_light(ray, dist);
 +    rgb = pane_balance(rgb,2.*v.uv-1.,1.);
 +    return PaneOutput(vec4(rgb,1.),vec2(65504.),1.,depth);
 +}
@@ -6247,10 +6832,19 @@ index 00000000..e2a05a9a
 +    @location(0) world:vec3<f32>,
 +    @location(1) normal:vec4<f32>,
 +    @location(2) tint:vec4<f32>,
++    @location(3) uv:vec2<f32>,
++    @location(4) @interpolate(flat) layer:i32,
 +}
 +@vertex fn glass_vertex(@location(0) p:vec4<f32>, @location(1) n:vec4<f32>,
 +                        @location(2) tint:vec4<f32>) -> GlassVertex {
-+    return GlassVertex(pane.view_proj*p,p.xyz,n,tint);
++    let clip=pane.view_proj*vec4(p.xyz,1.);
++    if tint.w>=2. {
++        let packed=u32(tint.x);
++        let rgb=vec3<f32>((vec3(packed)>>vec3(0u,8u,16u))&vec3(255u))/255.;
++        return GlassVertex(clip,p.xyz,vec4(n.xyz,tint.z),vec4(rgb,tint.y),
++                           vec2(p.w,n.w),i32(tint.w)-2);
++    }
++    return GlassVertex(clip,p.xyz,n,tint,vec2(0.),-1);
 +}
 +struct GlassTargets {
 +    @location(0) colour:vec4<f32>,
@@ -6264,29 +6858,138 @@ index 00000000..e2a05a9a
 +    let dir = v.normal.xyz*inverseSqrt(max(.0000001,dot(v.normal.xyz,v.normal.xyz)));
 +    let n = select(dir,-dir,dot(ray,dir)>0.);
 +    let cosine = clamp(-dot(ray,n),0.,1.);
-+    let fresnel = v.normal.w*(.04+.96*pow(1.-cosine,5.));
++    let coat=glass_coating(v.uv,v.layer);
++    let front=.04+.96*pow(1.-cosine,5.);
++    // The return reflection of an uncoated thin plate adds at normal
++    // incidence, attenuated by the tint on both trips through the sheet.
++    let transmit=1.-v.tint.a;
++    let back=front*transmit*transmit;
++    let sheet=front+back*(1.-front)*(1.-front)/max(.0001,1.-front*back);
++    let fresnel = v.normal.w*select(front,sheet,v.layer>=0);
 +    let reflected = reflect(ray,n);
 +    let fog = 1.-exp(-dist*surface.veil.w);
 +    let daylight = open_sky(vec3(0.,1.,0.));
-+    var sky = open_sky(reflected);
++    var sky = reflected_sky(v.world, reflected);
 +    if v.normal.w>0. {
 +        let hit = pane_trace(v.world+.008*n,reflected,max(.022,.007*dist),0.);
 +        sky = mix(sky,hit.rgb,hit.a);
 +    }
-+    let coverage = v.tint.a*(1.-fresnel);
-+    let opacity = coverage+fresnel;
-+    let paint = v.tint.rgb*daylight*coverage;
-+    let rgb = mix(paint+sky*fresnel,daylight*surface.veil.rgb*opacity,fog);
++    let cover=coat.a*v.normal.w;
++    let coverage=v.tint.a*(1.-fresnel)*(1.-cover);
++    let opacity=coverage+fresnel*(1.-cover)+cover;
++    let ambient=environment_diffuse(n)*environment_storage_scale();
++    let incidence=max(0.,dot(n,environment_sun_direction()));
++    let dust=coat.rgb*cover*(ambient+sunlight()*glass_sun(v.world)*incidence)*.31830988618;
++    let paint=v.tint.rgb*daylight*coverage;
++    let rgb=mix(paint+dust+sky*fresnel*(1.-cover),daylight*surface.veil.rgb*opacity,fog);
 +    let clip = pane.view_proj*vec4(v.world,1.);
 +    let colour = pane_balance(rgb,clip.xy/clip.w,opacity);
 +    return GlassTargets(vec4(colour,opacity),vec2(0.),1.);
 +}
+diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/daylight.wgsl b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/daylight.wgsl
+new file mode 100644
+index 00000000..0ae0254f
+--- /dev/null
++++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/daylight.wgsl
+@@ -0,0 +1,61 @@
++// Integrate single scattering to this eye's own first visible surface.
++// The sun visibility was traced in world space. A wall hides the shaft
++// even when the window and sun are both well outside the viewport.
++struct MediumBounds {
++    origin:vec4<f32>,
++    inv_extent:vec4<f32>,
++    half_cell:vec4<f32>,
++    grid:vec4<f32>,
++}
++@group(2) @binding(7) var glass_probes: texture_2d_array<f32>;
++@group(2) @binding(5) var lit_air: texture_3d<f32>;
++@group(2) @binding(6) var<uniform> air_box: MediumBounds;
++
++fn sun_in_air(at:vec3<f32>) -> f32 {
++    let edge=air_box.half_cell.xyz;
++    let coord=(at-air_box.origin.xyz)*air_box.inv_extent.xyz;
++    if any(coord<vec3(0.)) || any(coord>vec3(1.)){return 0.;}
++    let p=clamp(coord,edge,vec3(1.)-edge)*vec3(1.,.25,1.);
++    return textureSampleLevel(lit_air,pane_linear,p,0.).a;
++}
++
++fn glass_sun(at: vec3<f32>) -> f32 {
++    return mix(1., sun_in_air(at), surface.sampling.z);
++}
++
++fn reflected_sky(at: vec3<f32>, ray: vec3<f32>) -> vec3<f32> {
++    let sky = open_sky(ray);
++    let strength = surface.sampling.z * reflection_strength(
++        air_box.origin.xyz, air_box.inv_extent, at, 0.);
++    if strength <= 0. { return sky; }
++
++    let local = reflection_light(glass_probes, pane_linear, air_box.origin.xyz,
++                                  air_box.inv_extent, air_box.grid, at, ray, 0.);
++    let ambient = environment_diffuse(vec3(0., 1., 0.)) * environment_storage_scale();
++    let bounce = local.rgb * ambient * .31830988618;
++    return mix(sky, bounce + local.a * sky, strength);
++}
++
++fn shaft_light(ray:vec3<f32>, distance_to_hit:f32) -> vec3<f32>{
++    if surface.sampling.w<=0. {return vec3(0.);}
++    let sun=environment_sun_direction();
++    let cosine=clamp(dot(ray,sun),-1.,1.);
++    let g=0.56;
++    let den=1.+g*g-2.*g*cosine;
++    let phase=(.32+.68*(1.-g*g)/(den*sqrt(den)))*.07957747;
++    let cell=min(min(air_box.half_cell.x/air_box.inv_extent.x,air_box.half_cell.y/air_box.inv_extent.y),
++                 air_box.half_cell.z/air_box.inv_extent.z)*2.;
++    // Express the interval in cells so an authored volume works in both
++    // real-world metres and scaled dioramas. Hold sample spacing close
++    // to half a cell to avoid a temporal pattern on moving receivers.
++    let reach=min(distance_to_hit,112.*cell);
++    let count=i32(clamp(ceil(reach/(cell*.52)),1.,224.));
++    let stride=reach/f32(count);
++    let slope=surface.veil.w+.0019*surface.sampling.w/max(.01,cell);
++    var amount=0.;
++    for(var i=0;i<count;i++){
++        let t=(f32(i)+.5)*stride;
++        amount+=sun_in_air(pane.camera.xyz+ray*t)*exp(-slope*t);
++    }
++    return sunlight()*(phase*.0038*surface.sampling.w*stride*amount/cell);
++}
+diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/glass_layer.wgsl b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/glass_layer.wgsl
+new file mode 100644
+index 00000000..ec50a0e7
+--- /dev/null
++++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/glass_layer.wgsl
+@@ -0,0 +1,7 @@
++// Mipmapped view tiles stay tied to the sheet's own coordinate system.
++@group(2) @binding(8) var pane_coatings:texture_2d_array<f32>;
++@group(2) @binding(9) var pane_coat_sampler:sampler;
++fn glass_coating(uv:vec2<f32>,layer:i32)->vec4<f32>{
++    let sample=textureSample(pane_coatings,pane_coat_sampler,uv,max(0,layer));
++    return select(vec4(0.),sample,layer>=0);
++}
+diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/open_air.wgsl b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/open_air.wgsl
+new file mode 100644
+index 00000000..be86ff13
+--- /dev/null
++++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/panes/open_air.wgsl
+@@ -0,0 +1,12 @@
++// No irradiance field in this scene. Avoid declaring unused texture bindings.
++fn shaft_light(ray: vec3<f32>, distance_to_hit: f32) -> vec3<f32> {
++    return vec3(0.);
++}
++
++fn glass_sun(at: vec3<f32>) -> f32 {
++    return 1.;
++}
++
++fn reflected_sky(at: vec3<f32>, ray: vec3<f32>) -> vec3<f32> {
++    return open_sky(ray);
++}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.rs
 new file mode 100644
-index 00000000..b7a3f1ef
+index 00000000..9ea82a50
 --- /dev/null
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/gpu/views.rs
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,214 @@
 +//! Independently projected views in one scene attachment, clipped by hardware.
 +use super::{
 +    AfterOpaqueImages, AfterOpaqueKind, AfterOpaquePass, EffectCadence, RenderPipeline,
@@ -6313,6 +7016,8 @@ index 00000000..b7a3f1ef
 +    pipeline: RenderPipeline,
 +    layer: RenderPipeline,
 +    pub(super) buffer: wgpu::Buffer,
++    pub(super) tiles: wgpu::TextureView,
++    pub(super) sampler: wgpu::Sampler,
 +    queue: wgpu::Queue,
 +    ranges: Vec<ViewBatch>,
 +}
@@ -6436,6 +7141,8 @@ index 00000000..b7a3f1ef
 +        });
 +        Self {
 +            tile_bytes,
++            tiles,
++            sampler,
 +            exposure,
 +            pipeline: pipeline(true),
 +            layer: pipeline(false),
@@ -6627,10 +7334,10 @@ index 00000000..e20184f0
 +    assert_eq!(tiles, [17, 17, 17, 17, 216, 216, 216, 216]);
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs
-index d673dd71..4c30158e 100644
+index d673dd71..00e2c692 100644
 --- a/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/tests.rs
-@@ -330,3 +330,118 @@ fn a_saved_effect_file_changes_the_particles_that_already_fly() -> crate::Result
+@@ -330,3 +330,192 @@ fn a_saved_effect_file_changes_the_particles_that_already_fly() -> crate::Result
      assert_eq!(sizes(&mut game)?, [0.125; 3]);
      Ok(())
  }
@@ -6666,6 +7373,80 @@ index d673dd71..4c30158e 100644
 +#[test]
 +fn independent_views_clip_at_their_shared_edge() -> metal::Outcome {
 +    metal::independent_views()
++}
++
++#[test]
++fn pane_light_volumes_and_coated_sheets_check_their_layouts() -> crate::Result {
++    let race = || {
++        Game::new("Windscreen")
++            .scene_panes(1)
++            .view_stream(3, 1, &[255; 4])
++            .scene(|s: &mut Scene| {
++                s.camera(Camera3d::looking_at([0., 0., 1.], [0., 0., 0.]));
++                s.each_frame(|mut d: Draw3d<'_>| {
++                    let p = crate::Pane3d::looking_at([0., 1., 3.], [0., 1., 0.]);
++                    let v = [
++                        [-1., 0., 0., 0., 0., 1., 0., -1.],
++                        [1., 0., 0., 0., 0., 1., 1., 0.],
++                        [0., 1., 0., 0., 0., 1., 1., 2.],
++                    ];
++                    assert!(!d.pane_glass_mapped([0.3; 4], 1., 0, &v));
++                    assert!(d.pane([0., 0., 1., 1.], p.daylight(0.6, 0.42)));
++                    assert!(!d.pane_glass_mapped([0.3; 4], 1., 1, &v));
++                    assert!(!d.pane_glass_mapped([0.3; 4], 1., 0, &v[..2]));
++                    let mut nan = v;
++                    nan[2][7] = f32::NAN;
++                    assert!(!d.pane_glass_mapped([0.3; 4], 1., 0, &nan));
++                    assert!(d.pane_glass_mapped([0.3; 4], 1., 0, &v));
++                    assert!(!d.pane_glass_mapped([0.3; 4], 1., 0, &v));
++                });
++            })
++    };
++    let field = || race().pane_daylight([0.; 3], [2.; 3], [1; 3], &[128; 16]);
++    assert!(
++        race()
++            .pane_daylight([0.; 3], [1.; 3], [1; 3], &[0; 15])
++            .test()
++            .is_err()
++    );
++    assert!(
++        race()
++            .pane_daylight([0.; 3], [0.; 3], [1; 3], &[0; 16])
++            .test()
++            .is_err()
++    );
++    assert!(race().pane_floor_shade(1., [1; 2], &[255]).test().is_err());
++    assert!(
++        field()
++            .pane_floor_shade(1., [16, 4], &[255; 63])
++            .test()
++            .is_err()
++    );
++    assert!(
++        field()
++            .pane_reflections(0., [1; 3], 32, &[0; 5440])
++            .test()
++            .is_err()
++    );
++    assert!(
++        field()
++            .pane_reflections(1., [1; 3], 32, &[0; 5439])
++            .test()
++            .is_err()
++    );
++    assert!(field().pane_reflections(1., [1; 3], 0, &[]).test().is_err());
++    let mut game = field()
++        .pane_reflections(1., [1; 3], 32, &[0; 5440])
++        .pane_floor_shade(0.5, [1; 2], &[128])
++        .test()?;
++    game.screen().advance(crate::seconds(0.02))?;
++    Ok(())
++}
++
++#[cfg(target_os = "macos")]
++#[test]
++fn the_two_lenses_share_local_light_but_choose_their_own_intensity() -> metal::Outcome {
++    metal::lit_panes()
 +}
 +
 +#[test]
@@ -6750,10 +7531,10 @@ index d673dd71..4c30158e 100644
 +    metal::scene_panes()
 +}
 diff --git a/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs b/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs
-index 0a4c0bca..a6575508 100644
+index 0a4c0bca..6238abf0 100644
 --- a/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs
 +++ b/crates/thrum-game/src/game/play/hosted/drawn3d/tests/metal.rs
-@@ -263,3 +263,440 @@ pub(super) fn wall_and_things() -> Outcome {
+@@ -263,3 +263,506 @@ pub(super) fn wall_and_things() -> Outcome {
      }
      Ok(())
  }
@@ -6800,6 +7581,72 @@ index 0a4c0bca..a6575508 100644
 +                "{x} {r} {g}"
 +            );
 +        }
++    }
++    Ok(())
++}
++
++pub(super) fn lit_panes() -> Outcome {
++    let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
++    descriptor.backends = wgpu::Backends::METAL;
++    let instance = wgpu::Instance::new(descriptor);
++    let device: OpenedDevice = pollster::block_on(DeviceRecipe::default().open(&instance, None))?;
++    let game = Game::new("One lens at a time")
++        .scene_panes(2)
++        .view_stream(12, 1, &[0, 255, 0, 255])
++        .pane_daylight(
++            [-4.; 3],
++            [4.; 3],
++            [1; 3],
++            &[
++                244, 0, 0, 0, 128, 128, 128, 0, 128, 128, 128, 0, 128, 128, 128, 0,
++            ],
++        )
++        .pane_floor_shade(0.4, [1; 2], &[255])
++        .pane_reflections(8., [1; 3], 32, &[0; 5440])
++        .look(Look::plain().bloom(0.))
++        .scene(|s: &mut Scene| {
++            s.sky(Sky::clear().sun(32., 0.));
++            s.camera(Camera3d::looking_at([0., 0., 0.], [0., 1., -2.]));
++            s.on_enter(|mut level: LevelMut3d<'_>| {
++                level.add(
++                    Model::cuboid(9, 9, 0.5).material(Color::hex(0x00b0_b0b0)),
++                    Transform3d::at(0, 1, 0),
++                    Layer::new("screen"),
++                );
++            });
++            s.each_frame(|mut d: Draw3d<'_>| {
++                let base = crate::Pane3d::looking_at([0., 1., 3.], [0., 1., 0.]);
++                for (left, eye) in [
++                    (0., base.daylight(1., 0.5).integrate_sun(true)),
++                    (0.5, base),
++                ] {
++                    assert!(d.pane([left, 0., 0.5, 1.], eye));
++                    let p = |x, y| [x, y, 1., 0., 0., 1., x, y];
++                    let sheet = [p(-2., 0.), p(2., 0.), p(0., 3.)];
++                    assert!(d.pane_glass_mapped([0.; 4], 0.1, 0, &sheet));
++                }
++            });
++        });
++    let mut host = Offscreen::new(
++        Hosted::new(game.test()?, Assets::default(), None)?.offscreen(),
++        &device.device,
++        &device.capabilities,
++        &device.queue,
++        [162, 90],
++    )?;
++    host.enable_capture(1)?;
++    for tick in 1..=3 {
++        assert!(host.step_at(Duration::from_millis(tick * 20))?.submitted);
++        let picture = readback(&mut host)?;
++        let pixels = picture.rgba.as_chunks::<4>().0;
++        let [r, g, b, _] = pixels[45 * 162 + 40];
++        let reference = pixels[45 * 162 + 121];
++        assert!(r > g + 15 && r > b + 15, "left {:?}", (r, g, b));
++        assert!(
++            reference[1] > g + 12 && reference[2] > b + 12,
++            "left {:?} right {reference:?}",
++            (r, g, b)
++        );
 +    }
 +    Ok(())
 +}
@@ -7695,7 +8542,7 @@ index 21682a05..f5db21d6 100644
          let here: Vec<_> = (0..list.length())
              .map(|index| (index, list.get(index)))
 diff --git a/crates/thrum-game/src/game/screen.rs b/crates/thrum-game/src/game/screen.rs
-index a7a8c8e2..b8bc3cb2 100644
+index a7a8c8e2..5b406eac 100644
 --- a/crates/thrum-game/src/game/screen.rs
 +++ b/crates/thrum-game/src/game/screen.rs
 @@ -643,6 +643,13 @@ impl TestGame {
@@ -7712,7 +8559,7 @@ index a7a8c8e2..b8bc3cb2 100644
      pub(super) fn draw_sample(
          &mut self,
          dt: f32,
-@@ -662,10 +669,9 @@ impl TestGame {
+@@ -662,10 +669,10 @@ impl TestGame {
          #[cfg(feature = "multiplayer")]
          self.tell_of_hit_stop();
          self.prepare_save_picture();
@@ -7722,11 +8569,12 @@ index a7a8c8e2..b8bc3cb2 100644
 -        self.screen.seats.seating.pass(dt);
 +        self.prepare_local_input(dt);
 +        self.screen.looks.get_mut().view_limit = self.stream.vertices;
++        self.screen.looks.get_mut().view_tiles = self.stream.layer_count();
 +        self.screen.looks.get_mut().pane_limit = self.stream.panes;
          #[cfg(feature = "multiplayer")]
          self.prepare_lobby_picture();
          let state = &self.authority.state;
-@@ -684,6 +690,7 @@ impl TestGame {
+@@ -684,6 +691,7 @@ impl TestGame {
          screen.prediction.draw(dt);
          screen.looks.get_mut().fit(&world);
          let effective_viewport = viewport.or(screen.test_window);
@@ -7734,7 +8582,7 @@ index a7a8c8e2..b8bc3cb2 100644
          if entering {
              self.views[state.scene].start(screen, effective_viewport);
              #[cfg(feature = "dev")]
-@@ -850,6 +857,7 @@ impl TestGame {
+@@ -850,6 +858,7 @@ impl TestGame {
          }
          self.tell_idle();
          self.keep_what_was_asked()?;
@@ -7742,7 +8590,7 @@ index a7a8c8e2..b8bc3cb2 100644
          self.move_camera_on(dt);
          self.grant_seat_wishes();
          let requested = self.ask_for_pause();
-@@ -1289,6 +1297,17 @@ impl TestScreen<'_> {
+@@ -1289,6 +1298,17 @@ impl TestScreen<'_> {
          self.0.screen.speaker.get_mut().sounding()
      }
  
@@ -7760,7 +8608,7 @@ index a7a8c8e2..b8bc3cb2 100644
      /// Read the music this screen said in its last picture, with each layer's volume.
      ///
      /// ```
-@@ -1312,7 +1331,7 @@ impl TestScreen<'_> {
+@@ -1312,7 +1332,7 @@ impl TestScreen<'_> {
      #[cfg(feature = "sound")]
      pub fn __mix(&mut self, products: Vec<(String, Vec<u8>)>) {
          use crate::sound::output::{Given, Mixer, Output};
@@ -7769,7 +8617,7 @@ index a7a8c8e2..b8bc3cb2 100644
          let deep = self.0.is_3d();
          self.0.screen.speaker.get_mut().output = Some(Output::new(
              Box::new(mixer),
-@@ -2214,6 +2233,7 @@ impl TestGame {
+@@ -2214,6 +2234,7 @@ impl TestGame {
                      showing: standing.showing(alpha, Some(&looks)),
                      events: self.frames_events.as_ref(),
                      most_particles,
@@ -14141,8 +14989,1382 @@ index af33efcd..85ca0108 100644
          let [master, _, effects] = volumes.unwrap_or([1.0; 3]);
          let takes = |volume: f32| -crate::decibels(f64::from(volume).powi(2) + 1e-9);
          let (own, player) = (takes(play.volume), takes(master * effects));
+diff --git a/crates/thrum-lightbake/examples/sky_volume.rs b/crates/thrum-lightbake/examples/sky_volume.rs
+new file mode 100644
+index 00000000..a7aeff1b
+--- /dev/null
++++ b/crates/thrum-lightbake/examples/sky_volume.rs
+@@ -0,0 +1,105 @@
++//! Bake an inline static scene. The raw output has 13 little-endian floats
++//! per cell in X-major order (RGB mean, three RGB slopes, sun visibility).
++//! An optional third argument supplies settings for contact visibility or a
++//! reflection grid. See `FloorVisibility` and `ReflectionGrid` for layouts.
++use glam::DMat4;
++use serde::Deserialize;
++use std::{
++    env, fs,
++    io::{BufWriter, Write},
++};
++use thrum_asset::ContentHash;
++use thrum_lightbake::{
++    BAKE_SCENE_SCHEMA_VERSION, BakeInstanceSpec, BakeMaterial, BakeMeshSource, BakeMeshSpec,
++    BakeSceneSpec, Daylight, SceneLightingDecl, SnapshotGeometry, bake_daylight,
++};
++
++#[derive(Deserialize)]
++struct Part {
++    colour: [f32; 3],
++    positions: Vec<[f32; 3]>,
++    indices: Vec<u32>,
++}
++#[derive(Deserialize)]
++struct Scene {
++    sky: Daylight,
++    parts: Vec<Part>,
++}
++
++fn main() -> Result<(), Box<dyn std::error::Error>> {
++    let args: Vec<_> = env::args_os().skip(1).collect();
++    if !matches!(args.len(), 2 | 3) {
++        return Err(
++            "usage: sky_volume <scene.json> <field.f32> [contact-or-reflections.json]".into(),
++        );
++    }
++    let bytes = fs::read(&args[0])?;
++    let Scene { sky, parts } = serde_json::from_slice(&bytes)?;
++    let mut scene = BakeSceneSpec {
++        schema_version: BAKE_SCENE_SCHEMA_VERSION,
++        scene_id: "sky_volume".into(),
++        meshes: vec![],
++        instances: vec![],
++        materials: vec![],
++        lamps: vec![],
++        lighting_decl: SceneLightingDecl::new("sky_volume", ContentHash::of(&bytes)),
++        lightmap_layout_blob: None,
++        bake_settings: thrum_lightbake::LightmapBakeSettings::default(),
++    };
++    for (i, p) in parts.into_iter().enumerate() {
++        let id = i.to_string();
++        let n = p.positions.len();
++        scene.meshes.push(BakeMeshSpec {
++            id: id.clone(),
++            source: BakeMeshSource::Inline {
++                positions: p.positions,
++                indices: p.indices,
++                normals: vec![[0., 1., 0.]; n],
++                uvs: vec![[0.; 2]; n],
++            },
++        });
++        scene.instances.push(BakeInstanceSpec {
++            id: id.clone(),
++            mesh_id: id.clone(),
++            material_id: id.clone(),
++            transform: DMat4::IDENTITY.to_cols_array(),
++            emissive_source_id: None,
++            casts_shadow: true,
++        });
++        scene.materials.push(BakeMaterial::diffuse(id, p.colour));
++    }
++    let geometry = SnapshotGeometry::build(&scene, &std::collections::BTreeMap::new())?;
++    let workers = std::thread::available_parallelism()
++        .map_or(1, usize::from)
++        .min(12);
++    if let Some(contact) = args.get(2) {
++        let bytes = fs::read(contact)?;
++        if serde_json::from_slice::<serde_json::Value>(&bytes)?
++            .get("side")
++            .is_some()
++        {
++            let config = serde_json::from_slice(&bytes)?;
++            let atlas = thrum_lightbake::bake_reflections(&geometry, sky, config, workers)?;
++            fs::write(&args[1], atlas)?;
++            return Ok(());
++        }
++        let config = serde_json::from_slice(&bytes)?;
++        let shade = thrum_lightbake::floor_visibility(&geometry, config, workers)?;
++        fs::write(&args[1], shade)?;
++        return Ok(());
++    }
++    let result = bake_daylight(&geometry, sky, workers)?;
++    let mut output = BufWriter::new(fs::File::create(&args[1])?);
++    for cell in result {
++        for x in cell
++            .mean
++            .into_iter()
++            .chain(cell.direction.into_iter().flatten())
++            .chain([cell.open])
++        {
++            output.write_all(&x.to_le_bytes())?;
++        }
++    }
++    output.flush()?;
++    Ok(())
++}
+diff --git a/crates/thrum-lightbake/src/daylight.rs b/crates/thrum-lightbake/src/daylight.rs
+new file mode 100644
+index 00000000..5c92d9ae
+--- /dev/null
++++ b/crates/thrum-lightbake/src/daylight.rs
+@@ -0,0 +1,347 @@
++//! Directional, stationary daylight for a bounded space shared by moving receivers.
++//!
++//! The unit is irradiance under an unobstructed sky. Sample a full sphere of
++//! paths and keep the cosine-convolved L1 coefficients, so a car can turn over,
++//! travel under a table or move between views without changing probe history.
++//! Direct sunlight stays on the renderer's shadow path. A separate visibility
++//! channel describes which particles in the air see the sun.
++
++mod gloss;
++pub use gloss::{ReflectionGrid, bake_reflections};
++
++use crate::transport::{PathSampler, sample_cosine_hemisphere};
++use crate::{BakeError, Ray, SH_A0, SH_A1, SH_Y0, SH_Y1, ShL1, SnapshotGeometry, TraceScratch};
++use glam::DVec3;
++use serde::{Deserialize, Serialize};
++use std::{
++    f64::consts::{PI, TAU},
++    thread,
++};
++
++/// A cell-centred irradiance volume. The corners bound the outer cell faces.
++#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
++pub struct Daylight {
++    /// Lower X, Y, Z corner, in scene space.
++    pub low: [f64; 3],
++    /// Upper X, Y, Z corner, in scene space.
++    pub high: [f64; 3],
++    /// Cell counts in X, Y, Z order.
++    pub cells: [u32; 3],
++    /// Direction from a probe toward the sun. Normalised before use.
++    pub toward_sun: [f64; 3],
++    /// Irradiance under normal incidence, relative to the unobstructed sky.
++    pub sun: [f64; 3],
++    /// Diffuse fill incident at secondary hits, relative to the sky.
++    pub fill: [f64; 3],
++    /// Number of sphere directions per cell, from 8 to 4096.
++    pub samples: u32,
++    /// Number of reflecting surfaces to visit along a daylight path, 1..=6.
++    /// The local fill applies at every hit. Direct sky light and sunlight
++    /// are traced separately. A value of one uses single bounce lighting.
++    #[serde(default = "one_bounce")]
++    pub bounces: u8,
++}
++
++const fn one_bounce() -> u8 {
++    1
++}
++
++/// Four irradiance coefficients per colour plus the fraction of unblocked sun.
++/// Evaluate as `mean + dot(direction, normal)`, clamped to nonnegative light.
++#[derive(Default, Copy, Clone, Debug, PartialEq)]
++pub struct SkyCell {
++    /// Normal-independent irradiance.
++    pub mean: [f32; 3],
++    /// First moments in world X,Y,Z order, each RGB.
++    pub direction: [[f32; 3]; 3],
++    /// Sun visibility for participating media. Never multiply a sun shadow twice.
++    pub open: f32,
++}
++
++impl SkyCell {
++    #[expect(
++        clippy::cast_possible_truncation,
++        reason = "SH constants are evaluated in f64 and applied to f32 coefficients"
++    )]
++    fn project(light: ShL1, open: f32) -> Self {
++        Self {
++            mean: light.c[0].map(|v| v * (SH_A0 * SH_Y0 / PI) as f32),
++            direction: [3, 1, 2].map(|k| light.c[k].map(|v| v * (SH_A1 * SH_Y1 / PI) as f32)),
++            open,
++        }
++    }
++}
++
++#[expect(
++    clippy::cast_possible_truncation,
++    clippy::cast_sign_loss,
++    reason = "a visibility is rounded and saturated to one byte"
++)]
++fn pack_visibility(value: f64) -> u8 {
++    (value * 255.).round().clamp(0., 255.) as u8
++}
++
++struct Sampler<'a> {
++    scene: &'a SnapshotGeometry,
++    sky: Daylight,
++    start: DVec3,
++    cell: DVec3,
++    sun: DVec3,
++    eps: f64,
++    reach: f64,
++}
++
++impl Sampler<'_> {
++    fn visible(&self, p: DVec3, scratch: &mut TraceScratch) -> bool {
++        self.scene
++            .is_segment_visible(p, p + self.sun * self.reach, scratch)
++    }
++
++    // Only the first ray can escape into the live environment map. If a
++    // path escapes after hitting a surface, the sky has already been
++    // reflected, and contributes to the colour of that surface.
++    fn radiance(
++        &self,
++        point: DVec3,
++        dir: DVec3,
++        path: &mut PathSampler,
++        scratch: &mut TraceScratch,
++    ) -> Option<DVec3> {
++        let mut origin = point;
++        let mut omega = dir;
++        let mut throughput = DVec3::ONE;
++        let mut light = DVec3::ZERO;
++        for bounce in 0..self.sky.bounces {
++            let ray = Ray::new(origin, omega, self.eps, self.reach);
++            let Some(hit) = self.scene.closest_surface(ray, scratch) else {
++                return (bounce > 0).then_some(light + throughput);
++            };
++
++            let material = self.scene.instances()[hit.instance_index].material_index;
++            let surface = &self.scene.materials()[material];
++            let normal = hit.geometric_normal;
++            let normal = if normal.dot(omega) > 0. {
++                -normal
++            } else {
++                normal
++            };
++            origin = hit.world_position + normal * self.eps;
++            // A cosine-weighted ray cancels the Lambertian cosine / pi.
++            let reflectance = DVec3::from_array(surface.diffuse_albedo.map(f64::from));
++            throughput *= reflectance.clamp(DVec3::ZERO, DVec3::ONE);
++            if throughput.max_element() < 1e-5 {
++                break;
++            }
++
++            let mut incoming = DVec3::from_array(self.sky.fill);
++            let cosine = self.sun.dot(normal);
++            if cosine > 0. && self.visible(origin, scratch) {
++                incoming += cosine * DVec3::from_array(self.sky.sun);
++            }
++            light += throughput * incoming;
++            if bounce + 1 < self.sky.bounces {
++                let (u, v) = path.next_2d();
++                omega = sample_cosine_hemisphere(normal, u, v);
++            }
++        }
++        Some(light)
++    }
++
++    fn at(&self, index: usize, scratch: &mut TraceScratch) -> SkyCell {
++        let [nx, ny, _] = self.sky.cells.map(|n| n as usize);
++        let pos = DVec3::new(
++            (index % nx) as f64,
++            ((index / nx) % ny) as f64,
++            (index / (nx * ny)) as f64,
++        );
++        let point = self.start + (pos + 0.5) * self.cell;
++        // A Fibonacci sphere with one deterministic azimuth per probe avoids
++        // repeated rays through the same slit at neighbouring samples.
++        let mut light = ShL1::ZERO;
++        let count = f64::from(self.sky.samples);
++        let mut phi = f64::from(
++            u32::try_from(index)
++                .expect("four million probes")
++                .wrapping_mul(0x9e37_79b9),
++        ) * TAU
++            / 4_294_967_296.;
++        let mut path = PathSampler::new(index as u64);
++        for j in 0..self.sky.samples {
++            path.start_path(j);
++            let y = 1. - 2. * (f64::from(j) + 0.5) / count;
++            let radius = (1. - y * y).sqrt();
++            let (s, c) = phi.sin_cos();
++            let omega = DVec3::new(c * radius, y, s * radius);
++            let incoming = self
++                .radiance(point, omega, &mut path, scratch)
++                .unwrap_or(DVec3::ONE);
++            light.add_directional((incoming * (4. * PI / count)).to_array(), omega);
++            phi += 2.399_963_229_728_653;
++        }
++        let open = if self.visible(point, scratch) { 1. } else { 0. };
++        SkyCell::project(light, open)
++    }
++}
++
++fn grid_sampler(
++    scene: &SnapshotGeometry,
++    sky: Daylight,
++    workers: usize,
++) -> Result<(Sampler<'_>, usize), BakeError> {
++    let sun = DVec3::from_array(sky.toward_sun).try_normalize();
++    let start = DVec3::from_array(sky.low);
++    let extent = DVec3::from_array(sky.high) - start;
++    if !start.is_finite()
++        || !extent.is_finite()
++        || extent.min_element() < 1.0e-5
++        || extent.max_element() > 1.0e7
++        || sky.cells.iter().any(|&v| !(1..=512).contains(&v))
++        || !(1..=6).contains(&sky.bounces)
++        || !(8..=4096).contains(&sky.samples)
++        || workers == 0
++        || sky
++            .sun
++            .into_iter()
++            .chain(sky.fill)
++            .any(|x| !(0.0..=1024.).contains(&x))
++    {
++        return Err(BakeError::InvalidInput(
++            "invalid daylight bounds, lighting or samples",
++        ));
++    }
++    let count = sky.cells.into_iter().product::<u32>() as usize;
++    if count > 4 * 1024 * 1024 {
++        return Err(BakeError::InvalidInput(
++            "daylight grid exceeds four million cells",
++        ));
++    }
++    let cell = extent / DVec3::from_array(sky.cells.map(f64::from));
++    let sampler = Sampler {
++        scene,
++        sky,
++        start,
++        cell,
++        sun: sun.ok_or(BakeError::InvalidInput("invalid sun direction"))?,
++        eps: cell.min_element() * 1.0e-4,
++        reach: extent.length() * 4.,
++    };
++    Ok((sampler, count))
++}
++
++/// Trace an immutable scene with a fixed sun. X varies fastest, then Y, then Z.
++/// Work is independent per cell, so changing worker count leaves the result intact.
++///
++/// # Errors
++/// Returns an error before allocating for invalid bounds, cell counts or sky.
++pub fn bake_daylight(
++    scene: &SnapshotGeometry,
++    sky: Daylight,
++    workers: usize,
++) -> Result<Vec<SkyCell>, BakeError> {
++    let (sampler, count) = grid_sampler(scene, sky, workers)?;
++    let mut field = vec![SkyCell::default(); count];
++    let span = count.div_ceil(workers.min(64));
++    thread::scope(|scope| {
++        for (page, out) in field.chunks_mut(span).enumerate() {
++            let sampler = &sampler;
++            scope.spawn(move || {
++                let mut scratch = TraceScratch::new();
++                // Sweep pages of XY through the full height so workers share
++                // the cost of the denser geometry near the floor.
++                for (offset, slot) in out.iter_mut().enumerate() {
++                    *slot = sampler.at(page * span + offset, &mut scratch);
++                }
++            });
++        }
++    });
++    Ok(field)
++}
++
++/// Visibility seen by a horizontal diffuse surface, in row-major XZ order.
++/// Cast short cosine-weighted rays so a corner retains its shadow when the
++/// occluder is off camera. Distant illumination belongs to the sky field.
++/// The origin is a lower corner on the plane, just above the support mesh.
++#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
++pub struct FloorVisibility {
++    /// World-space origin.
++    pub origin: [f64; 3],
++    /// Positive X and Z spans, in world units.
++    pub span: [f64; 2],
++    /// Width and height in cells.
++    pub size: [u32; 2],
++    /// Hemisphere samples per cell.
++    pub samples: u32,
++    /// Farthest occluder distance, in world units.
++    pub reach: f64,
++}
++
++/// Trace a scalar visibility map. Open space is 255.
++///
++/// # Errors
++/// Returns an error for invalid bounds, zero workers or unsuitable sample counts.
++pub fn floor_visibility(
++    scene: &SnapshotGeometry,
++    settings: FloorVisibility,
++    workers: usize,
++) -> Result<Vec<u8>, BakeError> {
++    let [nx, nz] = settings.size;
++    let [width, depth] = settings.span;
++    let origin = DVec3::from_array(settings.origin);
++    if !origin.is_finite()
++        || !(1.0e-5..=1.0e7).contains(&settings.reach)
++        || ![width, depth]
++            .iter()
++            .all(|length| (1.0e-5..=1.0e7).contains(length))
++        || !(1..=4096).contains(&nx)
++        || !(1..=4096).contains(&nz)
++        || !(8..=4096).contains(&settings.samples)
++        || workers == 0
++    {
++        return Err(BakeError::InvalidInput(
++            "invalid contact map bounds or sample count",
++        ));
++    }
++    let count = (nx * nz) as usize;
++    let rows = (nz as usize).div_ceil(workers.min(64));
++    let stride = rows * nx as usize;
++    let mut image = vec![0; count];
++    let step_x = width / f64::from(nx);
++    let step_z = depth / f64::from(nz);
++    let rays = f64::from(settings.samples);
++    let directions = (0..settings.samples)
++        .map(|k| {
++            let radius = ((f64::from(k) + 0.5) / rays).sqrt();
++            let (s, c) = (2.399_963_229_728_653 * f64::from(k)).sin_cos();
++            DVec3::new(s * radius, (1. - radius * radius).sqrt(), c * radius)
++        })
++        .collect::<Vec<_>>();
++    thread::scope(|scope| {
++        for (start, out) in (0..nx * nz).step_by(stride).zip(image.chunks_mut(stride)) {
++            let dirs = &directions;
++            scope.spawn(move || {
++                let mut scratch = TraceScratch::new();
++                for (index, slot) in (start..).zip(out) {
++                    let p = origin
++                        + DVec3::new(
++                            (f64::from(index % nx) + 0.5) * step_x,
++                            0.,
++                            (f64::from(index / nx) + 0.5) * step_z,
++                        );
++                    let angle = f64::from(index.wrapping_mul(0x9e37_79b9)) * TAU / 4_294_967_296.;
++                    let (sn, cs) = angle.sin_cos();
++                    let mut obscured = 0.;
++                    for d in dirs {
++                        let direction = DVec3::new(d.x * cs - d.z * sn, d.y, d.z * cs + d.x * sn);
++                        let ray = Ray::new(p, direction, 1.0e-6 * settings.reach, settings.reach);
++                        if let Some(hit) = scene.closest_surface(ray, &mut scratch) {
++                            let t = hit.t / settings.reach;
++                            obscured += (1. - t) * (1. - t) / (1. + t * 1.52);
++                        }
++                    }
++                    *slot = pack_visibility(1. - obscured / rays);
++                }
++            });
++        }
++    });
++    Ok(image)
++}
+diff --git a/crates/thrum-lightbake/src/daylight/gloss.rs b/crates/thrum-lightbake/src/daylight/gloss.rs
+new file mode 100644
+index 00000000..ee89af51
+--- /dev/null
++++ b/crates/thrum-lightbake/src/daylight/gloss.rs
+@@ -0,0 +1,264 @@
++//! A regular array of local, prefiltered reflection probes. The sky is
++//! separated from diffuse surfaces so it keeps the engine's live radiance.
++//! The sun is evaluated only at a hit; empty air never bakes in its disc.
++
++use super::{BakeError, Daylight, Sampler, SnapshotGeometry, TraceScratch, grid_sampler};
++use crate::transport::PathSampler;
++use glam::{DVec3, Vec2, Vec3, Vec4};
++use serde::{Deserialize, Serialize};
++use std::thread;
++
++/// Cells span the daylight box in X and Z and the first `height` units of Y.
++/// Probes sit at cell centres. This permits finer lighting near a walkable
++/// ground plane without a dense array of captures all the way to the roof.
++#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
++pub struct ReflectionGrid {
++    /// Probe counts in X,Y,Z order.
++    pub cells: [u32; 3],
++    /// Vertical span starting at the bottom of the daylight volume.
++    pub height: f64,
++    /// Full-resolution octahedral tile edge in pixels, 32, 64, 96 or 128.
++    pub side: u32,
++}
++
++// Fold around +Z. Endpoints share the same direction, so a filter tap on
++// the edge is continuous and never needs to visit a neighbouring probe.
++fn unfold(p: Vec2) -> Vec3 {
++    let z = 1. - p.abs().element_sum();
++    let xy = p - p.signum() * (-z).max(0.);
++    xy.extend(z).normalize()
++}
++
++fn direction(side: usize, index: usize) -> Vec3 {
++    let c = Vec2::new((index % side) as f32, (index / side) as f32);
++    unfold(c * (2. / (side - 1) as f32) - Vec2::ONE)
++}
++
++fn fold(dir: Vec3) -> Vec2 {
++    let n = dir / dir.abs().element_sum();
++    let p = n.truncate();
++    if n.z < 0. {
++        (Vec2::ONE - Vec2::new(p.y.abs(), p.x.abs())) * p.signum()
++    } else {
++        p
++    }
++}
++
++// The ray pattern depends on direction and roughness only. Compile it
++// once so every probe samples the same lobe, including the wrap edges.
++struct Tap {
++    base: usize,
++    fraction: Vec2,
++    weight: f32,
++}
++
++impl Tap {
++    #[expect(
++        clippy::cast_possible_truncation,
++        clippy::cast_sign_loss,
++        reason = "texel coordinates are floored and clamped to 0..side-2 in a tile at most 128 wide"
++    )]
++    fn new(dir: Vec3, weight: f32, side: usize) -> Self {
++        let pixel = ((fold(dir) * 0.5 + Vec2::splat(0.5)) * (side - 1) as f32)
++            .clamp(Vec2::ZERO, Vec2::splat((side - 1) as f32));
++        let base = pixel.floor().min(Vec2::splat((side - 2) as f32));
++        Self {
++            base: base.y as usize * side + base.x as usize,
++            fraction: pixel - base,
++            weight,
++        }
++    }
++
++    fn fetch(&self, source: &[Vec4], side: usize) -> Vec4 {
++        let [u, v] = self.fraction.to_array();
++        let k = self.base;
++        let a = source[k].lerp(source[k + 1], u);
++        let b = source[k + side].lerp(source[k + side + 1], u);
++        a.lerp(b, v) * self.weight
++    }
++}
++
++fn lobe(normal: Vec3, side: usize, rough: f32, samples: u32) -> Vec<Tap> {
++    let mut result = Vec::with_capacity(samples as usize);
++    let tangent = normal.any_orthonormal_vector();
++    let bitangent = normal.cross(tangent);
++    let a2 = rough.powi(4);
++    let mut sum = 0.;
++    for i in 0..samples {
++        // GGX importance sampling at V=N. Sample H in the normal
++        // distribution, reflect V about H and weight by N dot L.
++        let u = (i as f32 + 0.5) / samples as f32;
++        let cos_h_squared = (1. - u) / (1. + (a2 - 1.) * u);
++        let cosine = 2. * cos_h_squared - 1.;
++        if cosine <= 0. {
++            break;
++        }
++        let (s, c) = (2.399_963_1 * i as f32).sin_cos();
++        let dir =
++            normal * cosine + (tangent * c + bitangent * s) * (1. - cosine * cosine).max(0.).sqrt();
++        result.push(Tap::new(dir, cosine, side));
++        sum += cosine;
++    }
++    for t in &mut result {
++        t.weight /= sum;
++    }
++    result
++}
++
++fn radiance(
++    direction: Vec3,
++    point: DVec3,
++    grid: &Sampler<'_>,
++    seed: u64,
++    scratch: &mut TraceScratch,
++) -> Vec4 {
++    // All paths for one texel share the first hit. Only the subsequent
++    // diffuse bounces need integration. A miss always sees the live sky.
++    let mut path = PathSampler::new(seed);
++    let mut energy = DVec3::ZERO;
++    let count = if grid.sky.bounces == 1 { 1 } else { 8 };
++    for i in 0..count {
++        path.start_path(i);
++        let Some(lit) = grid.radiance(point, direction.as_dvec3(), &mut path, scratch) else {
++            return Vec4::W;
++        };
++        energy += lit;
++    }
++    (energy / f64::from(count)).as_vec3().extend(0.)
++}
++
++#[expect(
++    clippy::cast_possible_truncation,
++    clippy::cast_sign_loss,
++    reason = "each channel is saturated and rounded to the RGBA8 output range"
++)]
++fn encode(light: Vec4) -> [u8; 4] {
++    // Eight times the incident sky is enough headroom for sunlit white
++    // plaster. Encode the average of linear samples, never the inverse.
++    let [r, g, b, a] = light.to_array();
++    let rgb = |v: f32| ((v.clamp(0., 8.) * 0.125).sqrt() * 255.).round() as u8;
++    [
++        rgb(r),
++        rgb(g),
++        rgb(b),
++        (a.clamp(0., 1.) * 255.).round() as u8,
++    ]
++}
++
++/// Capture, convolve and pack four levels of GGX reflected light. The
++/// output is consecutive RGBA8 levels at perceptual roughness 0, .24, .48
++/// and .72. Within each level, Z array layers contain a 2D grid of square
++/// tiles in X,Y order. RGB encodes the square root of surface radiance
++/// divided by eight. Alpha is the fraction of unblocked sky.
++///
++/// # Errors
++/// Returns an error before allocating if the daylight parameters or the
++/// probe grid are invalid, or the packed result would exceed 128 MiB.
++pub fn bake_reflections(
++    scene: &SnapshotGeometry,
++    sky: Daylight,
++    grid: ReflectionGrid,
++    workers: usize,
++) -> Result<Vec<u8>, BakeError> {
++    let (sampler, _) = grid_sampler(scene, sky, workers)?;
++    if !matches!(grid.side, 32 | 64 | 96 | 128)
++        || grid.cells.iter().any(|&v| !(1..=256).contains(&v))
++        || !(1.0e-5..=sky.high[1] - sky.low[1]).contains(&grid.height)
++    {
++        return Err(BakeError::InvalidInput("invalid reflection grid"));
++    }
++    let side = grid.side as usize;
++    let [nx, ny, nz] = grid.cells.map(|n| n as usize);
++    let count = nx * ny * nz;
++    let pixels = (0..4).map(|lod| (side >> lod).pow(2)).sum::<usize>();
++    let bytes_per_tile = pixels * 4;
++    if count > 128 * 1024 * 1024 / bytes_per_tile {
++        return Err(BakeError::InvalidInput("reflection grid exceeds 128 MiB"));
++    }
++    let forward: Vec<_> = (0..side * side).map(|i| direction(side, i)).collect();
++    let mut lobes = Vec::with_capacity(pixels - side * side);
++    for level in 1..=3 {
++        let n = side >> level;
++        for i in 0..n * n {
++            lobes.push(lobe(
++                direction(n, i),
++                side,
++                0.24 * level as f32,
++                64 << level,
++            ));
++        }
++    }
++
++    let mut extent = DVec3::from_array(sky.high) - sampler.start;
++    extent.y = grid.height;
++    let step = extent / DVec3::from_array(grid.cells.map(f64::from));
++    let mut tiles = vec![0_u8; count * bytes_per_tile];
++    let span = count.div_ceil(workers.min(64));
++    thread::scope(|scope| {
++        for (page, out) in tiles.chunks_mut(span * bytes_per_tile).enumerate() {
++            let sampler = &sampler;
++            let directions = &forward;
++            let filters = &lobes;
++            scope.spawn(move || {
++                let mut scratch = TraceScratch::new();
++                let mut light = vec![Vec4::ZERO; side * side];
++                for (j, tile) in out.chunks_exact_mut(bytes_per_tile).enumerate() {
++                    let k = page * span + j;
++                    let coord = DVec3::new(
++                        (k % nx) as f64,
++                        ((k / nx) % ny) as f64,
++                        (k / (nx * ny)) as f64,
++                    );
++                    let at = sampler.start + (coord + DVec3::splat(0.5)) * step;
++                    for (pixel, (&dir, slot)) in directions.iter().zip(&mut light).enumerate() {
++                        let seed = (k * side * side + pixel) as u64;
++                        *slot = radiance(dir, at, sampler, seed, &mut scratch);
++                    }
++                    let soft = filters
++                        .iter()
++                        .map(|taps| taps.iter().map(|t| t.fetch(&light, side)).sum::<Vec4>());
++                    for (dst, sample) in tile
++                        .as_chunks_mut::<4>()
++                        .0
++                        .iter_mut()
++                        .zip(light.iter().copied().chain(soft))
++                    {
++                        *dst = encode(sample);
++                    }
++                }
++            });
++        }
++    });
++    let mut packed = vec![0_u8; tiles.len()];
++    let mut start = 0;
++    for lod in 0..4 {
++        let n = side >> lod;
++        for (i, tile) in tiles.chunks_exact(bytes_per_tile).enumerate() {
++            for row in 0..n {
++                let src = start + row * n * 4;
++                let dst = start * count + (((i / nx * n + row) * nx + i % nx) * n) * 4;
++                packed[dst..dst + 4 * n].copy_from_slice(&tile[src..src + n * 4]);
++            }
++        }
++        start += n * n * 4;
++    }
++    Ok(packed)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn both_hemispheres_agree_at_wrapped_tile_edges() {
++        for n in [4, 17, 96] {
++            for i in 0..n * n {
++                let d = direction(n, i);
++                let r = unfold(fold(d));
++                assert!(d.distance(r) < 2e-6);
++            }
++            for i in 0..n {
++                assert!(direction(n, i).distance(direction(n, n - 1 - i)) < 2e-6);
++            }
++        }
++    }
++}
+diff --git a/crates/thrum-lightbake/src/lib.rs b/crates/thrum-lightbake/src/lib.rs
+index 542d25c2..1ae7af14 100644
+--- a/crates/thrum-lightbake/src/lib.rs
++++ b/crates/thrum-lightbake/src/lib.rs
+@@ -6,6 +6,7 @@
+ 
+ mod atomic;
+ mod coverage;
++mod daylight;
+ mod eligibility;
+ mod error;
+ mod geometry;
+@@ -22,6 +23,10 @@ pub use coverage::{
+     BakeMode, COVERAGE_SCHEMA_VERSION, CoverageRecord, CoveredContribution, DependencyStability,
+     DiffuseTerm, ExcludedContribution, ExclusionReason, LightTerm, PathKind, TransportPath,
+ };
++pub use daylight::{
++    Daylight, FloorVisibility, ReflectionGrid, SkyCell, bake_daylight, bake_reflections,
++    floor_visibility,
++};
+ pub use eligibility::{
+     LightSourceDecl, Mobility, PathDependencyDecl, ReceiverDecl, SceneBakePolicy,
+     SceneLightingDecl, SourceKind, TermSeparation, TransportPathDecl, evaluate_eligibility,
+diff --git a/crates/thrum-lightbake/src/transport.rs b/crates/thrum-lightbake/src/transport.rs
+index 4b51a29c..fee43586 100644
+--- a/crates/thrum-lightbake/src/transport.rs
++++ b/crates/thrum-lightbake/src/transport.rs
+@@ -302,14 +302,14 @@ impl SnapshotLightSources {
+ /// Owen-scrambled Sobol sequence, shuffled independently for each decision, so the first `n` paths
+ /// cover each decision evenly for every `n`. Built from the hash-based scrambling in Burley,
+ /// "Practical Hash-based Owen Scrambling", JCGT 9(4), 2020.
+-struct PathSampler {
++pub(crate) struct PathSampler {
+     seed: u32,
+     index: u32,
+     decision: u32,
+ }
+ 
+ impl PathSampler {
+-    fn new(seed: u64) -> Self {
++    pub(crate) fn new(seed: u64) -> Self {
+         Self {
+             seed: (seed ^ (seed >> 32)) as u32,
+             index: 0,
+@@ -317,13 +317,13 @@ impl PathSampler {
+         }
+     }
+ 
+-    fn start_path(&mut self, index: u32) {
++    pub(crate) fn start_path(&mut self, index: u32) {
+         self.index = index;
+         self.decision = 0;
+     }
+ 
+     /// Next 2D point in `[0, 1)^2` for this path.
+-    fn next_2d(&mut self) -> (f64, f64) {
++    pub(crate) fn next_2d(&mut self) -> (f64, f64) {
+         const SCALE: f64 = 1.0 / 4_294_967_296.0;
+         let key = hash_u32(self.seed ^ hash_u32(self.decision.wrapping_add(0x9E37_79B9)));
+         self.decision += 1;
+@@ -742,7 +742,7 @@ fn sample_uniform_hemisphere(n: DVec3, u1: f64, u2: f64) -> DVec3 {
+     (t * (r * phi.cos()) + b * (r * phi.sin()) + n * z).normalize()
+ }
+ 
+-fn sample_cosine_hemisphere(n: DVec3, u1: f64, u2: f64) -> DVec3 {
++pub(crate) fn sample_cosine_hemisphere(n: DVec3, u1: f64, u2: f64) -> DVec3 {
+     let r = u1.clamp(0.0, 1.0).sqrt();
+     let phi = 2.0 * PI * u2;
+     let z = (1.0 - u1.clamp(0.0, 1.0)).max(0.0).sqrt();
+diff --git a/crates/thrum-lightbake/tests/daylight.rs b/crates/thrum-lightbake/tests/daylight.rs
+new file mode 100644
+index 00000000..7dede4d5
+--- /dev/null
++++ b/crates/thrum-lightbake/tests/daylight.rs
+@@ -0,0 +1,227 @@
++//! Light volumes, contact and independently filtered reflection tiles.
++
++use glam::DMat4;
++use thrum_asset::ContentHash;
++use thrum_lightbake::{
++    BAKE_SCENE_SCHEMA_VERSION, BakeInstanceSpec, BakeMaterial, BakeMeshSource, BakeMeshSpec,
++    BakeSceneSpec, Daylight, FloorVisibility, ReflectionGrid, SceneLightingDecl, SnapshotGeometry,
++    bake_daylight, bake_reflections, floor_visibility,
++};
++
++fn ceiling(y: f32) -> SnapshotGeometry {
++    let id = "ceiling";
++    let mesh = BakeMeshSpec {
++        id: id.into(),
++        source: BakeMeshSource::Inline {
++            positions: vec![
++                [-10., y, -10.],
++                [-10., y, 10.],
++                [10., y, 10.],
++                [10., y, -10.],
++            ],
++            indices: vec![0, 1, 2, 2, 3, 0],
++            normals: vec![[0., 1., 0.]; 4],
++            uvs: vec![[0.; 2]; 4],
++        },
++    };
++    let scene = BakeSceneSpec {
++        schema_version: BAKE_SCENE_SCHEMA_VERSION,
++        scene_id: id.into(),
++        meshes: vec![mesh],
++        instances: vec![BakeInstanceSpec {
++            id: id.into(),
++            mesh_id: id.into(),
++            material_id: id.into(),
++            transform: DMat4::IDENTITY.to_cols_array(),
++            emissive_source_id: None,
++            casts_shadow: true,
++        }],
++        materials: vec![BakeMaterial::diffuse(id, [0.95, 0.015, 0.01])],
++        lamps: vec![],
++        lighting_decl: SceneLightingDecl::new(id, ContentHash::of(id.as_bytes())),
++        lightmap_layout_blob: None,
++        bake_settings: thrum_lightbake::LightmapBakeSettings::default(),
++    };
++    SnapshotGeometry::build(&scene, &std::collections::BTreeMap::new()).expect("ceiling")
++}
++
++const SKY: Daylight = Daylight {
++    low: [-1., 0., -1.],
++    high: [1., 4., 1.],
++    cells: [1, 2, 1],
++    toward_sun: [0., 1., 0.],
++    sun: [2.; 3],
++    fill: [0.5; 3],
++    samples: 1024,
++    bounces: 1,
++};
++const CONTACT: FloorVisibility = FloorVisibility {
++    origin: [-1., 1., -1.],
++    span: [2.; 2],
++    size: [8, 3],
++    reach: 4.,
++    samples: 64,
++};
++const GRID: ReflectionGrid = ReflectionGrid {
++    height: 4.,
++    cells: [1, 2, 1],
++    side: 32,
++};
++
++#[test]
++fn unobstructed_light_is_neutral() {
++    let scene = ceiling(-100.);
++    let sky = bake_daylight(&scene, SKY, 1).unwrap();
++    for cell in sky {
++        assert_eq!(cell.open, 1.);
++        assert!(cell.mean.iter().all(|v| (*v - 1.).abs() < 1e-5));
++        assert!(cell.direction.iter().flatten().all(|v| v.abs() < 1e-3));
++    }
++    let field = bake_reflections(&scene, SKY, GRID, 1).unwrap();
++    assert_eq!(field.len(), 2 * 5440);
++    assert!(
++        field
++            .as_chunks::<4>()
++            .0
++            .iter()
++            .copied()
++            .all(|p| p == [0, 0, 0, 255])
++    );
++}
++
++#[test]
++fn the_underside_of_a_red_lid_returns_sky_light_at_the_second_bounce() {
++    // With no fill or overhead light, upward rays see black on their first
++    // hit. Their continuation sees open sky below the red reflector.
++    let scene = ceiling(2.);
++    let one = Daylight {
++        sun: [0.; 3],
++        fill: [0.; 3],
++        ..SKY
++    };
++    let two = Daylight { bounces: 2, ..one };
++    let first = bake_daylight(&scene, one, 1).unwrap();
++    let result = bake_daylight(&scene, two, 3).unwrap();
++    assert_eq!(result, bake_daylight(&scene, two, 1).unwrap());
++    assert_eq!(first[0].mean[0], first[0].mean[2]);
++    assert!(result[0].mean[0] - first[0].mean[0] > 0.41);
++    assert!(result[0].mean[2] - first[0].mean[2] < 0.01);
++    assert_eq!(first[0].open, result[0].open);
++    let glossy = bake_reflections(&scene, two, GRID, 2).unwrap();
++    assert_eq!(glossy, bake_reflections(&scene, two, GRID, 1).unwrap());
++    assert!(
++        glossy
++            .as_chunks::<4>()
++            .0
++            .iter()
++            .copied()
++            .any(|p| p[0] > 80 && p[2] < 12 && p[3] == 0)
++    );
++}
++
++#[test]
++fn a_box_lid_blocks_the_sun_and_reflects_its_colour() {
++    let geometry = ceiling(2.);
++    let sky = bake_daylight(&geometry, SKY, 4).unwrap();
++    assert_eq!(sky[0].open, 0.);
++    assert_eq!(sky[1].open, 1.);
++    assert!(sky[0].mean[0] > sky[0].mean[2]);
++    assert!(sky[0].direction[1][1] < 0.);
++    let contact = floor_visibility(&geometry, CONTACT, 4).unwrap();
++    assert_eq!(contact, floor_visibility(&geometry, CONTACT, 1).unwrap());
++    // The ceiling fills every ray inside the radius. Each direction
++    // sees the plane at d / cos(theta), with the distance falloff used
++    // by the visibility integral. A 64-sample plane gives 194 / 255.
++    assert_eq!(contact, [194; 24]);
++    let clear = floor_visibility(
++        &geometry,
++        FloorVisibility {
++            reach: 0.71,
++            ..CONTACT
++        },
++        3,
++    )
++    .unwrap();
++    assert_eq!(clear, [255; 24]);
++    let reflections = bake_reflections(&geometry, SKY, GRID, 4).unwrap();
++    assert_eq!(
++        reflections,
++        bake_reflections(&geometry, SKY, GRID, 1).unwrap()
++    );
++    // +Y is the middle of the last row of the folded map. The two
++    // adjacent probes see opposite sides of the very same ceiling.
++    let up = (31 * 32 + 16) * 4;
++    assert!(reflections[up] > reflections[up + 2] + 40);
++    assert_eq!(reflections[up + 3], 0);
++    assert_eq!(reflections[up + 32 * 32 * 4 + 3], 255);
++}
++
++#[test]
++fn reject_invalid_sky_or_grid_before_allocating() {
++    let scene = ceiling(0.);
++    for sky in [
++        Daylight {
++            cells: [512; 3],
++            ..SKY
++        },
++        Daylight {
++            low: [f64::NAN; 3],
++            ..SKY
++        },
++        Daylight {
++            toward_sun: [0.; 3],
++            ..SKY
++        },
++        Daylight {
++            fill: [-1.; 3],
++            ..SKY
++        },
++        Daylight { samples: 7, ..SKY },
++        Daylight { bounces: 0, ..SKY },
++        Daylight { bounces: 7, ..SKY },
++    ] {
++        assert!(bake_daylight(&scene, sky, 1).is_err());
++        assert!(bake_reflections(&scene, sky, GRID, 1).is_err());
++    }
++    for grid in [
++        ReflectionGrid {
++            height: 4.01,
++            ..GRID
++        },
++        ReflectionGrid { side: 30, ..GRID },
++        ReflectionGrid {
++            cells: [256; 3],
++            ..GRID
++        },
++        ReflectionGrid {
++            cells: [0, 1, 1],
++            ..GRID
++        },
++    ] {
++        assert!(bake_reflections(&scene, SKY, grid, 1).is_err());
++    }
++    assert!(bake_daylight(&scene, SKY, 0).is_err());
++    assert!(floor_visibility(&scene, CONTACT, 0).is_err());
++    assert!(
++        floor_visibility(
++            &scene,
++            FloorVisibility {
++                size: [0, 512],
++                ..CONTACT
++            },
++            2
++        )
++        .is_err()
++    );
++    assert!(
++        floor_visibility(
++            &scene,
++            FloorVisibility {
++                origin: [f64::NAN; 3],
++                ..CONTACT
++            },
++            1
++        )
++        .is_err()
++    );
++}
+diff --git a/crates/thrum-lightbake/tests/it.rs b/crates/thrum-lightbake/tests/it.rs
+index 5930c32f..d1bea4f9 100644
+--- a/crates/thrum-lightbake/tests/it.rs
++++ b/crates/thrum-lightbake/tests/it.rs
+@@ -1,6 +1,7 @@
+ //! Integration test suite for `thrum-lightbake`.
+ 
+ mod coverage;
++mod daylight;
+ mod eligibility;
+ mod job;
+ mod lightmap;
+diff --git a/crates/thrum-render/src/contribution.rs b/crates/thrum-render/src/contribution.rs
+index cc7576cb..0f9f2b72 100644
+--- a/crates/thrum-render/src/contribution.rs
++++ b/crates/thrum-render/src/contribution.rs
+@@ -61,6 +61,7 @@ mod casters;
+ mod graph;
+ mod list;
+ mod quality;
++mod sky_field;
+ mod state;
+ mod sun;
+ mod views;
+@@ -73,6 +74,8 @@ pub use graph::{
+ };
+ pub use list::{SceneContributions, ScenePlace};
+ pub use quality::{QualityError, QualityInvalidation, QualityKnob, QualitySettings};
++pub use sky_field::SkyField;
++pub(crate) use sky_field::SkyTexture;
+ pub use state::{EffectState, EffectStep, EffectTime, HistoryBinding};
+ pub use sun::{SunCasterVolume, SunLayer, SunLayerKey, SunLayers};
+ pub(crate) use views::ViewRequestState;
+diff --git a/crates/thrum-render/src/contribution/sky_field.rs b/crates/thrum-render/src/contribution/sky_field.rs
+new file mode 100644
+index 00000000..364387e2
+--- /dev/null
++++ b/crates/thrum-render/src/contribution/sky_field.rs
+@@ -0,0 +1,299 @@
++//! Static, cell-centred irradiance shared by any number of secondary cameras.
++use super::SecondaryViewError;
++
++/// Stationary, first-order irradiance at equally spaced points. This is a
++/// multiplier of diffuse sky, independent of the renderer's direct sun and lamps.
++/// Scene units and axes agree with the camera. X varies fastest. Each Z slice
++/// contains four consecutive XY planes of RGBA8. Mean RGB encodes 0..2, and
++/// X, Y, Z slopes encode (byte - 128) / 100. Mean alpha stores sun visibility
++/// for in-scattering, with 255 for open air. Other alpha bytes are reserved.
++#[derive(Clone, Copy, PartialEq)]
++pub struct SkyField {
++    low: [f32; 3],
++    high: [f32; 3],
++    cells: [u32; 3],
++    pixels: &'static [u8],
++    floor: [u32; 2],
++    height: f32,
++    visibility: &'static [u8],
++    reflections: Radiance,
++}
++
++/// Preconvolved octahedral maps. The Z axis occupies array layers.
++/// No mipmap generation: box filtering the tiles would mix probes.
++#[derive(Clone, Copy, PartialEq)]
++struct Radiance {
++    height: f32,
++    side: u32,
++    cells: [u32; 3],
++    pixels: &'static [u8],
++}
++
++impl Radiance {
++    fn upload(self, device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::TextureView {
++        let [nx, ny, nz] = self.cells;
++        let size = wgpu::Extent3d {
++            width: self.side * nx,
++            height: self.side * ny,
++            depth_or_array_layers: nz,
++        };
++        let levels = if self.side > 1 { 4 } else { 1 };
++        let atlas = device.create_texture(&wgpu::TextureDescriptor {
++            label: Some("local specular probes"),
++            size,
++            mip_level_count: levels,
++            sample_count: 1,
++            dimension: wgpu::TextureDimension::D2,
++            format: wgpu::TextureFormat::Rgba8Unorm,
++            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
++            view_formats: &[],
++        });
++        let mut offset = 0;
++        for mip_level in 0..levels {
++            let width = size.width >> mip_level;
++            let height = size.height >> mip_level;
++            queue.write_texture(
++                wgpu::TexelCopyTextureInfo {
++                    mip_level,
++                    ..atlas.as_image_copy()
++                },
++                self.pixels,
++                wgpu::TexelCopyBufferLayout {
++                    offset,
++                    bytes_per_row: Some(4 * width),
++                    rows_per_image: Some(height),
++                },
++                wgpu::Extent3d {
++                    width,
++                    height,
++                    ..size
++                },
++            );
++            offset += u64::from(4 * width) * u64::from(height) * u64::from(nz);
++        }
++        atlas.create_view(&wgpu::TextureViewDescriptor {
++            dimension: Some(wgpu::TextureViewDimension::D2Array),
++            ..Default::default()
++        })
++    }
++}
++
++impl std::fmt::Debug for SkyField {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("SkyField")
++            .field("low", &self.low)
++            .field("high", &self.high)
++            .field("cells", &self.cells)
++            .field("bytes", &self.pixels.len())
++            .field("floor", &self.floor)
++            .field("height", &self.height)
++            .field("reflection_cells", &self.reflections.cells)
++            .finish_non_exhaustive()
++    }
++}
++
++impl SkyField {
++    /// Declare the outer faces of the volume. Cell centres sit half a voxel in.
++    ///
++    /// # Errors
++    /// Refuses non-finite or empty bounds, invalid sizes and incomplete data.
++    pub fn new(
++        low: [f32; 3],
++        high: [f32; 3],
++        cells: [u32; 3],
++        pixels: &'static [u8],
++    ) -> Result<Self, SecondaryViewError> {
++        if low
++            .into_iter()
++            .zip(high)
++            .any(|(a, b)| !a.is_finite() || !(1.0e-5..=1.0e7).contains(&(b - a)))
++            || cells.into_iter().any(|c| !(1..=512).contains(&c))
++            || pixels.len() > 64 * 1024 * 1024
++            || pixels.len() != cells.into_iter().map(|n| n as usize).product::<usize>() * 16
++        {
++            return Err(SecondaryViewError::InvalidSkyField);
++        }
++        Ok(Self {
++            low,
++            high,
++            cells,
++            pixels,
++            floor: [1, 1],
++            height: 0.,
++            visibility: &[255],
++            reflections: Radiance {
++                side: 1,
++                cells: [1; 3],
++                height: 0.,
++                pixels: &[0, 0, 0, 255],
++            },
++        })
++    }
++
++    /// Supply finer, cosine-weighted sky visibility on the lower XZ face.
++    /// Cells span the whole field. One byte per cell, X first, 255 for open.
++    ///
++    /// # Errors
++    /// Requires complete rows up to 4096 by 4096 and a positive finite fade height.
++    pub fn with_floor_shade(
++        mut self,
++        height: f32,
++        extent: [u32; 2],
++        visibility: &'static [u8],
++    ) -> Result<Self, SecondaryViewError> {
++        if !(1.0e-5..=1.0e7).contains(&height)
++            || extent.into_iter().any(|c| !(1..=4096).contains(&c))
++            || visibility.len() != extent.into_iter().map(|n| n as usize).product::<usize>()
++        {
++            return Err(SecondaryViewError::InvalidSkyField);
++        }
++        self.floor = extent;
++        self.height = height;
++        self.visibility = visibility;
++        Ok(self)
++    }
++    /// Add a regular reflection grid from `thrum_lightbake::bake_reflections`.
++    /// X and Z match the sky box. The Y axis spans its lower `height` units.
++    /// The four GGX levels are consecutive RGBA8 images with Z array layers
++    /// and square tiles laid out in X,Y order. RGB holds sqrt(radiance/8).
++    /// Alpha mixes in the current sky. Glass and opaque materials share it.
++    ///
++    /// # Errors
++    /// Rejects dimensions outside the volume, incomplete mip levels, or
++    /// reflection data exceeding 128 MiB.
++    pub fn with_reflections(
++        mut self,
++        height: f32,
++        cells: [u32; 3],
++        side: u32,
++        pixels: &'static [u8],
++    ) -> Result<Self, SecondaryViewError> {
++        if !(1.0e-5..=self.high[1] - self.low[1]).contains(&height)
++            || cells.iter().any(|&v| !(1..=256).contains(&v))
++            || !matches!(side, 32 | 64 | 96 | 128)
++            || pixels.len() > 128 * 1024 * 1024
++            || u64::from(cells.into_iter().product::<u32>()) * u64::from(side * side / 64 * 85 * 4)
++                != pixels.len() as u64
++        {
++            return Err(SecondaryViewError::InvalidSkyField);
++        }
++        self.reflections = Radiance {
++            height,
++            side,
++            cells,
++            pixels,
++        };
++        Ok(self)
++    }
++
++    /// The shared reflection lookup for opaque and translucent materials.
++    #[must_use]
++    pub fn reflection_wgsl() -> &'static str {
++        crate::shaders::wgsl!("synthetic/secondary/reflection_grid.wgsl")
++    }
++
++    pub(crate) fn fits(self, limits: &wgpu::Limits) -> bool {
++        let [x, y, z] = self.cells;
++        x.max(4 * y).max(z) <= limits.max_texture_dimension_3d
++            && limits.max_bindings_per_bind_group > 12
++            && self.reflections.cells[2] <= limits.max_texture_array_layers
++            && self.reflections.cells[..2]
++                .iter()
++                .all(|n| n * self.reflections.side <= limits.max_texture_dimension_2d)
++            && self
++                .floor
++                .into_iter()
++                .all(|n| n <= limits.max_texture_dimension_2d)
++    }
++    pub(crate) fn upload(self, device: &wgpu::Device, queue: &wgpu::Queue) -> SkyTexture {
++        let [x, y, z] = self.cells;
++        let size = wgpu::Extent3d {
++            width: x,
++            height: 4 * y,
++            depth_or_array_layers: z,
++        };
++        let label = Some("secondary daylight");
++        let texture = device.create_texture(&wgpu::TextureDescriptor {
++            label,
++            size,
++            mip_level_count: 1,
++            sample_count: 1,
++            dimension: wgpu::TextureDimension::D3,
++            format: wgpu::TextureFormat::Rgba8Unorm,
++            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
++            view_formats: &[],
++        });
++        queue.write_texture(
++            texture.as_image_copy(),
++            self.pixels,
++            wgpu::TexelCopyBufferLayout {
++                offset: 0,
++                bytes_per_row: Some(4 * x),
++                rows_per_image: Some(4 * y),
++            },
++            size,
++        );
++        let transform = device.create_buffer(&wgpu::BufferDescriptor {
++            label,
++            size: 64,
++            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::UNIFORM,
++            mapped_at_creation: false,
++        });
++        let mut data = [[0_f32; 4]; 4];
++        for i in 0..3 {
++            data[0][i] = self.low[i];
++            data[1][i] = (self.high[i] - self.low[i]).recip();
++            data[2][i] = 0.5 / self.cells[i] as f32;
++        }
++        data[0][3] = self.height;
++        data[1][3] = self.reflections.height;
++        let [nx, ny, nz] = self.reflections.cells;
++        data[3] = [
++            nx as f32,
++            ny as f32,
++            nz as f32,
++            self.reflections.side as f32,
++        ];
++        queue.write_buffer(&transform, 0, bytemuck::bytes_of(&data));
++        let [width, height] = self.floor;
++        let size = wgpu::Extent3d {
++            width,
++            height,
++            depth_or_array_layers: 1,
++        };
++        let floor = device.create_texture(&wgpu::TextureDescriptor {
++            label: Some("secondary floor visibility"),
++            size,
++            mip_level_count: 1,
++            sample_count: 1,
++            dimension: wgpu::TextureDimension::D2,
++            format: wgpu::TextureFormat::R8Unorm,
++            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
++            view_formats: &[],
++        });
++        queue.write_texture(
++            floor.as_image_copy(),
++            self.visibility,
++            wgpu::TexelCopyBufferLayout {
++                offset: 0,
++                bytes_per_row: Some(width),
++                rows_per_image: Some(height),
++            },
++            size,
++        );
++        SkyTexture {
++            reflections: self.reflections.upload(device, queue),
++            view: texture.create_view(&wgpu::TextureViewDescriptor::default()),
++            transform,
++            floor: floor.create_view(&wgpu::TextureViewDescriptor::default()),
++        }
++    }
++}
++
++#[derive(Clone)]
++pub(crate) struct SkyTexture {
++    pub(crate) view: wgpu::TextureView,
++    pub(crate) transform: wgpu::Buffer,
++    pub(crate) floor: wgpu::TextureView,
++    pub(crate) reflections: wgpu::TextureView,
++}
 diff --git a/crates/thrum-render/src/contribution/views.rs b/crates/thrum-render/src/contribution/views.rs
-index b9320ad1..e55b0e8e 100644
+index b9320ad1..c6577213 100644
 --- a/crates/thrum-render/src/contribution/views.rs
 +++ b/crates/thrum-render/src/contribution/views.rs
 @@ -15,6 +15,9 @@ pub use record::SecondaryViewRecord;
@@ -14155,7 +16377,15 @@ index b9320ad1..e55b0e8e 100644
      /// This frame's camera, viewport, effective clip and least size.
      pub record: SecondaryViewRecord,
      /// Requested finite Sun cascade count, from zero to two.
-@@ -76,7 +79,8 @@ impl SecondaryView {
+@@ -56,6 +59,7 @@ pub struct SecondarySceneSurface<'a> {
+ /// are allocated at preparation; asking changes no pipeline or resource.
+ #[derive(Clone)]
+ pub struct SecondaryView {
++    pub(crate) sky: Option<super::SkyTexture>,
+     pub(crate) colour: wgpu::Texture,
+     pub(crate) depth: wgpu::Texture,
+     pub(crate) colour_view: wgpu::TextureView,
+@@ -76,7 +80,8 @@ impl SecondaryView {
      /// lasts for that recording alone, including a discarded recording or capture.
      /// Each upload starts idle. A second ask in that upload replaces the first.
      /// Copy the main camera's horizontal coordinates from [`super::ContributionFrame::camera`]
@@ -14165,7 +16395,7 @@ index b9320ad1..e55b0e8e 100644
      /// # Errors
      /// Refuses a viewport larger than the prepared slot. A camera off the main
      /// camera's vertical is refused by name and leaves the slot idle for this frame.
-@@ -85,11 +89,7 @@ impl SecondaryView {
+@@ -85,11 +90,7 @@ impl SecondaryView {
              .request
              .lock()
              .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -14178,24 +16408,106 @@ index b9320ad1..e55b0e8e 100644
              state.asked = None;
              return Err(SecondaryViewError::CameraOffVertical);
          }
-@@ -290,6 +290,8 @@ pub struct SecondaryViewRequest {
+@@ -126,6 +127,19 @@ impl SecondaryView {
+         &self.record
+     }
+ 
++    /// Volume and transform buffer for a matching atmospheric compositor.
++    #[must_use]
++    pub fn sky_field(&self) -> Option<(&wgpu::TextureView, &wgpu::Buffer)> {
++        self.sky.as_ref().map(|s| (&s.view, &s.transform))
++    }
++
++    /// The prefiltered local reflection tiles for a matching glass pass.
++    /// A one-texel sky tile is bound when only diffuse daylight is supplied.
++    #[must_use]
++    pub fn reflection_grid(&self) -> Option<&wgpu::TextureView> {
++        self.sky.as_ref().map(|field| &field.reflections)
++    }
++
+     /// WGSL declaration of the record. The consumer chooses its group and binding.
+     #[must_use]
+     pub fn record_wgsl() -> &'static str {
+@@ -223,6 +237,7 @@ impl ViewClipPlane {
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ pub struct SecondaryViewSlot {
+     scale: f32,
++    pub(crate) sky: Option<super::SkyField>,
+ }
+ 
+ impl SecondaryViewSlot {
+@@ -235,7 +250,14 @@ impl SecondaryViewSlot {
+         if !scale.is_finite() || !(0.25..=1.0).contains(&scale) {
+             return Err(SecondaryViewError::InvalidExtent);
+         }
+-        Ok(Self { scale })
++        Ok(Self { scale, sky: None })
++    }
++
++    /// Share a baked sky volume across cameras using the same slice.
++    #[must_use]
++    pub fn with_sky_field(mut self, field: super::SkyField) -> Self {
++        self.sky = Some(field);
++        self
+     }
+ 
+     /// Largest viewport at the current render extent, rounded up to full pixels.
+@@ -266,6 +288,12 @@ impl SecondaryViewSlot {
+         {
+             return Err(SecondaryViewError::RecordLimit);
+         }
++        if slots
++            .iter()
++            .any(|slot| slot.sky.is_some_and(|s| !s.fits(limits)))
++        {
++            return Err(SecondaryViewError::InvalidSkyField);
++        }
+         if render_extent.contains(&0)
+             || slots.iter().any(|slot| {
+                 slot.extent(render_extent)
+@@ -290,6 +318,10 @@ pub struct SecondaryViewRequest {
      pub(crate) least_pixels: f32,
      pub(crate) cascades: u32,
      pub(crate) shadow_reach: f32,
 +    local_world: bool,
 +    pub(crate) channel: Option<u8>,
++    pub(crate) sky_mix: f32,
++    pub(crate) integrate_sun: bool,
  }
  
  impl SecondaryViewRequest {
-@@ -322,9 +324,43 @@ impl SecondaryViewRequest {
+@@ -322,9 +354,66 @@ impl SecondaryViewRequest {
              least_pixels: 0.0,
              cascades: 1,
              shadow_reach: 128.0,
 +            local_world: false,
 +            channel: None,
++            sky_mix: 0.,
++            integrate_sun: false,
          })
      }
  
++    /// Integrate the projected extent of each blocker in the local Sun maps.
++    /// This keeps distant penumbrae smooth over foreground shadows. The
++    /// regular sparse search is the default.
++    #[must_use]
++    pub const fn with_integrated_sun(mut self, enabled: bool) -> Self {
++        self.integrate_sun = enabled;
++        self
++    }
++
++    /// Apply a fraction of this slot's indirect field. A slot without a
++    /// field always sees the regular sky.
++    /// # Errors
++    /// Requires a finite fraction between zero and one.
++    pub fn with_sky_weight(mut self, weight: f32) -> Result<Self, SecondaryViewError> {
++        if !(0.0..=1.0).contains(&weight) {
++            return Err(SecondaryViewError::InvalidSkyField);
++        }
++        self.sky_mix = weight;
++        Ok(self)
++    }
++
 +    /// Tag this request with a logical camera number for contributions that
 +    /// distinguish viewers. Untagged views see the ordinary scene.
 +    #[must_use]
@@ -14231,7 +16543,24 @@ index b9320ad1..e55b0e8e 100644
      /// Set the smallest projected instance worth drawing, in view pixels.
      /// # Errors
      /// Refuses a negative or nonfinite size.
-@@ -402,3 +438,29 @@ impl std::fmt::Display for SecondaryViewError {
+@@ -359,6 +448,8 @@ impl SecondaryViewRequest {
+ /// Why a secondary-view declaration or request was refused.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub enum SecondaryViewError {
++    /// Invalid sky volume or diffuse weight.
++    InvalidSkyField,
+     /// The profile permits at most four slots for the whole scene.
+     SlotLimit,
+     /// The device cannot bind the reconstruction record alongside view inputs.
+@@ -386,6 +477,7 @@ pub enum SecondaryViewError {
+ impl std::fmt::Display for SecondaryViewError {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+         f.write_str(match self {
++            Self::InvalidSkyField => "invalid secondary sky field or weight",
+             Self::SlotLimit => "secondary view slot limit (four) exceeded",
+             Self::RecordLimit => "secondary view record exceeds device binding limits",
+             Self::LightingLimit => "secondary view local-light table exceeds its profile",
+@@ -402,3 +494,29 @@ impl std::fmt::Display for SecondaryViewError {
  }
  
  impl std::error::Error for SecondaryViewError {}
@@ -14261,6 +16590,26 @@ index b9320ad1..e55b0e8e 100644
 +        assert!(!local.accepts_anchor([f32::NAN, 0., 0.]));
 +    }
 +}
+diff --git a/crates/thrum-render/src/contribution/views/record.rs b/crates/thrum-render/src/contribution/views/record.rs
+index 251cbcac..13c36012 100644
+--- a/crates/thrum-render/src/contribution/views/record.rs
++++ b/crates/thrum-render/src/contribution/views/record.rs
+@@ -13,13 +13,13 @@ pub struct SecondaryViewRecord {
+     pub unjittered_view_proj: [[f32; 4]; 4],
+     /// Inverse of the unjittered transform.
+     pub inverse_unjittered_view_proj: [[f32; 4]; 4],
+-    /// Camera xyz in world metres; w is reserved.
++    /// Camera xyz in world metres. W selects integrated Sun filtering.
+     pub camera: [f32; 4],
+     /// Viewport width/height, then physical attachment width/height, in pixels.
+     pub extent: [f32; 4],
+     /// Effective unit-normal plane after the 5 cm clamp; nonnegative side is kept.
+     pub clip_plane: [f32; 4],
+-    /// Clip enabled, air from plane, least instance size in pixels, reserved.
++    /// Clip enabled, air from plane, least instance size in pixels, sky field weight.
+     pub options: [f32; 4],
+ }
+ 
 diff --git a/crates/thrum-render/src/light.rs b/crates/thrum-render/src/light.rs
 index ec7a7f71..bc07df78 100644
 --- a/crates/thrum-render/src/light.rs
@@ -14276,6 +16625,81 @@ index ec7a7f71..bc07df78 100644
      pub(crate) fn with_local_lights(mut self, active: bool) -> Self {
          self.direction_to_light[3] = f32::from(active);
          self
+diff --git a/crates/thrum-render/src/shaders.rs b/crates/thrum-render/src/shaders.rs
+index abe5e04c..482323bf 100644
+--- a/crates/thrum-render/src/shaders.rs
++++ b/crates/thrum-render/src/shaders.rs
+@@ -180,6 +180,10 @@ macro_rules! wgsl {
+     };
+     // One opaque surface body with a Sun path and an optional occlusion loss.
+     (@opaque_forward $path:ident, $sun:expr, $store:ident) => {
++        $crate::shaders::wgsl!(@opaque_forward $path, $sun, $store,
++            "fn view_horizon_visibility(r:ShadowReceiver)->f32 {return horizon_visibility(r);}\n")
++    };
++    (@opaque_forward $path:ident, $sun:expr, $store:ident, $volume:expr) => {
+         concat!(
+             $crate::shaders::wgsl!(@lighting_constants),
+             include_str!(concat!(env!("OUT_DIR"), "/cluster.wgsl")),
+@@ -207,6 +211,7 @@ macro_rules! wgsl {
+             $crate::shaders::wgsl!(@opaque_output $store),
+             "}\n",
+             $crate::shaders::wgsl!(@bytes "synthetic/forward/opaque_output.wgsl"),
++            $volume,
+             "\n// thrum-wgsl-end\n",
+         )
+     };
+@@ -239,8 +244,11 @@ macro_rules! wgsl {
+         )
+     };
+     (@environment_terms $decode:literal, $backface:literal) => {
++        $crate::shaders::wgsl!(@environment_terms $decode, $backface, "synthetic/forward/environment_terms.wgsl")
++    };
++    (@environment_terms $decode:literal, $backface:literal, $incident:literal) => {
+         concat!(
+-            $crate::shaders::wgsl!(@bytes "synthetic/forward/environment_terms.wgsl"),
++            $crate::shaders::wgsl!(@bytes $incident),
+             $backface,
+             $crate::shaders::wgsl!(@bytes "synthetic/forward/environment_reflection.wgsl"),
+             $decode,
+@@ -251,12 +259,20 @@ macro_rules! wgsl {
+         $crate::shaders::wgsl!(@environment_surface "    let environment=decode_sky_light(encoded,aerial_frame.sun_lux.w*aerial_frame.colour_brightness.rgb*seen_brightness(aerial_frame,encoded.rgb/SKY_LUT_GAIN));\n")
+     };
+     (@environment_surface $decode:literal) => {
++        $crate::shaders::wgsl!(@environment_surface $decode,
++            "synthetic/forward/environment_terms.wgsl", $crate::shaders::wgsl!(@unoccluded_environment))
++    };
++    (@field_surface $decode:literal) => {
++        $crate::shaders::wgsl!(@environment_surface $decode,
++            "synthetic/secondary/field_terms.wgsl", "diffuse+ao*local_specular(world_position,ray,r,environment,incoming.specular)*ess")
++    };
++    (@environment_surface $decode:literal, $incident:literal, $indirect:expr) => {
+         concat!(
+             "\n// thrum-wgsl-source: synthetic_environment.wgsl\n",
+             $crate::shaders::wgsl!(@bytes "synthetic_environment.wgsl"),
+-            $crate::shaders::wgsl!(@environment_terms $decode, "    if nov<=0.0 || far_field.x>1e30 { return vec3(0.0); }\n"),
++            $crate::shaders::wgsl!(@environment_terms $decode, "    if nov<=0.0 || far_field.x>1e30 { return vec3(0.0); }\n", $incident),
+             "    return ",
+-            $crate::shaders::wgsl!(@unoccluded_environment),
++            $indirect,
+             ";\n}\n",
+             "\n// thrum-wgsl-end\n",
+         )
+@@ -664,6 +680,7 @@ macro_rules! shader_catalog {
+             $($name,)*
+             Scene(SceneVariant),
+             SecondaryScene(SceneVariant),
++            SecondarySky(SceneVariant),
+             ViewVolume(bool, CloudVariant, Option<crate::atmosphere::gpu::view_volume::DepthGrid>, u32),
+             AtmosphereOverlayDiffuse(bool, CloudVariant),
+             AtmosphereChartOverlay(bool, CloudVariant),
+@@ -697,6 +714,7 @@ macro_rules! shader_catalog {
+                     #[cfg(not(thrum_flat))]
+                     Self::AtmosphereOverlayDiffuse(haze, cloud) => crate::atmosphere::overlay::diffuse_source(haze, cloud).into(),
+                     #[cfg(not(thrum_flat))]
++                    Self::SecondarySky(variant) => crate::synthetic::secondary::sky_source(variant).into(),
+                     Self::SecondaryScene(variant) => crate::synthetic::secondary::composed_source(variant).into(),
+                 }
+             }
 diff --git a/crates/thrum-render/src/synthetic.rs b/crates/thrum-render/src/synthetic.rs
 index 8c7acd8b..04895126 100644
 --- a/crates/thrum-render/src/synthetic.rs
@@ -14291,7 +16715,7 @@ index 8c7acd8b..04895126 100644
          for (len, capacity, error) in [
              (
 diff --git a/crates/thrum-render/src/synthetic.wgsl b/crates/thrum-render/src/synthetic.wgsl
-index b71d732f..c6d4e173 100644
+index b71d732f..cc08cff4 100644
 --- a/crates/thrum-render/src/synthetic.wgsl
 +++ b/crates/thrum-render/src/synthetic.wgsl
 @@ -56,8 +56,8 @@ struct VertexOutput {
@@ -14305,6 +16729,23 @@ index b71d732f..c6d4e173 100644
      @location(8) @interpolate(flat) plant_cover: vec2<f32>,
  }
  // Direct draws read the physical slot; compacted draws fetch it from the
+@@ -657,14 +657,14 @@ fn mapped_sun_visibility(eye: vec3<f32>, receiver: ShadowReceiver) -> f32 {
+     var away = distance(receiver.position, eye);
+     if shares { away = quad_first(round(quad_sum(vec4(away)).xyz * 256.0)).x / 1024.0; }
+     let choice = sun_cascade_choice(shadows.profile, shadows.cascade_metrics[0].x, away);
+-    if choice.fade >= 1.0 { return horizon_visibility(receiver); }
++    if choice.fade >= 1.0 { return view_horizon_visibility(receiver); }
+     var visibility = cascade_visibility(choice.layer, receiver);
+     if choice.blend > 0.0 {
+         sun_shares = shares;
+         visibility = mix(visibility, cascade_visibility(choice.layer + 1u, receiver), choice.blend);
+     }
+     if choice.fade > 0.0 {
+-        let horizon = horizon_visibility(receiver);
++        let horizon = view_horizon_visibility(receiver);
+         visibility = select(visibility, min(visibility, horizon), light.direction_to_light.y < LOW_SUN_SINE);
+         return mix(visibility, horizon, choice.fade);
+     }
 diff --git a/crates/thrum-render/src/synthetic/cluster.rs b/crates/thrum-render/src/synthetic/cluster.rs
 index a91b8eef..d35f018f 100644
 --- a/crates/thrum-render/src/synthetic/cluster.rs
@@ -14390,12 +16831,199 @@ index a91b8eef..d35f018f 100644
      #[test]
      fn overlapping_sources_are_bounded_and_diagnosed() {
          let mut lights = vec![
+diff --git a/crates/thrum-render/src/synthetic/scene_source.rs b/crates/thrum-render/src/synthetic/scene_source.rs
+index d9d4a097..cc30416b 100644
+--- a/crates/thrum-render/src/synthetic/scene_source.rs
++++ b/crates/thrum-render/src/synthetic/scene_source.rs
+@@ -436,12 +436,21 @@ pub(super) fn surface_source(ambient: bool, sun_path: Option<SunShadows>) -> &'s
+ }
+ 
+ fn compose_aerial(atmosphere: bool, aerial: &str, surface: &str, lighting: Lighting) -> String {
++    compose_view(
++        atmosphere,
++        aerial,
++        surface,
++        overlay::forward_environment(lighting, false),
++    )
++}
++
++fn compose_view(atmosphere: bool, aerial: &str, surface: &str, indirect: &str) -> String {
+     let environment = if atmosphere {
+         format!(
+             "{}\n{}\n{}",
+             wgsl!("atmosphere/geometry.wgsl"),
+             wgsl!("synthetic_sun.wgsl"),
+-            overlay::forward_environment(lighting, false)
++            indirect
+         )
+     } else {
+         String::new()
+@@ -480,18 +489,51 @@ pub(super) fn secondary(
+         cloud,
+         shadows,
+         Lighting::Clear,
+-        surface_source(false, None),
++        None,
++        SkySource::Global,
+     )
+ }
+ 
++#[derive(Clone, Copy, PartialEq, Eq)]
++pub(super) enum SkySource {
++    Global,
++    Field,
++}
++
+ pub(super) fn secondary_with_lighting(
+     atmosphere: bool,
+     shadowed_air: bool,
+     cloud: bool,
+     shadows: SunShadows,
+     lighting: Lighting,
+-    surface: &str,
++    path: Option<SunShadows>,
++    source: SkySource,
+ ) -> String {
++    let field = source == SkySource::Field;
++    let (surface, indirect) = if field {
++        let surface = match path {
++            None => {
++                wgsl!(@opaque_forward dry, wgsl!(@bytes "synthetic/forward/default_sun.wgsl"), colour, wgsl!(@bytes "synthetic/secondary/sky_field.wgsl"))
++            }
++            Some(SunShadows::Disabled) => {
++                wgsl!(@opaque_forward wet, wgsl!(@bytes "synthetic/forward/water_sun_unshadowed.wgsl"), colour, wgsl!(@bytes "synthetic/secondary/sky_field.wgsl"))
++            }
++            Some(SunShadows::Enabled) => {
++                wgsl!(@opaque_forward wet, wgsl!(@bytes "synthetic/forward/water_sun.wgsl"), colour, wgsl!(@bytes "synthetic/secondary/sky_field.wgsl"))
++            }
++        };
++        let indirect = if lighting == Lighting::Clear {
++            wgsl!(@field_surface "    let environment=decode_sky_light(encoded,aerial_frame.sun_lux.w*aerial_frame.colour_brightness.rgb*seen_brightness(aerial_frame,encoded.rgb/SKY_LUT_GAIN));\n")
++        } else {
++            wgsl!(@field_surface "    let environment=sample_overlay_reflection(encoded,ray,level,aerial_frame.sun_lux.w*aerial_frame.colour_brightness.rgb*seen_brightness(aerial_frame,encoded.rgb/SKY_LUT_GAIN));\n")
++        };
++        (surface, indirect)
++    } else {
++        (
++            surface_source(false, path),
++            overlay::forward_environment(lighting, false),
++        )
++    };
+     let aerial = match (atmosphere, shadowed_air) {
+         (true, true) => concat!(
+             wgsl!("synthetic_aerial.wgsl"),
+@@ -509,6 +551,7 @@ pub(super) fn secondary_with_lighting(
+             "\n",
+             wgsl!("synthetic/secondary/aerial_clear.wgsl")
+         ),
++        _ if field => wgsl!("synthetic/secondary/field_plain.wgsl"),
+         _ => wgsl!("synthetic_plain.wgsl"),
+     };
+     let cloudy_aerial;
+@@ -532,11 +575,11 @@ pub(super) fn secondary_with_lighting(
+     } else {
+         aerial
+     };
+-    let source = apply_providers(
+-        compose_aerial(atmosphere, aerial, surface, lighting),
+-        cloud,
+-        shadows,
+-    );
++    let mut source = compose_view(atmosphere, aerial, surface, indirect);
++    if field {
++        source.push_str(crate::contribution::SkyField::reflection_wgsl());
++    }
++    let source = apply_providers(source, cloud, shadows);
+     if shadows == SunShadows::Enabled {
+         // Cascades are view-local; only the distant top-down height layer is
+         // sampled from the scene's array. Keep the default source untouched.
+@@ -552,6 +595,36 @@ pub(super) fn secondary_with_lighting(
+     }
+ }
+ 
++/// A split-screen view can request dense blocker coverage independently.
++/// Use the same texel access, receiver slope and bias as the main view.
++pub(super) fn integrated_sun(source: &mut String, filter: MappedSunFilter) {
++    let contact = source
++        .find("// For the minimum footprint")
++        .expect("mapped Sun contact filter");
++    match filter {
++        MappedSunFilter::LocalScalar => source.insert_str(
++            contact,
++            wgsl!(@bytes "synthetic/forward/wide_mapped_sun_scalar.wgsl"),
++        ),
++        MappedSunFilter::LocalGather => {
++            let start = source.find("// Depth gather reads").expect("gather filter");
++            source.replace_range(
++                start..contact,
++                wgsl!(@bytes "synthetic/forward/wide_mapped_sun_gather.wgsl"),
++            );
++        }
++        // Wide and terrain variants already have caster_cell_gaps.
++        _ => {}
++    }
++    let signature = "fn cascade_visibility(index: u32, receiver: ShadowReceiver) -> f32 {";
++    let at = source.find(signature).expect("mapped Sun cascade");
++    source.insert_str(
++        at + signature.len(),
++        "\n    if secondary_view.camera.w > 0. {return soft_visibility(index,receiver);}",
++    );
++    source.insert_str(at, wgsl!(@bytes "synthetic/secondary/penumbra.wgsl"));
++}
++
+ /// Each opaque draw consumes the same prepared source.
+ pub(super) fn select_mapped_sun(mut source: String, filter: MappedSunFilter) -> String {
+     let scalar = matches!(
 diff --git a/crates/thrum-render/src/synthetic/secondary.rs b/crates/thrum-render/src/synthetic/secondary.rs
-index ed4e4058..dad01f6f 100644
+index ed4e4058..78c9c936 100644
 --- a/crates/thrum-render/src/synthetic/secondary.rs
 +++ b/crates/thrum-render/src/synthetic/secondary.rs
-@@ -218,6 +218,18 @@ impl PreparedSynthetic {
-                 SecondaryPrepared::new(self, queue, index, slot.extent(extent), sources)
+@@ -33,13 +33,16 @@ fn shader_input_counts(
+     shadows: bool,
+     air_shadow: bool,
+     lights: binding::StageBindings,
++    field: bool,
+ ) -> [u32; 2] {
++    let local = u32::from(field);
+     let shadows = u32::from(shadows);
+     // View, auxiliary and clip uniforms, material arrays and shadow inputs
+     // plus the actual mapped light group, including wetness and Sun path.
+     [
+-        3 + shadows + lights.uniform_buffers,
+-        4 + shadows * (2 + u32::from(air_shadow)) + lights.sampled_textures,
++        // A local volume adds one uniform and three sampled textures.
++        3 + shadows + lights.uniform_buffers + local,
++        4 + shadows * (2 + u32::from(air_shadow)) + lights.sampled_textures + 3 * local,
+     ]
+ }
+ 
+@@ -190,6 +193,7 @@ impl PreparedSynthetic {
+             self.shadow.is_some(),
+             self.air_shadow.is_some(),
+             self.forward_weather.mapped,
++            slots.iter().any(|slot| slot.sky.is_some()),
+         );
+         if !slots.is_empty()
+             && self
+@@ -211,13 +215,34 @@ impl PreparedSynthetic {
+         {
+             return Err(SecondaryViewError::ShaderLimit);
+         }
++        let mut volumes = Vec::new();
+         let prepared = slots
+             .iter()
+             .zip(0_u32..)
+             .map(|(slot, index)| {
+-                SecondaryPrepared::new(self, queue, index, slot.extent(extent), sources)
++                let sky = slot.sky.map(|field| {
++                    let found = volumes.iter().position(|(data, _)| *data == field);
++                    let i = found.unwrap_or_else(|| {
++                        volumes.push((field, field.upload(self.capabilities.device(), queue)));
++                        volumes.len() - 1
++                    });
++                    volumes[i].1.clone()
++                });
++                SecondaryPrepared::new(self, queue, index, slot.extent(extent), sources, sky)
              })
              .collect::<Result<Vec<_>, _>>()?;
 +        // The first picture can be drawn without another frame update.
@@ -14413,7 +17041,95 @@ index ed4e4058..dad01f6f 100644
          self.secondary_sources = if slots.is_empty() {
              Vec::new()
          } else {
-@@ -840,6 +852,7 @@ pub(super) fn upload_views(
+@@ -337,6 +362,7 @@ impl SecondaryPrepared {
+         index: u32,
+         extent: [u32; 2],
+         sources: &[super::SyntheticPointLight],
++        sky: Option<crate::contribution::SkyTexture>,
+     ) -> Result<Self, SecondaryViewError> {
+         let device = prepared.capabilities.device();
+         let buffer = |label, size| {
+@@ -351,6 +377,7 @@ impl SecondaryPrepared {
+         let depth = secondary_texture(device, extent, DEPTH_FORMAT);
+         let view = buffer("secondary raster view", super::VIEW_BYTES as u64);
+         let handle = SecondaryView {
++            sky,
+             colour_view: colour.create_view(&wgpu::TextureViewDescriptor::default()),
+             depth_view: depth.create_view(&wgpu::TextureViewDescriptor::default()),
+             colour,
+@@ -385,6 +412,9 @@ impl SecondaryPrepared {
+             height.binding = 7;
+             entries.push(height);
+         }
++        if handle.sky.is_some() {
++            bind_sky(&mut entries);
++        }
+         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+             label: Some(PASS),
+             entries: &entries,
+@@ -434,9 +464,14 @@ impl SecondaryPrepared {
+             laid: prepared.laid.is_some(),
+             rain: false,
+         };
+-        let (source, shader) = crate::shaders::Shader::SecondaryScene(variant)
+-            .compile_with_source(device, PASS, false);
+-        let source = variant.contributed(crate::shaders::Shader::SecondaryScene, source);
++        let scene: fn(crate::shaders::SceneVariant) -> crate::shaders::Shader =
++            if handle.sky.is_some() {
++                crate::shaders::Shader::SecondarySky
++            } else {
++                crate::shaders::Shader::SecondaryScene
++            };
++        let (source, shader) = scene(variant).compile_with_source(device, PASS, false);
++        let source = variant.contributed(scene, source);
+         let [vertex_entry, fragment_entry] = pass_entries(prepared);
+         let pipelines = [
+             super::buckets::PipelineClass::Ordinary,
+@@ -585,6 +620,25 @@ impl SecondaryPrepared {
+             binding: 6,
+             resource: self.handle.record.as_entire_binding(),
+         });
++        if let Some(field) = &self.handle.sky {
++            let (view, transform) = (&field.view, &field.transform);
++            entries.push(wgpu::BindGroupEntry {
++                binding: 12,
++                resource: wgpu::BindingResource::TextureView(&field.reflections),
++            });
++            entries.push(wgpu::BindGroupEntry {
++                binding: 11,
++                resource: wgpu::BindingResource::TextureView(&field.floor),
++            });
++            entries.push(wgpu::BindGroupEntry {
++                binding: 9,
++                resource: wgpu::BindingResource::TextureView(view),
++            });
++            entries.push(wgpu::BindGroupEntry {
++                binding: 10,
++                resource: transform.as_entire_binding(),
++            });
++        }
+         device.create_bind_group(&wgpu::BindGroupDescriptor {
+             label: Some(PASS),
+             layout: &self.layout,
+@@ -707,7 +761,7 @@ impl SecondaryPrepared {
+             inverse_view_proj: raster.inverse().to_cols_array_2d(),
+             unjittered_view_proj: unjittered.to_cols_array_2d(),
+             inverse_unjittered_view_proj: unjittered.inverse().to_cols_array_2d(),
+-            camera: [x, y, z, 0.0],
++            camera: [x, y, z, f32::from(request.integrate_sun)],
+             extent: [
+                 request.extent[0] as f32,
+                 request.extent[1] as f32,
+@@ -721,7 +775,7 @@ impl SecondaryPrepared {
+                 f32::from(request.clip.is_some()),
+                 f32::from(request.air == ViewAir::Plane),
+                 request.least_pixels,
+-                0.0,
++                request.sky_mix,
+             ],
+         };
+         self.queue
+@@ -840,6 +894,7 @@ pub(super) fn upload_views(
          let (record, sun_casters) = upload(index, &request);
          frames[count] = crate::contribution::SecondaryViewFrame {
              index,
@@ -14421,6 +17137,104 @@ index ed4e4058..dad01f6f 100644
              record,
              sun_casters,
              shadow_count: request.cascades,
+@@ -1070,11 +1125,45 @@ impl SceneContext<'_> {
+     }
+ }
+ 
++/// Only slots which bind a field need this shader. Keep the environment
++/// projection in the original BRDF, before fog, lamps and output mapping.
++pub(crate) fn sky_source(variant: crate::shaders::SceneVariant) -> String {
++    compose_secondary(variant, true)
++}
++
+ pub(crate) fn composed_source(variant: crate::shaders::SceneVariant) -> String {
++    compose_secondary(variant, false)
++}
++
++fn bind_sky(entries: &mut Vec<wgpu::BindGroupLayoutEntry>) {
++    let stage = wgpu::ShaderStages::FRAGMENT;
++    entries.push(binding::texture(
++        9,
++        stage,
++        wgpu::TextureSampleType::Float { filterable: true },
++        wgpu::TextureViewDimension::D3,
++    ));
++    entries.push(binding::uniform(10, stage, 64));
++    entries.push(binding::texture(
++        12,
++        stage,
++        wgpu::TextureSampleType::Float { filterable: true },
++        wgpu::TextureViewDimension::D2Array,
++    ));
++    entries.push(binding::texture(
++        11,
++        stage,
++        wgpu::TextureSampleType::Float { filterable: true },
++        wgpu::TextureViewDimension::D2,
++    ));
++}
++
++fn compose_secondary(variant: crate::shaders::SceneVariant, field: bool) -> String {
+     let atmosphere = variant.atmosphere.present();
+     let shadowed_air = variant.atmosphere.air_shadow();
+     let cloud = variant.cloud.present();
+-    let scene = if variant.sun_path.is_none()
++    let scene = if !field
++        && variant.sun_path.is_none()
+         && variant.lighting == crate::atmosphere::overlay::Lighting::Clear
+     {
+         super::scene_source::secondary(atmosphere, shadowed_air, cloud, variant.shadows)
+@@ -1085,10 +1174,18 @@ pub(crate) fn composed_source(variant: crate::shaders::SceneVariant) -> String {
+             cloud,
+             variant.shadows,
+             variant.lighting,
+-            super::scene_source::surface_source(false, variant.sun_path.map(|_| variant.shadows)),
++            variant.sun_path.map(|_| variant.shadows),
++            if field {
++                super::scene_source::SkySource::Field
++            } else {
++                super::scene_source::SkySource::Global
++            },
+         )
+     };
+-    let scene = super::scene_source::select_mapped_sun(scene, variant.mapped_sun);
++    let mut scene = super::scene_source::select_mapped_sun(scene, variant.mapped_sun);
++    if variant.shadows == super::scene_source::SunShadows::Enabled {
++        super::scene_source::integrated_sun(&mut scene, variant.mapped_sun);
++    }
+     let source =
+         super::scene_source::cloud_variant(shader_source(&scene), variant.cloud, variant.charts);
+     let source = crate::wetness::compose(source, variant.wetness);
+diff --git a/crates/thrum-render/src/synthetic/secondary/field_plain.wgsl b/crates/thrum-render/src/synthetic/secondary/field_plain.wgsl
+new file mode 100644
+index 00000000..46892c5e
+--- /dev/null
++++ b/crates/thrum-render/src/synthetic/secondary/field_plain.wgsl
+@@ -0,0 +1,14 @@
++fn sun_irradiance(world_position: vec3<f32>) -> vec3<f32> {
++    return light.irradiance.rgb;
++}
++
++fn indirect_radiance(base: vec3<f32>, metalness: f32, roughness: f32,
++                     n: vec3<f32>, v: vec3<f32>, ao: f32,
++                     world_position: vec3<f32>, pixel_position: vec4<f32>) -> vec3<f32> {
++    let incoming = secondary_sky(world_position, n, v);
++    return ao*(1.0-metalness)*base*incoming.diffuse*ambient_irradiance(n,world_position,pixel_position)/3.14159265359;
++}
++
++fn aerial_colour(colour: vec3<f32>, world_position: vec3<f32>, screen_position: vec4<f32>) -> vec3<f32> {
++    return colour;
++}
+diff --git a/crates/thrum-render/src/synthetic/secondary/field_terms.wgsl b/crates/thrum-render/src/synthetic/secondary/field_terms.wgsl
+new file mode 100644
+index 00000000..f0c1c764
+--- /dev/null
++++ b/crates/thrum-render/src/synthetic/secondary/field_terms.wgsl
+@@ -0,0 +1,4 @@
++// Sample the hemisphere before the shared quad decides which faces to shade.
++    let incoming = secondary_sky(world_position, n, v);
++    let far_field = ambient_irradiance(n, world_position, pixel_position) * incoming.diffuse;
++    let nov = dot(n, v);
 diff --git a/crates/thrum-render/src/synthetic/secondary/lighting.rs b/crates/thrum-render/src/synthetic/secondary/lighting.rs
 index 12ab3ff5..0f95dce2 100644
 --- a/crates/thrum-render/src/synthetic/secondary/lighting.rs
@@ -14433,6 +17247,208 @@ index 12ab3ff5..0f95dce2 100644
          }
          if let Some(compute) = &state.compute {
              queue.write_buffer(&compute.bounds, 0, &state.table.bounds);
+diff --git a/crates/thrum-render/src/synthetic/secondary/penumbra.wgsl b/crates/thrum-render/src/synthetic/secondary/penumbra.wgsl
+new file mode 100644
+index 00000000..8597d1bb
+--- /dev/null
++++ b/crates/thrum-render/src/synthetic/secondary/penumbra.wgsl
+@@ -0,0 +1,39 @@
++// Integrate opaque projected texels according to their own blocker distance.
++// Each separable tent has integer radius, so the weights sum to one even
++// between texels. A slat lit through leaves can keep its own sharp shadow.
++fn soft_footprint(dx:vec4<f32>,dy:vec4<f32>,inverse:f32)->vec4<f32> {
++    let x = max(vec4(1.)-dx*inverse,vec4(0.));
++    let y = max(vec4(1.)-dy*inverse,vec4(0.));
++    return x*y*(inverse*inverse);
++}
++fn soft_visibility(index:u32, receiver:ShadowReceiver) -> f32 {
++    let size=f32(textureDimensions(shadow_maps).x);
++    let at=cascade_receiver(index,receiver,size);
++    if any(at.uv<vec2(0.)) || any(at.uv>vec2(1.)) || at.depth<0. || at.depth>1. {return 1.;}
++    let centre=at.uv*size-0.5;
++    // 8 x 8 cells of four depths. A 16-texel footprint covers even
++    // the outer tent at either end of the fractional interval.
++    let base=floor(centre)-vec2(7.);
++    // A circular disc of radius r has variance r²/4 on either axis.
++    // The corresponding tent has radius sqrt(1.5) r, plus a small
++    // reconstruction allowance for the sampled shadow map.
++    let stretch=1.27*SUN_TAN_RADIUS/at.texel_metres;
++    var blocked=0.;
++    for(var j=0u;j<8u;j++){
++        for(var i=0u;i<8u;i++){
++            let corner=base+2.*vec2(f32(i),f32(j));
++            let gaps=caster_cell_gaps(index,at,corner,size,vec2(0.));
++            if all(gaps<=vec4(0.)){continue;}
++            let delta=corner-centre;
++            let dx=abs(vec4(delta.x)+vec4(0.,1.,0.,1.));
++            let dy=abs(vec4(delta.y)+vec4(0.,0.,1.,1.));
++            let radius=gaps*stretch;
++            let fine=soft_footprint(dx,dy,0.5);
++            let medium=soft_footprint(dx,dy,0.25);
++            let broad=soft_footprint(dx,dy,0.125);
++            let w=mix(mix(fine,medium,smoothstep(vec4(1.6),vec4(4.),radius)),broad,smoothstep(vec4(4.),vec4(8.),radius));
++            blocked+=dot(w,select(vec4(0.),vec4(1.),gaps>vec4(0.)));
++        }
++    }
++    return max(0.,1.-blocked);
++}
+diff --git a/crates/thrum-render/src/synthetic/secondary/reflection_grid.wgsl b/crates/thrum-render/src/synthetic/secondary/reflection_grid.wgsl
+new file mode 100644
+index 00000000..3868cf24
+--- /dev/null
++++ b/crates/thrum-render/src/synthetic/secondary/reflection_grid.wgsl
+@@ -0,0 +1,63 @@
++// The box projection and filtering must match between dielectrics,
++// conducting surfaces and transparent mesh draws. The probe lattice
++// covers the lower part of the box. Reflections see the entire layout_size.
++// Octahedral endpoints are texel centres, not the edges of a tile.
++fn reflection_oct(d:vec3<f32>)->vec2<f32>{
++    let p=d.xy/max(1e-8,dot(abs(d),vec3(1.)));
++    let quadrant=select(vec2(-1.),vec2(1.),p>=vec2(0.));
++    return select(p,(1.-abs(p.yx))*quadrant,d.z<0.)*.5+.5;
++}
++
++fn reflection_tile(grid:texture_2d_array<f32>,filt:sampler,layout_size:vec4<f32>,
++                   uv:vec2<f32>,cell:vec3<f32>,mip:f32)->vec4<f32>{
++    let edge=layout_size.w*exp2(-mip);
++    let at=(cell.xy+(.5+uv*(edge-1.))/edge)/layout_size.xy;
++    let texel=textureSampleLevel(grid,filt,at,i32(cell.z),mip);
++    return vec4(texel.rgb*texel.rgb*8.,texel.a);
++}
++
++fn reflection_light(
++    grid:texture_2d_array<f32>,filt:sampler,
++    low:vec3<f32>,inverse:vec4<f32>,layout_size:vec4<f32>,
++    point:vec3<f32>,ray:vec3<f32>,roughness:f32
++)->vec4<f32> {
++    let fraction=clamp((point-low)*inverse.xyz,vec3(0.),vec3(1.));
++    // Intersect the actual room bounds instead of sampling one infinitely
++    // distant direction at every location, which makes the windows drift.
++    let to_wall=select(fraction,1.-fraction,ray>=vec3(0.));
++    let exit=to_wall/(max(vec3(1e-7),abs(ray))*inverse.xyz);
++    let hit=point+ray*min(exit.x,min(exit.y,exit.z));
++    let span=vec3(1./inverse.x,inverse.w,1./inverse.z);
++    let step=span/layout_size.xyz;
++    let p=clamp((point-low)/step-.5,vec3(0.),layout_size.xyz-1.);
++    let base=floor(p);
++    let f=p-base;
++    let lod=clamp(roughness/.24,0.,3.);
++    let m=floor(lod);
++    var result=vec4(0.);
++    for(var i=0u;i<8u;i++){
++        let bit=(vec3(i)>>vec3(0u,1u,2u))&vec3(1u);
++        let b=vec3<f32>(bit);
++        let w=mix(1.-f,f,b);
++        let weight=w.x*w.y*w.z;
++        if weight<.000001{continue;}
++        let cell=base+b;
++        let delta=hit-(low+(cell+.5)*step);
++        let uv=reflection_oct(delta);
++        let a=reflection_tile(grid,filt,layout_size,uv,cell,m);
++        var value=a;
++        if m<3. && lod>m{
++            value=mix(a,reflection_tile(grid,filt,layout_size,uv,cell,m+1.),lod-m);
++        }
++        result+=weight*value;
++    }
++    return result;
++}
++
++fn reflection_strength(low:vec3<f32>,inverse:vec4<f32>,at:vec3<f32>,roughness:f32)->f32{
++    if inverse.w<=0.{return 0.;}
++    let coord=(at-low)*inverse.xyz;
++    if any(coord<vec3(-.005)) || any(coord>vec3(1.005)){return 0.;}
++    let fade=(at.y-low.y)/inverse.w;
++    return (1.-smoothstep(.88,1.31,fade))*(1.-smoothstep(.57,.86,roughness));
++}
+diff --git a/crates/thrum-render/src/synthetic/secondary/sky_field.wgsl b/crates/thrum-render/src/synthetic/secondary/sky_field.wgsl
+new file mode 100644
+index 00000000..9e987e80
+--- /dev/null
++++ b/crates/thrum-render/src/synthetic/secondary/sky_field.wgsl
+@@ -0,0 +1,82 @@
++// The RGBA8 cells form four y-stacked volumes. The half-cell clamp is
++// essential even with repeating material samplers and very narrow grids.
++struct LocalSkyBounds {
++    origin:vec4<f32>,
++    inv_extent:vec4<f32>,
++    half_cell:vec4<f32>,
++    grid:vec4<f32>,
++}
++@group(0) @binding(9) var local_sky: texture_3d<f32>;
++@group(0) @binding(10) var<uniform> sky_box: LocalSkyBounds;
++
++@group(0) @binding(11) var floor_visibility: texture_2d<f32>;
++
++// A height field cannot represent a shadow falling inside an overhang.
++// When the finite cascades run out, sample the same stationary visibility
++// that casts shafts in the air. Outside this field, retain the terrain result.
++fn view_horizon_visibility(receiver: ShadowReceiver) -> f32 {
++    let terrain = horizon_visibility(receiver);
++    let weight = secondary_view.options.w;
++    if weight <= 0. { return terrain; }
++
++    let at = (receiver.position - sky_box.origin.xyz) * sky_box.inv_extent.xyz;
++    let edge = sky_box.half_cell.xyz;
++    let inside = min(at, vec3(1.) - at) / edge;
++    let fade = smoothstep(-1., 1., min(inside.x, min(inside.y, inside.z)));
++    if fade <= 0. { return terrain; }
++
++    // One half cell towards the sun avoids sampling the back of a wall.
++    let p = clamp(at + edge * light.direction_to_light.xyz, edge, vec3(1.) - edge);
++    let sky = textureSampleLevel(local_sky, material_sampler, p * vec3(1., .25, 1.), 0.).a;
++    return mix(terrain, min(terrain, sky), weight * fade);
++}
++
++fn near_ground(at:vec3<f32>, coord:vec3<f32>) -> f32 {
++    let range=sky_box.origin.w;
++    let height=abs(at.y-sky_box.origin.y);
++    if height>=range {return 1.;}
++    let edge=vec2(.5)/vec2<f32>(textureDimensions(floor_visibility));
++    let p=clamp(coord.xz,edge,vec2(1.)-edge);
++    let visibility=textureSampleLevel(floor_visibility,material_sampler,p,0.).x;
++    return mix(max(.045,visibility*visibility),1.,smoothstep(0.,range,height));
++}
++
++struct LocalSky {
++    diffuse:vec3<f32>,
++    specular:vec3<f32>,
++}
++
++fn secondary_sky(at:vec3<f32>,normal:vec3<f32>,eye:vec3<f32>) -> LocalSky {
++    let edge=sky_box.half_cell.xyz;
++    let coord=(at-sky_box.origin.xyz)*sky_box.inv_extent.xyz;
++    let mix_value=secondary_view.options.w;
++    if mix_value<=0. || any(coord<vec3(-0.02)) || any(coord>vec3(1.02)) {
++        return LocalSky(vec3(1.),vec3(1.));
++    }
++    // Move the lookup slightly off the surface to avoid a texel inside a wall.
++    let p=clamp(coord+normal*edge*0.93,edge,vec3(1.)-edge)*vec3(1.,.25,1.);
++    let base=2.*textureSampleLevel(local_sky,material_sampler,p,0.).rgb;
++    let x=textureSampleLevel(local_sky,material_sampler,p+vec3(0.,.25,0.),0.).rgb;
++    let y=textureSampleLevel(local_sky,material_sampler,p+vec3(0.,.50,0.),0.).rgb;
++    let z=textureSampleLevel(local_sky,material_sampler,p+vec3(0.,.75,0.),0.).rgb;
++    let bias=vec3(1.28);
++    let moments=mat3x3(x*2.55-bias,y*2.55-bias,z*2.55-bias);
++    let light=max(vec3(.028),base+moments*normal);
++    let reflection=max(vec3(.035),base+moments*reflect(-eye,normal));
++    let occlusion=near_ground(at,coord);
++    let total=mix(1.,occlusion,mix_value);
++    return LocalSky(mix(vec3(1.),light,mix_value)*total,mix(vec3(1.),reflection,mix_value)*total);
++}
++
++@group(0) @binding(12) var reflected_grid:texture_2d_array<f32>;
++
++fn local_specular(world:vec3<f32>,ray:vec3<f32>,roughness:f32,
++                  sky:vec3<f32>,coarse:vec3<f32>)->vec3<f32>{
++    let strength=secondary_view.options.w*reflection_strength(sky_box.origin.xyz,sky_box.inv_extent,world,roughness);
++    let fallback=sky*coarse;
++    if strength<=0. {return fallback;}
++    let sample=reflection_light(reflected_grid,material_sampler,sky_box.origin.xyz,sky_box.inv_extent,
++                              sky_box.grid,world,ray,roughness);
++    let room=sample.rgb*ambient_source(vec3(0.,1.,0.))*.31830988618+sky*sample.a;
++    return mix(fallback,room,strength);
++}
 diff --git a/crates/thrum-render/src/synthetic/secondary/tests.rs b/crates/thrum-render/src/synthetic/secondary/tests.rs
 index 17db927e..7342269a 100644
 --- a/crates/thrum-render/src/synthetic/secondary/tests.rs
@@ -14504,6 +17520,144 @@ index 17db927e..7342269a 100644
              ),
          };
          let (first, _) = render(&device, &queue, &prepared, &target, &mut asker);
+diff --git a/crates/thrum-render/src/synthetic/secondary/tests/limits.rs b/crates/thrum-render/src/synthetic/secondary/tests/limits.rs
+index 4469d5de..a0b6bdbe 100644
+--- a/crates/thrum-render/src/synthetic/secondary/tests/limits.rs
++++ b/crates/thrum-render/src/synthetic/secondary/tests/limits.rs
+@@ -1,6 +1,8 @@
+ //! Reflect every supported view fragment variant so a new shader input cannot
+ //! silently outgrow the stage counts admitted before pipeline creation.
+ use super::*;
++use crate::atmosphere::overlay::Lighting;
++use crate::synthetic::scene_source::{self, SkySource, SunShadows};
+ 
+ #[test]
+ fn secondary_shader_layout_is_bounded_by_the_admission_counts() {
+@@ -10,59 +12,73 @@ fn secondary_shader_layout_is_bounded_by_the_admission_counts() {
+                 if cloud && !atmosphere {
+                     continue;
+                 }
+-                let source = shader_source(&crate::synthetic::scene_source::secondary(
+-                    atmosphere,
+-                    atmosphere && shadows,
+-                    cloud,
+-                    crate::synthetic::scene_source::SunShadows::from(shadows),
+-                ));
+-                let module = wgpu::naga::front::wgsl::parse_str(&source).expect("view shader");
+-                let info = wgpu::naga::valid::Validator::new(
+-                    wgpu::naga::valid::ValidationFlags::all(),
+-                    wgpu::naga::valid::Capabilities::all(),
+-                )
+-                .validate(&module)
+-                .expect("valid view shader");
+-                let entry = module
+-                    .entry_points
+-                    .iter()
+-                    .position(|entry| {
+-                        entry.name
+-                            == if shadows {
+-                                "secondary_shadowed_fragment"
+-                            } else {
+-                                "secondary_fragment"
+-                            }
+-                    })
+-                    .expect("view fragment");
+-                let mut uniforms = 0;
+-                let mut textures = 0;
+-                for (handle, global) in module.global_variables.iter() {
+-                    if global.binding.is_none() || info.get_entry_point(entry)[handle].is_empty() {
+-                        continue;
+-                    }
+-                    uniforms += u32::from(global.space == wgpu::naga::AddressSpace::Uniform);
+-                    textures += u32::from(matches!(
+-                        module.types[global.ty].inner,
+-                        wgpu::naga::TypeInner::Image { .. }
++
++                for sky in [SkySource::Global, SkySource::Field] {
++                    let source = shader_source(&scene_source::secondary_with_lighting(
++                        atmosphere,
++                        atmosphere && shadows,
++                        cloud,
++                        SunShadows::from(shadows),
++                        Lighting::Clear,
++                        None,
++                        sky,
+                     ));
++                    let module = wgpu::naga::front::wgsl::parse_str(&source).expect("view shader");
++                    let info = wgpu::naga::valid::Validator::new(
++                        wgpu::naga::valid::ValidationFlags::all(),
++                        wgpu::naga::valid::Capabilities::all(),
++                    )
++                    .validate(&module)
++                    .expect("valid view shader");
++                    let entry = module
++                        .entry_points
++                        .iter()
++                        .position(|entry| {
++                            entry.name
++                                == if shadows {
++                                    "secondary_shadowed_fragment"
++                                } else {
++                                    "secondary_fragment"
++                                }
++                        })
++                        .expect("view fragment");
++                    let mut uniforms = 0;
++                    let mut textures = 0;
++                    for (handle, global) in module.global_variables.iter() {
++                        if global.binding.is_none()
++                            || info.get_entry_point(entry)[handle].is_empty()
++                        {
++                            continue;
++                        }
++                        uniforms += u32::from(global.space == wgpu::naga::AddressSpace::Uniform);
++                        textures += u32::from(matches!(
++                            module.types[global.ty].inner,
++                            wgpu::naga::TypeInner::Image { .. }
++                        ));
++                    }
++                    let lights = binding::StageBindings {
++                        uniform_buffers: 3 + u32::from(atmosphere) + u32::from(cloud),
++                        sampled_textures: 5 * u32::from(atmosphere) + u32::from(cloud),
++                        ..Default::default()
++                    };
++                    let counts =
++                        shader_input_counts(shadows, atmosphere, lights, sky == SkySource::Field);
++                    assert_eq!(
++                        uniforms,
++                        counts[0],
++                        "atmosphere={atmosphere} shadows={shadows} cloud={cloud} local={}",
++                        sky == SkySource::Field
++                    );
++                    // Reserve the unused normal texture array, and the reflection
++                    // atlas for fixed lighting which only samples diffuse light.
++                    let reserved = 1 + u32::from(!atmosphere && sky == SkySource::Field);
++                    assert_eq!(
++                        textures + reserved,
++                        counts[1],
++                        "atmosphere={atmosphere} shadows={shadows} cloud={cloud} local={}",
++                        sky == SkySource::Field
++                    );
+                 }
+-                let lights = binding::StageBindings {
+-                    uniform_buffers: 3 + u32::from(atmosphere) + u32::from(cloud),
+-                    sampled_textures: 5 * u32::from(atmosphere) + u32::from(cloud),
+-                    ..Default::default()
+-                };
+-                let counts = shader_input_counts(shadows, atmosphere, lights);
+-                assert_eq!(
+-                    uniforms, counts[0],
+-                    "atmosphere={atmosphere} shadows={shadows} cloud={cloud}"
+-                );
+-                // The material layout also reserves the unused normal texture array.
+-                assert_eq!(
+-                    textures + 1,
+-                    counts[1],
+-                    "atmosphere={atmosphere} shadows={shadows} cloud={cloud}"
+-                );
+             }
+         }
+     }
 diff --git a/docs/EFFECTS.md b/docs/EFFECTS.md
 index ea873ecd..de4029ba 100644
 --- a/docs/EFFECTS.md
