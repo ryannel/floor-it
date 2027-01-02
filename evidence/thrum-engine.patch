@@ -1,3 +1,26 @@
+diff --git a/book/menus.md b/book/menus.md
+index f7245653..e8ad5bb7 100644
+--- a/book/menus.md
++++ b/book/menus.md
+@@ -576,3 +576,18 @@ slider and its value, and a picture by its name or by what `.called(..)` says. A
+ ```sh
+ thrum run --web
+ ```
++
++### A full-screen button on a custom menu
++
++A frame function taking `Options` can offer the same full-screen control
++as the Picture page. On a single key or pad press, ask the host to switch.
++Use the mode it reports on the next pictures to label the button. Resizing
++can take several frames. If the host returns `None`, leave the control out.
++
++```rust
++fn toggle(options: &mut thrum::Options) {
++    if let Some(full) = options.full_screen() {
++        options.set_full_screen(!full);
++    }
++}
++```
 diff --git a/book/models.md b/book/models.md
 index 10b359da..5cea5f3c 100644
 --- a/book/models.md
@@ -903,6 +926,27 @@ index 56a563e8..3f48a997 100644
 +        blocks.into()
 +    }
 +}
+diff --git a/crates/thrum-asset-gpu/src/shaded/programs.rs b/crates/thrum-asset-gpu/src/shaded/programs.rs
+index ef213c85..3b5064fa 100644
+--- a/crates/thrum-asset-gpu/src/shaded/programs.rs
++++ b/crates/thrum-asset-gpu/src/shaded/programs.rs
+@@ -61,8 +61,15 @@ impl Form {
+ 
+     fn buffers(self) -> &'static [Option<wgpu::VertexBufferLayout<'static>>] {
+         use crate::instances::streams::{ATTRIBUTES, POSITIONS, ROW_STREAM, SKIN};
++        // Shapes upload just the first row. Model copies also carry the
++        // per-view coverage word, so their stride is twice as long.
++        const SHAPE_ROW: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
++            array_stride: size_of::<u32>() as u64,
++            step_mode: wgpu::VertexStepMode::Instance,
++            attributes: &wgpu::vertex_attr_array![7 => Uint32],
++        };
+         match self {
+-            Self::Shape => &[Some(ROW_STREAM)],
++            Self::Shape => &[Some(SHAPE_ROW)],
+             Self::Mesh => &[Some(POSITIONS), Some(ATTRIBUTES), Some(ROW_STREAM)],
+             Self::Skin => &[Some(SKIN), Some(ROW_STREAM)],
+         }
 diff --git a/crates/thrum-asset-gpu/src/stats.rs b/crates/thrum-asset-gpu/src/stats.rs
 index 2e0b14cf..65b299c7 100644
 --- a/crates/thrum-asset-gpu/src/stats.rs
@@ -2132,6 +2176,49 @@ index 51c2e7f8..7e36f858 100644
      pub(crate) poses: super::standing::Poses,
      pub(crate) flashes: Flashes,
      /// The outlines and the numbers of 3D models in the current picture.
+diff --git a/crates/thrum-game/src/frame/menu/player.rs b/crates/thrum-game/src/frame/menu/player.rs
+index bc8fe09f..3c6ec2cb 100644
+--- a/crates/thrum-game/src/frame/menu/player.rs
++++ b/crates/thrum-game/src/frame/menu/player.rs
+@@ -128,3 +128,38 @@ pub(crate) enum Pace {
+     #[label("60, to save power")]
+     Sixty,
+ }
++
++impl super::Options<'_> {
++    /// Whether this window fills the display. A host that cannot switch modes,
++    /// including an unattended window, returns `None`.
++    ///
++    /// ```
++    /// fn available(options: thrum::Options) -> bool { options.full_screen().is_some() }
++    /// ```
++    #[must_use]
++    pub fn full_screen(&self) -> Option<bool> {
++        self.window.borrow().full_screen
++    }
++
++    /// Ask to fill the display or go back to a window. Call this on a press.
++    /// The host reports the new state through [`Self::full_screen`] once it
++    /// makes the change. Has no effect when that returns `None`.
++    ///
++    /// ```
++    /// fn toggle(mut options: thrum::Options) {
++    ///     if let Some(full) = options.full_screen() {
++    ///         options.set_full_screen(!full);
++    ///     }
++    /// }
++    /// ```
++    pub fn set_full_screen(&mut self, full: bool) {
++        use crate::settings::{For, Local, Owner, SettingValue};
++        if self.full_screen().is_some() {
++            self.change(
++                Owner::Local(Local::of::<PictureOptions>(For::Player)),
++                "pictureoptions.full_screen",
++                SettingValue::Toggle(full),
++            );
++        }
++    }
++}
 diff --git a/crates/thrum-game/src/frame/model.rs b/crates/thrum-game/src/frame/model.rs
 index 8fbe9df2..520ce8f3 100644
 --- a/crates/thrum-game/src/frame/model.rs
@@ -3499,6 +3586,49 @@ index eed6a94f..1b5d741e 100644
          let list = gamepads().unwrap_or_default();
          let here: Vec<_> = (0..list.length())
              .map(|index| (index, list.get(index)))
+diff --git a/crates/thrum-game/src/game/play/window.rs b/crates/thrum-game/src/game/play/window.rs
+index dd8fcd8c..230bf6c2 100644
+--- a/crates/thrum-game/src/game/play/window.rs
++++ b/crates/thrum-game/src/game/play/window.rs
+@@ -130,6 +130,38 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn a_custom_menu_can_ask_to_fill_a_display_when_its_host_allows_it() {
++        fn toggle(mut options: Options<'_>) {
++            options.set_full_screen(!options.full_screen().unwrap_or(false));
++        }
++
++        let mut game = Game::new("Custom screen")
++            .scene(|scene: &mut Scene| {
++                scene.each_frame(toggle);
++            })
++            .test()
++            .unwrap();
++        let host = |full_screen| WindowState {
++            full_screen,
++            paces: false,
++            makes_up: false,
++            closes: true,
++        };
++        game.window_is(host(None));
++        game.screen().picture(true).unwrap();
++        game.window_is(host(Some(false)));
++        assert_eq!(game.window_ask().full_screen, None, "no deferred surprise");
++        game.screen().picture(true).unwrap();
++        assert_eq!(game.window_ask().full_screen, Some(true));
++        game.window_is(host(Some(true)));
++        assert_eq!(game.window_ask().full_screen, None);
++        game.screen().picture(true).unwrap();
++        assert_eq!(game.window_ask().full_screen, Some(false));
++        game.window_is(host(Some(false)));
++        assert_eq!(game.window_ask().full_screen, None);
++    }
++
+     #[test]
+     fn a_window_opens_as_its_player_left_it_and_then_says_how_it_is() {
+         let mut game = Game::new("Room")
 diff --git a/crates/thrum-game/src/game/screen/recipe.rs b/crates/thrum-game/src/game/screen/recipe.rs
 index 1b79506d..887575f5 100644
 --- a/crates/thrum-game/src/game/screen/recipe.rs
@@ -10231,10 +10361,10 @@ index 00000000..12a7af14
 +}
 diff --git a/crates/thrum-render/src/drawn3d/panes/daylight.wgsl b/crates/thrum-render/src/drawn3d/panes/daylight.wgsl
 new file mode 100644
-index 00000000..d612dcb5
+index 00000000..b4f3e931
 --- /dev/null
 +++ b/crates/thrum-render/src/drawn3d/panes/daylight.wgsl
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,93 @@
 +// Integrate single scattering to this eye's own first visible surface.
 +// The sun visibility was traced in world space. A wall hides the shaft
 +// even when the window and sun are both well outside the viewport.
@@ -10286,19 +10416,47 @@ index 00000000..d612dcb5
 +    let phase=(.32+.68*(1.-g*g)/(den*sqrt(den)))*.07957747;
 +    let cell=min(min(air_box.half_cell.x/air_box.inv_extent.x,air_box.half_cell.y/air_box.inv_extent.y),
 +                 air_box.half_cell.z/air_box.inv_extent.z)*2.;
-+    // Express the interval in cells so an authored volume works in both
-+    // real-world metres and scaled dioramas. Hold sample spacing close
-+    // to half a cell to avoid a temporal pattern on moving receivers.
-+    let reach=min(distance_to_hit,112.*cell);
-+    let count=i32(clamp(ceil(reach/(cell*.52)),1.,224.));
-+    let stride=reach/f32(count);
++    // Clip to the actual volume once. The eye can be outside the room,
++    // including exactly on a face and looking parallel to it.
++    let origin=(pane.camera.xyz-air_box.origin.xyz)*air_box.inv_extent.xyz;
++    let dir=ray*air_box.inv_extent.xyz;
++    let parallel=abs(dir)<vec3(1e-12);
++    if any(parallel & ((origin<vec3(0.)) | (origin>vec3(1.)))) {return vec3(0.);}
++    let inv=1./select(dir,vec3(1.),parallel);
++    let a=-origin*inv;
++    let b=(vec3(1.)-origin)*inv;
++    let entry=select(min(a,b),vec3(0.),parallel);
++    let end=min(distance_to_hit,112.*cell);
++    let exit=select(max(a,b),vec3(end),parallel);
++    let first=max(max(0.,entry.x),max(entry.y,entry.z));
++    let last=min(min(end,exit.x),min(exit.y,exit.z));
++    if first>=last {return vec3(0.);}
++
++    // One midpoint per interval of the trilinear field. Anchor intervals
++    // to the eye or volume entry, so moving a receiver only changes the
++    // final partial interval. Dense photographs keep sub-cell sampling.
++    let stride=cell*select(1.65,.52,dense_pane);
++    let count=i32(floor((last-first)/stride));
++    let edge=air_box.half_cell.xyz;
++    let pack=vec3(1.,.25,1.);
++    let lo=edge*pack;
++    let hi=pack-lo;
++    let start=(origin+dir*first)*pack;
++    let step=dir*pack*stride;
 +    let slope=surface.veil.w+.0019*surface.sampling.w/max(.01,cell);
++    let attenuation=exp(-slope*stride);
++    var weight=exp(-slope*(first+.5*stride));
 +    var amount=0.;
 +    for(var i=0;i<count;i++){
-+        let t=(f32(i)+.5)*stride;
-+        amount+=sun_in_air(pane.camera.xyz+ray*t)*exp(-slope*t);
++        let at=clamp(start+step*(f32(i)+.5),lo,hi);
++        amount+=textureSampleLevel(lit_air,pane_linear,at,0.).a*weight;
++        weight*=attenuation;
 +    }
-+    return sunlight()*(phase*.0038*surface.sampling.w*stride*amount/cell);
++    let rest=max(0.,last-first-f32(count)*stride);
++    let tail=clamp((origin+dir*(last-.5*rest))*pack,lo,hi);
++    let final_tap=textureSampleLevel(lit_air,pane_linear,tail,0.).a;
++    let integral=amount*stride+rest*final_tap*exp(-slope*(last-.5*rest));
++    return sunlight()*(phase*.0038*surface.sampling.w*integral/cell);
 +}
 diff --git a/crates/thrum-render/src/drawn3d/panes/floor.wgsl b/crates/thrum-render/src/drawn3d/panes/floor.wgsl
 new file mode 100644
@@ -11808,6 +11966,55 @@ index 14b28e4b..d5040a8a 100644
          ))
      }
  }
+diff --git a/crates/thrum-render/tests/support.rs b/crates/thrum-render/tests/support.rs
+index 787bbf86..54ac8fcf 100644
+--- a/crates/thrum-render/tests/support.rs
++++ b/crates/thrum-render/tests/support.rs
+@@ -17,7 +17,7 @@ use thrum_render::{
+     capabilities::DeviceContext,
+     contribution::{
+         AfterOpaqueKind, AfterOpaquePass, ContributionFrame, ContributionPasses, EffectAccess,
+-        EffectCadence, EffectGraph, FeatureEntry, SceneSurface, SecondaryView,
++        EffectCadence, EffectGraph, FeatureEntry, SceneSurface, SecondaryView, SecondaryViewRecord,
+         SecondaryViewRequest, SecondaryViewSlot,
+     },
+     extract::{ExtractReport, RenderExtractor, SourceTick},
+@@ -145,7 +145,14 @@ impl FeatureEntry for MainObserver {
+         });
+         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+             label: Some("ordinary main observer"),
+-            source: wgpu::ShaderSource::Wgsl(include_str!("support/scene_view/main.wgsl").into()),
++            source: wgpu::ShaderSource::Wgsl(
++                format!(
++                    "{}\n{}",
++                    SecondaryView::record_wgsl(),
++                    include_str!("support/scene_view/main.wgsl")
++                )
++                .into(),
++            ),
+         });
+         let pipeline = device.compute(&wgpu::ComputePipelineDescriptor {
+             label: Some("ordinary main observer"),
+@@ -177,7 +184,7 @@ impl FeatureEntry for MainObserver {
+ }
+ 
+ pub(crate) const SIDE: u32 = 64;
+-pub(crate) const RECORD_BYTES: usize = 320;
++pub(crate) const RECORD_BYTES: usize = size_of::<SecondaryViewRecord>();
+ pub(crate) const OUTPUT_BYTES: u64 = RECORD_BYTES as u64 + SIDE as u64 * SIDE as u64 * 32;
+ 
+ pub(crate) struct World;
+diff --git a/crates/thrum-render/tests/support/scene_view/main.wgsl b/crates/thrum-render/tests/support/scene_view/main.wgsl
+index dd78527b..8782bab8 100644
+--- a/crates/thrum-render/tests/support/scene_view/main.wgsl
++++ b/crates/thrum-render/tests/support/scene_view/main.wgsl
+@@ -1,5 +1,5 @@
+ struct Pixel { colour: vec4<f32>, depth: vec4<f32> }
+-struct Observation { reserved: array<vec4<f32>,20>, pixels: array<Pixel> }
++struct Observation { reserved: SecondaryViewRecord, pixels: array<Pixel> }
+ @group(1) @binding(0) var depth: texture_depth_2d;
+ @group(1) @binding(1) var colour: texture_2d<f32>;
+ @group(2) @binding(0) var<storage,read_write> observation: Observation;
 diff --git a/docs/CAPTURE.md b/docs/CAPTURE.md
 index 09c282d1..3f6be650 100644
 --- a/docs/CAPTURE.md

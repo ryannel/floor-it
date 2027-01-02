@@ -108,13 +108,14 @@ fn ticket(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     );
 }
 
-fn switch(g: &mut Canvas, count: usize, pad: bool, z: f32) {
+fn switch(g: &mut Canvas, count: usize, pad: bool, z: f32, full_screen: Option<bool>) {
     g.gamepad = pad;
     let first = g.data.len();
     let w = 298. * z;
     let x = g.span - 31. - w;
     let y = 35.;
-    tin::tin(g, [x, y, w, 123. * z], 26. * z, PAPER, NAVY);
+    let h = if full_screen.is_some() { 177. } else { 123. };
+    tin::tin(g, [x, y, w, h * z], 26. * z, PAPER, NAVY);
     let seat = if pad {
         "Y"
     } else if count == 1 {
@@ -132,8 +133,17 @@ fn switch(g: &mut Canvas, count: usize, pad: bool, z: f32) {
             },
         ),
         (if pad { "Menu" } else { "P" }, "Sound"),
+        (
+            if pad { "View" } else { "C" },
+            if full_screen == Some(true) {
+                "Window"
+            } else {
+                "Full screen"
+            },
+        ),
     ];
-    for (j, prompt) in prompts.iter().enumerate() {
+    let rows = if full_screen.is_some() { 3 } else { 2 };
+    for (j, prompt) in prompts[..rows].iter().enumerate() {
         note::hints(
             g,
             x + 21. * z,
@@ -144,14 +154,20 @@ fn switch(g: &mut Canvas, count: usize, pad: bool, z: f32) {
         );
     }
     checkers(g, x + w - 70. * z, y + 82. * z, 8. * z, 5, BERRY);
-    note::tilt(g, first, x + w * 0.5, y + 61. * z, 0.013);
+    note::tilt(g, first, x + w * 0.5, y + 0.5 * h * z, 0.013);
 }
-pub(super) fn show(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
+pub(super) fn show(
+    g: &mut Canvas,
+    r: &Race,
+    cars: &[Car],
+    pads: [bool; 2],
+    full_screen: Option<bool>,
+) {
     let count = r.humans();
     let w = g.span;
     let z = (w / 1585.).min(1.027);
     note::logo(g, 15., 26., (w * 0.201).min(367.));
-    switch(g, count, pads[0], z);
+    switch(g, count, pads[0], z, full_screen);
     let same = count == 2 && r.kit[0].toy == r.kit[1].toy;
     for (i, &pad) in pads[..count].iter().enumerate() {
         let k = r.kit[i];

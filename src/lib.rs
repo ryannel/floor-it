@@ -95,6 +95,7 @@ struct Session {
     init: bool,
     preview: bool,
     auto_drive: bool,
+    held_view: bool,
     pending: Option<[Input; 2]>,
     cars: [Car; crate::race::SLOTS],
     coverage: [[f32; crate::race::SLOTS]; 2],
@@ -201,9 +202,23 @@ fn show(
     mut state: Screen<Session>,
     mut audio: Audio,
     mut mix: Screen<Mix>,
+    mut options: Options,
 ) {
     let s = &mut *state;
     let (mut input, horn_keys) = sample(s, seats, k);
+    // View is a camera switch on the road. Only the host can use it
+    // to fill the TV, while the cars are still in the box. Sample before
+    // replaying pending physics input so one tap cannot toggle twice.
+    let full_screen = options.full_screen();
+    if let Some(full) = full_screen
+        && s.race.stage == Phase::Box
+        && !s.race.radio.open
+        && input[0].view
+        && !s.held_view
+    {
+        options.set_full_screen(!full);
+    }
+    s.held_view = input[0].view;
     if let Some(prior) = s.pending.take() {
         for (now, was) in input.iter_mut().zip(prior) {
             now.retain_presses(was);
@@ -415,6 +430,7 @@ fn show(
                 s.players.labels(),
                 s.players.missing(i),
                 s.split.seconds(r),
+                full_screen,
             );
         }
         if !g.data.is_empty() {

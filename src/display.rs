@@ -413,6 +413,7 @@ pub fn view(
     pads: [bool; 2],
     missing: bool,
     split: Option<f32>,
+    full_screen: Option<bool>,
 ) {
     g.gamepad = pads[i];
     if r.radio.open {
@@ -425,7 +426,7 @@ pub fn view(
         return;
     }
     if r.stage == Phase::Box {
-        tickets::show(g, r, cars, pads);
+        tickets::show(g, r, cars, pads, full_screen);
         return;
     }
     if r.stage == Phase::Map {
