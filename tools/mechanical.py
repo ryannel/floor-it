@@ -165,7 +165,7 @@ def rig(st, k, root, casting, *, model=None):
     )
     prop(root, "pitch", 0.0, -0.36, 0.36, "Pitch of body around the transverse axis")
     prop(root, "roll", 0.0, -0.3, 0.3, "Roll of body around the fore-aft axis")
-    prop(root, "lamps", 0.0, 0.0, 1.0, "Headlamps")
+    prop(root, "lamps", 0.0, 0.0, 1.0, "Headlamps and red tail lights")
     prop(root, "brake", 0.0, 0.0, 1.0, "Brake lights")
     pivot = empty(st, name + " • Roll centre", root)
     pivot.rotation_mode = "YXZ"
@@ -300,6 +300,13 @@ def rig(st, k, root, casting, *, model=None):
 
 def live_lights(st, k, root, body, objects, *, model=None):
     name = TITLES[k] if model is None else model.title
+    # Use the same two independent inputs as Springs.rear_lamp. Both the
+    # lens and the light it casts must stay on when the brake is released.
+    def signal(key):
+        if key == "lamps":
+            return "running"
+        return "(.26*running+(1-.26*running)*stop)"
+
     # Emission belongs to this copy of the casting. Switching one driver's
     # car should never light up another car sharing the same base finish.
     for obj in objects:
@@ -325,8 +332,8 @@ def live_lights(st, k, root, body, objects, *, model=None):
                 "default_value",
                 None,
                 root,
-                f".025+switch*{rate}",
-                switch=control,
+                f".025+{signal(control)}*{rate}",
+                running="lamps", stop="brake",
             )
     for i in [-1, 1]:
         for spec, key, color, energy in [
@@ -354,7 +361,8 @@ def live_lights(st, k, root, body, objects, *, model=None):
             if key == "lamps":
                 light.spot_size = 1.09
                 light.spot_blend = 0.7
-            drive(light, "energy", None, root, f"switch*switch*{energy}", switch=key)
+            drive(light, "energy", None, root, f"{signal(key)}**2*{energy}",
+                  running="lamps", stop="brake")
             obj = bpy.data.objects.new(light.name, light)
             st.active.objects.link(obj)
             obj.parent = body

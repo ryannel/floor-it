@@ -1,17 +1,17 @@
 [
   {
     "name": "Skipper",
-    "triangles": 20565,
-    "bytes": 6314192,
-    "sha256": "dc8a14d08cca9d4788a90510d1c912dc1a1f852d742e259bcd9ac4614e754258",
+    "triangles": 21553,
+    "bytes": 6647972,
+    "sha256": "c4a44ee996ab49941b00279e2c1f5026b792d53236e22ae664a4758ed142f0f2",
     "joints": [
       {
         "key": "bonnet",
         "name": "Bonnet",
         "pivot": [
           0.0,
-          0.975,
-          -1.162
+          0.9465,
+          -1.1577
         ],
         "turns": [
           {
@@ -32,17 +32,17 @@
   },
   {
     "name": "Scoops",
-    "triangles": 19460,
-    "bytes": 8529756,
-    "sha256": "5229a20bd94fe4ed4e8b1bb8f1f4225aabd4ea6c6df669dfedb2163aec9ea41e",
+    "triangles": 21931,
+    "bytes": 8920424,
+    "sha256": "964de25c36dba4bece5fecfef8101cdcf17ea5c8039e6d632680ebe4fe63f794",
     "joints": [
       {
         "key": "left",
         "name": "Cab left",
         "pivot": [
-          -0.663,
-          0.89,
-          -0.723
+          -0.644,
+          0.79,
+          -0.716
         ],
         "turns": [
           {
@@ -63,9 +63,9 @@
         "key": "right",
         "name": "Cab right",
         "pivot": [
-          0.663,
-          0.89,
-          -0.723
+          0.644,
+          0.79,
+          -0.716
         ],
         "turns": [
           {
@@ -86,9 +86,9 @@
         "key": "back_left",
         "name": "Rear left",
         "pivot": [
-          -0.456,
+          -0.4465,
           0.987,
-          1.281
+          1.2475
         ],
         "turns": [
           {
@@ -109,9 +109,9 @@
         "key": "back_right",
         "name": "Rear right",
         "pivot": [
-          0.456,
+          0.4465,
           0.987,
-          1.281
+          1.2475
         ],
         "turns": [
           {
@@ -133,7 +133,7 @@
         "name": "Service bell",
         "pivot": [
           -0.774,
-          1.294,
+          1.302,
           -0.142
         ],
         "turns": [
@@ -155,17 +155,17 @@
   },
   {
     "name": "Orbit",
-    "triangles": 15176,
-    "bytes": 5847836,
-    "sha256": "d144f3f3748b68fcbf5c7e434186a0fec4ef24ce70080af02a231407b37fe8d8",
+    "triangles": 16444,
+    "bytes": 5892132,
+    "sha256": "a81378b5cd5eb44e55952e0340468b03f86d26b298a9b50c76999559db5d3a5c",
     "joints": [
       {
         "key": "bubble",
         "name": "Bubble canopy",
         "pivot": [
           0.0,
-          0.907,
-          0.639
+          0.918,
+          0.63
         ],
         "turns": [
           {
@@ -186,9 +186,9 @@
   },
   {
     "name": "Chomp",
-    "triangles": 18128,
-    "bytes": 6332604,
-    "sha256": "7ae01b7db0aafaadc42a8cb7f4171bfc89efe1e00b4f392c8601d659ed93991a",
+    "triangles": 20562,
+    "bytes": 6481780,
+    "sha256": "7a893e57008f8f455d21a67cd7a9145f4457bc580621451da3ec317863b2bd32",
     "joints": [
       {
         "key": "jaw",
@@ -196,7 +196,7 @@
         "pivot": [
           0.0,
           1.13,
-          -0.769
+          -0.722
         ],
         "turns": [
           {
@@ -214,12 +214,58 @@
         "glass": false
       },
       {
+        "key": "left",
+        "name": "Cab left",
+        "pivot": [
+          -0.462,
+          1.429,
+          -0.526
+        ],
+        "turns": [
+          {
+            "axis": [
+              -0.0,
+              -1.0,
+              -0.0
+            ],
+            "radians": 1.2915436464758039,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass": true
+      },
+      {
+        "key": "right",
+        "name": "Cab right",
+        "pivot": [
+          0.462,
+          1.429,
+          -0.526
+        ],
+        "turns": [
+          {
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "radians": 1.2915436464758039,
+            "start": 0.0,
+            "end": 1.0
+          }
+        ],
+        "ratio": 0.0,
+        "glass": true
+      },
+      {
         "key": "hatch",
         "name": "Cab roof",
         "pivot": [
           0.0,
-          1.896,
-          -0.531
+          1.889,
+          -0.505
         ],
         "turns": [
           {
@@ -240,17 +286,17 @@
   },
   {
     "name": "Cabbie",
-    "triangles": 21287,
-    "bytes": 5504608,
-    "sha256": "0d95f4d21b7a2c8a64018661e530f6572d44593686c71f659f8ca38386c9c4f1",
+    "triangles": 23849,
+    "bytes": 5901332,
+    "sha256": "ca5af2a5ae0ffa87a02832ba4cea7947ac96587231142398f99bc78e3ce5abb7",
     "joints": [
       {
         "key": "left",
         "name": "Front left",
         "pivot": [
-          -0.632,
-          0.498,
-          -0.434
+          -0.602,
+          0.438,
+          -0.431
         ],
         "turns": [
           {
@@ -271,9 +317,9 @@
         "key": "right",
         "name": "Front right",
         "pivot": [
-          0.632,
-          0.498,
-          -0.434
+          0.602,
+          0.438,
+          -0.431
         ],
         "turns": [
           {
@@ -295,8 +341,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          0.729,
-          -0.578
+          0.7105,
+          -0.582
         ],
         "turns": [
           {
@@ -318,8 +364,8 @@
         "name": "Boot",
         "pivot": [
           0.0,
-          0.748,
-          0.88
+          0.7185,
+          0.887
         ],
         "turns": [
           {
@@ -340,17 +386,17 @@
   },
   {
     "name": "Whistle",
-    "triangles": 21259,
-    "bytes": 7213684,
-    "sha256": "0c00785c7c8fc3beae495af5ab1d16d6b05114045947d700e75361845f69c34e",
+    "triangles": 21922,
+    "bytes": 7528956,
+    "sha256": "aadbf7091fc3e3e5b1a221b4dfbbcb5a2c490821d4a6d5fa557d8a24be217018",
     "joints": [
       {
         "key": "firebox",
         "name": "Boiler door",
         "pivot": [
-          -0.174,
+          -0.17,
           0.972,
-          -0.997
+          -0.98
         ],
         "turns": [
           {
@@ -394,17 +440,17 @@
   },
   {
     "name": "Five Alarm",
-    "triangles": 24965,
-    "bytes": 5678376,
-    "sha256": "715c7ebcbdae3400a301f8a10c04717ded5c0346b49e079f19ffa229e75bcb9a",
+    "triangles": 26985,
+    "bytes": 6058068,
+    "sha256": "dbcb7231baba3e15e965bf0505faf9ddd7ff7b49151509f660af878318277303",
     "joints": [
       {
         "key": "left",
         "name": "Cab left",
         "pivot": [
-          -0.565,
-          0.89,
-          -0.795
+          -0.544,
+          0.988,
+          -0.746
         ],
         "turns": [
           {
@@ -425,9 +471,9 @@
         "key": "right",
         "name": "Cab right",
         "pivot": [
-          0.565,
-          0.89,
-          -0.795
+          0.544,
+          0.988,
+          -0.746
         ],
         "turns": [
           {
@@ -449,8 +495,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          1.053,
-          -0.949
+          1.046,
+          -0.9455
         ],
         "turns": [
           {
@@ -494,17 +540,17 @@
   },
   {
     "name": "Static",
-    "triangles": 20054,
-    "bytes": 6081084,
-    "sha256": "f923146e2722f117c7da2d88e37cde5b81c11d718ef2b097e1c582787a8c85fc",
+    "triangles": 21415,
+    "bytes": 6129032,
+    "sha256": "c156299028b79d9236ebef8e35fde4c098a822a6d2a6a2c9c6492edcda13edbd",
     "joints": [
       {
         "key": "bubble",
         "name": "Lexan canopy",
         "pivot": [
           0.0,
-          0.647,
-          -1.037
+          0.62,
+          -0.991
         ],
         "turns": [
           {
@@ -548,17 +594,17 @@
   },
   {
     "name": "Matchstick",
-    "triangles": 20537,
-    "bytes": 8353524,
-    "sha256": "cc386217d910293efc3b5fb75684c204577dffb43fdbb3d4d0152b685238652a",
+    "triangles": 24851,
+    "bytes": 8825364,
+    "sha256": "1bd30618497fe5a1530414cd5a279303f14fb87650214805c06a4a902a2e3ae5",
     "joints": [
       {
         "key": "boot",
         "name": "Decklid",
         "pivot": [
           0.0,
-          1.287,
-          1.124
+          1.2661,
+          1.0855
         ],
         "turns": [
           {
@@ -579,16 +625,16 @@
         "key": "left",
         "name": "Cab left",
         "pivot": [
-          -0.485,
+          -0.449,
           0.827,
-          -0.318
+          -0.307
         ],
         "turns": [
           {
             "axis": [
-              -0.0,
-              -1.0,
-              -0.0
+              0.015997952393132134,
+              -0.9998720245707583,
+              0.0
             ],
             "radians": 1.048,
             "start": 0.0,
@@ -602,15 +648,15 @@
         "key": "right",
         "name": "Cab right",
         "pivot": [
-          0.485,
+          0.449,
           0.827,
-          -0.318
+          -0.307
         ],
         "turns": [
           {
             "axis": [
-              0.0,
-              1.0,
+              0.015997952393132134,
+              0.9998720245707583,
               0.0
             ],
             "radians": 1.048,
@@ -625,17 +671,17 @@
   },
   {
     "name": "Kickflip",
-    "triangles": 21118,
-    "bytes": 4058812,
-    "sha256": "5f0c2c790b7501aad184886fe7f1535b05385d4879e72b7cfeb1c851e0a694f6",
+    "triangles": 21890,
+    "bytes": 5050060,
+    "sha256": "aea44635a7c7b00f327c09c3a8aca84ce19de7f2584937955f807423c0d468db",
     "joints": [
       {
         "key": "tongue",
         "name": "Tongue",
         "pivot": [
           0.0,
-          1.108,
-          -0.548
+          1.095,
+          -0.565
         ],
         "turns": [
           {
@@ -656,9 +702,9 @@
   },
   {
     "name": "Dodgem",
-    "triangles": 19333,
-    "bytes": 8268924,
-    "sha256": "166e55d2a19f9f0ef00996866bd1a2fef4d7480fe84e27b50bd223143a1e98b8",
+    "triangles": 20930,
+    "bytes": 8627308,
+    "sha256": "6eabb6549be77b79ded8e8517f546eaffd3a8090d252f6c51474d00b9142fcd7",
     "joints": [
       {
         "key": "flag",
@@ -687,17 +733,17 @@
   },
   {
     "name": "Sunset",
-    "triangles": 22655,
-    "bytes": 8431220,
-    "sha256": "7ac804464aa5804afe986eb0469a92609f509adf6fd01030478a408a239093b9",
+    "triangles": 26461,
+    "bytes": 8860156,
+    "sha256": "f4b76c51b85ea050928a9aaea172ef62cc330e22b94a714c35e002a84f3b7d30",
     "joints": [
       {
         "key": "left",
         "name": "Front left",
         "pivot": [
-          -0.688,
-          0.623,
-          -0.588
+          -0.676,
+          0.534,
+          -0.582
         ],
         "turns": [
           {
@@ -718,9 +764,9 @@
         "key": "rear_left",
         "name": "Rear left",
         "pivot": [
-          -0.688,
-          0.623,
-          0.048
+          -0.676,
+          0.534,
+          0.054
         ],
         "turns": [
           {
@@ -741,9 +787,9 @@
         "key": "right",
         "name": "Front right",
         "pivot": [
-          0.688,
-          0.623,
-          -0.588
+          0.676,
+          0.534,
+          -0.582
         ],
         "turns": [
           {
@@ -764,9 +810,9 @@
         "key": "rear_right",
         "name": "Rear right",
         "pivot": [
-          0.688,
-          0.623,
-          0.048
+          0.676,
+          0.534,
+          0.054
         ],
         "turns": [
           {
@@ -788,8 +834,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          0.86,
-          -0.715
+          0.832,
+          -0.721
         ],
         "turns": [
           {
@@ -833,9 +879,9 @@
   },
   {
     "name": "Splinter",
-    "triangles": 19379,
-    "bytes": 7524796,
-    "sha256": "40d9c0d4a645f9765a98c383d7df2cad6e90ce394f82bb3f4a4cb60a5684bb0a",
+    "triangles": 20240,
+    "bytes": 7574992,
+    "sha256": "934622422e4525c5c89eb37627685b2fd75488d72e1438d67eb4477b65fbbff0",
     "joints": [
       {
         "key": "bonnet",
@@ -865,7 +911,7 @@
         "name": "Pennant",
         "pivot": [
           0.0,
-          1.192,
+          1.208,
           1.149
         ],
         "turns": [
@@ -887,17 +933,17 @@
   },
   {
     "name": "Blue Streak",
-    "triangles": 23653,
-    "bytes": 7360168,
-    "sha256": "6c870d065d6fe60fcfc3b4b0398206e4aec9db9004aa6c9e7a47d64ab6388260",
+    "triangles": 27205,
+    "bytes": 7807528,
+    "sha256": "c989a8027a605e6ceb308c11f577837b710fb4f0656de405166ff9e23bc11a91",
     "joints": [
       {
         "key": "left",
         "name": "Front left",
         "pivot": [
-          -0.654,
-          0.583,
-          -0.401
+          -0.63,
+          0.519,
+          -0.395
         ],
         "turns": [
           {
@@ -918,9 +964,9 @@
         "key": "rear_left",
         "name": "Rear left",
         "pivot": [
-          -0.654,
-          0.583,
-          0.221
+          -0.63,
+          0.519,
+          0.227
         ],
         "turns": [
           {
@@ -941,9 +987,9 @@
         "key": "right",
         "name": "Front right",
         "pivot": [
-          0.654,
-          0.583,
-          -0.401
+          0.63,
+          0.519,
+          -0.395
         ],
         "turns": [
           {
@@ -964,9 +1010,9 @@
         "key": "rear_right",
         "name": "Rear right",
         "pivot": [
-          0.654,
-          0.583,
-          0.221
+          0.63,
+          0.519,
+          0.227
         ],
         "turns": [
           {
@@ -988,8 +1034,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          0.867,
-          -0.526
+          0.845,
+          -0.529
         ],
         "turns": [
           {
@@ -1011,8 +1057,8 @@
         "name": "Boot",
         "pivot": [
           0.0,
-          0.91,
-          1.14
+          0.891,
+          1.154
         ],
         "turns": [
           {

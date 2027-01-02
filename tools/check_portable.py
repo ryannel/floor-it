@@ -96,6 +96,8 @@ for path in sorted(folder.glob("*.glb")):
     for n, r in enumerate(samples):
         pose(n)
         row = {key: float(x) for key, x in r.items()}
+        running = 0.26 * row["lamps"]
+        assert abs(row["tail"] - (running + (1 - running) * row["brake"])) < 1e-5
         travels.append(obs["FL coilover"].scale.z)
         for c, w, (origin, q, top, inner, bottom, outer) in zip(
             corners, wheels, pivots
@@ -178,7 +180,7 @@ for path in sorted(folder.glob("*.glb")):
         for side in ["Left", "Right"]:
             for name, key, peak, kind in [
                 ("headlight", "lamps", 1530.0, "SPOT"),
-                ("brake", "brake", 12.2, "POINT"),
+                ("brake", "tail", 12.2, "POINT"),
             ]:
                 if path.stem == "whistle" and side == "Right" and name == "headlight":
                     assert "Right headlight" not in obs
@@ -188,7 +190,7 @@ for path in sorted(folder.glob("*.glb")):
                 glow_errors.append(
                     abs(lamp.energy * 683.0 / peak - min(1.0, row[key]) ** 2)
                 )
-        for name, key in [("Headlamps", "lamps"), ("Brake lenses", "brake")] + (
+        for name, key in [("Headlamps", "lamps"), ("Brake lenses", "tail")] + (
             [("Raised headlamps", "lamps")] if path.stem == "tango" else []
         ):
             bs = obs[name].data.materials[0].node_tree.nodes.get("Principled BSDF")

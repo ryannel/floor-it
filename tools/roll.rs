@@ -43,7 +43,7 @@ fn main() {
             print!(",{suffix}_arc,{suffix}_sleeve");
         }
     }
-    println!();
+    println!(",tail");
     let mut spin = [0.0; 4];
     for tick in 0..(count - 1) * 5 + 1 {
         let t = tick as f32 * dt;
@@ -121,7 +121,7 @@ fn main() {
                     print!(",{},{}", k.swivel, k.barrel);
                 }
             }
-            println!();
+            println!(",{}", s.rear_lamp());
         }
     }
 }

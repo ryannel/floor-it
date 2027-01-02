@@ -117,7 +117,7 @@ def assemble(k, *, model=None):
         rig.channel("Rolling road", node, "emission", t, tint)
 
     on_glass(key("Headlamps", "head", body), "lamps", (1.0, 0.823, 0.543))
-    on_glass(key("Brake lenses", "stop", body), "brake", (1.0, 0.034, 0.006))
+    on_glass(key("Brake lenses", "stop", body), "tail", (1.0, 0.034, 0.006))
     for label, sign in [("Left", -1), ("Right", 1)]:
         for name, signal, at, peak, colour, cone, reach in [
             (
@@ -131,7 +131,7 @@ def assemble(k, *, model=None):
             ),
             (
                 "brake",
-                "brake",
+                "tail",
                 STOP[k] if model is None else model.stop,
                 12.2,
                 (1.0, 0.035, 0.007),
