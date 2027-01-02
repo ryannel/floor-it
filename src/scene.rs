@@ -12,7 +12,7 @@ use thrum::prelude::*;
 
 // Back-left of the room in the clear patch of sun beside the rug.
 // Set the 0.136-unit insert on the boards at -0.003, just like the tyres.
-pub const BOX_AT: V = v(-23.34, 0.133, -10.51);
+pub const BOX_AT: V = v(-28.218, 0.133, -0.644);
 
 pub fn racing_car(w: &Track, k: Kit, p: Driver, t: f32) -> Car {
     let (at, q) = p.chassis(w, t);
