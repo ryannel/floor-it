@@ -2,6 +2,8 @@
 
 *Working pitch · two Xbox controllers · one Mac · split screen*
 
+[The vision and art direction](VISION.md) describe the experience and the images we judge it against.
+
 Pick a battered little die-cast car from a cardboard box. A few metres of bedroom floor stretch into a whole racecourse when the camera is three centimetres off the ground.
 
 ## Pillow Fort Grand Prix
@@ -37,6 +39,6 @@ When a shoulder tap puts a tyre on the rug, you feel the drag. Ease the stick ba
 
 ## Look and feel
 
-Let sunlight, scratched enamel, rubber tyres, wood grain and yarn sell the scale. Push the proportions, suspension travel and comic timing. Each room should sound different under the wheels. On the rug the motor becomes a muffled buzz, on a ruler it rattles, and the return to wood lands with a hard little clack.
+Let sunlight, scratched enamel, rubber tyres, wood grain and yarn sell the scale. Push the proportions, suspension travel and comic timing. Each room should sound different under the wheels. Listen for the wool brushing the tyres, the hollow rattle of the ruler and the hard little clack as the car lands on wood. The engine is as big as the child imagines it.
 
 [Image generation prompts](concepts/bedroom/prompts.md) · [Play the Mac build](README.md) · [Inspect the six cars](WORKSHOP.md)

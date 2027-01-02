@@ -4,7 +4,7 @@ Two players, one Mac, six scuffed die-casts, fourteen visiting toys and a cat wh
 
 ![A split-screen race in Pillow Fort](docs/racing.png)
 
-[Build on Mac](docs/BUILD.md) · [Bedroom tests](docs/BUILD.md#pillow-fort-on-018) · [Vehicle workshop](WORKSHOP.md) · [Sound design](docs/SOUND.md) · [MIT](LICENSE) · [Credits and notices](NOTICES.md)
+[Vision and art direction](VISION.md) · [Build on Mac](docs/BUILD.md) · [Bedroom tests](docs/BUILD.md#pillow-fort-on-018) · [Vehicle workshop](WORKSHOP.md) · [Sound design](docs/SOUND.md) · [MIT](LICENSE) · [Credits and notices](NOTICES.md)
 
 This is a work in progress. For a first build, clone with Git LFS into a fresh `FloorItWorkspace/thrum-projects/floor-it` and run `python3 tools/setup.py --mac` there. The setup command creates and builds the matching engine in `FloorItWorkspace/thrum-studio/engine`.
 
