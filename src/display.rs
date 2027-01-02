@@ -6,6 +6,8 @@ use std::f32::consts::TAU;
 mod arrival;
 mod dash;
 mod pit;
+mod scorecard;
+mod stationery;
 mod tickets;
 const PAPER: C = V::new(1.863, 1.553, 1.132);
 const BUTTER: C = V::new(2.06, 1.12, 0.025);
@@ -553,7 +555,7 @@ pub fn view(
             arrival::paper_bits(g, r.hold + flag::DURATION - flag::FREEZE);
         }
         finish_photo(g, r, cars);
-        results(g, r, i, pads[..r.humans()].contains(&true));
+        scorecard::show(g, r, pads[..r.humans()].contains(&true));
         return;
     }
     chase(g, r, cars, i);
@@ -622,21 +624,27 @@ fn paper_map(g: &mut Canvas, r: &Race, pads: [bool; 2]) {
     let cx = g.span * 0.5;
     let x = (g.span * 0.041).max(23.);
     let w = route_edge(g.span) - x;
-    let y = 69.;
-    g.alpha = 0.78;
-    paper(g, x + 14., y + 17., w, 817., 17., INK, INK);
-    g.alpha = 1.;
-    paper(g, x, y, w, 816., 17., PAPER, PAPER * 0.906);
-    paper(g, x + 6., y + 6., w - 12., 94., 12., NAVY, INK);
+    let y = 73.;
+    stationery::page(g, x, y, w, 831.);
+    stationery::tape(g, x + w * 0.21, y - 1., 138., -0.048);
+    stationery::cut(g, stationery::FLAG, x + w - 62., y + 53., 108., 0.154);
     let title = "Pick a route";
-    let size = 36_f32.min((w - 192.) / g.width(title, 1.));
-    heavy(g, x + 27., y + 52. - size * 0.5, size, title, LIGHT);
-    checkers(g, x + w - 137., y + 39., 13., 8, PAPER);
+    let size = 41_f32.min((w - 164.) / g.width(title, 1.));
+    heavy(g, x + 30., y + 57. - size * 0.5, size, title, NAVY);
+    stationery::ruled(g, x + 1., y + 111., w - 2., 504., 84.);
     for j in 0..6 {
         let top = y + 115. + j as f32 * 84.;
         let active = j == r.map;
-        let bg = if active { SEA } else { PAPER * 0.792 };
-        paper(g, x + 14., top, w - 28., 78., 8., bg, bg * 0.968);
+        if active {
+            stationery::mark(
+                g,
+                x + 7.,
+                top - 1.,
+                w - 14.,
+                78.,
+                V::new(0.005, 0.221, 0.764),
+            );
+        }
         stamp(
             g,
             x + 49.,
@@ -650,14 +658,25 @@ fn paper_map(g: &mut Canvas, r: &Race, pads: [bool; 2]) {
             if active { BUTTER } else { PAPER },
         );
         let color = if active { LIGHT } else { NAVY };
-        fit(g, x + 85., top + 12., 25., w - 182., MAPS[j], color);
+        if active {
+            let size = 30f32.min((w - 179.) / g.width(MAPS[j], 1.));
+            heavy(g, x + 85., top + 20. - size * 0.5, size, MAPS[j], color);
+        } else {
+            fit(g, x + 85., top + 12., 25., w - 182., MAPS[j], color);
+        }
+        let length = if j == 5 { "5 races" } else { "2 laps" };
+        let row = if active {
+            format!("{}   /   {length}", ROUTES[j])
+        } else {
+            ROUTES[j].into()
+        };
         word(
             g,
             x + 85.,
             top + 48.,
-            16.8,
-            ROUTES[j],
-            if active { WHITE } else { DARK },
+            if active { 19.1 } else { 16.8 },
+            &row,
+            if active { LIGHT } else { DARK },
         );
         if j == 5 {
             checkers(g, x + w - 87., top + 27., 13., 4, NAVY)
@@ -701,7 +720,7 @@ fn paper_map(g: &mut Canvas, r: &Race, pads: [bool; 2]) {
             r.pace.label(),
         );
     }
-    tag(g, x + 13., y + 754., w - 26., 52., NAVY);
+    tag(g, x + 13., y + 759., w - 26., 52., NAVY);
     stamp(
         g,
         x + 49.,
@@ -884,12 +903,16 @@ fn clock(t: f32) -> String {
 }
 
 /// The two pads share one photo and one standings sheet after the duel.
-pub fn finish_width(span: f32) -> f32 {
-    (span * 0.405).clamp(573., 809.)
+pub fn finish_width(span: f32, grid: usize) -> f32 {
+    if grid > STANDARD {
+        (span * 0.49).clamp(573., 852.)
+    } else {
+        (span * 0.405).clamp(573., 809.)
+    }
 }
 
 fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
-    let space = g.span - finish_width(g.span) - 47.;
+    let space = g.span - finish_width(g.span, r.active()) - 47.;
     let cx = space * 0.5;
     let gap = r.margin();
     let (title, col) = arrival::heading(r);
@@ -947,6 +970,18 @@ fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
         let y = 830.;
         let p = r.players[i];
         tag(g, x, y, width, 125., PAPER);
+        stationery::stock(
+            g,
+            x + 6.,
+            y + 5.,
+            width - 12.,
+            115.,
+            PAPER * 1.12,
+            PAPER * 0.91,
+        );
+        if r.result_rank(i) == 1 {
+            stationery::cut(g, stationery::MEDAL, x + width - 44., y - 46., 109., 0.144);
+        }
         paper(
             g,
             x + 4.,
@@ -983,24 +1018,14 @@ fn finish_photo(g: &mut Canvas, r: &Race, cars: &[Car]) {
 }
 fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
     let cx = g.span * 0.5;
-    let photo = r.shared_finish() && g.span >= 1180.;
-    let w = if photo {
-        finish_width(g.span)
-    } else {
-        (g.span * 0.885).min(711.)
-    };
-    let cx = if photo { g.span - w * 0.5 - 32. } else { cx };
+    let w = (g.span * 0.885).min(711.);
     let x = cx - w * 0.5;
-    if !photo {
-        g.alpha = 0.627;
-        g.rect(0., 0., g.span, 1000., INK);
-        g.alpha = 1.;
-    }
+    g.alpha = 0.627;
+    g.rect(0., 0., g.span, 1000., INK);
+    g.alpha = 1.;
     let player = r.players[i];
     let duel = r.humans() == 2 && !r.cup && r.players[..2].iter().all(|p| p.finish.is_some());
-    let title = if photo {
-        r.track().name
-    } else if duel {
+    let title = if duel {
         match r.duel_winner() {
             Some(j) if j == i => {
                 if i == 0 {
@@ -1017,24 +1042,12 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         r.result_title(i)
     };
     let full = r.active() > 4;
-    sticker(
-        g,
-        cx,
-        83.,
-        57.,
-        title,
-        if photo
-            || if duel {
-                r.duel_winner() == Some(i)
-            } else {
-                r.headline_rank(i) == 1
-            }
-        {
-            BUTTER
-        } else {
-            SIGNAL[i]
-        },
-    );
+    let won = if duel {
+        r.duel_winner() == Some(i)
+    } else {
+        r.headline_rank(i) == 1
+    };
+    sticker(g, cx, 83., 57., title, if won { BUTTER } else { SIGNAL[i] });
     tag(
         g,
         x,
@@ -1043,9 +1056,7 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         if full { 811. } else { 666. },
         NAVY,
     );
-    let label = if photo {
-        format!("Race results    /    {} cars", r.active())
-    } else if duel {
+    let label = if duel {
         format!("P1   {}    /    {}   P2", r.wins[0], r.wins[1])
     } else if r.cup_final() {
         "House Cup  /  Final standings".to_string()
@@ -1055,8 +1066,7 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
         r.track().name.to_owned()
     };
     mid(g, cx, if full { 181. } else { 215. }, 30., &label, LIGHT);
-    if !photo
-        && r.humans() == 2
+    if r.humans() == 2
         && let (Some(a), Some(b)) = (r.players[0].finish, r.players[1].finish)
     {
         let gap = r.margin().unwrap_or_default();
@@ -1185,21 +1195,6 @@ fn results(g: &mut Canvas, r: &Race, i: usize, pad: bool) {
             tag(g, cx - w * 0.442, y - 17., w * 0.884, 58., BUTTER)
         }
         mid(g, cx, y, 25., text, if here { NAVY } else { PAPER });
-    }
-    if photo {
-        mid(
-            g,
-            cx,
-            if full { 909. } else { 794. },
-            22.,
-            if pad {
-                "A   Select        B   Toy box"
-            } else {
-                "F or Enter   Select        R   Toy box"
-            },
-            LIGHT,
-        );
-        return;
     }
     mid(
         g,

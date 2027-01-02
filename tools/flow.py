@@ -71,6 +71,8 @@ def polish(side):
 
 
 def media(side=256):
+    from scrapbook import paper_stock
+
     rng = np.random.default_rng(535)
     y, x = np.indices((side, side), dtype=np.float32) / side
 
@@ -151,6 +153,7 @@ def media(side=256):
         + core
         + acrylic(side)
         + polish(side)
+        + b"".join(paper_stock(side))
     )
 
 

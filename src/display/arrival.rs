@@ -112,7 +112,9 @@ pub(super) fn replay(g: &mut Canvas, r: &Race) {
         g.rect(0., 0., g.span, 1000., PAPER);
         g.alpha = 1.;
         let space = if g.span > 1180. {
-            g.span - smooth(stop / (flag::DURATION - flag::FREEZE)) * (finish_width(g.span) + 47.)
+            g.span
+                - smooth(stop / (flag::DURATION - flag::FREEZE))
+                    * (finish_width(g.span, r.active()) + 47.)
         } else {
             g.span
         };
@@ -174,6 +176,9 @@ pub(super) fn solo(g: &mut Canvas, r: &Race, cx: f32, space: f32) {
     tag(g, l, 804., w, 139., PAPER);
     tag(g, l + 7., 811., w - 14., 55., TRIM[0]);
     mid(g, cx, 824., 28., r.kit[0].name(), LIGHT);
+    if r.result_rank(0) == 1 {
+        stationery::cut(g, stationery::MEDAL, l + w - 47., 801., 118., 0.19);
+    }
     for (j, a) in [lap1, lap2].into_iter().enumerate() {
         let x = l + 21. + j as f32 * w * 0.5;
         let t = format!("Lap {}   {}", j + 1, clock(a as f32 * 0.001));

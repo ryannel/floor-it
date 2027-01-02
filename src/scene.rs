@@ -29,23 +29,24 @@ pub fn racing_car(w: &Track, k: Kit, p: Driver, t: f32) -> Car {
 pub fn lineup(r: &Race, i: usize) -> Driver {
     let pair = r.humans() == 2;
     let bedroom = r.course == 0;
+    let left = if bedroom { -1.94 } else { 1.94 };
     let mut p = Driver {
         d: if bedroom { 2.46 } else { 8.7 },
         x: if !pair {
             0.
         } else if i == 0 {
-            1.94
+            left
         } else {
-            -1.94
+            -left
         },
         yaw: if !bedroom {
             0.
         } else if !pair {
-            -0.83
+            0.677
         } else if i == 0 {
-            0.54
+            0.304
         } else {
-            -0.87
+            -0.447
         },
         ..Driver::default()
     };
@@ -901,7 +902,7 @@ pub fn camera(
         let up = arm.cross(right);
         let focal = 500. / (19.0f32.to_radians()).tan();
         let space = if g.span >= 1180. {
-            g.span - slide * (crate::display::finish_width(g.span) + 47.)
+            g.span - slide * (crate::display::finish_width(g.span, r.active()) + 47.)
         } else {
             g.span
         };
@@ -959,22 +960,24 @@ pub fn camera(
         let aim = origin + right * dx + up * dy;
         (aim + arm * b, aim, 38., 0., -0.027, 65., b)
     } else if r.stage == Phase::Map && r.course == 0 {
-        // Both children have just put their toys on the floor. Look back
-        // down the strip, keeping P1 at camera left and space for the card.
+        // Look along the course, leaving space in front of both cars to
+        // see the first bend. Shift in the image plane as the lens settles.
         let base = w.frame(2.46, 0.);
         let solo = r.humans() == 1;
         let edge = crate::display::route_edge(g.span);
         let room = (g.span - edge).max(g.span * 0.49);
         let ease = 1. - smooth(r.focus / 0.76);
-        let wide = if solo { 5.04 } else { 8.16 } * (1. + 0.086 * ease);
+        let available = room.min(if solo { 1047. } else { 1126. });
+        let wide = if solo { 6.93 } else { 9.69 } * (1. + 0.08 * ease) * room / available;
         let shift = edge * wide / (2. * room);
-        let aim = base.p(shift, 0.91, 0.);
-        let arm = base.right * (0.50 * (r.focus * 0.5).sin() - 0.59 * ease)
-            + base.up * (if solo { 2.09 } else { 3.41 } + 1.51 * ease)
-            + base.forward * 10.437;
+        let arm = base.right * (0.39 + 0.57 * ease)
+            + base.up * (if solo { 1.22 } else { 1.52 } + 0.67 * ease)
+            - base.forward * (if solo { 5.09 } else { 6.63 } + 0.46 * ease);
+        let side = (-arm).cross(base.up).normalize();
+        let aim = base.at - side * shift + base.up * (if solo { 1.19 } else { 1.39 });
         let distance = arm.length();
         let angle = 2. * (wide * 500. / (room * distance)).atan().to_degrees();
-        (aim + arm, aim, angle, 0., 0.181, 52., distance)
+        (aim + arm, aim, angle, 0., 0.181, 86., distance)
     } else if r.stage == Phase::Map {
         let base = w.frame(9.72, 0.);
         let theta = 1.986 + 0.19 * (r.clock * 0.52).sin();
@@ -1222,7 +1225,7 @@ pub fn camera(
                 0.0108
             } else {
                 if w.id == 0 && r.stage == Phase::Map {
-                    0.016
+                    0.0084
                 } else if w.id == 0 {
                     0.00358
                 } else {

@@ -184,26 +184,6 @@ pub(super) fn pause(g: &mut Canvas, r: &Race, i: usize, pad: bool, missing: bool
 
 pub(super) fn ready(g: &mut Canvas, r: &Race, pads: [bool; 2], mx: f32) {
     let room = (g.span - mx) * 2.;
-    let name = MAPS[r.map];
-    let h = (room * 0.07)
-        .clamp(43., 70.)
-        .min((room - 78.) / g.width(name, 1.));
-    sticker(g, mx, 69., h, name, PAPER);
-    let length = if r.cup { "5 races" } else { "2 laps" };
-    let field = format!("{length}    /    {} cars", r.active());
-    let width = g.width(&field, 24.) + 165.;
-    tag(g, mx - width * 0.5, 91. + h, width, 55., NAVY);
-    mid(g, mx, 106. + h, 24., &field, PAPER);
-    for side in [-1., 1.] {
-        checkers(
-            g,
-            mx + side * (width * 0.5 - 40.) - 22.,
-            106. + h,
-            11.,
-            4,
-            BUTTER,
-        );
-    }
     let count = r.humans();
     let stack = count == 2 && room < 950.;
     let w = if stack {
