@@ -22,10 +22,10 @@
       "travel_RR"
     ]
   },
-  "packed_images": 56,
+  "packed_images": 57,
   "animated": true,
   "keys": 97,
-  "max_link_error": 2.912224943953338e-05,
-  "max_spin_error": 8.98834741840574e-05,
+  "max_link_error": 2.0779497107541734e-05,
+  "max_spin_error": 6.413402514065642e-05,
   "max_light_error": 6.077407344040608e-08
 }

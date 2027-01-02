@@ -1,6 +1,6 @@
 {
-  "sha256": "4955eae2aa8cb8b8697a319b16de1837f305f97ae114c1969e5523733c0261a9",
-  "size": 16876277,
+  "sha256": "7138076027f9ed89b6cb62512ac82d172e1f26357ebed4f2cf7d0630d9f4d06b",
+  "size": 18614665,
   "assets": [
     {
       "name": "Button",
@@ -105,5 +105,5 @@
       ]
     }
   ],
-  "packed": 34
+  "packed": 37
 }

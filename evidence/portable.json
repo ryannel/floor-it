@@ -2,8 +2,8 @@
   {
     "name": "Button",
     "triangles": 23991,
-    "bytes": 3252464,
-    "sha256": "c1ae62310bc5e4b05a4887421e8664a52bf0ab8c2cbd7ccc41e2c8902fd2f119",
+    "bytes": 6840460,
+    "sha256": "51402357370094210e8ba4847b3cd7a097b1ef7e5aa69a266c44ba597be838e2",
     "joints": [
       {
         "key": "bonnet",
@@ -102,8 +102,8 @@
   {
     "name": "Special Delivery",
     "triangles": 23630,
-    "bytes": 3240988,
-    "sha256": "4ed4684c4668d52975b7ff3f885b5871cc0c8a14e7842a960adbeed5a3a9e732",
+    "bytes": 6355472,
+    "sha256": "132a41c35b3c8efd5db7e5c3247ec7be2048427cf368ab08662a3b0684f6451e",
     "joints": [
       {
         "key": "bonnet",
@@ -225,8 +225,8 @@
   {
     "name": "Red Racer",
     "triangles": 14325,
-    "bytes": 2308264,
-    "sha256": "040be554d40a93d14477a6346c1f5894e716948b730b76faf2a1139e9a8ce687",
+    "bytes": 4889100,
+    "sha256": "4e93880747f1ca4b72ed66ba0b4150d10ff3089c07ec1f61f99d1a002447cc1a",
     "joints": [
       {
         "key": "bonnet",
@@ -256,8 +256,8 @@
   {
     "name": "Grape Stomper",
     "triangles": 22421,
-    "bytes": 2962796,
-    "sha256": "1b9abba71138c4562df0520a8c1a37487cb4ccf81efa2d690f54a1a03d4f0ed6",
+    "bytes": 5498460,
+    "sha256": "dc8706411a3eff2e3964beaa70539119c90a5dd1c01b07367af51c1b3d782e26",
     "joints": [
       {
         "key": "tailgate",
@@ -356,8 +356,8 @@
   {
     "name": "Tangerine",
     "triangles": 16583,
-    "bytes": 3032804,
-    "sha256": "e07b78cf300a0ee6fabc230a50cd128df88921fc2dbb040ab55a9df2042de9e9",
+    "bytes": 6173932,
+    "sha256": "c4168d353a89062b032b24f1c1deb1881b880ea043cd2e594f068d5532091882",
     "joints": [
       {
         "key": "bonnet",
@@ -476,8 +476,8 @@
   {
     "name": "Top Dog",
     "triangles": 19779,
-    "bytes": 2478500,
-    "sha256": "31fa56ba097a80355e1ad87bad28b3a5be805fb996e3280227c02f042f0d7952",
+    "bytes": 4249884,
+    "sha256": "e4156af203948fedad14bd6ff4f8242dc38d47f92ac5eed51530ea3200824b67",
     "joints": [
       {
         "key": "bonnet",

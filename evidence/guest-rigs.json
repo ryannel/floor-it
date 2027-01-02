@@ -2,8 +2,8 @@
   {
     "name": "Skipper",
     "triangles": 20565,
-    "bytes": 3299184,
-    "sha256": "c322ef99dfee1f200a5f9417053df684421521c2d146518d9b313ab845ab4469",
+    "bytes": 6312528,
+    "sha256": "eb8841cfb62ddfd31850c700ec04ff2c3043311eba320e7137061908dec4bba9",
     "joints": [
       {
         "key": "bonnet",
@@ -33,8 +33,8 @@
   {
     "name": "Scoops",
     "triangles": 19460,
-    "bytes": 4430948,
-    "sha256": "b3d4d54cef37cc8b8a5dfab2b78ae69363a99a715d2082502b13e76e72f94d95",
+    "bytes": 8529320,
+    "sha256": "29df734e70935fc0509ad266b13eb19138b0c36f28e9273b8f3213e9d23674f8",
     "joints": [
       {
         "key": "left",
@@ -156,8 +156,8 @@
   {
     "name": "Orbit",
     "triangles": 15176,
-    "bytes": 2760740,
-    "sha256": "4ed50304c9340a545e6661eca3b741452e7f43567d6902c8ecb00abe1b287165",
+    "bytes": 5847848,
+    "sha256": "b443768b3b1b4f14abeb2364a73d303c0e126db674359c33aae149990b75af76",
     "joints": [
       {
         "key": "bubble",
@@ -187,8 +187,8 @@
   {
     "name": "Chomp",
     "triangles": 18128,
-    "bytes": 3272732,
-    "sha256": "4505122692df4313bbb292d70e932d28452d8a93ef1191b6d65e95d2806129a1",
+    "bytes": 6332572,
+    "sha256": "2ed0be847fac0a316c4b959d3b4614ff184746322724367d6158c4121e3a9cc4",
     "joints": [
       {
         "key": "jaw",
@@ -241,8 +241,8 @@
   {
     "name": "Cabbie",
     "triangles": 21287,
-    "bytes": 2923076,
-    "sha256": "2165e5f455efc2c3d036f608e759e6eb4724d5aaaf46d3534d6e71620d228089",
+    "bytes": 5499548,
+    "sha256": "e787b13a48d6c707fad5469e46bf48697b76d86f1c420165eb6b054ca2cd7470",
     "joints": [
       {
         "key": "left",
@@ -340,17 +340,17 @@
   },
   {
     "name": "Whistle",
-    "triangles": 16724,
-    "bytes": 3730472,
-    "sha256": "fe7dbc54d0246a6bfdb7d7732e94c89bd2e6b849d4c28bd1cf9eff16beba388b",
+    "triangles": 21259,
+    "bytes": 7213624,
+    "sha256": "b331a530476865dafcc4fed24c5a719ec3548e6ce15ce961a4181fb7636b27d1",
     "joints": [
       {
         "key": "firebox",
         "name": "Boiler door",
         "pivot": [
-          -0.204,
-          0.91,
-          -1.052
+          -0.174,
+          0.972,
+          -0.997
         ],
         "turns": [
           {
@@ -371,9 +371,9 @@
         "key": "wind",
         "name": "Winding bow",
         "pivot": [
-          -0.476,
-          1.164,
-          0.768
+          -0.485,
+          1.141,
+          0.815
         ],
         "turns": [
           {
@@ -394,17 +394,17 @@
   },
   {
     "name": "Five Alarm",
-    "triangles": 19686,
-    "bytes": 3671212,
-    "sha256": "ec6d5ef4285b0296d52a7fe3e9403a2f1a36da45793253baa45ffec10a9d0831",
+    "triangles": 24965,
+    "bytes": 5673624,
+    "sha256": "af5458ba7bb281f31ced85cc934bf57b3a8fa8f23b9a8a2abae0192e0caff288",
     "joints": [
       {
         "key": "left",
         "name": "Cab left",
         "pivot": [
-          -0.585,
-          0.77,
-          -0.708
+          -0.565,
+          0.89,
+          -0.795
         ],
         "turns": [
           {
@@ -413,7 +413,7 @@
               -1.0,
               -0.0
             ],
-            "radians": 1.09,
+            "radians": 1.13,
             "start": 0.0,
             "end": 1.0
           }
@@ -425,9 +425,9 @@
         "key": "right",
         "name": "Cab right",
         "pivot": [
-          0.585,
-          0.77,
-          -0.708
+          0.565,
+          0.89,
+          -0.795
         ],
         "turns": [
           {
@@ -436,7 +436,7 @@
               1.0,
               0.0
             ],
-            "radians": 1.09,
+            "radians": 1.13,
             "start": 0.0,
             "end": 1.0
           }
@@ -449,8 +449,8 @@
         "name": "Bonnet",
         "pivot": [
           0.0,
-          0.956,
-          -0.737
+          1.053,
+          -0.949
         ],
         "turns": [
           {
@@ -459,7 +459,7 @@
               0.0,
               0.0
             ],
-            "radians": 1.025,
+            "radians": 1.07,
             "start": 0.0,
             "end": 1.0
           }
@@ -472,7 +472,7 @@
         "name": "Ladder",
         "pivot": [
           0.0,
-          1.453,
+          1.469,
           1.254
         ],
         "turns": [
@@ -495,8 +495,8 @@
   {
     "name": "Static",
     "triangles": 19792,
-    "bytes": 3293844,
-    "sha256": "c77b3dd2feb29259188da71f5313709e5ae3782796959f7dfd1683269f34e232",
+    "bytes": 6068476,
+    "sha256": "5e4cc429ce2f2ee8f2eb847e027d03c7da1d568511423307deed72e555c17fcc",
     "joints": [
       {
         "key": "bubble",
@@ -549,8 +549,8 @@
   {
     "name": "Matchstick",
     "triangles": 20537,
-    "bytes": 4332696,
-    "sha256": "255410aa122931d0b044928c69bd59699aeb57b8ff26970180cf49c64758b18e",
+    "bytes": 8352680,
+    "sha256": "f053bd4b78453bc84d2776e9f1d812eaca1a80e6d71b7f7dc3d7fd5bdeb70a34",
     "joints": [
       {
         "key": "boot",
@@ -625,17 +625,17 @@
   },
   {
     "name": "Kickflip",
-    "triangles": 13512,
-    "bytes": 2825072,
-    "sha256": "335862951b3905863fc5199214d6033a52bd533e7e86c80a1a835119c70b327a",
+    "triangles": 21118,
+    "bytes": 4058816,
+    "sha256": "e3d7b2d7818e1defcacddb44bcf58f10340ab1f9efda4e185cf9f16ef04bc912",
     "joints": [
       {
         "key": "tongue",
         "name": "Tongue",
         "pivot": [
           0.0,
-          1.094,
-          -0.639
+          1.108,
+          -0.548
         ],
         "turns": [
           {
@@ -644,7 +644,7 @@
               -0.0,
               -0.0
             ],
-            "radians": 0.937,
+            "radians": 0.908,
             "start": 0.0,
             "end": 1.0
           }
@@ -657,8 +657,8 @@
   {
     "name": "Dodgem",
     "triangles": 19333,
-    "bytes": 3984052,
-    "sha256": "982d95678e44698935909632f8424e0f09724a8e70de94a26c837c7260382194",
+    "bytes": 8268932,
+    "sha256": "77656973cf59d7894f170ca0331ee4f7ebef945c5cec98ae26741283fda9e4eb",
     "joints": [
       {
         "key": "flag",
@@ -688,8 +688,8 @@
   {
     "name": "Sunset",
     "triangles": 22651,
-    "bytes": 4887748,
-    "sha256": "a33785a2035e4e084df5dedb1debe5d95280d07b3c0e608170a715ea1dd99d6c",
+    "bytes": 8428192,
+    "sha256": "f87bcba333d5f013c4bf072b4e0a7a7354f88b366961996e10989f15b37a12ae",
     "joints": [
       {
         "key": "left",
@@ -833,17 +833,17 @@
   },
   {
     "name": "Splinter",
-    "triangles": 14281,
-    "bytes": 3913396,
-    "sha256": "dbbcb97787b0347a7c160053699848835e286014e52bc0996c0eb74db1fbf022",
+    "triangles": 19379,
+    "bytes": 7523356,
+    "sha256": "952a040b8863260b3062cffccf20268911d3b4bd8cf1b224424c793a19939916",
     "joints": [
       {
         "key": "bonnet",
         "name": "Battery lid",
         "pivot": [
           0.0,
-          1.044,
-          -0.418
+          1.111,
+          -0.141
         ],
         "turns": [
           {
@@ -852,7 +852,7 @@
               0.0,
               0.0
             ],
-            "radians": 1.087,
+            "radians": 1.047,
             "start": 0.0,
             "end": 1.0
           }
@@ -865,8 +865,8 @@
         "name": "Pennant",
         "pivot": [
           0.0,
-          1.1789999999999998,
-          1.183
+          1.192,
+          1.149
         ],
         "turns": [
           {
@@ -888,8 +888,8 @@
   {
     "name": "Blue Streak",
     "triangles": 23653,
-    "bytes": 3789980,
-    "sha256": "4a2499e550e81742925892bd82a005cc52ed1f69ec8b3aaedb27d68fd571fc61",
+    "bytes": 7356876,
+    "sha256": "0ae811debcfab73135d2e8a0ec39f8119357d0593f29fb321ded3ff2f32bea22",
     "joints": [
       {
         "key": "left",
