@@ -34,8 +34,25 @@ pub(super) fn wrap_angle(x: f32) -> f32 {
         (x + PI).rem_euclid(TAU) - PI
     }
 }
+const CENTRE: f32 = 0.11;
+impl super::Race {
+    /// Thrum has already filtered stick drift. Roll gently into the
+    /// existing rack curve without asking for another push at centre.
+    /// The two curves meet with the same slope at twice CENTRE.
+    pub fn pad_x(&self, x: f32) -> f32 {
+        if self.course < 3 && matches!(self.stage, super::Phase::Grid | super::Phase::Run) {
+            if x.abs() < 2. * CENTRE && x != 0. {
+                return x.signum() * (CENTRE + x * x / (4. * CENTRE));
+            }
+        } else if x.abs() <= 0.05 {
+            return 0.;
+        }
+        x.clamp(-1., 1.)
+    }
+}
+
 pub fn stick(raw: f32) -> f32 {
-    let t = ((raw.abs() - 0.11) / 0.89).clamp(0., 1.);
+    let t = ((raw.abs() - CENTRE) / (1. - CENTRE)).clamp(0., 1.);
     raw.signum() * t * (0.48 + 0.52 * t)
 }
 pub fn thumb(wheel: f32) -> f32 {
@@ -43,7 +60,7 @@ pub fn thumb(wheel: f32) -> f32 {
     if t < 0.01 {
         0.
     } else {
-        wheel.signum() * (0.11 + 0.89 * t)
+        wheel.signum() * (CENTRE + (1. - CENTRE) * t)
     }
 }
 impl Setup {

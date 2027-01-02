@@ -812,3 +812,24 @@ fn releasing_a_turn_keeps_the_room_quiet_and_the_toy_centred() {
         }
     }
 }
+
+#[test]
+fn the_pad_rolls_into_the_rack_without_a_second_dead_zone() {
+    use crate::race::driving::stick;
+    let r = go(0, false);
+    let mut last = 0.;
+    assert_eq!(r.pad_x(0.), 0.);
+    for n in 1..=1000 {
+        let travel = n as f32 * 0.001;
+        let rack = stick(r.pad_x(travel));
+        assert!(rack > last && rack <= 1.);
+        assert_eq!(stick(r.pad_x(-travel)), -rack);
+        if travel >= 0.22 {
+            assert_eq!(r.pad_x(travel), travel);
+        }
+        last = rack;
+    }
+    assert!(stick(r.pad_x(0.06)) < 0.005);
+    assert_eq!(r.pad_x(1.), 1.);
+    assert_eq!(Race::default().pad_x(0.03), 0.);
+}

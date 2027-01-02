@@ -157,8 +157,9 @@ fn sample(
         if used && !typed[i] {
             session.players.pad_used(i);
         }
-        if x.abs() > 0.05 && !a.digital {
-            a.x = x.clamp(-1., 1.);
+        let horizontal = session.race.pad_x(x);
+        if horizontal != 0. && !a.digital {
+            a.x = horizontal;
             a.digital = !bench && dx != 0.;
         }
         if y.abs() > 0.05 && a.y == 0. {

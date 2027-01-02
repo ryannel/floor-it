@@ -311,7 +311,7 @@ fn main() {
             }
             a
         });
-        pad_take::append(&mut input, &mut prev, &mut steps, f);
+        pad_take::append(&r, &mut input, &mut prev, &mut steps, f);
         for _ in 0..4 {
             r.tick(input);
             mic.tick(&r);

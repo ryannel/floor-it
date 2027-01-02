@@ -99,7 +99,7 @@ fn main() {
             }
             _ => unreachable!(),
         }
-        pad_take::append(&mut keys, &mut prev, &mut steps, f);
+        pad_take::append(&r, &mut keys, &mut prev, &mut steps, f);
         for _ in 0..10 {
             r.tick(keys);
         }

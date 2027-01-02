@@ -68,7 +68,7 @@ fn main() {
             }
             a
         });
-        pad_take::append(&mut pads, &mut prev, &mut steps, f);
+        pad_take::append(&r, &mut pads, &mut prev, &mut steps, f);
         let last = r;
         for _ in 0..4 {
             r.tick(pads);
