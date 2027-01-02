@@ -1,12 +1,12 @@
 """An arch made from two pencils planted in putty and letters cut from card."""
 
 import numpy as np
+from beech import block
 from play import (
     Assembly,
     X,
     Y,
     Z,
-    block,
     kraft,
     part,
     pencil,
