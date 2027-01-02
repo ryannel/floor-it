@@ -95,9 +95,12 @@ in the [Thrum patch](../evidence/thrum-engine.patch).
 
 Rebuild after moving furniture, changing the window or adjusting the sun.
 `scene::bench_sky` and `tools/daylight.py` must agree on elevation and bearing.
-The fixed scene excludes moving toys, loose strands and small fittings. A passing
-rival can still appear in a screen reflection or cast a shadow. It cannot change
-the baked indirect light. The box and the workbench use their own lighting.
+The fixed scene excludes moving toys, loose strands and small fittings. Each player sees an independent reflection of the opaque room, including moving
+rivals and their shadows, in the floor. A second view below the boards supplies
+the light from behind the camera. Tile 17 of `src/surface.rgba` carries slopes,
+roughness and coverage from the same oak scan as the boards. Rebuild that tile
+with `tools/flow.py` when the oak changes. Motion cannot change the baked
+indirect light. The box and the workbench use their own lighting.
 
 Use `./dev cargo test --offline -p thrum-lightbake --lib --test it daylight`
 from the engine checkout to check colour transfer, occlusion, packing and thread

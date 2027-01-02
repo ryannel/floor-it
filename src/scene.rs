@@ -1151,17 +1151,22 @@ pub fn camera(
                 0.19
             } else if w.id == 4 {
                 0.176
+            } else if bedroom {
+                0.
             } else {
-                if bedroom { 0.309 } else { 0.044 }
+                0.044
             },
         )
-        .reflection_roughness(if bedroom { 0.47 } else { 0. })
+        // The boards top out 3 mm below the tyre contact datum. The
+        // bevels fade into each seam, leaving the raised tape uncoated.
+        .polished_floor(-0.003, 0.008, 0.35, if bedroom { 0.895 } else { 0. })
+        .floor_grain(17, [8.14, 14.233], if bedroom { 0.522 } else { 0. })
         .integrate_sun(bedroom)
         .daylight(
             if bedroom { 1. } else { 0. },
             if bedroom { 0.511 } else { 0. },
         )
-        .smooth_edges(if bedroom { 0.968 } else { 0.885 })
+        .smooth_edges(if bedroom { 0.536 } else { 0.416 })
         .shadows(if bedroom { reach.max(174.) } else { reach })
         .sun_cascades(if tray || bedroom { 2 } else { 1 })
         .exposure(

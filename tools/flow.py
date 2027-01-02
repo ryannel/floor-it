@@ -27,6 +27,49 @@ def acrylic(side):
     return layer.tobytes()
 
 
+def polish(side):
+    """Tile 17. Directional slopes, roughness and coverage of the floor wax."""
+    from pathlib import Path
+    from PIL import Image
+
+    # Integrate the same oak scan used for the wood. Keep the deeper
+    # grooves from catching as much light as the rubbed-down peaks.
+    with Image.open(Path("art/bedroom/oak.png")) as photo:
+        light = np.asarray(photo.convert("L"), np.float32)
+    rows, cols = (np.arange(size) * side // size for size in light.shape)
+    idx = (rows[:, None] * side + cols).ravel()
+    height = (np.bincount(idx, weights=light.ravel()) / np.bincount(idx)).reshape(
+        side, side
+    )
+
+    def smooth(a, x, y):
+        ky, kx = np.meshgrid(np.fft.fftfreq(side), np.fft.fftfreq(side), indexing="ij")
+        return np.fft.ifft2(
+            np.fft.fft2(a) * np.exp(-2.0 * np.pi**2 * ((x * kx) ** 2 + (y * ky) ** 2))
+        ).real
+
+    def normalized(a):
+        return (a - a.mean()) / max(1.0e-5, a.std())
+
+    # Varnish settles across the pores. The larger patches retain the
+    # softly changing gloss of years of socks running up and down the boards.
+    height = normalized(smooth(height, 0.46, 0.96) - smooth(height, 4.7, 6.1))
+    trace = normalized(smooth(height, 1.1, 12.7))
+    worn = normalized(
+        smooth(np.random.default_rng(413).normal(size=(side, side)), 6.1, 13.3)
+    )
+
+    def slope(axis):
+        return normalized(np.roll(height, 1, axis) - np.roll(height, -1, axis))
+
+    roughness = 0.5 - 0.092 * trace + 0.077 * worn - 0.06 * height
+    coverage = np.clip(0.93 + 0.138 * height - 0.094 * worn, 0.37, 1.0)
+    tile = np.stack(
+        (0.5 + 0.114 * slope(1), 0.5 + 0.066 * slope(0), roughness, coverage), -1
+    )
+    return np.clip(np.round(255 * tile), 0, 255).astype(np.uint8).tobytes()
+
+
 def media(side=256):
     rng = np.random.default_rng(535)
     y, x = np.indices((side, side), dtype=np.float32) / side
@@ -97,7 +140,18 @@ def media(side=256):
     ax, ay = np.abs(2 * x - 1), np.abs(2 * y - 1)
     distance = np.hypot(np.maximum(0, ax - 0.38), np.maximum(0, ay - 0.39))
     core = layer(np.clip(1 - (distance / 0.60) ** 2, 0, 1) ** 2)
-    return radial + drop + foam + plume + jet + flecks + wake + core + acrylic(side)
+    return (
+        radial
+        + drop
+        + foam
+        + plume
+        + jet
+        + flecks
+        + wake
+        + core
+        + acrylic(side)
+        + polish(side)
+    )
 
 
 if __name__ == "__main__":

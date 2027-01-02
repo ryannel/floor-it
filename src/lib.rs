@@ -21,6 +21,8 @@ pub fn game() -> Game {
     Game::new("Floor It!")
         .max_entities(1024)
         .scene_panes(2)
+        .pane_supersampling(true)
+        .pane_floor_reflections(true)
         // Baked together from the assembled bedroom by tools/daylight.py.
         .pane_daylight(
             [-79., 0., -151.],
