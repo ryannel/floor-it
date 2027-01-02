@@ -152,8 +152,10 @@ def diorama(a, w):
         loft_walk(a, w)
     tube(a, w)
     from carton import box_fort
+
     box_fort(a, school)
     from airmail import launch
+
     launch(a)
     # The lid of a pencil box, armatures, hanging orrery and sticky stars.
     color = [chart, jet, purple, coral]
@@ -228,6 +230,9 @@ def shed(a, p, side, track):
     # A two-bay ticket office and a genuine tunnel mouth. The moving
     # vehicles enter it fully before they can be culled at either end.
     b = track
+    from tinplate import buffer
+
+    buffer(a, p, side, b)
     for z in (-2.32, 2.32):
         rounded(a, bottle, p + Y * 2.091 + b[2] * z, (10.6, 4.2, 1.14), 0.21, b, 1)
     rounded(a, bottle, p + Y * 4.29, (10.82, 1.0, 5.72), 0.16, b, 1)
@@ -251,6 +256,11 @@ def shed(a, p, side, track):
 
 
 def station(a, w):
+    from tinplate import railway
+    from sketchkit import forgotten
+
+    railway(a)
+    forgotten(a)
     p = w.point(RAIL)
     b = w.frame(RAIL)
     # Scope the grooves to the visible rail surface, including both ridges.
@@ -293,7 +303,9 @@ def station(a, w):
         chevron(a, amber, w.point(t, -3.0, 0.082), -u[2] * 2.05, -u[0] * 3.92)
     for dx, word in [(-1, "JUMP"), (1, "CROSSING")]:
         d = RAIL - 20.0
-        q = w.point(d, dx * 11.37, 3.54)
+        # The crossing note is on the books, clear of the track and
+        # higher than the little chevrons beside the take-off ramp.
+        q = w.point(d, -11.37, 3.784) if dx < 0 else w.point(d, 15.77, 7.757)
         u = rot_y(-dx * 0.49) @ w.frame(d)
         rounded(a, note, q, (6.92, 2.41, 0.462), 0.151, u)
         decal(a, label(word, 0x331523), q + u[2] * 0.275, u[0] * 5.96, Y * 1.43)
@@ -301,6 +313,8 @@ def station(a, w):
 
 
 def train():
+    from tinplate import whistle
+
     # +X is the nose. Two real bogies on timber track, off-centre axle
     # buttons make the rolling visible across both chase cameras.
     blue = enamel("Ocean enamel", 0x1571BF, 0.26, 0.33, 256, 0.84)
@@ -320,22 +334,22 @@ def train():
             cyl(a, ink, (t * deck * 0.5, 0.797, 0.0), 0.174, 0.63, X, 11)
             cyl(a, rim, (t * (deck * 0.5 + 0.13), 0.797, 0.0), 0.26, 0.209, X, 14)
         if engine:
-            rounded(a, red, (-1.29, 1.658, 0.0), (1.69, 1.21, 1.64), 0.134)
+            rounded(a, red, (-1.29, 1.416, 0.0), (1.69, 0.783, 1.64), 0.134)
             for j in [-1, 1]:
                 rounded(
                     a,
                     red,
-                    (-1.32 + 0.713 * j, 2.366, 0.0),
-                    (0.297, 1.041, 1.61),
+                    (-1.32 + 0.739 * j, 2.26, 0.0),
+                    (0.243, 1.126, 1.61),
                     0.077,
                     q=1,
                 )
                 decal(
                     a,
                     label("1", 0xFFFFE8, 0x173A88, roundel=True),
-                    np.array([-1.29, 1.649, 0.837 * j]),
-                    X * 0.807 * j,
-                    Y * 0.807,
+                    np.array([-1.29, 1.446, 0.837 * j]),
+                    X * 0.564 * j,
+                    Y * 0.564,
                 )
             rounded(a, chart, (-1.32, 2.93, 0.0), (2.23, 0.33, 2.149), 0.129)
             cyl(a, blue, (0.68, 1.738, 0.0), 0.697, 2.39, X, 20)
@@ -358,7 +372,7 @@ def train():
                 19,
             )
             cyl(a, ink, (1.304, 2.742, 0.0), 0.24, 0.08, Y, 14)
-            a.ball(copper, (0.102, 2.446, 0.0), (0.31, 0.28, 0.31), 16, 8)
+            whistle(a)
         else:
             for j in range(3):
                 block(

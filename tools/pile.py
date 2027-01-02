@@ -281,7 +281,7 @@ def yarn():
 
 
 def dress(a, w):
-    piece(a, w, 0, (-17.0, -72.0), 17.15, (67.0, 185.0), Coating.SHAG, -44, 0xFFBD3B)
+    piece(a, w, 0, (-26.07, -71.78), 15.341, (67.0, 185.0), Coating.SHAG, -44, 0xFFBD3B)
     piece(a, w, 1, (182.0, -63.0), 23.81, (338.0, 500.0), Coating.QUILT, 6, 0xDF8136)
     piece(a, w, 2, (185.0, 37.0), 18.8, (736.0, 883.0), Coating.FLEECE, -7, 0xF5CD73)
     piece(a, w, 3, (28.32, -12.1), 18.95, None, Coating.QUILT, 17, 0xE49D39)

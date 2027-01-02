@@ -9,7 +9,8 @@ from dataclasses import replace
 import numpy as np
 
 from atelier import box_paper, indigo, stock
-from house import Y, sw, line, book, part
+from house import Y, sw, line, part
+from storybooks import book
 from roadway import lays, Coating
 from thrum_pipeline.asset.fabrication.sweep import ribbon
 

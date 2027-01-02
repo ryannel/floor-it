@@ -5,7 +5,7 @@ from blanket import weave
 from shop import X, Y, Z, part, rot_y, sw, line
 
 
-def squab(a, dx, dz, h, cloth, skew, seed):
+def squab(a, dx, dz, h, cloth, skew, seed, load=None):
     """A loose boxed cushion with a sunken middle, real welt and side gusset."""
     rng = np.random.default_rng(seed)
     t = np.linspace(0, 2 * np.pi, 2513)
@@ -59,6 +59,17 @@ def squab(a, dx, dz, h, cloth, skew, seed):
     vy = (
         y + (r * (0.09 * soft + 0.06 * puck) + fold) * np.minimum(1.0, y * 5.5) - dent
     ) * h
+    if load is not None:
+        # Project the contact rectangle onto the upper panel of the seat.
+        # Compress the filling, feathering outward to a lifted cloth fold.
+        p, b, (w, t, d) = load
+        u, v = vx - p[0], vz - p[2]
+        bottom = (-t * 0.5 - b[1, 0] * u - b[1, 2] * v) / b[1, 1]
+        q = np.stack([u, bottom, v], axis=2) @ b.T
+        edge = np.maximum(np.abs(q[..., 0]) - 0.5 * w, np.abs(q[..., 2]) - 0.5 * d)
+        k = np.clip((edge - 1.11) / 2.133, 0, 1)
+        pressure = 1.0 - k * k * (3.0 - 2.0 * k)
+        vy[:top] += np.minimum(0.0, p[1] + bottom[:top] + 0.035 - vy[:top]) * pressure[:top]
     p = vx[..., None] * X + vy[..., None] * Y + vz[..., None] * Z
     p[:, -1] = p[:, 0]
     uv = np.stack([vx * 0.096, vz * 0.096], axis=-1)

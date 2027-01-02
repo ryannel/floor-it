@@ -155,15 +155,25 @@ def fort(a):
     bed(a)
     from upholstery import place
     place(a,(77.08,0.,1.515),6.344,5.206,4.08,.099,1,-.086,73)
+    from playtime import nook
+    nook(a)
+    from footwear import pair
+    pair(a)
+    from sharkday import draw
+    draw(a)
+    from podium import winners
+    winners(a)
 
 def props(a,w):
     from beech import block
+    from storybooks import stack
     from stationery import box
     box(w)
     for i,(x,z) in enumerate([(118.,-114.),(109.,87.)]):
         stack(a,x,z,9.+sin(i)*5.,13.,18.,4+i%3,86+i)
-    for i,(x,z) in enumerate([(21.,-4.),(19.,-13.),(26.,-8.),(13.,-46.),(16.,-46.),(11.,-50.),(8.,-64.),(16.,-61.),(32.,-102.),(41.,32.),(51.,29.),(60.,27.),(142.,-6.),(124.,-41.),(114.,-49.),(154.,-5.)]):
-        if x in (142.,154.,124.):continue
+    # Keep the blocks which have a foot on the floor. Pick up the ones
+    # now occupied by Teddy and the two piles of toys.
+    for i,x,z in [(1,18.,-13.),(8,32.,-102.),(14,114.,-49.)]:
         block(a,np.array([x,2.284,z]),4.568,sin(i*3.51)*.23,i,"FLOORIT"[i%7])
 
 def bedroom():

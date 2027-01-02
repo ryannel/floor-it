@@ -9,6 +9,7 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image
 
+from storybooks import book
 from play import (
     HOME,
     X,
@@ -17,7 +18,6 @@ from play import (
     Assembly,
     Finish,
     band,
-    book,
     cream,
     cyl,
     decal,

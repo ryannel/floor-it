@@ -603,6 +603,32 @@ def cassette(a):
     # their own instances. The tape around each centre is fixed to the shell.
     c = Y * 13.79
     rounded(a, cream, c, (25.25, 14.18, 2.38), 1.027, q=3)
+    # B-side visible above the railway tin on the return journey. A tinted
+    # panel, pads and a strip of hand-labelled tape wrap the same case.
+    rounded(a, carbon, c - Z * 1.038, (24.73, 13.66, 0.643), 0.298, q=3)
+    rounded(a, milk, c + Y * 0.949 - Z * 1.387, (22.817, 9.643, 0.147), 0.071, q=2)
+    bands(a, [coral, redkey, violet], c - Z * 1.471 - Y * 3.556, -22.801 * X, 0.437 * Y)
+    decal(
+        a,
+        label("SIDE B", 0x382F44, slant=0.12),
+        c + Y * 4.05 - Z * 1.471,
+        -X * 5.055,
+        Y * 1.721,
+    )
+    for sign in (-1, 1):
+        p = c + X * sign * 5.6 + Y * 0.24
+        cyl(a, brown, p - Z * 1.416, 2.503, 0.139, Z, 27)
+        cyl(a, plastic, p - Z * 1.476, 1.737, 0.124, Z, 24)
+        band(a, steel, p - Z * 1.542, -Z, 1.977, 0.045, 0.146, 26)
+        for t in range(6):
+            b = rot_z(t * pi / 3)
+            rounded(
+                a, casing, p - Z * 1.519 + b[1] * 1.166, (0.421, 0.454, 0.131), 0.04, b
+            )
+        for dy in (-1, 1):
+            t = c + X * sign * 11.361 + Y * dy * 5.648
+            cyl(a, steel, t - Z * 1.377, 0.215, 0.104, Z, 18)
+            a.box(ink, t - 1.446 * Z, (0.285, 0.057, 0.046), rot_z(0.423 * sign * dy))
     rounded(a, carbon, c + 0.884 * Z, (25.0, 13.96, 0.996), 0.491, q=2)
     rounded(a, corn, c + 1.374 * Z + 0.774 * Y, (23.572, 10.631, 0.301), 0.144, q=2)
     rounded(a, milk, c + 1.521 * Z + 1.892 * Y, (23.1, 7.919, 0.213), 0.101, q=1)

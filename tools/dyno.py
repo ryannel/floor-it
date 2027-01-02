@@ -6,7 +6,8 @@ from rooms import hoop
 from foundry import ink, leather, gun, chrome, scarlet
 from deliver import pack
 from beech import block
-from house import pencil, book, base, paper, paintbox
+from house import pencil, base, paper, paintbox
+from storybooks import book
 from random import Random
 
 steel = sw("Chassis", 0x33404B, 0.251, 0.782)

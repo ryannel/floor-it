@@ -20,7 +20,9 @@ pub const SIGNS: f32 = 71.;
 const RUN: f32 = 8.33;
 const PITCH: f32 = 5.36;
 pub const DEPOT: f32 = 19.5;
-pub const SPAN: f32 = DEPOT + 2.9;
+// The faces of the two rubber stops are 22.541 m from the crossing.
+// Hide a car inside the depot before the outermost coupler reaches them.
+pub const SPAN: f32 = DEPOT + 0.25;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Railway {
@@ -104,7 +106,7 @@ impl Railway {
         } else {
             0.74
         };
-        let over = |j, r: f32| (self.along(j, 0.) - p.x).abs() < r + shoulder;
+        let over = |j, r: f32| self.visible(j) && (self.along(j, 0.) - p.x).abs() < r + shoulder;
         let engine = over(0, 2.52);
         if engine || over(1, 2.24) {
             let roof = if engine { 2.98 } else { 2.38 };

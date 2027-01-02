@@ -138,8 +138,8 @@ def poses(w):
         offset = side * (15.8 if s < 24 else 11.6)
         q = rot_y(pi) @ w.frame(s, offset)
         yield w.point(s, offset, 0.731), q[2], length
-    # The green pencil between the rug and the stack of games.
-    yield np.array([186.0, 0.84, 43.616]), rot_y(-0.266)[2], 9.791
+    # A green pencil has rolled up against the edge of the train tin.
+    yield np.array([184.3, 0.815, 51.719]), rot_y(-1.48)[2], 9.791
 
 
 def box(w):

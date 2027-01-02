@@ -235,6 +235,7 @@ def street(a, w):
 
 
 def jump(a, w, j):
+    from storybooks import book as comic
     # Bent cardboard over book covers, hand-taped on both ends.
     orange_tray = w.k == 0 and abs(j.lip - TV) < 0.05
     if w.k == 0 and not orange_tray:
@@ -309,7 +310,7 @@ def jump(a, w, j):
             continue
         part(
             a,
-            book,
+            comic if w.k == 0 else book,
             base,
             b,
             Y * (i + 0.5) * height,
@@ -340,6 +341,7 @@ def jump(a, w, j):
 
 
 def bridge(a, w, side):
+    from storybooks import stack as stories
     s = np.linspace(w.start, w.end, 121)
     x = side * 3.94
     l = [w.point(d, x - 3.85) for d in s]
@@ -376,7 +378,7 @@ def bridge(a, w, side):
         h = p[1] - 0.371
         if h > 0.0:
             with surface.roadway_parts(a, surface.PIER):
-                part(a, stack, (p[0], 0.0, p[2]), b, 0.0, 0.0, h, 8.94, 9.43, 4, int(d))
+                part(a, stories if w.k == 0 else stack, (p[0], 0.0, p[2]), b, 0.0, 0.0, h, 8.94, 9.43, 4, int(d))
     for d in [w.start + 0.88, w.end - 0.88]:
         b = w.frame(d, x)
         with lays(a, Coating.TAPE):
