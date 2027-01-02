@@ -110,9 +110,9 @@ def flap(a, start, end, height):
 
 def nook(a):
     part(a, window, (-15.829, 0.0, -72.137), rot_y(0.315) * 1.046)
-    book(a, (5.26, 1.254, -60.26), (11.012, 2.511, 10.691), 2, 0.053)
+    book(a, (5.26, 1.254, -60.26), (9.94, 2.511, 10.375), 2, 0.053)
     part(a, xylophone, (24.876, 0.0, -53.05), rot_y(-0.351) * 0.953)
     # These are folded returns of the space diorama. Both have backing
     # tape just where it meets a foot of the bed.
-    flap(a, (45.005, 0.0, -39.92), (42.254, 0.0, -47.015), 14.753)
-    flap(a, (45.04, 0.0, 3.167), (43.051, 0.0, 4.51), 12.138)
+    flap(a, (45.005, 0.0, -37.26), (42.354, 0.0, -46.76), 14.753)
+    flap(a, (45.04, 0.0, 3.167), (43.314, 0.0, 4.51), 12.138)

@@ -75,10 +75,12 @@ def hang(a, start, end, count, drop, length, seed):
 
 
 def across_room(a):
+    from sleepover import DESK
+
     # The window catch faces into the room (+X), the desktop lip faces
     # towards the bed (+Z). Tape both ends before hanging the pennants.
     p = np.array([-76.567, 35.42, -101.5])
-    q = np.array([24.016, 35.267, -116.582])
+    q = DESK + [-34.064, 35.267, 14.549]
     rounded(a, tape, p, (0.775, 3.737, 0.121), 0.048, rot_y(np.pi * 0.5))
     rounded(a, tape, q, (3.881, 1.179, 0.092), 0.036, rot_z(0.074))
     hang(a, p, q, 18, 3.33, 4.728, 2)

@@ -47,7 +47,7 @@ def eased(t):
 def tucked_surface():
     # Ease the cotton over each side of a rounded mattress, maintaining
     # distance along the bend. The lower skirt is drawn out over the cat.
-    u, v = np.meshgrid(np.linspace(0, 1, 286), np.linspace(0, 1, 226))
+    u, v = np.meshgrid(np.linspace(0, 1, 184), np.linspace(0, 1, 142))
     over = 21.4 - 5.8 * np.sin(6.6 * v + 1.12) - 10.85 * eased((v - 0.639) / 0.36)
     x = -over + (98.0 + over) * u
     depth = 16.48 + 4.5 * np.cos(8.67 * u + 1.57) + 1.4 * np.sin(15.43 * u)
@@ -104,7 +104,7 @@ def tucked_surface():
     normal = unit(np.cross(np.gradient(middle, axis=1), np.gradient(middle, axis=0)))
     # Soft thickness follows the cloth's broad folds. Tiny gathers only
     # affect the normals of the surface, and never turn the lining through it.
-    normal = unit(gaussian_filter(normal, (5.43, 5.29, 0.0)))
+    normal = unit(gaussian_filter(normal, (3.41, 3.38, 0.0)))
     amount = 0.7 * normal * (pp - seamline)[..., None]
     uv = np.stack([x / 23.432, s / 23.432], -1)
     return middle, normal, amount, uv
@@ -126,7 +126,7 @@ def eiderdown(a):
         # A turned hem with an unprinted cotton welt. Use continuous UVs
         # along each strip so a weave stays round even at a folded corner.
         a.grid(welt, [inner, outer])
-        line(a, welt, edge(p), 0.164, 7)
+        line(a, welt, edge(p), 0.164, 6)
     for i in [2, -3]:
         line(a, stitch, face[i] + n[i] * 0.024, 0.027, 5)
         line(a, stitch, face[:, i] + n[:, i] * 0.024, 0.027, 5)
@@ -164,8 +164,8 @@ def necklace(a,p,q,slack,count,rng,stars,lights):
     vertical=unit(np.cross(cross,np.gradient(pts,axis=0)))
     spin=t*np.linalg.norm(q-p)*7.06
     braid=.039*(np.cos(spin)*cross+np.sin(spin)*vertical)
-    line(a,insulator,pts+braid,.0466,7)
-    line(a,earth,pts-braid,.0454,7)
+    line(a,insulator,pts+braid,.0466,5)
+    line(a,earth,pts-braid,.0454,5)
     for k in range(count):
         j=19+k*38+rng.integers(-2,3)
         pos=pts[j]

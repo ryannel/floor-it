@@ -331,9 +331,11 @@ def grow(a, seed, on_sill):
 
 
 def cuttings(a):
+    from sleepover import DESK
+
     for pos, r, seed, shelf in [
-        ((-72.371, 14.599, -76.47), 3.976, 119, True),
-        ((36.884, 36.325, -130.067), 3.28, 85, False),
+        ((-70.864, 14.599, -76.47), 3.976, 119, True),
+        (DESK + [-21.196, 36.325, 1.064], 3.28, 85, False),
         ((228.0, 0.0, 86.314), 6.42, 83, False),
     ]:
         part(a, grow, pos, np.eye(3) * r, seed, shelf)

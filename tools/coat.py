@@ -97,7 +97,7 @@ def coat(
         uv = np.stack([wraps * s / tau, -repeats * t / pi], -1) + offset
         return point, normal, uv
 
-    sides = int(np.clip(32 + max(size) * 7, 42, 112))
+    sides = int(np.clip(28 + max(size) * 6, 32, 84))
     rows = sides // 2
     lng, lat = np.meshgrid(
         np.linspace(-pi, pi, sides + 1), np.linspace(-pi / 2, pi / 2, rows + 1)
@@ -118,8 +118,8 @@ def coat(
         return
     # Adjacent strands in a lock share their lay, then separate a little
     # at the tips. Clumping breaks up the silhouette without a spiky halo.
-    bundles = 2 if short else 3
-    total = int(n * (0.66 if animal or short else 0.9))
+    bundles = 2
+    total = max(1, round(n * (0.31 if animal or short else 0.356)))
     axial = unit(rng.normal(size=(total, 3)))
     parted = unit(
         np.repeat(axial, bundles, axis=0)
@@ -152,7 +152,7 @@ def coat(
         * np.repeat(rng.uniform(0.71, 1.24, total), bundles)
         * rng.uniform(0.63, 1.14, len(points))
     )
-    width = f * (0.16 if animal else 0.213) * rng.uniform(0.46, 1.14, len(points))
+    width = f * (0.173 if animal else 0.232) * rng.uniform(0.46, 1.14, len(points))
     laydown = np.ones_like(length)
     if not animal and not knitted and not short:
         # Fur is rubbed flatter where the toy is held.
@@ -175,5 +175,5 @@ def coat(
         uv=uv,
         swatch=(0.003, 0.009),
         seed=seed,
-        steps=2 if animal or short else 3,
+        steps=2,
     )

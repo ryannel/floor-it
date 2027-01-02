@@ -87,6 +87,6 @@ def screen(a, start, right, widths, prints, drawings, seed):
 def box_fort(a, school):
     # Different sides of the very same box. The rocket is visible from
     # the corner by the bear, the label and little heart on the way home.
-    screen(a,(126.51,0,-39.90),-X,[20.43]*4,[0,1,0,0],[school(i) for i in [1,0,1,0]],152)
-    screen(a,(45.0,0,-39.70),Z,[21.48,21.5],[3,2],[school(0),school(1)],215)
-    screen(a,(73.,0,-4.),X,[18.]*3,[1,0,0],[school(0),school(1),school(0)],225)
+    screen(a,(126.51,0,-37.24),-X,[20.43]*4,[0,1,0,0],[school(i) for i in [1,0,1,0]],152)
+    screen(a,(45.0,0,-37.04),Z,[20.16,20.16],[3,2],[school(0),school(1)],215)
+    screen(a,(73.,0,-5.62),X,[18.]*3,[1,0,0],[school(0),school(1),school(0)],225)

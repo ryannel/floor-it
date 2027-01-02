@@ -111,8 +111,8 @@ def picture(a, at, n, size, angle=0.0, framed=False):
 def walls(a):
     # The dresser stands against the north wall, beside the door. The toy
     # trunk and the ginger cat are on opposite sides of the room.
-    part(a, picture, (197.25, 44.86, -149.464), np.eye(3), np.zeros(3), 1, 24.3, 0.092)
-    part(a, picture, (168.65, 56.83, -149.464), np.eye(3), np.zeros(3), 3, 18.3, -0.086)
+    part(a, picture, (212.25, 51.86, -149.464), np.eye(3), np.zeros(3), 1, 24.3, 0.092)
+    part(a, picture, (177.65, 76.83, -149.464), np.eye(3), np.zeros(3), 3, 18.3, -0.086)
     part(
         a,
         picture,

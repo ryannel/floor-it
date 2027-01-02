@@ -14,18 +14,30 @@ from shop import HOME, Finish, relief, scatter, sw
 @lru_cache(None)
 def lacquer():
     source = HOME / "art/bedroom/oak.png"
+    # Each board used to stretch a single sample to its whole length.
+    # Run the pores along the board and feather one end of the grain
+    # into the other for long runs. Only one set of maps for the room.
+    n = 2048
     with Image.open(source) as scan:
-        pores = np.asarray(scan.convert("L"), np.float32)
-
-    # The grain in the scan controls gloss and fine relief. The larger
-    # changes in colour belong to the oak underneath the clear finish.
-    n = len(pores)
-    assert pores.shape == (n, n)
+        base = np.asarray(scan.convert("RGB"), np.float32)
+    image = cv2.resize(base, (n, n + 192), interpolation=cv2.INTER_CUBIC)
+    mix = np.linspace(0, 1, 192, dtype=np.float32)[:, None, None]
+    mix = mix * mix * (3 - 2 * mix)
+    image[:192] = image[:192] * mix + image[n:] * (1 - mix)
+    image = image[:n]
+    # Narrow pores in the late wood, with a shallower mark across the
+    # run. These remain visible after fine normal detail falls away.
+    rng = np.random.default_rng(864)
+    channel = rng.standard_normal((n, n), dtype=np.float32)
+    pore = cv2.GaussianBlur(channel, (3, 21), sigmaX=0.56, sigmaY=3.63)
+    pore = np.clip(pore / pore.std(), -2.5, 2.5)
+    grain_mark = pore * 3.13 - np.maximum(0, -pore - 0.794) ** 2 * 8.29
+    image += (grain_mark + channel * 1.94)[..., None]
+    pores = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
     high = pores - cv2.GaussianBlur(pores, (0, 0), 2.45)
     high /= max(1.0, float(high.std()))
     cuts = np.clip(-high - 0.81, 0.0, 2.18)
     film = scatter(n, 826, (3, 5, 16, 51, 184))
-    rng = np.random.default_rng(864)
     marks = np.zeros_like(high)
     for _ in range(650):
         x, y = rng.integers(0, n, 2)
@@ -50,11 +62,11 @@ def lacquer():
     )
     # Catch the window in narrow streaks where bare feet have polished
     # the grain. Broader wear breaks the reflection before the next bend.
-    pores = cv2.GaussianBlur(high, (31, 5), sigmaX=7.4, sigmaY=0.712)
+    pores = cv2.GaussianBlur(high, (5, 31), sigmaX=0.712, sigmaY=7.4)
     grain = np.clip(pores / max(0.001, float(pores.std())), -2.35, 2.35)
-    tooth += grain * 0.108
+    tooth += grain * 0.073 + 0.039 * pore
     rough = np.clip(
-        0.719 + 0.081 * film + 0.127 * cuts + scratches * 0.43 - grain * 0.074,
+        0.704 + 0.071 * film + 0.101 * cuts + scratches * 0.41 - grain * 0.066,
         0.384,
         1.0,
     )
@@ -63,7 +75,7 @@ def lacquer():
         "Worn shellac",
         roughness=0.573,
         metal=0.0,
-        diffuse=source.read_bytes(),
+        diffuse=image,
         normal=relief(tooth, 0.75),
         orm=np.stack((full * (1.0 - 0.031 * cuts), 255 * rough, full), axis=-1),
     )
@@ -145,12 +157,16 @@ def boards(a, x, z, width, depth):
                 [-slope + u * 0.0, np.ones_like(u), edge[:, None] + v * 0.0], -1
             )
             normal = normal / np.linalg.norm(normal, axis=-1, keepdims=True)
-            window = rng.uniform(0.194, 0.339)
+            window = rng.uniform(0.446, 0.669)
             phase = rng.uniform(0.02, 0.98 - window)
             # Avoid a repeated knot and maintain the scale of the pores.
             col = u / w if rng.random() < 0.5 else 1.0 - u / w
             row = v / length if rng.random() < 0.5 else 1.0 - v / length
-            uv = np.stack([phase + window * col, 0.012 + 0.976 * row], axis=-1)
+            # Vary the start along the fibre, keeping the grain width in
+            # scale across boards. The straight joint can pass right under
+            # the camera in both the cockpit and split-screen views.
+            run = phase * 7.333 + row * length / 18.39
+            uv = np.stack([phase + window * col, run], axis=-1)
             a.grid(m, np.stack([i + u, he, k + length - v], axis=-1), uv, normal)
             k += length
     a.box(sw("Between boards", 0x6B412C), (x, -0.145, z), (width + 20, 0.18, depth + 8))

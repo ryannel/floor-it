@@ -44,7 +44,7 @@ def tie_back(a, p, sign):
     from scipy.spatial import ConvexHull
     from scipy.ndimage import gaussian_filter1d
 
-    y0 = p[27, :, 1].mean()
+    y0 = p[round(0.305 * (len(p) - 1)), :, 1].mean()
     fabric = p[(p[..., 1] > y0 - 1.6) & (p[..., 1] < y0 + 1.6)]
     flat = fabric[:, ::2]
     contour = flat[ConvexHull(flat).vertices]
@@ -56,7 +56,7 @@ def tie_back(a, p, sign):
     guide = guide[ConvexHull(guide).vertices]
     guide = np.vstack([guide, guide[0]])
     station = np.r_[0, np.cumsum(np.linalg.norm(np.diff(guide, axis=0), axis=-1))]
-    cuts = np.linspace(0, station[-1], 163)[:-1]
+    cuts = np.linspace(0, station[-1], 106)[:-1]
     x, z = gaussian_filter1d(
         np.stack([np.interp(cuts, station, f) for f in guide.T]),
         1.25,
@@ -72,7 +72,7 @@ def tie_back(a, p, sign):
     for j in range(3):
         turn = phase + j * np.pi * 2 / 3
         strand = rope + 0.224 * (np.cos(turn) * front + np.sin(turn) * down)
-        line(a, LACING if j == 2 else TRIM, np.vstack([strand, strand[:1]]), 0.212, 9)
+        line(a, LACING if j == 2 else TRIM, np.vstack([strand, strand[:1]]), 0.212, 6)
     # The knotted ends dangle at different lengths.
     knot = rope[np.argmax(z + 0.38 * sign * (x - x.mean()))]
     a.ball(TRIM, knot, (0.771, 0.732, 0.708), 17, 10)
@@ -85,7 +85,7 @@ def tie_back(a, p, sign):
             + 1.184 * i * X * (2 * t - t * t)
             - Y * t * (4.88 + i * 1.24)
         )
-        line(a, TRIM, path, 0.254, 9)
+        line(a, TRIM, path, 0.254, 6)
         k = path[-1]
         a.revolve(
             BRASS,
@@ -102,7 +102,7 @@ def tie_back(a, p, sign):
             -Y,
             17,
         )
-        for t in np.linspace(0, np.pi * 2, 24, endpoint=False):
+        for t in np.linspace(0, np.pi * 2, 18, endpoint=False):
             tail = np.cos(t) * X + np.sin(t) * Z
             line(
                 a,
@@ -113,7 +113,7 @@ def tie_back(a, p, sign):
                     k - Y * (4.167 + 0.17 * np.sin(5 * t)) + tail * 1.036,
                 ],
                 0.139,
-                7,
+                5,
             )
 
 
@@ -124,8 +124,8 @@ def drape(a, inner, span, bottom, h, sign, seed):
     q = rng.uniform(0.0, 2.0)
     n = rng.choice([6, 7, 8])
     u, v = np.meshgrid(
-        np.linspace(0.0, 1.0, n * 17 + 1),
-        np.r_[0.0, np.linspace(0.005, 0.995, 87), 1.0],
+        np.linspace(0.0, 1.0, n * 12 + 1),
+        np.r_[0.0, np.linspace(0.005, 0.995, 40), 1.0],
     )
     gathering = np.exp(-(((v - 0.305) / 0.105) ** 2))
     belly = 0.95 + np.sin(pi * v * 1.14) * 0.143 + 0.423 * (1.0 - v) ** 4
@@ -163,6 +163,12 @@ def drape(a, inner, span, bottom, h, sign, seed):
     z += 0.438 * np.sin(3.42 * v + u * 5.829) * np.sin(pi * v)
     z = 10.87 + (z - 10.87) * np.minimum(1.0, 12.21 * (1.0 - v)) ** 0.578
     y += 0.418 * (1.0 - v) ** 6 - 0.31 * v**8
+    # On the two low windows the reading cabinet and clock stand
+    # immediately in front of the sill. Gather the folds in the gap.
+    if bottom <= 21.0:
+        tuck = np.clip((50.0 - y) / 18.0, 0.0, 1.0)
+        folded = 11.84 + 1.72 * np.tanh((z - 13.0) / 5.24)
+        z += tuck * tuck * (3.0 - 2.0 * tuck) * (folded - z)
     p = np.stack([x, y, z], -1)
     uv = np.stack([u * 2.174, v * 9.472], axis=-1)
     # Binding replaces the cotton at the two cut edges. A fat cylinder
@@ -172,11 +178,11 @@ def drape(a, inner, span, bottom, h, sign, seed):
     a.grid(CURTAIN, p, uv, flip=sign < 0, cells=~hem)
     a.grid(TRIM, p, uv, flip=sign < 0, cells=hem)
     for k in (0, -1):
-        line(a, CURTAIN, p[:, k], 0.138, 8)
+        line(a, CURTAIN, p[:, k], 0.138, 5)
     tie_back(a, p, sign)
-    for r in p[-1, ::17]:
+    for r in p[-1, ::12]:
         ring = np.array([r[0] - 0.182, bottom + h + 5.9, 10.87])
-        band(a, BRASS, ring, X, 1.252, 0.364, 0.241, 24)
+        band(a, BRASS, ring, X, 1.252, 0.364, 0.241, 18)
         a.bar(BRASS, ring + 0.182 * X - Y * 1.086, r - Y * 0.246, 0.146, 8)
 
 
@@ -347,7 +353,7 @@ def sash(a, width, bottom, top, n, seed):
         )
 
 
-def wall(a, width, h, paint, windows, seed):
+def wall(a, width, h, paint, windows, seed, doorway=None):
     last = -0.5 * width
 
     def panel(x0, x1, y0, y1):
@@ -370,14 +376,19 @@ def wall(a, width, h, paint, windows, seed):
         last = end
     panel(last, width * 0.5, 0.0, h)
     # Continuous skirting with an ogee and a quarter round at the floor.
+    edges = [(-width * 0.5, width * 0.5)]
+    if doorway is not None:
+        edges = [(-width * 0.5, doorway - 25.9), (doorway + 25.9, width * 0.5)]
     for y, dh, p in [
         (3.257, 6.51, 2.91),
         (6.725, 0.77, 2.68),
         (0.44, 0.8, 3.31),
         (h - 3.0, 5.0, 4.0),
     ]:
-        rounded(a, CHALK, (0.0, y, p * 0.781), (width, dh, p), 0.287, q=2, rep=0.047)
-    a.bar(EGGSHELL, (-width * 0.5, 6.22, 3.68), (width * 0.5, 6.22, 3.68), 0.419, 9)
+        for lo, hi in (edges if y < 10.0 else [(-width * 0.5, width * 0.5)]):
+            rounded(a, CHALK, ((lo + hi) / 2, y, p * 0.781), (hi - lo, dh, p), 0.287, q=2, rep=0.047)
+    for lo, hi in edges:
+        a.bar(EGGSHELL, (lo, 6.22, 3.68), (hi, 6.22, 3.68), 0.419, 9)
 
 
 def enclose(a, paint):
@@ -405,7 +416,7 @@ def enclose(a, paint):
         [(-128.5, 61.0, 21.0, 110.0, 3), (-16.5, 98.0, 41.0, 114.0, 4)],
         231,
     )
-    part(a, wall, (264.0, 0.0, -19.5), rot_y(-pi * 0.5), 263.0, 143.0, paint, [], 61)
+    part(a, wall, (264.0, 0.0, -19.5), rot_y(-pi * 0.5), 263.0, 143.0, paint, [], 61, -33.36)
     part(
         a,
         wall,

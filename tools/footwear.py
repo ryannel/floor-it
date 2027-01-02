@@ -358,7 +358,7 @@ def missing(a):
         ],
     )
     x, z, w, h = guide(t).T
-    c = np.stack([x, h + 0.019, z], axis=1)
+    c = np.stack([x - 4.86, h + 0.019, z + 2.12], axis=1)
     right = unit(np.cross(Y, np.gradient(c, axis=0)))
     s = np.linspace(0, 2 * np.pi, 34)
     u, v = np.meshgrid(t, s, indexing="ij")

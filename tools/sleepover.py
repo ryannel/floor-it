@@ -323,7 +323,7 @@ def schoolbag(a):
     b = rot_z(-0.071)
     flag = Z * 8.774 + Y * 6.79
     rounded(a, cream, flag, (8.811, 3.094, 0.644), 0.301, b)
-    decal(a, label("SPACE CLUB", 0x243450), flag + Z * 0.33, b[0] * 7.74, b[1] * 1.73)
+    decal(a, label("SPACE CLUB", 0x243450, size=512), flag + Z * 0.33, b[0] * 7.74, b[1] * 1.73)
 
 
 def door(a):
@@ -491,7 +491,7 @@ def stool(a):
 def pillow(a, c, b, w, d, h, panel, on_floor=False):
     # A boxed pillow keeps a plump centre. Pinched seams, rolls towards
     # two corners, and a shallow dent left by a sleepy head break its outline.
-    u, v = np.meshgrid(np.linspace(0, 1, 119), np.linspace(0, 1, 89))
+    u, v = np.meshgrid(np.linspace(0, 1, 82), np.linspace(0, 1, 59))
     i, j = 2*u-1, 2*v-1
     x = i*w*.5*(1.-.044*np.cos(.5*pi*j)+.032*np.cos(1.16*pi*i+.713*j))
     z = j*d*.5*(1.-.061*np.cos(.5*pi*i)+.029*np.sin(1.53*pi*j-i))
@@ -535,6 +535,11 @@ def soft_corner(a):
     )
 
 
+# Keep the potted plant and the taped end of the bunting on the desk
+# when the child makes more room for their bag.
+DESK = np.array([74.08, 0.0, -131.131])
+
+
 def furnish(a):
     from stands import crowd
     from cuttings import cuttings
@@ -543,12 +548,12 @@ def furnish(a):
 
     # Clear the glazing for warm, directional daylight. The desk and chair
     # have space underneath for a car to take the very long way round.
-    part(a, dresser, (159.0, 0.0, -135.46), np.eye(3))
-    part(a, desk, (58.08, 0.0, -131.131), np.eye(3))
-    part(a, stool, (51.861, 0.0, -108.275), rot_y(2.76))
-    part(a, schoolbag, (21.26, 0.0, -123.624), rot_y(0.317))
+    part(a, dresser, (171.0, 0.0, -135.46), np.eye(3))
+    part(a, desk, DESK, np.eye(3))
+    part(a, stool, DESK + [-6.219, 0.0, 22.856], rot_y(2.76))
+    part(a, schoolbag, (23.62, 0.0, -119.885), rot_y(-0.174))
     part(a, store, (247.996, 0.0, 29.091), rot_y(-pi * 0.5))
-    part(a, door, (260.291, 0.0, -52.86), rot_y(-pi * 0.5))
+    part(a, door, (262.52, 0.0, -52.86), rot_y(-pi * 0.5))
     cuttings(a)
     suspend(a)
     # A couple of drawings stuck up at a child's eye level.

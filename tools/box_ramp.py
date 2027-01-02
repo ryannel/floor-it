@@ -62,8 +62,10 @@ def cut_edge(a, edge, out, thickness, inside=-Y):
             ]
         ),
     )
+    # The two liners follow the edge, never the corrugation. Their
+    # silhouette only changes where the board bends.
     for side in (-1, 1):
-        p = root + side * thickness * 0.454 * outward
+        p = edge + side * thickness * 0.454 * out
         line(a, EDGE, p, 0.019, 5)
 
 

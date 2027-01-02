@@ -168,9 +168,9 @@ def crowd(a):
     art = Finish("Crayon supporters", roughness=0.878, diffuse=PAPER.read_bytes())
     # A child's size six trainers. Four supporters on the lid have the
     # best seats in the room. Keep their eyeline to the start clear.
-    part(a, shoebox, (28.802, 0., -14.563), rot_y(-1.377), art)
+    part(a, shoebox, (28.802, 0., -13.435), rot_y(-1.377), art)
     part(a, puppets, (-11.6, 0.0, 48.769), rot_y(0.87), art, [6, 10], 42)
     part(a, puppets, (-59.261, 0.0, -88.721), rot_y(0.88), art, [1, 5, 3], 26)
     part(a, puppets, (164.96, 7.182, 33.315), rot_y(-2.632), art, [4, 2], 17)
     part(a, puppets, (229.65, 0.0, 17.45), rot_y(-1.879), art, [11, 7, 9], 122)
-    part(a, puppets, (83.14, 0.0, 65.98), rot_y(2.58), art, [12, 13], 568)
+    part(a, puppets, (79.4, 0.0, 67.7), rot_y(2.58), art, [12, 13], 568)

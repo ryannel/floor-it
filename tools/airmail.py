@@ -237,12 +237,12 @@ def body(a):
 def launch(a):
     # A shallow box under one end of the nose with two ribbons and a
     # hand-addressed envelope. The box leaves the railway just enough room.
-    p = np.array([134.59, 0.0, -2.63])
+    p = np.array([131.94, 0.0, -3.38])
     b = rot_y(0.11)
-    rounded(a, box_paper, p + Y * 0.902, (14.056, 1.805, 7.99), 0.127, b, 3, 7.0)
-    rounded(a, core, p + Y * 1.684, (14.09, 0.075, 8.05), 0.036, b)
-    rounded(a, cream, p + Y * 1.929, (14.223, 0.419, 8.18), 0.085, b, 3, 6.8)
-    for x in (-5.09, 4.82):
+    rounded(a, box_paper, p + Y * 0.902, (10.056, 1.805, 7.99), 0.127, b, 3, 7.0)
+    rounded(a, core, p + Y * 1.684, (10.09, 0.075, 8.05), 0.036, b)
+    rounded(a, cream, p + Y * 1.929, (10.223, 0.419, 8.18), 0.085, b, 3, 6.8)
+    for x in (-3.59, 3.22):
         c = p + b[0] * x
         for sign in (-1, 1):
             a.box(indigo, c + b[2] * 4.01 * sign + Y * 0.84, (0.724, 1.68, 0.038), b)

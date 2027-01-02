@@ -252,17 +252,19 @@ def rug_height(s, x):
 def runner(a, w):
     # A handwoven bedside runner on the inside of the first long bend. Thin
     # stitched stripes are part of the coloured pile, never extra floating cards.
-    n = 512
-    v, u = np.indices((n, n))
-    stripes = np.minimum(v, n - 1 - v)
-    ridges = scatter(n, 93, (58, 179, 311))
-    diamonds = abs((u % 76) - 38.0) + abs(v - n / 2)
+    n = 1536
+    v, u = np.indices((n, n), dtype=np.float32) / 3.0
+    stripes = np.minimum(v, 512 - v)
+    ridges = scatter(n, 93, (58, 179, 311, 633, 1055))
+    diamonds = abs((u % 76) - 38.0) + abs(v - 256)
     paint = mix(0x145981, 0x307E96, smooth((ridges + 1.0) * 0.5))
     paint[
         (stripes < 13) | ((stripes > 26) & (stripes < 37)) | (abs(diamonds - 51) < 7)
     ] = rgb(0xFFDA93)
     paint[((stripes > 13) & (stripes < 26)) | (diamonds < 26)] = rgb(0xF07542)
-    fibre = ridges * 0.33 + np.sin(0.71 * u) * 0.22 + np.cos(0.291 * v) * 0.17
+    warp = np.cos(3.14 * u + 0.42 * ridges)
+    weft = np.sin(1.71 * v + 0.46 * warp)
+    fibre = ridges * 0.33 + warp * weft * 0.54 + np.cos(0.291 * v) * 0.17
     mat = Finish(
         "Bedside runner",
         roughness=0.937,
@@ -290,7 +292,7 @@ def runner(a, w):
 
     dye = Finish("Fibres / cotton thread", diffuse=mat.diffuse, roughness=0.949)
     rng = np.random.default_rng(4334)
-    roots, normals, print_at = grid_roots(pos, uv, 11341, seed=911)
+    roots, normals, print_at = grid_roots(pos, uv, 2791, seed=911)
     x, _, z = roots.T
     slant = 0.25 * np.sin(7.5 * z + x * 1.67) + rng.uniform(-0.45, 0.45, len(x))
     direction = np.column_stack((np.cos(slant), np.zeros_like(slant), np.sin(slant)))
@@ -323,13 +325,13 @@ def runner(a, w):
         base * 0.137 + Y * 0.027,
         tangent * 0.114,
         0.031,
-        steps=6,
-        sides=5,
+        steps=4,
+        sides=4,
     )
     for i, eye in enumerate(roots):
         shift = rng.uniform(-0.116, 0.116)
         extent = rng.uniform(0.292, 0.644)
-        for k in range(-2, 3):
+        for k in (-2, 0, 2):
             start = eye + base[i] * 0.095 + tangent[i] * (0.009 * k)
             end = extent * rng.uniform(0.83, 1.05) * base[i]
             flow = np.linspace(0, 1, 6)[:, None]
@@ -342,7 +344,7 @@ def runner(a, w):
                 + 0.035 * (1.0 - flow[:, 0]) ** 2
                 + 0.009 * np.sin(0.71 * k + i + flow[:, 0] * 8.0)
             )
-            a.hose(string, p, 0.0155 if k else 0.023, 5)
+            a.hose(string, p, 0.0175 if k else 0.025, 4)
 
     # Turn the yarn back on itself at the cut ends. Follow both the actual
     # floor contact and the colour of the woven diamonds right into the hem.

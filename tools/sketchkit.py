@@ -66,6 +66,6 @@ def forgotten(a):
     # the loose, rolling pencils beside the one in the sharpener.
     scale = 1.742
     length = 24.38
-    p = np.array([68.083, 1.233, 32.278])
+    p = np.array([65.683, 1.233, 33.428])
     a.join(colour(3, length), p, b * scale)
     part(a, sharpener, p - b[2] * (length * 0.5 + 1.768) * scale, b)

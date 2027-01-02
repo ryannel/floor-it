@@ -110,7 +110,9 @@ pub fn paw_pose(r: &Race) -> Pose {
     let at = f.p(
         22.67 - hit * crate::race::PAW_STROKE,
         1.782 + twitch * 1.41,
-        1.683 - hit * 3.313,
+        // Tuck the near arm behind the folded one while she dozes.
+        // On the swipe the tips still meet the same painted edge.
+        -5.904 + 4.274 * hit,
     );
     Pose {
         at,

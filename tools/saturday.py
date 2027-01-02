@@ -760,15 +760,15 @@ def mixtape(a, w):
         floor_pose(a, disc, x, z, rot_x(-pi * 0.5) @ rot_y(i * 0.719))
     # The empty Rocket Kids sleeve on the other side of the room has
     # gone missing from this little pile. The tape is still by the rocket.
-    floor_pose(a, video, 214.21, -9.41, rot_x(-pi * 0.5) @ rot_y(-1.493), 1, False)
+    floor_pose(a, video, 215.12, -9.41, rot_x(-pi * 0.5) @ rot_y(-1.493), 1, False)
     for i in range(3):
         part(
             a,
             video,
-            (230.211, 1.492 + i * 3.109, -7.76),
+            (231.415, 1.492 + i * 3.109, -7.76),
             rot_x(-pi * 0.5) @ rot_y(-0.158 * i - 0.124),
             3 + i,
         )
     from upholstery import place
 
-    place(a, (248.922, 0.0, -3.27), 14.23, 10.147, 7.5, -0.043, 3, -0.033, 845)
+    place(a, (249.618, 0.0, -4.07), 9.17, 8.86, 6.8, -0.043, 3, -0.033, 845)

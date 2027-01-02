@@ -2,6 +2,7 @@
 
 from atelier import *
 from house import star
+from needlework import CUT, star_mask, indigo as star_pile
 from random import Random
 from math import ceil
 from thrum_pipeline.asset.fabrication.loops import loops
@@ -328,7 +329,7 @@ def plush(a, dense=True, *, bedroom=False):
     # A corner of the star rug, just touching the back-left edge.
     center = np.array([-11.061, -0.103, -14.777])
     radius = 10.996
-    k = (30890 if bedroom else 49518) if dense else 8458
+    k = (2867 if bedroom else 5998) if dense else 2856
     rng = np.random.default_rng(66)
     runs = rng.uniform(0.028, 1.16, k) if bedroom else rng.uniform(-0.128, 1.633, k)
     v = radius - np.abs(rng.normal(0, 2.393 if bedroom else 1.936, k))
@@ -338,6 +339,19 @@ def plush(a, dense=True, *, bedroom=False):
     pos = pos[(pos[:, 0] > (-10.72 if bedroom else -9.57)) & (pos[:, 2] > -9.71)]
     # Backing with a real rolled overlock stitch and uneven cut loops.
     cyl(a, indigo_wool, center + Y * 0.172, radius, 0.41 if bedroom else 0.366, Y, 148)
+    # The curled ends stand proud of a densely knitted backing. Map a
+    # quarter circle over the visible corner. The same cut locates the
+    # ivory tips and their dyed roots even at the edge of the star.
+    star = np.array([-5.944, -6.287] if bedroom else [-5.448, -6.126])
+    at = star - center[::2]
+    v = np.linspace(0, pi / 2, 97)
+    ran = np.linspace(0.001, radius, 31)[:, None]
+    local = np.stack([ran * np.sin(v), ran * np.cos(v)], -1)
+    top = 0.411 if bedroom else 0.367
+    cap = np.empty((*local.shape[:2], 3))
+    cap[..., ::2] = local
+    cap[..., 1] = top + 0.018 * np.sin(local[..., 0] * 4.1 + local[..., 1] * 3.9)
+    a.grid(star_pile(*at), cap + center, local / CUT, flip=True)
     edge = [
         center + X * radius * sin(t) + Z * radius * cos(t) + Y * 0.111
         for t in np.linspace(0.035, 1.583, 142)
@@ -358,8 +372,8 @@ def plush(a, dense=True, *, bedroom=False):
             0.203 * normal + Y * 0.021,
             Y * 0.184 + 0.016 * along,
             0.023,
-            steps=9,
-            sides=6,
+            steps=6,
+            sides=4,
         )
         nap(
             a,
@@ -371,14 +385,11 @@ def plush(a, dense=True, *, bedroom=False):
             0.049,
             lift=0.58,
             curl=0.23,
-            steps=4,
+            steps=2,
             seed=3157,
         )
 
-    r = pos[:, [0, 2]] - np.array([-5.944, -6.287] if bedroom else [-5.448, -6.126])
-    cream_star = np.hypot(*r.T) < 1.019 + 0.335 * np.cos(
-        np.arctan2(r[:, 0], r[:, 1]) * 5.0 + 0.79
-    )
+    cream_star = star_mask(*(pos[:, ::2] - star).T) > 0
     for light in [True, False]:
         roots = pos[cream_star == light]
         if len(roots) == 0:
@@ -405,16 +416,16 @@ def plush(a, dense=True, *, bedroom=False):
                 across = np.outer(np.cos(heading), X) + np.outer(np.sin(heading), Z)
                 inward = unit(np.cross(across, Y))
                 lay = (0.17 + 0.091 * np.sin(heading))[:, None] * inward
-                tall = 0.221 + 0.029 * flow + rng.uniform(-0.033, 0.073, n)
+                tall = 0.187 + 0.019 * flow + rng.uniform(-0.037, 0.049, n)
                 loops(
                     a,
                     m,
                     p + Y * 0.321,
                     (Y + lay) * tall[:, None],
                     across * np.sqrt(tall * rng.uniform(0.041, 0.055, n))[:, None],
-                    rng.uniform(0.024, 0.038, n),
-                    steps=7,
-                    sides=6,
+                    rng.uniform(0.018, 0.029, n),
+                    steps=6,
+                    sides=3,
                 )
                 for side in (-1, 1):
                     nap(
@@ -424,11 +435,11 @@ def plush(a, dense=True, *, bedroom=False):
                         Y,
                         inward * (1 + 0.3 * side)
                         + rng.uniform(-1.1, 1.1, n)[:, None] * across,
-                        tall * 1.323,
+                        tall * 1.449,
                         rng.uniform(0.024, 0.057, n),
                         lift=rng.uniform(0.67, 1.12, n),
                         curl=0.21,
-                        steps=4,
+                        steps=2,
                         seed=757 + color + side * 9,
                     )
                 continue
@@ -446,8 +457,8 @@ def plush(a, dense=True, *, bedroom=False):
                 (heights - 0.112) * Y + span * 0.15,
                 span,
                 0.032 if dense else 0.036,
-                steps=6,
-                sides=5,
+                steps=4,
+                sides=3,
             )
             nap(
                 a,
@@ -459,7 +470,7 @@ def plush(a, dense=True, *, bedroom=False):
                 0.028 if dense else 0.036,
                 lift=0.821,
                 curl=0.19,
-                steps=3,
+                steps=2,
                 seed=156 + color,
             )
 

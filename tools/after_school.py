@@ -168,7 +168,7 @@ def diorama(a, w):
             (315.0, 1.0, 14.1, 2.43),
             (324.0, -1.0, 9.69, 2.96),
             (338.0, -1.0, 14.1, 3.46),
-            (352.0, -2.0, 12.43, 2.33),
+            (352.0, -2.0, 11.12, 2.33),
             (374.0, 0.0, 14.6, 2.62),
         ]
     ):
@@ -234,11 +234,21 @@ def shed(a, p, side, track):
     from tinplate import buffer
 
     buffer(a, p, side, b)
+    # The back shed just fits beside the bedpost. A thin plywood
+    # return keeps the full inside width of the tunnel for the train.
+    narrow = side < 0
     for z in (-2.32, 2.32):
-        rounded(a, bottle, p + Y * 2.091 + b[2] * z, (10.6, 4.2, 1.14), 0.21, b, 1)
-    rounded(a, bottle, p + Y * 4.29, (10.82, 1.0, 5.72), 0.16, b, 1)
-    rounded(a, cream, p + Y * 4.82, (10.9, 0.26, 5.77), 0.08, b, 1)
-    rounded(a, candy, p + Y * 5.17, (11.5, 0.51, 6.17), 0.18, b, 1)
+        thin = narrow and z < 0
+        face, depth = (-1.815, 0.13) if thin else (z, 1.14)
+        rounded(a, bottle, p + Y * 2.091 + b[2] * face, (10.6, 4.2, depth), min(0.21, depth * 0.45), b, 1)
+    for mat, high, width, thick, depth, bevel in [
+        (bottle, 4.29, 10.82, 1.0, 5.72, 0.16),
+        (cream, 4.82, 10.9, 0.26, 5.77, 0.08),
+        (candy, 5.17, 11.5, 0.51, 6.17, 0.18),
+    ]:
+        trim = depth * 0.5 - 1.9 if narrow else 0.0
+        at = p + Y * high + b[2] * trim * 0.5
+        rounded(a, mat, at, (width, thick, depth - trim), bevel, b, 1)
     for dx in [-4.6, -2.31, 0.1, 2.34, 4.61]:
         a.box(timber, p + Y * 2.21 + b[0] * dx + b[2] * 2.96, (0.21, 4.13, 0.14), b)
     q = p + Y * 4.155 + b[2] * 6.25
@@ -499,13 +509,13 @@ def town(a, w):
     for counter, (d, x) in enumerate(
         [
             (507.0, -14.0),
-            (521.0, -12.47),
-            (551.0, -12.8),
+            (521.0, -13.64),
+            (551.0, -13.26),
             (562.0, -12.96),
-            (569.0, -12.4),
+            (569.0, -13.65),
             (559.0, 13.17),
-            (548.0, 12.26),
-            (571.0, 12.21),
+            (548.0, 13.42),
+            (571.0, 13.49),
         ]
     ):
         d += TOWN[0] - 505.0
@@ -513,13 +523,11 @@ def town(a, w):
         part(a, house, p, rot_y(-0.797 * np.sign(x)) @ w.frame(d, x), counter)
     for counter, (d, x) in enumerate(
         [
-            (515.0, -11.0),
+            (514.8, -21.7),
             (541.0, -11.02),
-            (541.0, 11.14),
             (555.7, -10.51),
-            (553.37, 11.42),
-            (574.0, -10.43),
-            (566.0, 10.79),
+            (553.37, 17.45),
+            (573.8, -17.85),
         ]
     ):
         d += TOWN[0] - 505.0
