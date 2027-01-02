@@ -309,6 +309,14 @@ impl Driver {
         } else {
             0.
         };
+        // Progressively close the boost valve at the top of fifth.
+        // Leave the punch intact up to 132 km/h, then let air resistance
+        // and wheel force find a balance below the solver's safety limit.
+        let burst = if w.id == 0 {
+            burst * (1. - 0.666 * smooth((ground_speed - 36.8) / 5.3))
+        } else {
+            burst
+        };
         power.thrust += (burst - power.thrust) * if burst > power.thrust { 0.452 } else { 0.18 };
         let mut torque = 0.;
         for _ in 0..STEPS {

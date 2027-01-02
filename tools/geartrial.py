@@ -57,6 +57,9 @@ def meter(samples, pedals, model):
         "over_95_percent_rpm": round(100 * sum(v > 0.95 for v in rpm) / len(r), 2),
         "mean_kmh": round(statistics.mean(v["kmh"] for v in r), 2),
         "progress": r[-1]["d"],
+        "peak_kmh": max(v["kmh"] for v in r),
+        # 41.86 track units/s is a stability bound, not a cruising speed.
+        "at_ceiling_seconds": round(sum(v["kmh"] >= 150.6 for v in r) / RATE, 2),
     }
 
 
