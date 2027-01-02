@@ -38,6 +38,8 @@ impl Pose {
 pub struct Car {
     pub guest: bool,
     pub accessory_angle: f32,
+    /// Selection lighting of this casting in the toy box, from zero to one.
+    pub picked: f32,
     pub toy: usize,
     pub root: Pose,
     pub springs: Springs,

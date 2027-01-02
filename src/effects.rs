@@ -62,6 +62,18 @@ fn box_shadow(g: &mut Canvas, c: Car) {
     let at = pose.p(v(0., 0.016, 0.));
     let x = pose.q * V::X * pose.size;
     let z = pose.q * V::Z * pose.size;
+    // The small return from the light on the casting lies on the bottom
+    // of the box. Draw it under the tyre shadows with the dividers in depth.
+    if c.picked > 0. {
+        spot(
+            g,
+            pose.at + V::Y * 0.003,
+            V::X * 2.08,
+            V::Z * 2.34,
+            v(3.13, 1.751, 0.835),
+            0.318 * c.picked,
+        );
+    }
     let dark = v(0.016, 0.006, 0.003);
     spot(g, at, x * (d.x + 0.621), z * 2.15, dark, 0.578);
     spot(g, at, x * (d.x + 0.267), z * 1.721, dark, 0.828);

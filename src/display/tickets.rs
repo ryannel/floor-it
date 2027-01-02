@@ -175,7 +175,7 @@ pub(super) fn show(g: &mut Canvas, r: &Race, cars: &[Car], pads: [bool; 2]) {
     let same = count == 2 && r.kit[0].toy == r.kit[1].toy;
     for (i, &pad) in pads[..count].iter().enumerate() {
         let k = r.kit[i];
-        let h = [1.761, 2.03, 1.38, 2.16, 1.164, 1.428][k.toy];
+        let h = [2.023, 2.23, 1.41, 2.191, 1.229, 1.457][k.toy];
         let still = if k.ready {
             0.
         } else {

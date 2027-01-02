@@ -19,6 +19,7 @@ pub fn racing_car(w: &Track, k: Kit, p: Driver, t: f32) -> Car {
     Car {
         guest: k.guest,
         accessory_angle: p.motion.angle,
+        picked: 0.,
         toy: k.toy,
         root: Pose { at, q, size: 1. },
         springs: p.springs,
@@ -60,6 +61,7 @@ pub fn cars(r: &Race, tray: Option<&crate::tray::Tray>) -> [Car; crate::race::SL
         cars[0] = Car {
             guest: false,
             accessory_angle: 0.,
+            picked: 0.,
             toy: r.kit[r.bench.owner].toy,
             root: Pose {
                 at: V::ZERO,
@@ -81,6 +83,7 @@ pub fn cars(r: &Race, tray: Option<&crate::tray::Tray>) -> [Car; crate::race::SL
             c.root.at += BOX_AT;
             if let Some(tray) = tray {
                 c.springs = tray.wheels[i];
+                c.picked = tray.light(r, i);
             }
             c
         });
@@ -462,6 +465,86 @@ pub fn fort_lamps(
 
 // Four lights per car plus a boost light and two fill lights per human.
 pub const EFFECT_LIGHTS: u32 = crate::race::SLOTS as u32 * 4 + 2 * 3;
+// The box sits in the same patch of afternoon light as the rest of the
+// bedroom. Let the bounce off its walls open up the dark side of every toy.
+// Keep each source within the renderer's per-channel intensity range so the
+// warm card and cooler window stay different colours.
+fn box_light(d: &mut Draw3d, cars: &[Car]) {
+    for (colour, p, bounce) in [
+        (0xffdfbe, [3.32, 3.98, 5.46], 1_175_000),
+        (0xfecc96, [6.4, 4.24, 2.4], 1_135_000),
+        (0xfff8d7, [-0.113, 3.48, 6.11], 1_216_000),
+        (0xffbb78, [-6.3, 5.6, -6.31], 1_175_000),
+        (0xfde5cb, [-6.53, 5.15, 3.18], 1_175_000),
+        (0xc8ddff, [5.47, 4.16, -3.12], 1_135_000),
+        (0xffc672, [1.83, 4.45, -4.32], 1_175_000),
+    ] {
+        d.light(
+            Light3d::point(Color::hex(colour), 20).lumens(bounce),
+            (V::from_array(p) + BOX_AT).to_array(),
+        );
+    }
+    // Long edges of the window in the glass and chrome.
+    for x in [-5., -2.5, 0., 2.5, 5.] {
+        for (c, a, reach, lumens) in [
+            (0xd5e9ff, v(x - 5.3, 4.92, 4.78), 20, 361_000),
+            (0xffedcd, v(x + 6.9, 3.52, 3.7), 19, 366_000),
+        ] {
+            d.light(
+                Light3d::point(Color::hex(c), reach).lumens(lumens),
+                (a + BOX_AT).to_array(),
+            );
+        }
+    }
+
+    // One soft-edged pool per slot. The enamel catches a moving edge as
+    // the player changes their pick. The level settles and stays still.
+    // 17 returns + 6 * (5 spots + up to 4 car lights) fit in EFFECT_LIGHTS.
+    for c in cars.iter().filter(|c| c.active) {
+        let t = c.picked;
+        let aim = c.root.at + V::Y * 0.702;
+        let bright = [1., 0.793, 1.14, 1.01, 0.878, 0.94][c.toy];
+        let key = bright * (0.193 + 0.746 * t);
+        let edge = bright * (0.125 + 0.875 * t);
+        let mut spot = |tint, side: V, angle, lm: f32, offset: V| {
+            let beam = Light3d::cone(Color::hex(tint), 16, Angle::degrees(angle)).lumens(lm);
+            d.light(beam, (aim + side).to_array())
+                .toward((offset - side).normalize().to_array());
+        };
+        // A wide key, a little return from behind and the warm pool inside
+        // the divider. Place the two narrow catches clear of the glass.
+        spot(
+            0xfff1d8,
+            v(-0.45, 2.677, 1.638),
+            85,
+            81_000. * key,
+            v(-0.15, 0., 0.09),
+        );
+        spot(0xffcc79, v(-1.35, 4.87, -3.15), 45, 10_200. * key, V::ZERO);
+        spot(
+            0xffe6bc,
+            v(0.55 + 1.15 * (1. - t), 2.697, -0.75),
+            81,
+            72_300. * edge,
+            v(0.125, -0.05, 0.12),
+        );
+        spot(
+            0xe4f0ff,
+            v(-1.364, 2.775, -1.471),
+            76,
+            46_700. * edge,
+            V::ZERO,
+        );
+        spot(
+            0xfff0d7,
+            v(1.988, 2.375, 2.019),
+            86,
+            60_950. * edge,
+            V::ZERO,
+        );
+    }
+}
+
 pub fn illuminate(d: &mut Draw3d, r: &Race, cars: &[Car]) {
     let mut spare = EFFECT_LIGHTS as usize;
     let dim = twilight(r);
@@ -494,21 +577,7 @@ pub fn illuminate(d: &mut Draw3d, r: &Race, cars: &[Car]) {
         return;
     }
     if r.stage == Phase::Box {
-        // Soft return from the box walls, with a cooler edge towards the window.
-        for (c, p, bounce) in [
-            (0xffdfbe, [3.32, 3.98, 5.46], 2_888_000),
-            (0xfecc96, [6.4, 4.24, 2.4], 2_788_000),
-            (0xfff8d7, [-0.113, 3.48, 6.11], 2_988_000),
-            (0xffbb78, [-6.3, 5.6, -6.31], 2_888_000),
-            (0xfde5cb, [-6.53, 5.15, 3.18], 2_888_000),
-            (0xc8ddff, [5.47, 4.16, -3.12], 2_788_000),
-            (0xffc672, [1.83, 4.45, -4.32], 2_888_000),
-        ] {
-            d.light(
-                Light3d::point(Color::hex(c), 20).lumens(bounce),
-                (V::from_array(p) + BOX_AT).to_array(),
-            );
-        }
+        box_light(d, cars);
         return;
     }
     if r.stage == Phase::Map && r.course == 0 {
@@ -837,19 +906,21 @@ pub fn camera(
         let lit_side = smooth((-b.yaw.sin() + 0.134) / 1.068) * (1. - twilight(r));
         (eye, t, fov, 0., 0.089 - 1.12 * lit_side, 28., arm - 0.42)
     } else if r.stage == Phase::Box {
-        let angle = 0.584_f32;
-        let yaw = -0.168_f32;
-        let s = if clean { 39.7 } else { 35.1 };
+        // See over the truck to Button's front tyre, with room for
+        // both paper arrows above a shared pick at the back of the box.
+        let angle = 0.64_f32;
+        let yaw = -0.148_f32;
+        let s = if clean { 39.7 } else { 36.4 };
         let span = if clean {
             15.16
         } else {
-            (g.span * 0.01034).max(15.47)
+            (g.span * 0.01057).max(15.47)
         };
         let target = BOX_AT
             + v(
                 0.036,
-                if clean { -0.114 } else { -0.647 },
-                if clean { 0. } else { 0.23 },
+                if clean { -0.114 } else { -0.558 },
+                if clean { 0. } else { 0.246 },
             );
         let eye = target
             + v(
@@ -858,7 +929,7 @@ pub fn camera(
                 yaw.cos() * angle.cos(),
             ) * s;
         let fov = 2. * (span * 500. / (g.span * s)).atan().to_degrees();
-        (eye, target, fov, 0., 0.518, 50., s - 0.85)
+        (eye, target, fov, 0., 0.475, 50., s - 0.85)
     } else if r.shared_finish() {
         // Compose a still of the real winning instant. Use both vehicles'
         // swept dimensions in lens space so even the van's rocket and
@@ -1141,7 +1212,7 @@ pub fn camera(
     let on_floor = r.stage == Phase::Box;
     let bedroom = on_floor || (!tray && w.id == 0);
     let (white, saturation, shade) = if on_floor {
-        ([1.153, 1.005, 0.895], 1.103, 0.296)
+        ([1.123, 1.008, 0.938], 1.145, 0.345)
     } else if bench {
         ([1.14, 0.99, 0.838], 1.15, 0.33)
     } else if bedroom {
@@ -1208,7 +1279,7 @@ pub fn camera(
         .highlight_rolloff(if bench {
             0.605
         } else if tray {
-            0.562
+            0.612
         } else if bedroom {
             0.561
         } else {
@@ -1222,7 +1293,7 @@ pub fn camera(
             } else if r.stage == Phase::Bench {
                 0.0135
             } else if tray {
-                0.0108
+                0.0088
             } else {
                 if w.id == 0 && r.stage == Phase::Map {
                     0.0084

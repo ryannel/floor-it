@@ -10,12 +10,24 @@ use crate::{
 pub struct Tray {
     pub wheels: [Springs; 6],
     last: Option<[(usize, bool); 2]>,
+    // A single shaft of light per casting. Two hands can pick the same
+    // car, and either hand can leave without dimming the other's choice.
+    focus: [f32; 6],
     pushed: [f32; 6],
     wink: [f32; 6],
     across: [f32; 6],
 }
 
 impl Tray {
+    pub fn light(&self, r: &Race, toy: usize) -> f32 {
+        if self.last.is_none() {
+            // The very first picture and a still preview have no prior tick.
+            return f32::from(r.kit[..r.humans()].iter().any(|k| k.toy == toy));
+        }
+        let x = self.focus[toy];
+        x * x * (3. - 2. * x)
+    }
+
     pub fn toot(&mut self, toy: usize, seat: usize) {
         self.press(toy, seat, 0.66);
     }
@@ -38,6 +50,7 @@ impl Tray {
                 (self.wheels.len(), false)
             }
         });
+        let opened = self.last.is_none();
         if let Some(was) = self.last {
             for (i, &(toy, ready)) in here.iter().enumerate() {
                 if toy < self.wheels.len() && was[i] != (toy, ready) {
@@ -49,6 +62,16 @@ impl Tray {
         for (i, spec) in TOYS.into_iter().enumerate() {
             let ready = here.contains(&(i, true));
             let pointing = here.contains(&(i, false));
+            let lit = f32::from(ready || pointing);
+            // Fade in and out at the same rate. Scrubbing back over a
+            // car halfway through a change continues from the current level.
+            let step = STEP / 0.2;
+            let at = &mut self.focus[i];
+            *at = if opened {
+                lit
+            } else {
+                *at + (lit - *at).clamp(-step, step)
+            };
             let twinkle = self.wink[i];
             let effort = self.pushed[i];
             // A hand presses down and slightly off centre. Once the finger
@@ -81,6 +104,45 @@ impl Tray {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn one_light_per_choice_even_on_the_same_car() {
+        let mut r = Race::default();
+        let mut tray = Tray::default();
+        let sum = |t: &Tray, r: &Race| (0..6).map(|i| t.light(r, i)).sum::<f32>();
+        assert_eq!(sum(&tray, &r), 1.);
+        tray.tick(&r);
+        assert_eq!(tray.light(&r, 0), 1.);
+        r.kit[0].toy = 3;
+        for _ in 0..12 {
+            tray.tick(&r);
+            assert!((sum(&tray, &r) - 1.).abs() < 0.0001);
+        }
+        assert!((tray.light(&r, 3) - 0.5).abs() < 0.001);
+        r.kit[0].toy = 0;
+        for _ in 0..24 {
+            tray.tick(&r);
+        }
+        assert_eq!(tray.light(&r, 0), 1.);
+        assert_eq!(tray.light(&r, 3), 0.);
+        r.cpu = false;
+        r.kit[1].toy = 0;
+        r.kit[1].ready = true;
+        tray.tick(&r);
+        assert_eq!(sum(&tray, &r), 1.);
+        r.kit[0].toy = 5;
+        for _ in 0..30 {
+            tray.tick(&r);
+            assert_eq!(tray.light(&r, 0), 1.);
+        }
+        assert_eq!(sum(&tray, &r), 2.);
+        r.cpu = true;
+        for _ in 0..30 {
+            tray.tick(&r);
+        }
+        assert_eq!(tray.light(&r, 0), 0.);
+        assert_eq!(tray.light(&r, 5), 1.);
+    }
+
     #[test]
     fn tap_a_casting_and_its_own_springs_respond_then_settle() {
         let mut r = Race::default();
