@@ -76,12 +76,15 @@ def models():
     run("tools/roll.command")
     make("inspect_toys", "--full")
     make("check_openings")
+    make("check_tiedowns")
     make("check_glazing")
     make("check_pumper")
     make("check_rc")
     make("rival_check", "--strict")
     make("portable")
     make("rival_cook", "--portable")
+    make("bumpers")
+    make("check_sightlines")
     run(
         "node",
         "tools/inspect-assets.cjs",
@@ -92,6 +95,15 @@ def models():
     dcc("check_portable", args=("--guests",))
     make("fleet")
     make("fleet", "--guests")
+
+
+def bedroom():
+    """Refresh Pillow Fort in isolation, using the same recipes as courses."""
+    for name in ("paths", "room", "friends", "shortway"):
+        make(name)
+    make("obstacles", "bedroom")
+    make("daylight")
+    run(thrum, "check", "--cook")
 
 
 def courses():
@@ -115,6 +127,8 @@ def courses():
 def validate():
     run("node", "tools/inspect-assets.cjs", output="evidence/gltf-validator.txt")
     run(thrum, "check", "--cook")
+    make("art_check", "--check")
+    make("track_detail")
     playtest()
 
 
@@ -222,6 +236,11 @@ def workshop():
         make(name)
 
 
+def inspector():
+    make("browser_garage/build")
+    make("browser_garage/check")
+
+
 def mac():
     run("tools/package.command")
     run(sys.executable, "tools/verify.py")
@@ -255,6 +274,7 @@ stages = (
     panels,
     movies,
     workshop,
+    inspector,
     mac,
     cup,
     demo,
@@ -266,7 +286,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "steps",
         nargs="+",
-        choices=["all", "playtest"] + [f.__name__ for f in stages],
+        choices=["all", "playtest", "bedroom"] + [f.__name__ for f in stages],
         help="Choose one or more stages. All includes full Cycles films, validation and the application.",
     )
     selected = parser.parse_args().steps
@@ -281,6 +301,8 @@ if __name__ == "__main__":
         "evidence",
     ):
         (home / name).mkdir(exist_ok=True, parents=True)
+    if "bedroom" in selected and not {"all", "courses"}.intersection(selected):
+        bedroom()
     if "playtest" in selected and not {"all", "validate"}.intersection(selected):
         playtest()
     for task in stages:

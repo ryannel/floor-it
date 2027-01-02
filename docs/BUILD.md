@@ -34,6 +34,7 @@ From this directory, choose the work to run. The script runs selected stages in 
 python3 tools/rebuild.py --help
 python3 tools/rebuild.py references models courses validate
 python3 tools/rebuild.py tray portraits garage details movies workshop
+python3 tools/rebuild.py inspector
 python3 tools/rebuild.py mac cup demo film
 ```
 
@@ -41,6 +42,7 @@ python3 tools/rebuild.py mac cup demo film
 | --- | --- |
 | references | Verify checksums against cached Studio receipts, expand the reference GLBs and remeasure all six toys. |
 | models | Construct the six casts and their joints, tray and garage. Sweep wheel travel and lamp hinges. Bake the Rust solver, validate the animated GLBs, open them in Blender, then test the compact model ZIP. |
+| bedroom | Rebuild Pillow Fort, its shortcuts and furniture, the animals, collision edges and all three light fields. Cook the result. |
 | courses | Construct the five environments, extra vehicles, hazards, effects maps and stereo sound sources. Probe the course geometry. |
 | validate | Run the Khronos validator and Thrum cook, then playtest. |
 | playtest | Test driving, record response times, run 2,880 simulated races, and check suspension and steering clearance. A previous cook supplies the local SDK. |
@@ -50,10 +52,19 @@ python3 tools/rebuild.py mac cup demo film
 | details | Render six close views of the rigs at 1680 × 1120, including Button’s cockpit, the pickup’s front axle and Tangerine’s opening lamps. |
 | movies | Render matching orthographic comparisons and six rolling-road clips. A changed input triggers a fresh clip. Check every packed animated scene. |
 | workshop | Package the offline HTML viewer and verify it in Chrome at seven widths. Exercise manual controls and scrub the animation channels. Extract and repeat the checks. |
+| inspector | Build the offline browser garage for all 20 cars. Reassemble the GLBs, compare every byte with the exported models and exercise the controls. At dusk, measure the pixels on both sides of each car with the lights off, the tail lights on and the brakes applied. |
 | mac | Export with the local engine, install the icon, sign locally, check two seats and a pad replacement, compare the same start with different button holds, archive the application and play a frame from the extracted copy. |
 | cup | Drive five consecutive rooms with two scripted controllers using the signed app. Save the input trace, ten review frames and a frame count. |
 | demo | Record 32 seconds on the rolling road in the signed game. Check all 960 frames and the stereo track. |
 | film | Record the two-player Pillow Fort race and a five-course tour with scripted controls, game audio and frame accounting. |
+
+### Browser garage
+
+The inspector uses the existing rig exports, the roller stand in `assets/moving` and the car horns. It requires the pinned Rust toolchain with the `wasm32-unknown-unknown` target, the Craft JavaScript dependencies and Chrome for the offline check. Open [Garage.html](../captures/fit/Garage.html) directly from disk. Keep its adjacent `garage` folder with it.
+
+`tools/browser_garage/web.rs` runs the game’s `Bench` at 120 Hz in WebAssembly. It uses the stock suspension settings and adds the visitors’ articulated joints from the export reports. Three.js draws the original rigged models, lights, cradles and drums. The browser has its own lighting and camera controls, so use a native Thrum capture when judging the final exposure. The build stores identical texture bytes once and restores them on demand. No model geometry is simplified for the browser.
+
+The six exterior cameras fit the projected vertices between the controls. The inspector checks each car with the panels shut and fully open. It hides the controls without changing the layout, then samples the isolated car against a plain background to catch any overlap. Copy the address to reproduce a preset, its lighting and the current panel stops. Manual orbit, zoom and pan stay local to the session.
 
 For a shorter edit cycle, change a recipe, run its stage and inspect the result in Thrum. To review a course or a vehicle without winning a race, select it in the toy box or enter the rolling road. The debug build also accepts FLOOR_PREVIEW for fixed visual comparisons. The game videos use ordinary input and the packaged executable. The visual preview selector is excluded from that build.
 
@@ -72,11 +83,49 @@ For a shorter edit cycle, change a recipe, run its stage and inspect the result 
 4. **src/suspension.rs** is the fixed-step simulation. **tools/roll.rs** samples the same code for **tools/portable.py** and the Blender driver rigs in **tools/mechanical.py**. See [the portable rig guide](MODELS.md) and [the Blender controls](../WORKSHOP.md). The GLBs play a recording. The game responds to new input every tick.
 5. The shared Craft primitives, camera and gamepad features, replay hooks and tests live in their upstream workspaces. The game owns its car designs, rules, balance, views and artwork.
 
+### Check panels and roof loads
+
+Keep the pin and sleeve inside the shut line. Fit each end of the joint to its own folded edge. The racing mesh can leave out the hidden parts of a latched panel. The detailed rig uses the same pivot as the opening controls. `tools/check_openings.py` sweeps each player panel past the shell, tyres and springs, then checks pairs of panels at independent angles. Both this test and `tools/rival_check.py` measure the gap at each pivot with the part shut, halfway open and fully open.
+
+For Special Delivery, the two rubber bands run over the rocket, down the fixed sides behind the cab and under the baseplate. Sunset’s belts run under the rack rails and crossbars. `tie_down` in `tools/foundry.py` takes the envelope of the load and supports across the full width of the band. `tools/check_tiedowns.py` checks each loop for closure, contact and clearance. It also casts rays from the load and supports to verify that the loop surrounds both.
+
+After exporting the animated GLBs, the models build runs `tools/bumpers.py`. It measures each closed car for `src/sizes.rs` and `evidence/footprints.json` so the racing driver uses the same dimensions as the new casting.
+
 ### Check the visible surfaces
+
+Inspect both the racing shell and the detailed rig. Hide the wheels and glazing, light the model from below and use a contrasting background. Check the wells from both sides, the floor from underneath and the seats from above. Open the doors and lids one at a time. Follow each seal around the corner as the panel turns. Then check the latched car from both low ramp angles with its wheels fitted.
+
+`tools/check_sightlines.py` repeats the obstruction checks on both sets of exported GLBs. It rejects back faces on single-sided parts. A well must block the view before the centreline. On Scoops, rays from inside the van also have to hit the tops of all four wheel housings. Look up from the road with the wheels hidden as well. The tool measures the depth of the liners below the seats and counter, and checks the joints in Sunset’s floor and Blue Streak’s front wings.
+
+Orbit has probes inside the cockpit, Five Alarm has probes over the wings and around the headlamps, and Blue Streak has probes behind both tail lights. Cabbie needs floor pans between the sills and below both overhangs. Chomp needs a clear path from either step into the cab when that door opens. The [counts per casting](../evidence/sightlines.json) cover these specific regions. Review the edges by eye, particularly at oblique angles.
 
 Run `tools/check_glazing.py` with the Craft interpreter. The models build does this automatically. It checks which way the centre of every triangle faces on the driving parts, including the lenses, running gear and toys with open cockpits. A face that shines from the inside usually needs a wider bend or a split along a fold.
 
 The second check measures where the upholstery, pillars and latches meet each window, first assembled for the race and then through nine stages of opening the panels. The rubber lip may meet the edge of the glass. A seat poking through a window fails the build. The small metal frames with wider edges have individual limits in the recipe. See [the measurements](../evidence/glazing.json) and [the wheel clearance checks](../evidence/steering.md).
+
+### Check texture detail in the racing view
+
+With Studio's Craft Python active after a cook, run these from the game folder.
+
+```sh
+export THRUM_OFFLINE=1
+python tools/art_check.py --check --out target/materials.json
+python tools/track_detail.py
+```
+
+The first command opens every shipped GLB. It records source triangle counts,
+map sizes and per-material UV density, including repeats. Its checks cover
+the largest models, the road under the cameras and all six player paint jobs.
+A small repeating texture can put more detail on screen than a large atlas.
+
+The second replays the two drivers at 120 Hz, samples their views every half
+second for 36 seconds and measures texels on the closest stationary triangle
+in each 1920 × 2160 pane. It accounts for distance and the angle of the surface.
+See `target/detail/materials.csv` for the median, 95th percentile and the most
+stretched direction. The test allows up to 0.5% of mapped hits above four
+pixels per texel by area-equivalent diameter. The rays include surfaces
+behind the cars, in front of cutout windows and below the HUD. Check the
+actual race for focus, motion, occlusion and readability from the sofa.
 
 ### Light the bedroom from its own geometry
 
@@ -101,11 +150,12 @@ in the [Thrum patch](../evidence/thrum-engine.patch).
 
 Rebuild after moving furniture, changing the window or adjusting the sun.
 `scene::bench_sky` and `tools/daylight.py` must agree on elevation and bearing.
-The fixed scene excludes moving toys, loose strands and small fittings. Each player sees an independent reflection of the opaque room, including moving
-rivals and their shadows, in the floor. A second view below the boards supplies
-the light from behind the camera. Tile 17 of `src/surface.rgba` carries slopes,
+The fixed scene excludes moving toys, loose strands and small fittings. During play each camera traces nearby
+reflections in its own picture and samples the room's reflection grid for the missing light.
+In [photo mode](PERFORMANCE.md) a second view below the boards supplies light from behind
+the camera, including moving rivals and their shadows. Tile 17 of `src/surface.rgba` carries slopes,
 roughness and coverage from the same oak scan as the boards. Rebuild that tile
-with `tools/flow.py` when the oak changes. Motion cannot change the baked
+with `uv run --offline --script tools/letters.py` when the oak changes. Motion cannot change the baked
 indirect light. The box and the workbench use their own lighting.
 
 Use `./dev cargo test --offline -p thrum-lightbake --lib --test it daylight`

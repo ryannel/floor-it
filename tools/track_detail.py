@@ -11,7 +11,7 @@ import math
 import subprocess
 from collections import defaultdict
 
-import bpy  # Registers mathutils including its BVH.
+import bpy  # noqa: F401  Registers mathutils including its BVH.
 import numpy as np
 from art_check import GAME, inspect
 from mathutils import Vector

@@ -163,13 +163,13 @@ def inspect(path, focal, visit=None):
             colour = dims(paint.get("baseColorTexture"))
             normal = dims(mat.get("normalTexture"))
             orm = dims(paint.get("metallicRoughnessTexture"))
-            row = dict(
-                material=mat["name"],
-                triangles=len(faces),
-                colour=colour,
-                normal=normal,
-                orm=orm,
-            )
+            row = {
+                "material": mat["name"],
+                "triangles": len(faces),
+                "colour": colour,
+                "normal": normal,
+                "orm": orm,
+            }
             if visit:
                 uv = array(attrs["TEXCOORD_0"], 2) if colour else None
                 visit(pos, faces, mat["name"], uv, colour)
@@ -205,12 +205,43 @@ def inspect(path, focal, visit=None):
                     row["texels_per_unit"] = round(density, 2)
                     row["distance"] = round(focal / density, 2)
             parts.append(row)
-    return dict(
-        triangles=sum(row["triangles"] for row in parts),
-        bytes=size,
-        images=Counter(f"{w}x{h}" for w, h in images),
-        materials=parts,
-    )
+    return {
+        "triangles": sum(row["triangles"] for row in parts),
+        "bytes": size,
+        "images": Counter(f"{w}x{h}" for w, h in images),
+        "materials": parts,
+    }
+
+
+def print_errors():
+    """Check the 32 native sheets and glyph gutters read by the dashboard."""
+    atlas = np.fromfile(GAME / "src/surface.rgba", np.uint8)
+    metrics = np.fromfile(GAME / "src/letters.bin", "<f4")
+    if atlas.size != 32 * 512 * 512 * 4 or metrics.size != 2 * 95 * 5:
+        yield "Rebuild the complete 512px sheets and type metrics with tools/letters.py"
+        return
+    sheets = atlas.reshape(32, 512, 512, 4)
+    for i, pixels in enumerate(sheets):
+        if not pixels[:, :, 3].any():
+            yield f"Empty ink sheet {i}"
+    for table, rows, base in zip(metrics.reshape(2, 95, 5), (6, 4), (25, 2)):
+        if not np.isfinite(table).all() or np.any(table[:, 0] <= 0):
+            yield f"Invalid type metrics at layer {base}"
+            continue
+        pitch = 512 // rows
+        for code, record in enumerate(table[1:], 1):
+            index = base + code // (rows * rows)
+            x, y = code % rows * pitch, code // rows % rows * pitch
+            cell = sheets[index, y : y + pitch, x : x + pitch, 3]
+            if record[4] != index or record[3] <= 0 or not cell.any():
+                yield f"Missing glyph {code + 32} on sheet {index}"
+            elif (
+                cell[:4].any()
+                or cell[-4:].any()
+                or cell[:, :4].any()
+                or cell[:, -4:].any()
+            ):
+                yield f"Bleeding glyph {code + 32} on sheet {index}"
 
 
 def main():
@@ -242,7 +273,9 @@ def main():
         )
     if args.out:
         args.out.write_text(
-            json.dumps(dict(height=args.height, fov=args.fov, assets=assets), indent=2)
+            json.dumps(
+                {"height": args.height, "fov": args.fov, "assets": assets}, indent=2
+            )
             + "\n"
         )
     if args.check:
@@ -254,10 +287,11 @@ def main():
                     f"{name} has {row['triangles']:,} triangles (budget {limit:,})"
                 )
         errors.extend(density_errors(assets))
+        errors.extend(print_errors())
         if errors:
             raise SystemExit("\n".join(errors))
         print(
-            f"Triangle budgets and {sum(map(len, DETAIL.values()))} material checks passed"
+            f"Triangle budgets and {sum(map(len, DETAIL.values()))} material checks passed. Verified 32 sheets and both typefaces."
         )
 
 
