@@ -184,7 +184,10 @@ fn tour(r: &Race, i: usize, f: i32, course: usize, a: &mut Input) {
 
 // Round-trip through the same four-decimal pad script and radial dead zone
 // as PadReading. A one-ULP difference can change a later eight-toy pile-up.
+mod mic;
 mod pad_take;
+#[path = "../src/powertrain.rs"]
+mod powertrain;
 mod sightline;
 fn main() {
     let out = std::env::args_os()
@@ -205,9 +208,13 @@ fn main() {
     let mut r = Race::default();
     let mut prev = [String::new(), String::new()];
     let mut steps = String::new();
-    let audio = std::env::args().nth(3).as_deref() == Some("audio");
+    // The short audio reel and the two gear trials start from the same
+    // controls. "cruise" leaves the boost trigger alone for the entire race.
+    let audio = mode.as_deref() == Some("audio");
+    let cruise = mode.as_deref() == Some("cruise");
+    let pair_test = audio || cruise || mode.as_deref() == Some("press");
     let pair: [usize; 2] = std::array::from_fn(|i| {
-        if audio {
+        if pair_test {
             std::env::args()
                 .nth(4 + i)
                 .and_then(|v| v.parse().ok())
@@ -219,6 +226,7 @@ fn main() {
     assert!(pair.iter().all(|i| *i < 6));
     let mut end = if audio { 711 } else { 3900 };
     let mut f = 0;
+    let mut mic = mic::Mic::default();
     let mut entered = false;
     let mut last = [0; 2];
     let mut lift = (std::env::args().nth(4).as_deref() == Some("camera"))
@@ -231,7 +239,7 @@ fn main() {
     while f < end {
         let mut input = std::array::from_fn(|i| {
             let mut a = performance(&r, i, f, course);
-            if audio {
+            if pair_test {
                 if r.stage == Phase::Box {
                     // Both sticks move the selectors before anyone locks in.
                     if (7..10).contains(&f) {
@@ -251,6 +259,9 @@ fn main() {
                         (375..381).contains(&f)
                     };
                 }
+            }
+            if cruise && matches!(r.stage, Phase::Grid | Phase::Run) {
+                a.a = false;
             }
             if gate && r.stage == Phase::Run && r.course == 0 && i == 0 {
                 let w = r.track();
@@ -287,6 +298,7 @@ fn main() {
         pad_take::append(&mut input, &mut prev, &mut steps, f);
         for _ in 0..4 {
             r.tick(input);
+            mic.tick(&r);
             if let Some(log) = &mut lift
                 && r.stage == Phase::Run
             {
@@ -305,6 +317,7 @@ fn main() {
                 }
             }
         }
+        mic.frame(f, &r);
         if r.stage == Phase::Run {
             for i in 0..2 {
                 let p = r.players[i];
@@ -364,8 +377,12 @@ fn main() {
         }
         f += 1;
     }
-    if audio {
-        assert_eq!(r.stage, Phase::Run);
+    if pair_test {
+        if audio {
+            assert_eq!(r.stage, Phase::Run);
+        } else {
+            assert!(entered);
+        }
         assert_eq!(r.course, course);
         for (seat, id) in pair.into_iter().enumerate() {
             assert_eq!(r.kit[seat].model(), id);
@@ -383,6 +400,7 @@ fn main() {
     )
     .unwrap();
     fs::write(out.join("prediction.csv"), record).unwrap();
+    fs::write(out.join("mic.csv"), mic.log).unwrap();
     if let Some(log) = lift {
         fs::write(out.join("lift.csv"), log).unwrap();
         if course == 0 {

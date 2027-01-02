@@ -50,10 +50,22 @@ impl Kit {
     pub fn motor(self) -> Motor {
         self.geared_for(true)
     }
-    // Pillow Fort has room to pull longer through third and fourth. Preserve
-    // the short stack and its original final drive on the other surfaces.
+    // Pillow Fort's floor lets the engine pull longer between changes.
+    // Leave room above cruising speed for a pass on the booster.
     pub(super) fn geared_for(self, bedroom: bool) -> Motor {
         let [kg, idle, redline, pull, low, rise, time, bottom, top, yaw] = TUNE[self.model()];
+        // Gear speeds at the limiter, in track units per second. Keep
+        // the launch character of each toy in the first two ratios.
+        let step = (low - 11.) * 0.511;
+        let (gearing, terminal, pull) = if bedroom {
+            (
+                [low + 1.86, 21.97 + step, 31.34, 41.47, 50.9],
+                26.9,
+                pull * 0.934,
+            )
+        } else {
+            ([low, 17.42 + step, 23.36, 29.8, 42.68], 24.34, pull)
+        };
         let setup = self.setup();
         let spec = self.spec();
         let red = redline * TAU / 60.;
@@ -68,7 +80,7 @@ impl Kit {
             let r = spec.radius(i) * METRE;
             RollingWheel::new([-z * METRE, x * METRE], r, kg * setup.inertia * r * r)
         });
-        let ratio = red * radius / (METRE * low);
+        let ratio = red * radius / (METRE * gearing[0]);
         let max = kg * (pull * METRE) * radius / ratio;
         let engine = Engine {
             idle,
@@ -83,14 +95,8 @@ impl Kit {
         // propshaft speed even on staggered wheels.
         let parts: [f32; 4] = std::array::from_fn(|i| self.powered(i) * spec.radius(i) / spec.r);
         let total = parts.iter().sum::<f32>();
-        let [third, fourth, terminal] = if bedroom {
-            [23.86, 31.56, 26.63]
-        } else {
-            [23.36, 29.8, 24.34]
-        };
-        let gearing = [low, 17.42 + (low - 11.) * 0.511, third, fourth, 42.68];
         let gears = Transmission {
-            ratios: gearing.map(|v| ratio * total * low / v),
+            ratios: gearing.map(|v| ratio * total * gearing[0] / v),
             driven: parts.map(|p| p / total),
             capacity: max * (1.59 + setup.front * 0.22),
             shift_time: time,

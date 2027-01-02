@@ -268,7 +268,14 @@ impl Driver {
         let mut engine = motor.engine;
         // An electrical reserve helps drivers who are behind. Drafting
         // changes the drag force, never the car's speed or position.
-        let reserve = self.tow * 0.553;
+        // Give a separated driver more pulling power even on the
+        // ordinary pedal. Leave steering and the tyre limits alone.
+        let (pedal, jet) = if w.id == 0 {
+            (0.626, 1.78)
+        } else {
+            (0.553, 2.4)
+        };
+        let reserve = self.tow * pedal;
         let tune = (1. + ask.tempo * 0.091).clamp(0.65, 1.31);
         let output = tune * (1. + reserve);
         engine.torque = engine.torque.map(|q| q * output);
@@ -291,14 +298,14 @@ impl Driver {
             * if self.burn {
                 1. + airspeed * (0.283 + 0.49 * slip_loss)
             } else {
-                wake
+                wake * if w.id == 0 { 1. + 0.24 * slip_loss } else { 1. }
             };
         // The extra thrust is a force along the body. Ignition has a fast
         // attack, a sustained chamber pressure and a short tail. It also
         // works in the air. No velocity is awarded for pressing a button.
         let burst = if self.burn {
             let time = self.boost_age;
-            (car.jet * 0.271 + car.kick * 0.67 + 2.4 * self.tow) * smooth((time + 0.023) / 0.062)
+            (car.jet * 0.271 + car.kick * 0.67 + jet * self.tow) * smooth((time + 0.023) / 0.062)
         } else {
             0.
         };
