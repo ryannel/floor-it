@@ -1105,7 +1105,7 @@ pub mod r#music {
 pub mod r#places {
     /// places/alarm.
     pub const ALARM: ::thrum::ModelAsset =
-        ::thrum::ModelAsset::new("places/alarm", [-73.7536, -0.028, -136.9047], [17.5928, 37.8848, -85.449]);
+        ::thrum::ModelAsset::new("places/alarm", [-73.7536, -0.028, -136.9047], [17.5928, 37.8848, -85.5322]);
     /// places/arcade.
     pub const ARCADE: ::thrum::ModelAsset =
         ::thrum::ModelAsset::new("places/arcade", [133.4405, -0.0167, -144.9235], [244.4065, 31.665, -28.869]);

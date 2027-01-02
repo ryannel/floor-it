@@ -190,13 +190,16 @@ def street(a, w):
     # The wheel sweep uses these triangles too. A thick decal turns
     # the seam into an unintended bump stop at launch.
     paper = 0.008 if w.k == 0 else 0.037
+    if w.k == 0:
+        from markers import strips
+        strips(a,w)
     for side in (-1, 1):
         for i, s in enumerate(np.arange(1.0, w.length, 5.6)):
             # Short torn pieces of tape mark both sides, through both forks.
             # Keep the turns legible without enclosing the car in a road.
             # Pairs of isolated tiles mark a crossing on the open floor.
             open_floor = w.k < 3 and not (w.start-6 < s < w.end+4 or w.k==0 and MOON[0]-6<s<MOON[1]+4)
-            if not open_floor or i%3!=2:
+            if w.k != 0 and (not open_floor or i%3!=2):
                 span=2.28 if open_floor else 4.16
                 strip(a, w, s, s + span, side * 7.52, 0.524, tape if i % 3 else pale_blue, paper)
             if (
@@ -212,7 +215,7 @@ def street(a, w):
             l.foot() - 3.0 < s < l.lip + 4.0 for l in w.jumps
         ):
             if w.k<3:
-                if i%2==0 and (w.k!=0 or not TOWN[0]<s<TOWN[1]):
+                if i%2==0 and (w.k!=0 or (s > 6 and not TOWN[0]<s<TOWN[1])):
                     t=w.frame(s)
                     chevron(a,pale_blue,w.point(s,0.,.044),-t[2]*1.18,-t[0]*2.33)
             else:

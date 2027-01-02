@@ -387,6 +387,40 @@ fn no_cued_jump_once_the_player_has_chosen_the_ground_lane() {
 }
 
 #[test]
+fn the_foil_switches_are_rollovers_under_all_six_pairs_of_axles() {
+    let w = &crate::track::TRACKS[0];
+    for toy in 0..6 {
+        let k = Kit::new(toy);
+        for [d, x] in [SNOOZE, [REWIND, key(0)], [REWIND, key(1)]] {
+            let mut saw = [false; 4];
+            for j in -22..=22 {
+                let mut p = Driver {
+                    d: d + j as f32 * 0.25,
+                    x,
+                    ..Driver::default()
+                };
+                p.repose(w, k);
+                for (i, tread) in p.ground.iter().enumerate() {
+                    let foil = tread.material == crate::race::road::Surface::Tape;
+                    saw[i] |= foil;
+                    assert!(
+                        tread.height < 0.043,
+                        "{} wheel {i} jumped onto {:?} at {d} + {j}",
+                        k.name(),
+                        tread
+                    );
+                }
+            }
+            assert!(
+                saw.into_iter().all(|v| v),
+                "{} missed the switch at {d}",
+                k.name()
+            );
+        }
+    }
+}
+
+#[test]
 fn snooze_is_shared_and_rewind_is_per_car_per_lap() {
     let mut r = go(0, false);
     let w = r.track();

@@ -76,7 +76,7 @@ fn clock(g: &mut Canvas, r: &Race) {
 }
 
 fn lamp(g: &mut Canvas, f: Frame3, half: f32, depth: f32, col: C, t: f32) {
-    let p = |x, z| f.p(x, 0.187, z);
+    let p = |x, z| f.p(x, 0.053, z);
     for side in [-1., 1.] {
         bar(
             g,
@@ -99,7 +99,7 @@ fn lamp(g: &mut Canvas, f: Frame3, half: f32, depth: f32, col: C, t: f32) {
     let h = t.fract();
     spot(
         g,
-        f.p(0., 0.136, depth + 1.23),
+        f.p(0., 0.021, depth + 1.23),
         f.right * half * 1.63,
         f.forward * 3.31,
         col,
@@ -107,7 +107,7 @@ fn lamp(g: &mut Canvas, f: Frame3, half: f32, depth: f32, col: C, t: f32) {
     );
     spot(
         g,
-        f.p(0., 0.198, 0.),
+        f.p(0., 0.05, 0.),
         f.right * half * 1.125,
         f.forward * depth * 1.12,
         col,

@@ -183,6 +183,44 @@ def skateboard(a):
             cyl(a, steel, p + X * side * 1.38, 0.568, 0.416, X, 8)
 
 
+def membrane(a, p, b, width, depth, finish, ring):
+    """Press a thin switch into the boards. Both ends roll up onto the
+    contact. A raised box used to kick a rear wheel out in a broadslide.
+    The metal surround, face and tyre sweeps share one continuous profile.
+    """
+
+    def band(inset, h):
+        x, z = width / 2 - inset, depth / 2 - inset
+        r = 0.18 - inset * 0.19
+        octagon = [
+            (-x + r, z),
+            (x - r, z),
+            (x, z - r),
+            (x, -z + r),
+            (x - r, -z),
+            (-x + r, -z),
+            (-x, -z + r),
+            (-x, z - r),
+        ]
+        return np.array(
+            [p + b[0] * i + b[2] * j + Y * h for i, j in [*octagon, octagon[0]]]
+        )
+
+    with lays(a, Coating.TAPE):
+        rim = band(0.0, 0.002)
+        for mat, dx, h in [
+            (carbon, 0.148, 0.014),
+            (ring, 0.296, 0.022),
+            (finish, 0.418, 0.034),
+        ]:
+            edge = band(dx, h)
+            a.grid(mat, np.stack([rim, edge]))
+            rim = edge
+        top = np.concatenate([[p + Y * 0.034], rim])
+        face = [[0, i, i + 1] for i in range(1, len(top) - 1)]
+        a.mesh(finish, top, np.tile(Y, (len(top), 1)), top[:, [0, 2]], face)
+
+
 def alarm(a, w):
     part(a, clock, (-56.5, 6.368, -110.9), rot_y(0.353))
     box = Assembly("Overnight bag")
@@ -200,17 +238,11 @@ def alarm(a, w):
     s, x = SNOOZE
     b = w.frame(s, x)
     p = w.point(s, x)
-    for h, d, mat, width in [
-        (0.033, 0.073, ink, 4.52),
-        (0.071, 0.061, steel, 4.22),
-        (0.109, 0.079, redkey, 3.92),
-    ]:
-        with lays(a, Coating.TAPE):
-            rounded(a, mat, p + Y * h, (width, d, width * 0.817), 0.039, b, 1)
+    membrane(a, p, b, 4.52, 4.52 * 0.817, redkey, steel)
     decal(
         a,
         label("SNOOZE", 0xFFF4BB, glow=0.33),
-        p + Y * 0.154,
+        p + Y * 0.039,
         b[0] * 3.48,
         -b[2] * 1.49,
     )
@@ -551,14 +583,12 @@ def mixtape(a, w):
         dx = sign * 3.51
         q = w.point(s, dx)
         k = w.frame(s, dx)
-        for height, size, col in [(0.041, 5.56, carbon), (0.118, 4.81, plastic)]:
-            with lays(a, Coating.TAPE):
-                rounded(a, col, q + Y * height, (size, 0.083, size * 0.92), 0.041, k, 1)
+        membrane(a, q, k, 5.56, 5.56 * 0.92, plastic, steel)
         for j in [-1, 1]:
             cut(
                 a,
                 paper,
-                q + k[0] * j * 0.941 + Y * 0.165,
+                q + k[0] * j * 0.941 + Y * 0.039,
                 [(-0.836, 0), (0.689, 0.947), (0.689, -0.947)],
                 k[0],
                 -k[2],
